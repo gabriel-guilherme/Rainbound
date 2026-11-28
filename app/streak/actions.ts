@@ -33,7 +33,6 @@ export async function updateDailyGoal(
   await setDailyGoal(userId, minutes, timeZone);
 
   revalidatePath("/");
-  revalidatePath("/dashboard");
 
   return { summary: await getStreakSummary(userId, timeZone) };
 }

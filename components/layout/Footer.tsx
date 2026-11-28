@@ -38,7 +38,7 @@ export default function Footer() {
           className="mt-20 flex flex-wrap justify-center gap-x-8 gap-y-4 text-sm text-contrast/50"
         >
           <Link
-            href="/dashboard"
+            href="/"
             className="transition-colors hover:text-contrast"
           >
             Início

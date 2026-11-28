@@ -96,7 +96,6 @@ const STREAK_TEST_MAX_DAYS = 400;
 function revalidateStreak() {
   revalidatePath("/admin");
   revalidatePath("/");
-  revalidatePath("/dashboard");
 }
 
 async function assertTestDate(date: string) {

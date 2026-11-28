@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Entrar — Rainbound" };
  */
 function safeNext(value: string | undefined) {
   if (!value || !value.startsWith("/") || value.startsWith("//")) {
-    return "/dashboard";
+    return "/";
   }
 
   return value;

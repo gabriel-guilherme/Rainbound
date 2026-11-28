@@ -10,19 +10,25 @@ import WindowFrame from "./WindowFrame";
 type RainWindowProps = {
   isPaused: boolean;
   setIsPaused: Dispatch<SetStateAction<boolean>>;
+  /* Ocupa a largura de quem a contém, sem margem própria (coluna da home logada). */
+  fill?: boolean;
 };
 
-export default function RainWindow({ isPaused, setIsPaused }: RainWindowProps) {
+export default function RainWindow({ isPaused, setIsPaused, fill = false }: RainWindowProps) {
   const [isMuted, setIsMuted] = useState(true);
 
   return (
-    <div className="relative mx-auto flex max-w-7xl items-center justify-center px-4 py-10">
+    <div
+      className={`relative mx-auto flex items-center justify-center ${fill ? "w-full" : "max-w-7xl px-4 py-10"}`}
+    >
       {/*
         * Fundo na cor da moldura, e céu e chuva começando por dentro dela
         * (inset-3, sob a moldura de 20px): com o tamanho fracionado do
         * celular, a borda arredondada não deixa o céu aparecer por fora.
         */}
-      <div className="group relative aspect-square w-[min(75vh,90vw)] max-w-xl overflow-hidden bg-primary">
+      <div
+        className={`group relative aspect-square overflow-hidden bg-primary ${fill ? "w-full" : "w-[min(75vh,90vw)] max-w-xl"}`}
+      >
         {/* Céu */}
         <Sky />
 

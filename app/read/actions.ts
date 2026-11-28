@@ -58,7 +58,6 @@ async function parsePositionOrThrow(bookId: number, data: ProgressData) {
 /* Estante, home e página do livro mostram o status. */
 function revalidateShelf(bookId: number) {
   revalidatePath("/");
-  revalidatePath("/dashboard");
   revalidatePath("/library");
   revalidatePath(`/library/${bookId}`);
 }
