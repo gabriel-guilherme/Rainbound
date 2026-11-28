@@ -23,6 +23,7 @@ import {
   Bookmark as BookmarkIcon,
   CloudRainWind,
   Expand,
+  Info,
   ListOrdered,
   Minimize,
   Settings,
@@ -234,6 +235,15 @@ export default function Reader({
         </h1>
 
         <div className="flex shrink-0 items-center sm:gap-2">
+          <Link
+            href={`/library/${bookId}`}
+            aria-label="Detalhes do livro"
+            title="Detalhes do livro"
+            className="flex h-10 w-10 items-center justify-center text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast"
+          >
+            <Info size={18} strokeWidth={2} />
+          </Link>
+
           <HeaderActionWindow
             isOpen={isNavigatorOpen}
             onOpenChange={setIsNavigatorOpen}

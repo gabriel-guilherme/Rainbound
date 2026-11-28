@@ -67,6 +67,8 @@ Além disso, todo motor recebe `zoom` e `theme` (`ReaderDisplayProps`):
 
 ## Cabeçalho
 
+- À esquerda: voltar para a estante e página inicial (esta só a partir de
+  `sm`). À direita, antes do sumário: **detalhes do livro** (`/library/<id>`).
 - **Selecionar página** (PDF/CBZ): campo "Ir para" + lista de páginas.
 - **Sumário** (EPUB): o TOC inteiro, com subitens indentados (partes →
   capítulos).
