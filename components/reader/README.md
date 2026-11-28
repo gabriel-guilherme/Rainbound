@@ -67,6 +67,8 @@ Além disso, todo motor recebe `zoom` e `theme` (`ReaderDisplayProps`):
 
 ## Cabeçalho
 
+- À esquerda: voltar para a estante e página inicial (esta só a partir de
+  `sm`). À direita, antes do sumário: **detalhes do livro** (`/library/<id>`).
 - **Selecionar página** (PDF/CBZ): campo "Ir para" + lista de páginas.
 - **Sumário** (EPUB): o TOC inteiro, com subitens indentados (partes →
   capítulos).
@@ -120,6 +122,14 @@ guarda o pedido e só anima quando o motor avisa a nova posição em
 `onPageChange`; o EPUB pede a virada por `onTurnPage` para passar pelo
 mesmo caminho. Saltos pelo seletor de página/sumário não animam, e
 `prefers-reduced-motion` desliga a animação.
+
+**Mangá (direita para a esquerda):** livro do tipo `MANGA` em PDF/CBZ lê
+com o início à direita (`getReadingDirection` em `readerUtils.ts`). A seta
+da esquerda, a tecla ← e arrastar para a direita avançam; a página nova
+entra pela esquerda e a barra do rodapé enche da direita para a esquerda.
+Os motores não mudam: só o lado de cada comando (`ReaderNavigation`,
+`useReaderKeyboard`, `usePageTurn`, `ReaderFooter`). Mangá em EPUB segue o
+sentido declarado no próprio arquivo.
 
 ## Rodapé: hora, sequência e sessão de leitura
 

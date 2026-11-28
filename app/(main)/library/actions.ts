@@ -16,6 +16,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { parsePageCount } from "@/lib/books/labels";
+import { parseIds } from "@/lib/shelves/rules";
 
 /*
  * Gera a URL assinada para o navegador enviar o arquivo do livro
@@ -72,6 +73,15 @@ export async function createBook(formData: FormData) {
   const cover = formData.get("cover");
 
   const pageCount = parsePageCount(formData.get("pageCount"));
+
+  /* Prateleiras marcadas no cadastro: só as da pessoa. */
+  const shelfIds = parseIds(formData.getAll("shelfIds").map(Number));
+  const ownShelves = shelfIds.length
+    ? await prisma.shelf.findMany({
+        where: { id: { in: shelfIds }, userId },
+        select: { id: true },
+      })
+    : [];
 
   if (!title || !creator) {
     throw new Error("Título e criador são obrigatórios");
@@ -146,6 +156,10 @@ export async function createBook(formData: FormData) {
 
         progress: {
           create: {},
+        },
+
+        shelves: {
+          create: ownShelves.map((shelf) => ({ shelfId: shelf.id })),
         },
       },
     });

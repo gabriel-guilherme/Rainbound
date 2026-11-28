@@ -320,6 +320,27 @@
     margin-bottom: var(--plank);
   }
 
+  /*
+   * Uma prateleira só, que rola para o lado (visão por prateleiras da
+   * estante). A tábua vira a borda de baixo; o espaço de cima cabe a
+   * lombada selecionada subindo com a fita.
+   */
+  .bookcase-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-top: 44px;
+    background-image: none;
+    border-bottom: var(--plank) solid var(--color-primary);
+    box-shadow: 0 4px 0 rgb(0 0 0 / 0.55);
+    scrollbar-width: thin;
+    scrollbar-color: rgb(224 228 206 / 0.2) transparent;
+  }
+
+  .bookcase-row .bookcase-slot {
+    margin-bottom: 0;
+  }
+
   /* No celular a estante encolhe para caber mais livros por prateleira. */
   @media (max-width: 639px) {
     .bookcase {

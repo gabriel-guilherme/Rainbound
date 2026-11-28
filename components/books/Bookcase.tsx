@@ -14,16 +14,29 @@ import {
 import BookSpine from "@/components/books/BookSpine";
 import ProgressLabel from "@/components/books/ProgressLabel";
 import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
+import type { ShelfSummary } from "@/lib/shelves/rules";
 
 type BookcaseProps = {
   books: SpineBook[];
+  /*
+   * Guarda a seleção em `?livro=`. Desligado na visão por prateleiras, onde
+   * o mesmo livro aparece em várias estantes da página.
+   */
+  remember?: boolean;
+  singleRow?: boolean;
+  shelvesByBook?: Record<number, ShelfSummary[]>;
 };
 
 /*
  * Estante com lombadas. Clicar numa lombada a puxa para fora e mostra o
  * resumo do livro embaixo, com os atalhos para ler e editar.
  */
-export default function Bookcase({ books }: BookcaseProps) {
+export default function Bookcase({
+  books,
+  remember = true,
+  singleRow = false,
+  shelvesByBook,
+}: BookcaseProps) {
   /*
    * Abre com o último livro selecionado, guardado em `?livro=`; sem ele,
    * ou se o livro não está nesta página, nada vem selecionado. Lido no
@@ -32,6 +45,8 @@ export default function Bookcase({ books }: BookcaseProps) {
    */
   const searchParams = useSearchParams();
   const [selectedId, setSelectedId] = useState<number | null>(() => {
+    if (!remember) return null;
+
     const remembered = searchParams.get("livro");
 
     return books.find((book) => String(book.id) === remembered)?.id ?? null;
@@ -47,6 +62,8 @@ export default function Bookcase({ books }: BookcaseProps) {
    * página do livro (ou recarregar) com o mesmo livro selecionado.
    */
   function rememberSelection(bookId: number | null) {
+    if (!remember) return;
+
     const url = new URL(window.location.href);
 
     if (bookId === null) {
@@ -72,7 +89,10 @@ export default function Bookcase({ books }: BookcaseProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <ul className="bookcase" aria-label="Estante">
+      <ul
+        className={singleRow ? "bookcase bookcase-row" : "bookcase"}
+        aria-label="Estante"
+      >
         {books.map((book) => (
           <li key={book.id} className="bookcase-slot">
             <BookSpine
@@ -92,17 +112,25 @@ export default function Bookcase({ books }: BookcaseProps) {
       </ul>
 
       {selected ? (
-        <SelectedBook book={selected} />
+        <SelectedBook book={selected} shelves={shelvesByBook?.[selected.id] ?? []} />
       ) : (
-        <p className="text-sm text-contrast/50">
-          Clique numa lombada para ver o livro.
-        </p>
+        !singleRow && (
+          <p className="text-sm text-contrast/50">
+            Clique numa lombada para ver o livro.
+          </p>
+        )
       )}
     </div>
   );
 }
 
-function SelectedBook({ book }: { book: SpineBook }) {
+function SelectedBook({
+  book,
+  shelves,
+}: {
+  book: SpineBook;
+  shelves: ShelfSummary[];
+}) {
   const look = getSpineLookForBook(book);
   const progress = Math.round(book.percentage);
 
@@ -169,6 +197,26 @@ function SelectedBook({ book }: { book: SpineBook }) {
               <ProgressLabel percentage={progress} pages={book.readPages} />
             </dd>
           </div>
+
+          {shelves.length > 0 && (
+            <div>
+              <dt className="text-[11px] uppercase tracking-widest text-contrast/40">
+                Prateleiras
+              </dt>
+              <dd className="flex flex-wrap gap-x-3 gap-y-1">
+                {shelves.map((shelf) => (
+                  <span key={shelf.id} className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-2"
+                      style={{ background: shelf.color }}
+                    />
+                    {shelf.name}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          )}
         </dl>
       </div>
 

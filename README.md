@@ -313,7 +313,7 @@ app/
 ├── (main)/             Pages with Navbar and Footer
 │   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios) and streak tests (?aba=sequencia)
 │   ├── dashboard/      Dashboard
-│   ├── library/        Library list, new book, book details and server actions
+│   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book, book details and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them)
 │   ├── notificacoes/   All notifications by day (loads more on scroll)
 │   ├── pessoas/        People: activity feed (you + who you follow, newest first) and search (name or @username)
 │   └── u/[username]/   Public profile (avatar, bio, follow, numbers, widgets chosen by the owner; private profiles show only the header), plus seguidores/ and seguindo/ lists (open as a modal over the profile via @modal intercepted routes; full page when opened directly)
@@ -334,8 +334,9 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 │   ├── editor/         Layout editor: home map, widget options panel, catalog with previews, layout edits
 │   └── parts/          Shared book pieces: card row, spine shelf, lying stack, featured book, list
 ├── books/              Book display: poster, spine, bookcase, status ribbon, progress, actions menu
-│   └── forms/          Book forms: edit, log reading, cover and file inputs, Open Library search
-├── library/            Library controls: filters, search, pagination, view toggle, storage meter
+│   └── forms/          Book forms: edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, Open Library search
+├── library/            Library pieces: header, empty state, book page (spines or covers), filters, search, pagination, view toggle, storage meter; shelf sections (up/down and collapse arrows on each shelf, saved per account), the open shelf header and the "separate by shelves" switch
+├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
 ├── home/               Home sections (visitor landing and the signed-in home)
 │   └── landing/        Visitor home: feature sections with sample previews (shelf, reader, streak, widgets, people)
 ├── rain-window/        Animated rain window (home hero)
@@ -353,6 +354,7 @@ lib/
 │   ├── files.ts          Book file formats and size limits
 │   ├── labels.ts         Status/type labels and colors, default cover, page count, book page tabs
 │   ├── library.ts        Library listing: sort, view, pagination and filter links
+│   ├── libraryServer.ts  Library queries: filters, all books (shelves view) or one page (title sort in JS)
 │   ├── upload.ts         Cover and book file uploads (server)
 │   ├── clientUpload.ts   Browser upload straight to R2 (presigned URL)
 │   ├── quota.ts          Per-user storage usage and limit checks
@@ -381,6 +383,10 @@ lib/
 │   ├── search.ts         People search by name or @username (paged; names that start with the text first)
 │   ├── feed.ts           Activity feed of you and who you follow (public profiles)
 │   └── layout.ts         Profile widgets layout (same shape as the home, stored in the database; no Session widget)
+├── shelves/
+│   ├── rules.ts          Shelf rules shared by server and browser (name, description, colors, layout keys and ordering)
+│   ├── groups.ts         Shelves view groups (type shelves + own shelves, preview books, "Ver tudo" link)
+│   └── server.ts         User shelves, one shelf, a book's shelves, a shelf's books
 ├── preferences/
 │   ├── rules.ts          Account preferences (reader, library view and sort): shape and validation
 │   └── server.ts         Account preferences in the database (User.preferences)
