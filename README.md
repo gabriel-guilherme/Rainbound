@@ -52,6 +52,10 @@ The project was built as a full-stack application, combining a responsive fronte
 - Preferences that follow the account on any device: reader theme, EPUB text
   size and footer items, and the library view and sort (PDF/CBZ zoom and the
   home widget layout stay per device)
+- Signed-in home: the rain window, greeting and "Continue" in a left column
+  (after "Continue" on phones), the streak and the widgets on the right, and
+  full-width sections below (small thoughts, recently added) with their own
+  catalog and editor; saved per device
 - Customizable home widgets: two carousels with tabs; each widget has a wide
   (top) and a side-by-side (bottom) version; layout saved per device. Widgets:
   books by status, reading now, recently added, queue, session, streak, almost
@@ -313,9 +317,8 @@ npm run start     # Start the production server
 ```text
 app/
 ├── (auth)/             Login, sign-up (access request) and waiting screen
-├── (main)/             Pages with Navbar and Footer
+├── (main)/             Pages with Navbar and Footer; page.tsx is the home (signed in: rain window column, streak, widgets and sections; /dashboard redirects here) and actions.ts saves its per-device layout
 │   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios) and streak tests (?aba=sequencia)
-│   ├── dashboard/      Dashboard
 │   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book, book details and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them)
 │   ├── notificacoes/   All notifications by day (loads more on scroll)
 │   ├── pessoas/        People: activity feed (you + who you follow, newest first) and search (name or @username)
@@ -398,6 +401,7 @@ lib/
 │   ├── r2.ts             Cloudflare R2 client (presigned URLs, book file storage)
 │   └── cloudinary.ts     Cloudinary configuration
 ├── dashboardLayout.ts    Home widget layout (tabs, widgets, cookie parsing)
+├── homeSections.ts       Home sections (full-width blocks under the widgets: catalog, order, cookie)
 ├── swipe.ts              Touch swipe gesture (reader and widget carousel)
 └── useNow.ts             Current time hook, one shared 1 s tick (clocks and reading session)
 
