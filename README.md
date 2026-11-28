@@ -164,7 +164,7 @@ Every new commit pushed to the configured production branch can trigger a new de
 
 Environment variables such as database credentials and Cloudinary API credentials are configured directly in the Vercel project rather than being committed to the repository.
 
-Serverless functions run in `pdx1` (Portland), set in `vercel.json`, next to the Supabase database (`us-west-2`, Oregon). Every database query is a round trip from the function, so the two must stay in the same area; if the database ever moves, move the function region with it.
+Serverless functions run in `gru1` (São Paulo), set in `vercel.json`, next to the Supabase database (`sa-east-1`, São Paulo). Every database query is a round trip from the function, so the two must stay in the same area; if the database ever moves, move the function region with it.
 
 ### Supabase
 
