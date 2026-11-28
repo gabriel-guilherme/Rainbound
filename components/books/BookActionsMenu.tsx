@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Ellipsis, Pencil, Trash2 } from "lucide-react";
+import { Ellipsis, Library, Pencil, Trash2 } from "lucide-react";
 import { deleteBook } from "@/app/(main)/library/[id]/actions";
 
 type BookActionsMenuProps = {
@@ -61,7 +61,7 @@ export default function BookActionsMenu({
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1 flex w-36 flex-col overflow-hidden bg-contrast shadow-[6px_6px_0_rgb(0_0_0/0.45)]"
+          className="absolute right-0 top-full z-50 mt-1 flex w-52 flex-col overflow-hidden bg-contrast shadow-[6px_6px_0_rgb(0_0_0/0.45)]"
         >
           <Link
             href={`/library/${bookId}`}
@@ -71,6 +71,15 @@ export default function BookActionsMenu({
           >
             <Pencil size={16} />
             Editar
+          </Link>
+          <Link
+            href={`/library/${bookId}?prateleiras=abrir`}
+            role="menuitem"
+            onClick={(e) => e.stopPropagation()}
+            className="flex w-full items-center gap-2 px-4 py-2 text-sm text-primary hover:bg-interaction/40"
+          >
+            <Library size={16} />
+            Colocar em prateleira…
           </Link>
           <button
             type="button"

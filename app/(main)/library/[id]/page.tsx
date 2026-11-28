@@ -12,26 +12,34 @@ import LogReadingForm from "@/components/books/forms/LogReadingForm";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { parseBookId } from "@/lib/books/utils";
 
+import BookShelves from "@/components/shelves/BookShelves";
+import { getBookShelfIds, getUserShelves } from "@/lib/shelves/server";
+
 export default async function BookDetailPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ aba?: string | string[] }>;
+  searchParams: Promise<{ aba?: string | string[]; prateleiras?: string }>;
 }) {
   const { id: userId } = await requireApprovedUser();
   const id = parseBookId((await params).id);
-  const initialTab = bookTabFromParam((await searchParams).aba);
+  const query = await searchParams;
+  const initialTab = bookTabFromParam(query.aba);
 
   if (id === null) {
     notFound();
   }
 
   /* Livro de outra pessoa responde 404, como se não existisse. */
-  const book = await prisma.book.findFirst({
-    where: { id, userId },
-    include: { progress: true },
-  });
+  const [book, shelves, bookShelfIds] = await Promise.all([
+    prisma.book.findFirst({
+      where: { id, userId },
+      include: { progress: true },
+    }),
+    getUserShelves(userId),
+    getBookShelfIds(userId, id),
+  ]);
 
   if (!book) {
     notFound();
@@ -79,6 +87,15 @@ export default async function BookDetailPage({
           book={book}
           readingPanel={readingPanel}
           initialTab={initialTab}
+          shelvesSlot={
+            <BookShelves
+              bookId={book.id}
+              bookType={book.type}
+              shelves={shelves.map(({ id, name, description, color }) => ({ id, name, description, color }))}
+              initialShelfIds={bookShelfIds}
+              initialOpen={query.prateleiras === "abrir"}
+            />
+          }
         />
 
         <div className="mt-10 border-t-[12px] border-primary pt-6">

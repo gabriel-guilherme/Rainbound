@@ -122,6 +122,7 @@ model User {
   sessions    Session[]
   accounts    Account[]
   books       Book[]
+  shelves     Shelf[]
   readingDays ReadingDay[]
   /* Quem esta pessoa segue e quem a segue (Follow). */
   following   Follow[]     @relation("Follower")
@@ -251,6 +252,7 @@ model Book {
 
   progress  ReadingProgress?
   bookmarks Bookmark[]
+  shelves   ShelfBook[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -275,6 +277,50 @@ model ReadingProgress {
   locator String?
 
   updatedAt DateTime @updatedAt
+}
+
+/**
+ * Prateleira criada pela pessoa, com os livros que ela escolhe. As de tipo
+ * (Livros, HQs, Mangás) não ficam aqui: saem do `Book.type`. Regras
+ * (nome, cores) em lib/shelves/rules.ts.
+ */
+model Shelf {
+  id Int @id @default(autoincrement())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  /** Uma das cores de SHELF_COLORS (lib/shelves/rules.ts). */
+  color       String
+
+  /** Ordem na estante (menor primeiro). */
+  position Int @default(0)
+
+  books ShelfBook[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, position])
+}
+
+/**
+ * Livro numa prateleira. Um livro pode estar em várias; apagar a
+ * prateleira não apaga os livros.
+ */
+model ShelfBook {
+  shelfId Int
+  shelf   Shelf @relation(fields: [shelfId], references: [id], onDelete: Cascade)
+
+  bookId Int
+  book   Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  addedAt DateTime @default(now())
+
+  @@id([shelfId, bookId])
+  @@index([bookId])
 }
 
 /**
