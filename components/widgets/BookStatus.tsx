@@ -5,12 +5,15 @@ import type { WidgetProps } from "./types";
 
 import WidgetCard from "./WidgetCard";
 
-/* Cor do trecho de cada status na barra (fundo / texto). */
+/*
+ * Cor do trecho de cada status na barra: a mesma da legenda e das fitas
+ * das lombadas (statusColor). Todas são claras, então o texto vai escuro.
+ */
 const barColor: Record<ReadingStatus, string> = {
-  READING: "bg-interaction text-darkest",
-  READ: "bg-secondary text-contrast",
-  WANT_TO_READ: "bg-interaction-contrast text-contrast",
-  ABANDONED: "bg-danger text-primary",
+  WANT_TO_READ: `${statusColor.WANT_TO_READ} text-darkest`,
+  READING: `${statusColor.READING} text-darkest`,
+  READ: `${statusColor.READ} text-darkest`,
+  ABANDONED: `${statusColor.ABANDONED} text-darkest`,
 };
 
 /*
