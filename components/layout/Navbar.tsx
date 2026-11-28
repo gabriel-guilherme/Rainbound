@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CloudRainWind } from "lucide-react-motion";
-import { House, Library, Plus, Users } from "lucide-react";
+import { Library, Plus, Users } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
 
@@ -48,7 +48,6 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
   });
 
   const isHomeRoute = pathname === "/";
-  const isDashboardRoute = pathname === "/dashboard";
   const isBookRoute =
     pathname === "/library" || pathname.startsWith("/library/");
   const isNewBookRoute = pathname === "/library/new";
@@ -72,34 +71,14 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
           : "shadow-none"
       }`}
     >
-      <div className="font-sans mx-auto grid h-full grid-cols-[1fr_auto] items-center px-2 sm:grid-cols-[1fr_auto_1fr] sm:px-4">
-        <div className="hidden sm:block" />
-
-        <div className="flex items-center justify-self-start gap-3 sm:gap-6 sm:justify-self-auto">
-          {account && (
-            <Link
-              href="/dashboard"
-              aria-label="Início"
-              title="Início"
-              aria-current={isDashboardRoute ? "page" : undefined}
-              className={`flex h-10 items-center px-2 text-sm font-medium uppercase tracking-widest text-contrast transition sm:h-auto sm:px-1 sm:py-1 sm:text-base ${
-                isDashboardRoute
-                  ? "shadow-[inset_0_-2px_0_var(--color-danger)]"
-                  : "opacity-60 hover:opacity-100"
-              }`}
-            >
-              {/* No celular, ícone no lugar do texto. */}
-              <House size={20} aria-hidden="true" className="sm:hidden" />
-              <span className="hidden sm:inline">Início</span>
-            </Link>
-          )}
-
+      <div className="font-sans mx-auto grid h-full grid-cols-[1fr_auto] items-center px-2 sm:px-6">
+        <div className="flex items-center gap-3 sm:gap-8">
           <Link
             href="/"
             data-motion-icon-group
             aria-label="Rainbound — página inicial"
             aria-current={isHomeRoute ? "page" : undefined}
-            className={`title-shelf order-first flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap text-3xl transition sm:order-none ${
+            className={`title-shelf flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap text-3xl transition ${
               isHomeRoute
                 ? "text-interaction"
                 : "text-contrast opacity-60 hover:text-interaction hover:opacity-100"
