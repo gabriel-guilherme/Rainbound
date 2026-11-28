@@ -2,13 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import ScrollReveal from "@/components/common/ScrollReveal";
-import StreakCard from "@/components/reading-streak/StreakCard";
 import { DEFAULT_COVER } from "@/lib/books/labels";
 import { getReadPages } from "@/lib/reading/pages";
-import type { StreakSummary } from "@/lib/streak/rules";
 
-import HomeHero from "./HomeHero";
+import HomeRainWindow from "./HomeRainWindow";
 
 export type ContinueReadingBook = {
   id: number;
@@ -25,7 +22,6 @@ export type ContinueReadingBook = {
 
 type HeroProps = {
   continueReading: ContinueReadingBook | null;
-  streak: StreakSummary;
   timeZone: string;
 };
 
@@ -73,71 +69,73 @@ function continueHref(book: ContinueReadingBook) {
 }
 
 /*
- * Topo da home logada: o hero das duas homes (janela grande), com a
- * saudação no lugar do nome e "Continuar" nas ações; a sequência logo abaixo.
+ * Coluna da esquerda da home logada: saudação, título, "Continuar" e a
+ * janela de chuva. No computador a janela vem em cima; no celular, depois
+ * do "Continuar".
  */
-export default function Hero({ continueReading, streak, timeZone }: HeroProps) {
+export default function Hero({ continueReading, timeZone }: HeroProps) {
   return (
-    <>
-      <HomeHero
-        kicker={describeNow(timeZone)}
-        actions={
-          continueReading ? (
-            <Link
-              href={continueHref(continueReading)}
-              className="group grid w-full max-w-md grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-4 border-l-[6px] border-danger bg-primary py-2.5 pl-2.5 pr-4 text-left transition-colors hover:bg-secondary"
-            >
-              <span className="relative aspect-[7/10] w-full">
-                <Image
-                  src={continueReading.coverUrl ?? DEFAULT_COVER}
-                  alt=""
-                  fill
-                  sizes="44px"
-                  className="object-cover"
-                />
-              </span>
-
-              <span className="min-w-0">
-                <span className="block truncate font-medium text-contrast">
-                  Continuar {continueReading.title}
-                </span>
-
-                <span className="block truncate text-xs text-contrast/55">
-                  {describeProgress(continueReading)}
-                </span>
-
-                <span className="mt-2 block h-0.5 bg-contrast/15">
-                  <span
-                    className="block h-full bg-danger"
-                    style={{
-                      width: `${Math.min(continueReading.progress?.percentage ?? 0, 100)}%`,
-                    }}
-                  />
-                </span>
-              </span>
-
-              <ArrowRight
-                size={20}
-                aria-hidden="true"
-                className="text-danger transition-transform group-hover:translate-x-1"
-              />
-            </Link>
-          ) : (
-            <Link
-              href="/library"
-              className="btn-shelf h-13 bg-danger px-6 text-primary shadow-[6px_6px_0_rgb(0_0_0/0.45)] hover:bg-contrast"
-            >
-              Abrir a estante
-            </Link>
-          )
-        }
-      />
-
-      <div className="w-full bg-darkest px-4 sm:px-8 lg:px-10">
-        <ScrollReveal className="mx-auto max-w-7xl">
-          <StreakCard variant="wide" initial={streak} />
-        </ScrollReveal>
+    <div className="flex flex-col gap-8">
+      <div className="order-last lg:order-first">
+        <HomeRainWindow fill />
       </div>
-    </>
+
+      <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
+        <p className="text-balance text-xs uppercase tracking-[0.2em] text-danger sm:text-sm sm:tracking-[0.3em]">
+          {describeNow(timeZone)}
+        </p>
+
+        <h1 className="title-shelf text-[clamp(3.25rem,13vw,4.75rem)] text-contrast lg:text-[4.25rem]">
+          Seu cantinho <br /> <span className="text-danger">de leitura</span>
+        </h1>
+
+        <p className="max-w-md text-pretty font-reading text-lg italic text-contrast/70">
+          Um lugar tranquilo para seus livros, suas anotações e as histórias que você ainda não terminou.
+        </p>
+
+        {continueReading ? (
+          <ContinueCard book={continueReading} />
+        ) : (
+          <Link
+            href="/library"
+            className="btn-shelf h-13 bg-danger px-6 text-primary shadow-[6px_6px_0_rgb(0_0_0/0.45)] hover:bg-contrast"
+          >
+            Abrir a estante
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ContinueCard({ book }: { book: ContinueReadingBook }) {
+  return (
+    <Link
+      href={continueHref(book)}
+      className="group grid w-full max-w-md grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-4 border-l-[6px] border-danger bg-primary py-2.5 pl-2.5 pr-4 text-left transition-colors hover:bg-secondary"
+    >
+      <span className="relative aspect-[7/10] w-full">
+        <Image src={book.coverUrl ?? DEFAULT_COVER} alt="" fill sizes="44px" className="object-cover" />
+      </span>
+
+      <span className="min-w-0">
+        <span className="block truncate font-medium text-contrast">Continuar {book.title}</span>
+
+        <span className="block truncate text-xs text-contrast/55">{describeProgress(book)}</span>
+
+        <span className="mt-2 block h-0.5 bg-contrast/15">
+          <span
+            className="block h-full bg-danger"
+            style={{ width: `${Math.min(book.progress?.percentage ?? 0, 100)}%` }}
+          />
+        </span>
+      </span>
+
+      <ArrowRight
+        size={20}
+        aria-hidden="true"
+        className="text-danger transition-transform group-hover:translate-x-1"
+      />
+    </Link>
   );
 }

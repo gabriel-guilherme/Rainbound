@@ -11,7 +11,7 @@ export default function ProfileNotFound() {
 
       <p className="mt-3 text-contrast/70">Não há ninguém com esse usuário no Rainbound.</p>
 
-      <Link href="/dashboard" className="btn-shelf mt-8 bg-danger text-primary hover:bg-contrast">
+      <Link href="/" className="btn-shelf mt-8 bg-danger text-primary hover:bg-contrast">
         Voltar para o início
       </Link>
     </div>

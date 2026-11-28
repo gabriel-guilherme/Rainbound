@@ -55,7 +55,6 @@ export async function POST(request: Request) {
       (await updateStatusFromProgress(parsed.bookId, parsed.progress.percentage))
     ) {
       revalidatePath("/");
-      revalidatePath("/dashboard");
       revalidatePath("/library");
       revalidatePath(`/library/${parsed.bookId}`);
     }

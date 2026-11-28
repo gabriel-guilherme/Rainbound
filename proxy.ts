@@ -22,7 +22,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/dashboard/:path*",
     "/library/:path*",
     "/read/:path*",
     "/admin/:path*",

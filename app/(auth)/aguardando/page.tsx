@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Pedido de acesso — Rainbound" };
 export default async function WaitingPage() {
   const user = await requireUser();
 
-  if (user.status === AccountStatus.APPROVED) redirect("/dashboard");
+  if (user.status === AccountStatus.APPROVED) redirect("/");
 
   const isRejected = user.status === AccountStatus.REJECTED;
 
