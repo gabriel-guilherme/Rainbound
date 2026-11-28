@@ -1,5 +1,5 @@
 /*
- * Arrumação dos widgets do Início (app/(main)/dashboard).
+ * Arrumação dos widgets do Início (a home logada, app/(main)/page.tsx).
  *
  * Dois carrosséis, cada um com abas:
  * - "top": widgets na versão larga e baixa, um embaixo do outro;
@@ -157,7 +157,6 @@ export const DEFAULT_DASHBOARD_LAYOUT: DashboardLayout = {
     { id: "estante", label: "Estante", widgets: ["status"] },
     { id: "fila", label: "Fila", widgets: ["queue"] },
     { id: "sessao", label: "Sessão", widgets: ["session"] },
-    { id: "sequencia", label: "Sequência", widgets: ["streak"] },
   ],
   bottom: [
     { id: "leitura", label: "Leitura", widgets: ["reading", "recent"] },

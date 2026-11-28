@@ -16,10 +16,13 @@ const nextConfig: NextConfig = {
   },
   /*
    * O admin saiu de /admin/pedidos para /admin (agora com abas). A query
-   * (?aba=...) é repassada.
+   * (?aba=...) é repassada. O Início (/dashboard) virou parte da home.
    */
   async redirects() {
-    return [{ source: "/admin/pedidos", destination: "/admin", permanent: true }];
+    return [
+      { source: "/admin/pedidos", destination: "/admin", permanent: true },
+      { source: "/dashboard", destination: "/", permanent: false },
+    ];
   },
   images: {
     remotePatterns: [

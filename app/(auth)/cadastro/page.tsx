@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 export const metadata: Metadata = { title: "Pedir acesso — Rainbound" };
 
 export default async function SignupPage() {
-  if (await getCurrentUser()) redirect("/dashboard");
+  if (await getCurrentUser()) redirect("/");
 
   return (
     <AuthShell

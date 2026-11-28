@@ -31,14 +31,15 @@ const SLIP_LAYOUT = [
   { place: "lg:col-start-4 lg:col-end-10 lg:mt-5", tilt: "rotate-[0.8deg]" },
 ];
 
+/* Seção "Pequenos pensamentos" da home (lib/homeSections.ts). */
 export default function Thoughts({ books }: ThoughtsProps) {
   const notes = SLIP_LAYOUT.map(
     (_, index) => books[index] ?? FALLBACK_NOTES[index],
   );
 
   return (
-    <section className="w-full bg-darkest px-4 py-20 sm:px-8 lg:px-16 lg:py-28">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 border-b-[12px] border-primary bg-secondary px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-12 lg:gap-6">
+    <section className="w-full">
+      <div className="grid grid-cols-1 items-start gap-8 border-b-[12px] border-primary bg-secondary px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-12 lg:gap-6">
         <ScrollReveal className="flex flex-col gap-3 lg:col-start-1 lg:col-end-6">
           <p className="text-sm uppercase tracking-[0.3em] text-danger">
             Das suas leituras

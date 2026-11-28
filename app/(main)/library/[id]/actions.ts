@@ -235,7 +235,6 @@ export async function removeBookFile(id: number) {
   await cleanupStorage([deleteBookFile(book.filePath)]);
 
   revalidatePath("/");
-  revalidatePath("/dashboard");
   revalidatePath("/library");
   revalidatePath(`/library/${book.id}`);
 }
@@ -289,7 +288,6 @@ export async function logReadingProgress(id: number, entry: ManualProgressEntry)
   ]);
 
   revalidatePath("/");
-  revalidatePath("/dashboard");
   revalidatePath("/library");
   revalidatePath(`/library/${book.id}`);
 }
@@ -311,7 +309,6 @@ export async function abandonBook(id: number) {
   });
 
   revalidatePath("/");
-  revalidatePath("/dashboard");
   revalidatePath("/library");
   revalidatePath(`/library/${book.id}`);
 }
