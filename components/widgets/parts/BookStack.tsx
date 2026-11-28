@@ -2,12 +2,10 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
 
-import MaybeLink from "./MaybeLink";
+import BookQuickLink from "@/components/books/BookQuickLink";
 
 export type BookStackItem = {
   book: SpineBook;
-  /* Sem endereço: o livro não é clicável. */
-  href?: string;
   /* Texto à direita do título (ex.: "45%", "há 40 dias"). */
   detail: ReactNode;
   /* 0 a 100: a linha embaixo do livro; sem valor, sem linha (ex.: fila). */
@@ -16,6 +14,7 @@ export type BookStackItem = {
 
 type BookStackProps = {
   items: BookStackItem[];
+  isOwner: boolean;
   /* Livros esmaecidos (ex: parados); voltam ao normal no hover. */
   muted?: boolean;
 };
@@ -25,10 +24,10 @@ type BookStackProps = {
  * livros): a espessura vem das páginas, a linha embaixo mostra o
  * progresso.
  */
-export default function BookStack({ items, muted = false }: BookStackProps) {
+export default function BookStack({ items, isOwner, muted = false }: BookStackProps) {
   return (
     <ul className="flex flex-col items-start gap-0.5 border-b-[10px] border-darkest pt-2">
-      {items.map(({ book, href, detail, progress }) => {
+      {items.map(({ book, detail, progress }) => {
         const look = getSpineLookForBook(book);
 
         /*
@@ -46,12 +45,13 @@ export default function BookStack({ items, muted = false }: BookStackProps) {
 
         return (
           <li key={book.id} className="w-full">
-            <MaybeLink
-              href={href}
+            <BookQuickLink
+              bookId={book.id}
+              isOwner={isOwner}
               style={style}
               className={[
                 "group/progress relative flex max-w-full min-h-8 items-center justify-between gap-3 px-3.5 shadow-[inset_0_3px_0_rgb(255_255_255/0.07),inset_0_-5px_7px_rgb(0_0_0/0.35)] transition",
-                href ? "hover:translate-x-2.5" : "",
+                "hover:translate-x-2.5",
                 muted ? "opacity-60 hover:opacity-100" : "",
               ].join(" ")}
             >
@@ -68,7 +68,7 @@ export default function BookStack({ items, muted = false }: BookStackProps) {
                   style={{ width: `${progress}%`, background: look.accent }}
                 />
               )}
-            </MaybeLink>
+            </BookQuickLink>
           </li>
         );
       })}

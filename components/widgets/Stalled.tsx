@@ -124,10 +124,10 @@ function CoverRow({ books, isOwner }: ContentProps) {
   return (
     <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[minmax(0,1fr)_16rem]">
       <BookCardRow
+        isOwner={isOwner}
         muted
         items={books.map((book) => ({
           book,
-          href: isOwner ? continueHref(book) : undefined,
           progress: clampProgress(book),
           detail: detailOf(book),
         }))}
@@ -146,6 +146,7 @@ function CoverCard({ books, isOwner }: ContentProps) {
       <FeaturedBook
         book={oldest}
         eyebrow={`Parado ${formatDaysAgo(oldest.days)}`}
+        isOwner={isOwner}
         muted
       >
         <div className="mt-1 flex flex-col gap-1.5">
@@ -159,11 +160,11 @@ function CoverCard({ books, isOwner }: ContentProps) {
       {isOwner && <StalledActions book={oldest} />}
 
       <BookLinkList
+        isOwner={isOwner}
         label="Também parados"
         items={rest.slice(0, 3).map((book) => ({
           id: book.id,
           title: book.title,
-          href: isOwner ? continueHref(book) : undefined,
           meta: formatDaysAgo(book.days),
         }))}
       />
@@ -175,11 +176,11 @@ function SpineRow({ books, isOwner }: ContentProps) {
   return (
     <div className="grid grid-cols-1 items-end gap-5 md:grid-cols-[minmax(0,1fr)_16rem]">
       <SpineShelf
+        isOwner={isOwner}
         muted
         label="Livros parados"
         items={books.map((book) => ({
           book,
-          href: isOwner ? continueHref(book) : undefined,
           caption: `${book.days} d`,
         }))}
       />
@@ -191,10 +192,10 @@ function SpineRow({ books, isOwner }: ContentProps) {
 function SpineStack({ books, isOwner }: ContentProps) {
   return (
     <BookStack
+      isOwner={isOwner}
       muted
       items={books.map((book) => ({
         book,
-        href: isOwner ? continueHref(book) : undefined,
         progress: clampProgress(book),
         detail: formatDaysAgo(book.days),
       }))}

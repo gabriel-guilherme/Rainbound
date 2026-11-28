@@ -3,10 +3,13 @@ import type { ReactNode } from "react";
 
 import { DEFAULT_COVER } from "@/lib/books/labels";
 
+import BookQuickLink from "@/components/books/BookQuickLink";
+
 type FeaturedBookProps = {
-  book: { title: string; creator: string | null; coverUrl: string | null };
+  book: { id: number; title: string; creator: string | null; coverUrl: string | null };
   /* Chamada acima do título (ex: "Que tal este?"). */
   eyebrow: string;
+  isOwner: boolean;
   /* Capa esmaecida (ex: livro parado). */
   muted?: boolean;
   /* Abaixo do autor (ex: descrição, quanto falta). */
@@ -20,12 +23,13 @@ type FeaturedBookProps = {
 export default function FeaturedBook({
   book,
   eyebrow,
+  isOwner,
   muted = false,
   children,
 }: FeaturedBookProps) {
   return (
     <div className="grid grid-cols-[88px_minmax(0,1fr)] gap-4">
-      <div className="relative aspect-[7/10] w-full">
+      <BookQuickLink bookId={book.id} isOwner={isOwner} className="relative block aspect-[7/10] w-full transition-transform hover:-translate-y-1">
         <Image
           src={book.coverUrl ?? DEFAULT_COVER}
           alt={`Capa do livro ${book.title}`}
@@ -33,7 +37,7 @@ export default function FeaturedBook({
           sizes="88px"
           className={`object-cover shadow-[0_14px_22px_-12px_rgb(0_0_0/0.8)] ${muted ? "opacity-60" : ""}`}
         />
-      </div>
+      </BookQuickLink>
 
       <div className="flex min-w-0 flex-col gap-2">
         <p className="text-[11px] uppercase tracking-widest text-danger">{eyebrow}</p>

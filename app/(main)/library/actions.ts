@@ -17,6 +17,7 @@ import { redirect } from "next/navigation";
 
 import { parsePageCount } from "@/lib/books/labels";
 import { parseIds } from "@/lib/shelves/rules";
+import { getBookQuickViewData } from "@/lib/books/quickView";
 
 /*
  * Gera a URL assinada para o navegador enviar o arquivo do livro
@@ -48,7 +49,14 @@ export async function requestBookUpload(
   }
 }
 
-/* Espaço usado e limite (bytes), para o formulário. */
+export async function getBookQuickView(bookId: number) {
+  const userId = await getApprovedUserId();
+
+  if (!Number.isInteger(bookId) || bookId <= 0) return null;
+
+  return getBookQuickViewData(userId, bookId);
+}
+
 export async function getMyStorageUsage() {
   const userId = await getApprovedUserId();
 

@@ -8,7 +8,7 @@ import { prisma } from "@/lib/services/prisma";
 import { toSpineBook, type SpineBook } from "@/lib/books/spine";
 
 import BookStack from "./parts/BookStack";
-import MaybeLink from "./parts/MaybeLink";
+import BookQuickLink from "@/components/books/BookQuickLink";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
 
@@ -82,7 +82,7 @@ function CoverRow({ books, isOwner }: ContentProps) {
     <ul className="scrollbar-none -mx-1 flex gap-4 overflow-x-auto px-1 pb-1">
       {books.map((book) => (
         <li key={book.id} className="w-24 shrink-0">
-          <MaybeLink href={isOwner ? `/library/${book.id}` : undefined} className="group block">
+          <BookQuickLink bookId={book.id} isOwner={isOwner} className="group block">
             <span className="relative block aspect-[7/10] w-full">
               <Image
                 src={book.coverUrl ?? DEFAULT_COVER}
@@ -101,7 +101,7 @@ function CoverRow({ books, isOwner }: ContentProps) {
               date={book.createdAt}
               className="block text-xs tabular-nums text-contrast/45"
             />
-          </MaybeLink>
+          </BookQuickLink>
         </li>
       ))}
     </ul>
@@ -113,8 +113,9 @@ function CoverList({ books, isOwner }: ContentProps) {
     <ul className="flex flex-col">
       {books.map((book) => (
         <li key={book.id} className="border-t border-contrast/10 first:border-t-0">
-          <MaybeLink
-            href={isOwner ? `/library/${book.id}` : undefined}
+          <BookQuickLink
+            bookId={book.id}
+            isOwner={isOwner}
             className="group grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 py-2.5"
           >
             <span className="relative aspect-[7/10] w-full">
@@ -137,7 +138,7 @@ function CoverList({ books, isOwner }: ContentProps) {
             </span>
 
             <AddedOn date={book.createdAt} className="text-xs tabular-nums text-contrast/40" />
-          </MaybeLink>
+          </BookQuickLink>
         </li>
       ))}
     </ul>
@@ -147,10 +148,10 @@ function CoverList({ books, isOwner }: ContentProps) {
 function SpineRow({ books, isOwner }: ContentProps) {
   return (
     <SpineShelf
+      isOwner={isOwner}
       label="Últimos livros adicionados"
       items={books.map((book) => ({
         book,
-        href: isOwner ? `/library/${book.id}` : undefined,
         caption: shortDateFormatter.format(book.createdAt),
       }))}
     />
@@ -160,9 +161,9 @@ function SpineRow({ books, isOwner }: ContentProps) {
 function SpineStack({ books, isOwner }: ContentProps) {
   return (
     <BookStack
+      isOwner={isOwner}
       items={books.map((book) => ({
         book,
-        href: isOwner ? `/library/${book.id}` : undefined,
         detail: <AddedOn date={book.createdAt} className="tabular-nums" />,
       }))}
     />

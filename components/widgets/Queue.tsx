@@ -121,9 +121,9 @@ function QueueCoverRow({ books, suggestion, isOwner }: ContentProps) {
   return (
     <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[minmax(0,1fr)_16rem]">
       <BookCardRow
+        isOwner={isOwner}
         items={books.map((book) => ({
           book,
-          href: isOwner ? `/library/${book.id}` : undefined,
           detail: book.creator ?? "Autor desconhecido",
         }))}
       />
@@ -144,9 +144,9 @@ function QueueStack({ books, suggestion, isOwner }: ContentProps) {
         <div>
           <p className="text-[11px] uppercase tracking-widest text-contrast/40">Depois</p>
           <BookStack
+            isOwner={isOwner}
             items={next.map((book) => ({
               book,
-              href: isOwner ? `/library/${book.id}` : undefined,
               detail: getLastName(book.creator),
             }))}
           />
@@ -160,8 +160,9 @@ function QueueShelf({ books, suggestion, isOwner }: ContentProps) {
   return (
     <div className="grid grid-cols-1 items-end gap-5 md:grid-cols-[minmax(0,1fr)_16rem]">
       <SpineShelf
+        isOwner={isOwner}
         label="Livros na fila"
-        items={books.map((book) => ({ book, href: isOwner ? `/library/${book.id}` : undefined }))}
+        items={books.map((book) => ({ book }))}
       />
 
       <SuggestionAside suggestion={suggestion} isOwner={isOwner} />
@@ -174,7 +175,7 @@ function QueueCard({ books, suggestion, isOwner }: ContentProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <FeaturedBook book={suggestion} eyebrow="Que tal este?">
+      <FeaturedBook book={suggestion} eyebrow="Que tal este?" isOwner={isOwner}>
         {suggestion.description && (
           <p className="line-clamp-3 font-reading text-sm italic text-contrast/65">
             {suggestion.description}
@@ -185,11 +186,11 @@ function QueueCard({ books, suggestion, isOwner }: ContentProps) {
       {isOwner && <SuggestionActions book={suggestion} />}
 
       <BookLinkList
+        isOwner={isOwner}
         label="Depois"
         items={next.map((book) => ({
           id: book.id,
           title: book.title,
-          href: isOwner ? `/library/${book.id}` : undefined,
           meta: getLastName(book.creator),
         }))}
       />
