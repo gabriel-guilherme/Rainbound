@@ -6,6 +6,8 @@ import { DEFAULT_COVER } from "@/lib/books/labels";
 import { formatActivityWhen, type ActivityEvent } from "@/lib/reading/activityFormat";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
 
+import BookQuickLink from "@/components/books/BookQuickLink";
+
 import Avatar from "./Avatar";
 
 type ActivityItemProps = {
@@ -24,13 +26,12 @@ const VERB = {
 } as const;
 
 /*
- * Uma linha de atividade: quem, o quê, o livro e quando. Os livros só
- * levam à página do livro quando são de quem está vendo.
+ * Uma linha de atividade: quem, o quê, o livro e quando. Título e capa
+ * abrem a janela rápida do livro (com as ações só para o dono).
  */
 export default function ActivityItem({ event, isMine, person, now }: ActivityItemProps) {
   const Icon = ICON[event.kind];
   const hasBook = event.kind !== "streak";
-  const bookHref = isMine && hasBook ? `/library/${event.bookId}` : undefined;
 
   const subject = isMine ? (
     <>Você {VERB[event.kind][0]}</>
@@ -52,13 +53,9 @@ export default function ActivityItem({ event, isMine, person, now }: ActivityIte
       </>
     ) : (
       <>
-        {bookHref ? (
-          <Link href={bookHref} className="font-semibold hover:text-danger">
-            {event.title}
-          </Link>
-        ) : (
-          <strong>{event.title}</strong>
-        )}
+        <BookQuickLink bookId={event.bookId} isOwner={isMine} className="font-semibold hover:text-danger">
+          {event.title}
+        </BookQuickLink>
         {event.kind === "finished" && event.rating ? (
           <span className="text-contrast/70"> · ★ {event.rating}</span>
         ) : null}
@@ -66,9 +63,14 @@ export default function ActivityItem({ event, isMine, person, now }: ActivityIte
     );
 
   const thumb = hasBook ? (
-    <span className="relative aspect-[7/10] w-8 shrink-0">
+    <BookQuickLink
+      bookId={event.bookId}
+      isOwner={isMine}
+      aria-label={`Detalhes de ${event.title}`}
+      className="relative block aspect-[7/10] w-8 shrink-0 transition-transform hover:-translate-y-0.5"
+    >
       <Image src={event.coverUrl ?? DEFAULT_COVER} alt="" fill sizes="32px" className="object-cover" />
-    </span>
+    </BookQuickLink>
   ) : (
     <span
       aria-hidden="true"
