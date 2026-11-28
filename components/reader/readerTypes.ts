@@ -52,6 +52,12 @@ export type ReaderController = {
 
 export type TurnDirection = "previous" | "next";
 
+/*
+ * Sentido da leitura. "rtl" (mangá): o início fica à direita, então a
+ * seta, a tecla e o arraste para a esquerda avançam.
+ */
+export type ReadingDirection = "ltr" | "rtl";
+
 export type ReaderEngineProps = {
   bookId: number;
   bookUrl: string;

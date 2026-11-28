@@ -39,7 +39,8 @@ import type {
   ReaderEngineProps,
   ReaderProgress,
 } from "./readerTypes";
-import type { FileFormat } from "@/generated/prisma/enums";
+import type { ContentType, FileFormat } from "@/generated/prisma/enums";
+import { getReadingDirection } from "./readerUtils";
 
 /*
  * Motores de leitura (decisão registrada no CLAUDE.md):
@@ -77,6 +78,7 @@ export default function Reader({
   bookUrl,
   title,
   format,
+  type,
   locator,
   savedProgress,
   bookmarks: initialBookmarks,
@@ -87,6 +89,7 @@ export default function Reader({
   bookUrl: string;
   title: string;
   format: FileFormat;
+  type: ContentType;
   locator?: string | null;
   /* Marcador padrão: progresso salvo no banco. */
   savedProgress: ReaderProgress | null;
@@ -98,6 +101,7 @@ export default function Reader({
 }) {
   const Engine = engines[format];
   const isPaged = PAGED_FORMATS.includes(format);
+  const direction = getReadingDirection(type, format);
 
   const controllerRef = useRef<ReaderController | null>(null);
 
@@ -146,6 +150,7 @@ export default function Reader({
   const { pageRef, turnPage, goToPrevious, goToNext, cancelTurn } = usePageTurn(
     controllerRef,
     pageInfo,
+    direction,
   );
 
   const exitImmersive = useCallback(() => setIsImmersive(false), []);
@@ -153,6 +158,7 @@ export default function Reader({
   useReaderKeyboard({
     canNavigate,
     canZoom,
+    direction,
     onPrevious: goToPrevious,
     onNext: goToNext,
     onZoomIn: zoomIn,
@@ -346,6 +352,7 @@ export default function Reader({
         {Engine ? (
           <ReaderNavigation
             hideArrowsOnMobile={isImmersive}
+            direction={direction}
             onPrevious={goToPrevious}
             onNext={goToNext}
             previousDisabled={!canNavigate || pageInfo.atStart}
@@ -390,6 +397,7 @@ export default function Reader({
       <ReaderFooter
         hasEngine={Boolean(Engine)}
         pageInfo={pageInfo}
+        direction={direction}
         showClock={settings.showClock}
         showSession={settings.showSession}
         showStreak={settings.showStreak}

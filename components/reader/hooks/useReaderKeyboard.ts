@@ -2,9 +2,12 @@
 
 import { useEffect } from "react";
 
+import type { ReadingDirection } from "../readerTypes";
+
 type ReaderKeyboardOptions = {
   canNavigate: boolean;
   canZoom: boolean;
+  direction: ReadingDirection;
   onPrevious: () => void;
   onNext: () => void;
   onZoomIn: () => void;
@@ -15,12 +18,13 @@ type ReaderKeyboardOptions = {
 
 /*
  * Teclado do leitor (exceto quando há um campo em foco):
- * ← → viram páginas; + − mudam o zoom; 0 volta ao 100%; Esc sai do modo
+ * ← → viram páginas (no mangá, ← avança); + − mudam o zoom; 0 volta ao 100%; Esc sai do modo
  * imersivo. No EPUB, o motor repassa para cá as teclas de dentro do iframe.
  */
 export function useReaderKeyboard({
   canNavigate,
   canZoom,
+  direction,
   onPrevious,
   onNext,
   onZoomIn,
@@ -46,8 +50,11 @@ export function useReaderKeyboard({
 
       if (event.key === "Escape") onEscape();
 
-      if (canNavigate && event.key === "ArrowLeft") onPrevious();
-      if (canNavigate && event.key === "ArrowRight") onNext();
+      const onLeft = direction === "rtl" ? onNext : onPrevious;
+      const onRight = direction === "rtl" ? onPrevious : onNext;
+
+      if (canNavigate && event.key === "ArrowLeft") onLeft();
+      if (canNavigate && event.key === "ArrowRight") onRight();
 
       if (canZoom && (event.key === "+" || event.key === "=")) onZoomIn();
       if (canZoom && (event.key === "-" || event.key === "_")) onZoomOut();
@@ -57,5 +64,5 @@ export function useReaderKeyboard({
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [canNavigate, canZoom, onPrevious, onNext, onZoomIn, onZoomOut, onResetZoom, onEscape]);
+  }, [canNavigate, canZoom, direction, onPrevious, onNext, onZoomIn, onZoomOut, onResetZoom, onEscape]);
 }

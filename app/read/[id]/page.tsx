@@ -53,6 +53,7 @@ export default async function Read({
         bookUrl={url}
         title={book.title}
         format={book.format}
+        type={book.type}
         locator={book.progress?.locator}
         savedProgress={
           book.progress

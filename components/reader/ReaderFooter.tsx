@@ -5,12 +5,13 @@ import SessionButton from "@/components/reading-session/SessionButton";
 import StreakButton from "@/components/reading-streak/StreakButton";
 import type { StreakSummary } from "@/lib/streak/rules";
 
-import type { PageInfo } from "./readerTypes";
+import type { PageInfo, ReadingDirection } from "./readerTypes";
 
 type ReaderFooterProps = {
   /* Formato sem motor (ex.: CBR): só as laterais. */
   hasEngine: boolean;
   pageInfo: PageInfo;
+  direction: ReadingDirection;
   showClock: boolean;
   showSession: boolean;
   showStreak: boolean;
@@ -28,6 +29,7 @@ type ReaderFooterProps = {
 export default function ReaderFooter({
   hasEngine,
   pageInfo,
+  direction,
   showClock,
   showSession,
   showStreak,
@@ -72,7 +74,10 @@ export default function ReaderFooter({
               className="mx-auto h-0.5 w-full max-w-md overflow-hidden bg-contrast/10"
             >
               <div
-                className="h-full bg-danger transition-[width] duration-300"
+                className={[
+                  "h-full bg-danger transition-[width] duration-300",
+                  direction === "rtl" ? "ml-auto" : "",
+                ].join(" ")}
                 style={{ width: `${progress}%` }}
               />
             </div>

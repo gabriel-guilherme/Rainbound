@@ -5,6 +5,8 @@ import { ReactNode, useEffect, useRef } from "react";
 
 import { attachSwipe } from "@/lib/swipe";
 
+import type { ReadingDirection } from "./readerTypes";
+
 type ReaderNavigationProps = {
   children?: ReactNode;
   onPrevious: () => void;
@@ -13,6 +15,7 @@ type ReaderNavigationProps = {
   nextDisabled?: boolean;
   /* Modo imersivo do celular: esconde as setas (o gesto continua). */
   hideArrowsOnMobile?: boolean;
+  direction?: ReadingDirection;
 };
 
 export default function ReaderNavigation({
@@ -22,14 +25,15 @@ export default function ReaderNavigation({
   previousDisabled = false,
   nextDisabled = false,
   hideArrowsOnMobile = false,
+  direction = "ltr",
 }: ReaderNavigationProps) {
   const contentRef = useRef<HTMLDivElement>(null);
 
   /* Valores atuais lidos no fim do gesto, sem re-registrar listeners. */
-  const swipeRef = useRef({ onPrevious, onNext, previousDisabled, nextDisabled });
+  const swipeRef = useRef({ onPrevious, onNext, previousDisabled, nextDisabled, direction });
 
   useEffect(() => {
-    swipeRef.current = { onPrevious, onNext, previousDisabled, nextDisabled };
+    swipeRef.current = { onPrevious, onNext, previousDisabled, nextDisabled, direction };
   });
 
   /*
@@ -46,11 +50,12 @@ export default function ReaderNavigation({
       content,
       () => {
         const current = swipeRef.current;
+        const previous = () => !current.previousDisabled && current.onPrevious();
+        const next = () => !current.nextDisabled && current.onNext();
 
-        return {
-          onPrevious: () => !current.previousDisabled && current.onPrevious(),
-          onNext: () => !current.nextDisabled && current.onNext(),
-        };
+        return current.direction === "rtl"
+          ? { onPrevious: next, onNext: previous }
+          : { onPrevious: previous, onNext: next };
       },
       { scrollRoot: content },
     );
@@ -61,14 +66,23 @@ export default function ReaderNavigation({
     hideArrowsOnMobile ? "max-sm:hidden" : "",
   ].join(" ");
 
+  const isRtl = direction === "rtl";
+
+  const left = isRtl
+    ? { onClick: onNext, disabled: nextDisabled, label: "Próxima página" }
+    : { onClick: onPrevious, disabled: previousDisabled, label: "Página anterior" };
+  const right = isRtl
+    ? { onClick: onPrevious, disabled: previousDisabled, label: "Página anterior" }
+    : { onClick: onNext, disabled: nextDisabled, label: "Próxima página" };
+
   return (
     <div className="flex h-full min-h-0 w-full items-center justify-between">
       <button
         type="button"
-        onClick={onPrevious}
-        disabled={previousDisabled}
+        onClick={left.onClick}
+        disabled={left.disabled}
         className={arrowClassName}
-        aria-label="Página anterior"
+        aria-label={left.label}
       >
         <ChevronLeft strokeWidth={1.5} className="size-6 sm:size-10 md:size-12" />
       </button>
@@ -82,10 +96,10 @@ export default function ReaderNavigation({
 
       <button
         type="button"
-        onClick={onNext}
-        disabled={nextDisabled}
+        onClick={right.onClick}
+        disabled={right.disabled}
         className={arrowClassName}
-        aria-label="Próxima página"
+        aria-label={right.label}
       >
         <ChevronRight strokeWidth={1.5} className="size-6 sm:size-10 md:size-12" />
       </button>

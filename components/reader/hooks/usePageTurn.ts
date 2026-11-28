@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
-import type { PageInfo, ReaderController, TurnDirection } from "../readerTypes";
+import type {
+  PageInfo,
+  ReaderController,
+  ReadingDirection,
+  TurnDirection,
+} from "../readerTypes";
 
 /* Animação ao virar a página: deslocamento (px), duração e validade (ms). */
 const TURN_OFFSET = 48;
@@ -21,6 +26,7 @@ const TURN_TIMEOUT = 1500;
 export function usePageTurn(
   controllerRef: RefObject<ReaderController | null>,
   pageInfo: PageInfo,
+  direction: ReadingDirection,
 ) {
   const pageRef = useRef<HTMLDivElement>(null);
   const pendingTurnRef = useRef<{ direction: TurnDirection; time: number } | null>(
@@ -62,7 +68,9 @@ export function usePageTurn(
       return;
     }
 
-    const offset = pending.direction === "next" ? TURN_OFFSET : -TURN_OFFSET;
+    const forward = pending.direction === "next";
+    const fromRight = direction === "rtl" ? !forward : forward;
+    const offset = fromRight ? TURN_OFFSET : -TURN_OFFSET;
 
     element.animate(
       [
@@ -71,7 +79,7 @@ export function usePageTurn(
       ],
       { duration: TURN_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     );
-  }, [pageInfo]);
+  }, [pageInfo, direction]);
 
   const goToPrevious = useCallback(() => turnPage("previous"), [turnPage]);
   const goToNext = useCallback(() => turnPage("next"), [turnPage]);
