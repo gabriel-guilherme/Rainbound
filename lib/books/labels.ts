@@ -41,6 +41,24 @@ export const typeLabel: Record<ContentType, string> = {
   MANGA: "Mangá",
 };
 
+export const typePluralLabel: Record<ContentType, string> = {
+  BOOK: "Livros",
+  COMIC: "Quadrinhos",
+  MANGA: "Mangás",
+};
+
+export const typeParam: Record<ContentType, string> = {
+  BOOK: "livros",
+  COMIC: "quadrinhos",
+  MANGA: "mangas",
+};
+
+export function contentTypeFromParam(value: unknown): ContentType | null {
+  const entry = Object.entries(typeParam).find(([, param]) => param === value);
+
+  return entry ? (entry[0] as ContentType) : null;
+}
+
 export const typeOptions = Object.values(ContentType).map((value) => ({
   value,
   label: typeLabel[value],

@@ -33,9 +33,22 @@ export type ReaderPreferences = {
   showStreak: boolean;
 };
 
+/*
+ * Arrumação das prateleiras na estante: a ordem e as minimizadas (só o
+ * cabeçalho), com as de tipo e as da pessoa juntas. Chaves: "type:MANGA",
+ * "shelf:12". O que não está em `order` (ex.: prateleira nova) vem depois,
+ * na ordem padrão.
+ */
+export type ShelfLayout = {
+  order: string[];
+  collapsed: string[];
+};
+
 export type LibraryPreferences = {
   view: LibraryView;
   sort: SortOption;
+  shelves: boolean;
+  shelfLayout: ShelfLayout;
 };
 
 export type UserPreferences = {
@@ -55,7 +68,30 @@ export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
 export const DEFAULT_LIBRARY_PREFERENCES: LibraryPreferences = {
   view: "spines",
   sort: "added_desc",
+  shelves: true,
+  shelfLayout: { order: [], collapsed: [] },
 };
+
+const SHELF_KEY_PATTERN = /^(type:(BOOK|COMIC|MANGA)|shelf:[1-9]\d{0,9})$/;
+const MAX_SHELF_KEYS = 300;
+
+function parseShelfKeys(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+
+  const keys = value.filter(
+    (key): key is string => typeof key === "string" && SHELF_KEY_PATTERN.test(key),
+  );
+
+  return [...new Set(keys)].slice(0, MAX_SHELF_KEYS);
+}
+
+export function parseShelfLayout(value: unknown): ShelfLayout | null {
+  const object = asObject(value);
+
+  if (!object) return null;
+
+  return { order: parseShelfKeys(object.order), collapsed: parseShelfKeys(object.collapsed) };
+}
 
 export function isReaderTheme(value: unknown): value is ReaderThemeValue {
   return READER_THEME_VALUES.includes(value as ReaderThemeValue);
@@ -106,6 +142,11 @@ export function parseLibraryPatch(value: unknown): Partial<LibraryPreferences> {
 
   if (isLibraryView(object.view)) patch.view = object.view;
   if (isSortOption(object.sort)) patch.sort = object.sort;
+  if (typeof object.shelves === "boolean") patch.shelves = object.shelves;
+
+  const shelfLayout = parseShelfLayout(object.shelfLayout);
+
+  if (shelfLayout) patch.shelfLayout = shelfLayout;
 
   return patch;
 }

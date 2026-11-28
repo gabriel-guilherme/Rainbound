@@ -22,7 +22,7 @@ type ViewToggleProps = {
  */
 export default function ViewToggle({ view, params }: ViewToggleProps) {
   return (
-    <nav aria-label="Visualização" className="flex gap-0.5 bg-darkest p-0.5">
+    <nav aria-label="Visualização" className="flex h-[38px] gap-0.5 border border-contrast/15 bg-darkest p-0.5">
       {libraryViewOptions.map((option) => (
         <Link
           key={option.value}
@@ -34,7 +34,7 @@ export default function ViewToggle({ view, params }: ViewToggleProps) {
             }
           }}
           aria-current={view === option.value ? "page" : undefined}
-          className={`px-3 py-1.5 text-sm transition-colors ${
+          className={`flex items-center px-3 text-sm transition-colors ${
             view === option.value
               ? "bg-contrast text-primary"
               : "text-contrast/60 hover:text-contrast"

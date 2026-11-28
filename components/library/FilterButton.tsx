@@ -60,13 +60,13 @@ export function FilterButton({ sort }: { sort: SortOption }) {
       <button
         type="button"
         onClick={handleToggle}
-        className={`${stylePattern} flex aspect-square cursor-pointer items-center justify-center p-0`}
+        className={`${stylePattern} flex size-[38px] cursor-pointer items-center justify-center p-0!`}
         aria-label="Ordenar"
         title="Ordenar"
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >
-        <ArrowDownUp size={18} />
+        <ArrowDownUp size={18} aria-hidden="true" />
       </button>
 
       {isOpen && (

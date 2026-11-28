@@ -23,6 +23,7 @@ import OpenLibrarySearch, {
   OpenLibraryBook,
 } from "@/components/books/forms/OpenLibrarySearch";
 import InputBookFile from "@/components/books/forms/InputBookFile";
+import ShelfPickerField from "@/components/shelves/ShelfPickerField";
 import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
 import {
   fieldClass as stylePattern,
@@ -287,6 +288,8 @@ export default function NewBookPage() {
                 />
               </div>
             </div>
+
+            <ShelfPickerField />
 
             <div className="flex flex-col">
               <label htmlFor="notes" className={labelClass}>Notas</label>
