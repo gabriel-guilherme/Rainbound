@@ -56,6 +56,12 @@ export function isLibraryView(value: unknown): value is LibraryView {
  */
 export const LIBRARY_PAGE_SIZE = 48;
 
+/* Na visão por prateleiras, quantos livros cada prateleira mostra antes do "Ver tudo". */
+export const SHELF_PREVIEW_SIZE = 24;
+
+/* Valor de `?tipo=` que abre a estante inteira, sem separar por prateleira. */
+export const ALL_BOOKS_PARAM = "tudo";
+
 /* Página da URL como inteiro ≥ 1; qualquer outra coisa vira 1. */
 export function parsePageParam(value: unknown): number {
   if (typeof value !== "string" || !/^\d+$/.test(value)) {
@@ -68,6 +74,8 @@ export function parsePageParam(value: unknown): number {
 }
 
 export type LibraryParams = {
+  tipo?: string;
+  prateleira?: number;
   q?: string;
   status?: string;
   sort?: string;
@@ -83,6 +91,8 @@ export type LibraryParams = {
 export function buildLibraryHref(params: LibraryParams) {
   const search = new URLSearchParams();
 
+  if (params.tipo) search.set("tipo", params.tipo);
+  if (params.prateleira) search.set("prateleira", String(params.prateleira));
   if (params.q) search.set("q", params.q);
   if (params.status) search.set("status", params.status);
   if (params.sort) search.set("sort", params.sort);
