@@ -5,6 +5,7 @@ import { statusLabel } from "@/lib/books/labels";
 import type { ReadingStatus } from "@/generated/prisma/enums";
 import { getLastName, type SpineLook } from "@/lib/books/spine";
 
+import BookQuickLink from "./BookQuickLink";
 import SpineRibbon from "./SpineRibbon";
 
 type BookSpineProps = {
@@ -17,6 +18,7 @@ type BookSpineProps = {
   look: SpineLook;
   /* Vira link. */
   href?: string;
+  quickView?: { bookId: number; isOwner: boolean };
   /* Vira botão (ex.: selecionar na estante). */
   onSelect?: () => void;
   selected?: boolean;
@@ -35,6 +37,7 @@ export default function BookSpine({
   book,
   look,
   href,
+  quickView,
   onSelect,
   selected = false,
   released = false,
@@ -93,6 +96,14 @@ export default function BookSpine({
       >
         {content}
       </button>
+    );
+  }
+
+  if (quickView) {
+    return (
+      <BookQuickLink {...quickView} aria-label={label} {...shared}>
+        {content}
+      </BookQuickLink>
     );
   }
 

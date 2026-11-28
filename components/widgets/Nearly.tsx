@@ -13,7 +13,7 @@ import ContinueActions from "./parts/ContinueActions";
 import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
-import { clampProgress, continueHref, remainingLabel } from "./parts/bookItem";
+import { clampProgress, remainingLabel } from "./parts/bookItem";
 import WidgetCard from "./WidgetCard";
 
 const NEARLY_FROM_PERCENT = 70;
@@ -68,9 +68,9 @@ const CONTENT: Record<WidgetLook, Record<WidgetVariant, (props: ContentProps) =>
 function CoverRow({ books, isOwner }: ContentProps) {
   return (
     <BookCardRow
+      isOwner={isOwner}
       items={books.map((book) => ({
         book,
-        href: isOwner ? continueHref(book) : undefined,
         progress: clampProgress(book),
         detail: `${clampProgress(book)}% · ${remainingLabel(book)}`,
       }))}
@@ -84,7 +84,7 @@ function CoverCard({ books, isOwner }: ContentProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <FeaturedBook book={first} eyebrow={EYEBROW}>
+      <FeaturedBook book={first} eyebrow={EYEBROW} isOwner={isOwner}>
         <div className="mt-1 flex flex-col gap-1.5">
           <p className="text-sm">{remainingLabel(first)}</p>
           <span aria-hidden="true" className="block h-0.5 bg-contrast/15">
@@ -96,11 +96,11 @@ function CoverCard({ books, isOwner }: ContentProps) {
       {isOwner && <ContinueActions book={first} label="Terminar" />}
 
       <BookLinkList
+        isOwner={isOwner}
         label="Depois"
         items={rest.slice(0, 3).map((book) => ({
           id: book.id,
           title: book.title,
-          href: isOwner ? continueHref(book) : undefined,
           meta: `${clampProgress(book)}%`,
         }))}
       />
@@ -114,10 +114,10 @@ function SpineRow({ books, isOwner }: ContentProps) {
   return (
     <div className="grid grid-cols-1 items-end gap-5 md:grid-cols-[minmax(0,1fr)_16rem]">
       <SpineShelf
+        isOwner={isOwner}
         label="Livros quase no fim"
         items={books.map((book) => ({
           book,
-          href: isOwner ? continueHref(book) : undefined,
           caption: `${clampProgress(book)}%`,
         }))}
       />
@@ -137,9 +137,9 @@ function SpineRow({ books, isOwner }: ContentProps) {
 function SpineStack({ books, isOwner }: ContentProps) {
   return (
     <BookStack
+      isOwner={isOwner}
       items={books.map((book) => ({
         book,
-        href: isOwner ? continueHref(book) : undefined,
         progress: clampProgress(book),
         detail: remainingLabel(book),
       }))}

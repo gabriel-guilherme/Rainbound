@@ -58,7 +58,10 @@ The project was built as a full-stack application, combining a responsive fronte
   there (over 70%), stalled (no progress for 30+ days, with resume/abandon),
   year activity (one square per day), minutes this week and recent activity (started, finished, streak milestones). Book widgets
   (reading now, recently added, queue, almost there, stalled) can show covers
-  or spines, chosen per tab in the editor
+  or spines, chosen per tab in the editor; clicking a book opens a quick view
+  (cover, status, progress, dates; for the owner also shelves, notes and
+  shortcuts to the reader and the book page; visitors of a public profile see
+  it without them)
 - Add, edit, and delete books
 - Storage limit per user for book files (1 GB by default, adjustable per user
   by the admin in "Users and storage": presets or a custom value, plus the

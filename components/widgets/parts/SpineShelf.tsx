@@ -3,14 +3,13 @@ import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
 
 export type SpineShelfItem = {
   book: SpineBook;
-  /* Sem endereço: lombada só para ver. */
-  href?: string;
   /* Rótulo curto acima da lombada (ex.: "92%", "47 d"). */
   caption?: string;
 };
 
 type SpineShelfProps = {
   items: SpineShelfItem[];
+  isOwner: boolean;
   /* Nome da lista para leitores de tela. */
   label: string;
   /* Lombadas esmaecidas (ex: parados); voltam ao normal no hover. */
@@ -21,7 +20,7 @@ type SpineShelfProps = {
  * Prateleira baixa de lombadas (versão lombada larga dos widgets de
  * livros).
  */
-export default function SpineShelf({ items, label, muted = false }: SpineShelfProps) {
+export default function SpineShelf({ items, label, isOwner, muted = false }: SpineShelfProps) {
   return (
     /*
      * Lombadas a 65%: a versão larga é baixa. O espaço em cima deixa
@@ -31,7 +30,7 @@ export default function SpineShelf({ items, label, muted = false }: SpineShelfPr
       aria-label={label}
       className="scrollbar-none flex items-end gap-[3px] overflow-x-auto border-b-[10px] border-darkest pt-5 [zoom:0.65]"
     >
-      {items.map(({ book, href, caption }) => (
+      {items.map(({ book, caption }) => (
         <li
           key={book.id}
           className={[
@@ -46,7 +45,11 @@ export default function SpineShelf({ items, label, muted = false }: SpineShelfPr
             </span>
           )}
 
-          <BookSpine book={book} look={getSpineLookForBook(book)} href={href} />
+          <BookSpine
+            book={book}
+            look={getSpineLookForBook(book)}
+            quickView={{ bookId: book.id, isOwner }}
+          />
         </li>
       ))}
     </ul>
