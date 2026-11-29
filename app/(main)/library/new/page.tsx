@@ -291,6 +291,16 @@ export default function NewBookPage() {
 
             <ShelfPickerField />
 
+            <label className="flex cursor-pointer items-start gap-3 text-sm text-contrast">
+              <input type="checkbox" name="isPrivate" className="mt-0.5 size-4 cursor-pointer accent-interaction" />
+              <span>
+                <span className="block font-medium">Livro privado</span>
+                <span className="block text-xs text-contrast/60">
+                  Só você vê: fica fora do seu perfil e da sua atividade para os outros.
+                </span>
+              </span>
+            </label>
+
             <div className="flex flex-col">
               <label htmlFor="notes" className={labelClass}>Notas</label>
 

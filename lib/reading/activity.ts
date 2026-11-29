@@ -1,6 +1,7 @@
 import { prisma } from "../services/prisma";
 import { addDays, dateKeyToUtc, utcToDateKey } from "../streak/rules";
 import { todayIn } from "../streak/server";
+import { visibleBooksFor } from "../books/privacy";
 import type { ActivityEvent } from "./activityFormat";
 
 export type { ActivityEvent } from "./activityFormat";
@@ -36,9 +37,11 @@ function streakMilestones(metDates: string[]) {
 
 /*
  * Atividade de várias pessoas, do mais novo ao mais antigo, a partir de
- * `today` ("AAAA-MM-DD"; a janela conta para trás dele).
+ * `today` ("AAAA-MM-DD"; a janela conta para trás dele). Livros privados
+ * só entram quando são de `viewerId`.
  */
 export async function getActivity(
+  viewerId: string | null,
   userIds: string[],
   today: string,
   limit: number,
@@ -55,13 +58,13 @@ export async function getActivity(
 
   const [started, finished, metDays] = await Promise.all([
     prisma.book.findMany({
-      where: { userId, startedAt: range },
+      where: { userId, startedAt: range, ...visibleBooksFor(viewerId) },
       orderBy: { startedAt: "desc" },
       take: limit,
       select: { id: true, userId: true, title: true, coverUrl: true, startedAt: true },
     }),
     prisma.book.findMany({
-      where: { userId, finishedAt: range },
+      where: { userId, finishedAt: range, ...visibleBooksFor(viewerId) },
       orderBy: { finishedAt: "desc" },
       take: limit,
       select: { id: true, userId: true, title: true, coverUrl: true, finishedAt: true, rating: true },
@@ -115,6 +118,6 @@ export async function getActivity(
   return events.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, limit);
 }
 
-export function getRecentActivity(userId: string, timeZone: string, limit: number) {
-  return getActivity([userId], todayIn(timeZone), limit);
+export function getRecentActivity(userId: string, timeZone: string, limit: number, isOwner: boolean) {
+  return getActivity(isOwner ? userId : null, [userId], todayIn(timeZone), limit);
 }

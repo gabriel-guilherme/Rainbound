@@ -11,6 +11,7 @@ import BookStack from "./parts/BookStack";
 import BookQuickLink from "@/components/books/BookQuickLink";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
+import { visibleBooks } from "@/lib/books/privacy";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "numeric",
@@ -37,7 +38,7 @@ export default async function RecentlyAdded({ variant, look, owner, isOwner }: W
   const userId = owner.id;
 
   const books = await prisma.book.findMany({
-    where: { userId },
+    where: { userId, ...visibleBooks(isOwner) },
     orderBy: { createdAt: "desc" },
     take: variant === "wide" ? 10 : 5,
     include: { progress: true },

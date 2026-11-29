@@ -1,5 +1,6 @@
 import { AccountStatus, ReadingStatus } from "@/generated/prisma/enums";
 
+import { visibleBooks } from "../books/privacy";
 import { prisma } from "../services/prisma";
 import { DEFAULT_TIME_ZONE, dateKeyToUtc, isValidTimeZone } from "../streak/rules";
 import { getStreakSummary, todayIn } from "../streak/server";
@@ -53,8 +54,11 @@ export async function getProfileByUsername(username: string) {
 
 export type Profile = NonNullable<Awaited<ReturnType<typeof getProfileByUsername>>>;
 
-/* Os quatro números do cabeçalho, no ano e no fuso do dono do perfil. */
-export async function getProfileStats(userId: string, timeZone: string) {
+/*
+ * Os quatro números do cabeçalho, no ano e no fuso do dono do perfil.
+ * Para quem visita, os livros contam sem os privados.
+ */
+export async function getProfileStats(userId: string, timeZone: string, isOwner: boolean) {
   const year = todayIn(timeZone).slice(0, 4);
   const yearStart = `${year}-01-01`;
 
@@ -62,11 +66,12 @@ export async function getProfileStats(userId: string, timeZone: string) {
     prisma.book.count({
       where: {
         userId,
+        ...visibleBooks(isOwner),
         status: ReadingStatus.READ,
         finishedAt: { gte: new Date(`${yearStart}T00:00:00Z`) },
       },
     }),
-    prisma.book.count({ where: { userId, status: ReadingStatus.READING } }),
+    prisma.book.count({ where: { userId, ...visibleBooks(isOwner), status: ReadingStatus.READING } }),
     prisma.readingDay.aggregate({
       where: { userId, date: { gte: dateKeyToUtc(yearStart) } },
       _sum: { seconds: true },

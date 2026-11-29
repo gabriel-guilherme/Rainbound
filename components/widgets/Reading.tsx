@@ -15,6 +15,7 @@ import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
+import { visibleBooks } from "@/lib/books/privacy";
 
 const EYEBROW = "Continue de onde parou";
 
@@ -31,7 +32,7 @@ export default async function Reading({ variant, look, owner, isOwner }: WidgetP
   const userId = owner.id;
 
   const books = await prisma.book.findMany({
-    where: { userId, status: "READING" },
+    where: { userId, ...visibleBooks(isOwner), status: "READING" },
     orderBy: { updatedAt: "desc" },
     take: variant === "wide" ? 8 : 5,
     include: { progress: true },

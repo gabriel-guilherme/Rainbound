@@ -297,6 +297,21 @@ export async function logReadingProgress(id: number, entry: ManualProgressEntry)
  * progresso fica salvo: se a pessoa voltar a ler, o leitor o põe de novo
  * em "Lendo" (ver `statusChangeForProgress`).
  */
+export async function setBookPrivacy(id: number, isPrivate: boolean) {
+  const userId = await getApprovedUserId();
+  const book = await findOwnBook(id, userId);
+
+  await prisma.book.update({
+    where: { id: book.id },
+    data: { isPrivate: isPrivate === true },
+  });
+
+  revalidatePath("/");
+  revalidatePath("/pessoas");
+  revalidatePath(`/library/${book.id}`);
+  revalidatePath("/u/[username]", "page");
+}
+
 export async function abandonBook(id: number) {
   const userId = await getApprovedUserId();
   const book = await findOwnBook(id, userId);

@@ -15,7 +15,7 @@ function activityNow() {
  * - tall: uma coluna, menos itens.
  */
 export default async function RecentActivity({ variant, owner, isOwner }: WidgetProps) {
-  const events = await getRecentActivity(owner.id, owner.timeZone, variant === "wide" ? 8 : 5);
+  const events = await getRecentActivity(owner.id, owner.timeZone, variant === "wide" ? 8 : 5, isOwner);
   const now = activityNow();
 
   return (
