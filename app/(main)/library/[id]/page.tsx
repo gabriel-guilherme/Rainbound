@@ -13,6 +13,7 @@ import { requireApprovedUser } from "@/lib/auth/session";
 import { parseBookId } from "@/lib/books/utils";
 
 import BookShelves from "@/components/shelves/BookShelves";
+import BookPrivacyToggle from "@/components/books/BookPrivacyToggle";
 import { getBookShelfIds, getUserShelves } from "@/lib/shelves/server";
 
 export default async function BookDetailPage({
@@ -88,13 +89,16 @@ export default async function BookDetailPage({
           readingPanel={readingPanel}
           initialTab={initialTab}
           shelvesSlot={
-            <BookShelves
-              bookId={book.id}
-              bookType={book.type}
-              shelves={shelves.map(({ id, name, description, color }) => ({ id, name, description, color }))}
-              initialShelfIds={bookShelfIds}
-              initialOpen={query.prateleiras === "abrir"}
-            />
+            <>
+              <BookShelves
+                bookId={book.id}
+                bookType={book.type}
+                shelves={shelves.map(({ id, name, description, color }) => ({ id, name, description, color }))}
+                initialShelfIds={bookShelfIds}
+                initialOpen={query.prateleiras === "abrir"}
+              />
+              <BookPrivacyToggle bookId={book.id} initialPrivate={book.isPrivate} />
+            </>
           }
         />
 

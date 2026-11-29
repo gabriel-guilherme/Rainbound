@@ -81,6 +81,7 @@ export async function createBook(formData: FormData) {
   const cover = formData.get("cover");
 
   const pageCount = parsePageCount(formData.get("pageCount"));
+  const isPrivate = formData.get("isPrivate") === "on";
 
   /* Prateleiras marcadas no cadastro: só as da pessoa. */
   const shelfIds = parseIds(formData.getAll("shelfIds").map(Number));
@@ -143,6 +144,7 @@ export async function createBook(formData: FormData) {
         pageCount,
 
         status,
+        isPrivate,
 
         /*
          * Mesma regra da edição (updateBook): começar como "Lendo" marca
