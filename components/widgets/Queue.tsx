@@ -13,6 +13,7 @@ import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
+import { visibleBooks } from "@/lib/books/privacy";
 
 type QueueBook = SpineBook & { description: string | null };
 
@@ -40,12 +41,12 @@ export default async function Queue({ variant, look, owner, isOwner }: WidgetPro
 
   const [books, total] = await Promise.all([
     prisma.book.findMany({
-      where: { userId, status: "WANT_TO_READ" },
+      where: { userId, ...visibleBooks(isOwner), status: "WANT_TO_READ" },
       orderBy: { createdAt: "asc" },
       take: 16,
       include: { progress: true },
     }),
-    prisma.book.count({ where: { userId, status: "WANT_TO_READ" } }),
+    prisma.book.count({ where: { userId, ...visibleBooks(isOwner), status: "WANT_TO_READ" } }),
   ]);
 
   const queue: QueueBook[] = books.map((book) => ({

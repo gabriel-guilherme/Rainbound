@@ -21,6 +21,7 @@ import {
   formatDaysAgo,
 } from "./parts/bookItem";
 import WidgetCard from "./WidgetCard";
+import { visibleBooks } from "@/lib/books/privacy";
 
 const STALLED_AFTER_DAYS = 30;
 
@@ -33,13 +34,14 @@ type StalledBook = SpineBook & { days: number };
  * tempo para o mais recente. O avanço é o último progresso salvo; sem
  * progresso, a última alteração do livro.
  */
-async function getStalledBooks(userId: string) {
+async function getStalledBooks(userId: string, isOwner: boolean) {
   const now = Date.now();
   const cutoff = new Date(now - STALLED_AFTER_DAYS * DAY_MS);
 
   const books = await prisma.book.findMany({
     where: {
       userId,
+      ...visibleBooks(isOwner),
       status: ReadingStatus.READING,
       OR: [
         { progress: { is: { updatedAt: { lt: cutoff } } } },
@@ -67,7 +69,7 @@ async function getStalledBooks(userId: string) {
 export default async function Stalled({ variant, look, owner, isOwner }: WidgetProps) {
   const userId = owner.id;
 
-  const stalled = await getStalledBooks(userId);
+  const stalled = await getStalledBooks(userId, isOwner);
   const shown = stalled.slice(0, variant === "wide" ? 12 : 5);
 
   return (

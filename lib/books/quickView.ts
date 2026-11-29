@@ -53,7 +53,9 @@ export async function getBookQuickViewData(
   const isOwner = book.userId === viewerId;
   const isVisible =
     isOwner ||
-    (book.user?.status === AccountStatus.APPROVED && book.user.isProfilePublic);
+    (!book.isPrivate &&
+      book.user?.status === AccountStatus.APPROVED &&
+      book.user.isProfilePublic);
 
   if (!isVisible) return null;
 

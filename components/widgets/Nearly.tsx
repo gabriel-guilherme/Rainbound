@@ -15,6 +15,7 @@ import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
 import { clampProgress, remainingLabel } from "./parts/bookItem";
 import WidgetCard from "./WidgetCard";
+import { visibleBooks } from "@/lib/books/privacy";
 
 const NEARLY_FROM_PERCENT = 70;
 
@@ -32,6 +33,7 @@ export default async function Nearly({ variant, look, owner, isOwner }: WidgetPr
   const books = await prisma.book.findMany({
     where: {
       userId,
+      ...visibleBooks(isOwner),
       status: ReadingStatus.READING,
       progress: { is: { percentage: { gte: NEARLY_FROM_PERCENT, lt: 100 } } },
     },

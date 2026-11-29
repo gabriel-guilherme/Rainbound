@@ -42,7 +42,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
   const owner = { id: profile.id, timeZone };
 
   const [stats, viewerFollows] = await Promise.all([
-    canSeeContent ? getProfileStats(profile.id, timeZone) : null,
+    canSeeContent ? getProfileStats(profile.id, timeZone, isOwner) : null,
     isOwner ? false : isFollowing(viewer.id, profile.id),
   ]);
 

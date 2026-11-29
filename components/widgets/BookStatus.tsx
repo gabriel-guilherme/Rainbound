@@ -4,6 +4,7 @@ import type { ReadingStatus } from "@/generated/prisma/enums";
 import type { WidgetProps } from "./types";
 
 import WidgetCard from "./WidgetCard";
+import { visibleBooks } from "@/lib/books/privacy";
 
 /*
  * Cor do trecho de cada status na barra: a mesma da legenda e das fitas
@@ -29,7 +30,7 @@ export default async function BookStatus({ variant, owner, isOwner }: WidgetProp
 
   const groups = await prisma.book.groupBy({
     by: ["status"],
-    where: { userId },
+    where: { userId, ...visibleBooks(isOwner) },
     _count: { _all: true },
   });
 

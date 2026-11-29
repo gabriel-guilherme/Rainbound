@@ -28,7 +28,7 @@ export async function getFollowingFeed(viewerId: string, today: string, before: 
   const userIds = [viewerId, ...followed.map((row) => row.followedId)];
 
   const [events, users] = await Promise.all([
-    getActivity(userIds, today, FEED_PAGE_SIZE + 1, before),
+    getActivity(viewerId, userIds, today, FEED_PAGE_SIZE + 1, before),
     prisma.user.findMany({
       where: { id: { in: userIds } },
       select: { id: true, name: true, username: true, avatarColor: true, avatarLetter: true },
