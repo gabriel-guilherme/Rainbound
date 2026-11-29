@@ -250,6 +250,12 @@ model Book {
   startedAt  DateTime?
   finishedAt DateTime?
 
+  /**
+   * Livro privado: só o dono vê. Fica fora dos widgets do perfil, da
+   * atividade, da janela rápida e dos números para quem visita.
+   */
+  isPrivate Boolean @default(false)
+
   progress  ReadingProgress?
   bookmarks Bookmark[]
   shelves   ShelfBook[]
