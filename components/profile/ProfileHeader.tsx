@@ -66,7 +66,12 @@ export default function ProfileHeader({ profile, isOwner, viewerFollows }: Profi
         <div className="flex shrink-0 flex-wrap items-center gap-3 md:flex-col md:items-end">
           {isOwner ? (
             <>
-              <ProfileEditor avatar={avatar} bio={profile.bio} isPublic={profile.isPublic} />
+              <ProfileEditor
+                avatar={avatar}
+                username={profile.displayUsername}
+                bio={profile.bio}
+                isPublic={profile.isPublic}
+              />
               {!profile.isPublic && (
                 <span className="flex items-center gap-1.5 text-xs opacity-85">
                   <Lock size={13} aria-hidden="true" />

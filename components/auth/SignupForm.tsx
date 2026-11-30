@@ -6,9 +6,9 @@ import { useState, type FormEvent } from "react";
 
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import { authClient, describeAuthError } from "@/lib/auth/client";
+import { USERNAME_PATTERN, USERNAME_RULE_MESSAGE } from "@/lib/profile/rules";
 
-/* Mesmos limites de lib/auth/server.ts (não importado: lá é código de servidor). */
-const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
+/* Mesmo limite de lib/auth/server.ts (não importado: lá é código de servidor). */
 const PASSWORD_MIN_LENGTH = 8;
 
 /*
@@ -30,7 +30,7 @@ export default function SignupForm() {
     const password = String(form.get("password") ?? "");
 
     if (!USERNAME_PATTERN.test(username)) {
-      setError("O nome de usuário deve ter de 3 a 20 letras sem acento, números ou _.");
+      setError(USERNAME_RULE_MESSAGE);
       return;
     }
 
