@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { Star } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { createBook, getMyStorageUsage } from "@/app/(main)/library/actions";
@@ -15,18 +14,18 @@ import { ContentType, ReadingStatus } from "@/generated/prisma/enums";
 import {
   MAX_PAGE_COUNT,
   parsePageCount,
-  statusColor,
-  statusLabel,
-  statusOptions,
+  statusChoices,
   typeOptions,
 } from "@/lib/books/labels";
 import type { SpineBook } from "@/lib/books/spine";
 import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
 
 import BookSearchStart from "./BookSearchStart";
+import ChoiceChips from "./ChoiceChips";
 import InputBookCover from "./InputBookCover";
 import InputBookFile from "./InputBookFile";
 import OpenLibrarySearch from "./OpenLibrarySearch";
+import RatingStars from "./RatingStars";
 import ShelfPreview from "./ShelfPreview";
 import { openLibraryCoverUrl, type OpenLibraryBook } from "./useOpenLibrarySearch";
 
@@ -36,19 +35,14 @@ type BookForm = {
   type: ContentType;
   pageCount: string;
   status: ReadingStatus;
-  rating: number;
   notes: string;
   coverUrl: string;
 };
 
-const RATINGS = [1, 2, 3, 4, 5];
-
-const choiceClass =
-  "inline-flex h-10 cursor-pointer items-center gap-2 px-4 text-sm font-normal text-contrast/80 ring-1 ring-inset ring-contrast/20 transition-colors hover:text-contrast hover:ring-contrast/40 has-checked:bg-contrast has-checked:text-primary has-checked:ring-contrast has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-interaction";
 
 /*
- * Cadastro de livro. Começa pela busca no Open Library ("Que livro
- * chegou?"); escolher um resultado ou "preencher à mão" abre a ficha em
+ * Cadastro de livro. Começa pela busca no Open Library ("Procure o
+ * livro"); escolher um resultado ou "preencher à mão" abre a ficha em
  * seções, com a prévia do livro na prateleira (embaixo da capa) entre os
  * da pessoa.
  */
@@ -60,7 +54,6 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
     type: ContentType.BOOK,
     pageCount: "",
     status: ReadingStatus.WANT_TO_READ,
-    rating: 0,
     notes: "",
     coverUrl: "",
   });
@@ -183,7 +176,7 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
           </div>
 
           <div className="flex min-w-0 flex-col gap-10 text-sm font-medium text-contrast">
-            <FormSection number="01" title="O livro">
+            <FormSection title="O livro">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col">
                   <label htmlFor="title" className={labelClass}>Título</label>
@@ -215,25 +208,13 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
               </div>
 
               <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-                <fieldset className="flex flex-col">
-                  <legend className={labelClass}>Tipo</legend>
-
-                  <div className="flex flex-wrap gap-2">
-                    {typeOptions.map((type) => (
-                      <label key={type.value} className={choiceClass}>
-                        <input
-                          type="radio"
-                          name="type"
-                          value={type.value}
-                          checked={book.type === type.value}
-                          onChange={() => updateField("type", type.value)}
-                          className="sr-only"
-                        />
-                        {type.label}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+                <ChoiceChips
+                  legend="Tipo"
+                  name="type"
+                  options={typeOptions}
+                  value={book.type}
+                  onChange={(value) => updateField("type", value)}
+                />
 
                 <div className="flex flex-col">
                   <label htmlFor="pageCount" className={labelClass}>Páginas</label>
@@ -254,60 +235,21 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
               </div>
             </FormSection>
 
-            <FormSection number="02" title="Sua leitura">
+            <FormSection title="Sua leitura">
               <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-                <fieldset className="flex flex-col">
-                  <legend className={labelClass}>Status</legend>
+                <ChoiceChips
+                  legend="Status"
+                  name="status"
+                  options={statusChoices}
+                  value={book.status}
+                  onChange={(value) => updateField("status", value)}
+                />
 
-                  <div className="flex flex-wrap gap-2">
-                    {statusOptions.map((status) => (
-                      <label key={status} className={choiceClass}>
-                        <input
-                          type="radio"
-                          name="status"
-                          value={status}
-                          checked={book.status === status}
-                          onChange={() => updateField("status", status)}
-                          className="sr-only"
-                        />
-                        <span aria-hidden="true" className={`size-2 ${statusColor[status]}`} />
-                        {statusLabel[status]}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-
-                <fieldset className="flex flex-col">
-                  <legend className={labelClass}>Nota</legend>
-
-                  <input type="hidden" name="rating" value={book.rating} />
-
-                  {/* Tocar na estrela marcada tira a nota. */}
-                  <div className="flex">
-                    {RATINGS.map((value) => {
-                      const isOn = value <= book.rating;
-
-                      return (
-                        <button
-                          key={value}
-                          type="button"
-                          aria-label={`${value} ${value === 1 ? "estrela" : "estrelas"}`}
-                          aria-pressed={book.rating === value}
-                          onClick={() => updateField("rating", book.rating === value ? 0 : value)}
-                          className={`flex size-10 cursor-pointer items-center justify-center transition-colors ${
-                            isOn ? "text-danger" : "text-contrast/30 hover:text-contrast/60"
-                          }`}
-                        >
-                          <Star size={22} fill={isOn ? "currentColor" : "none"} aria-hidden="true" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
+                <RatingStars />
               </div>
             </FormSection>
 
-            <FormSection number="03" title="Organização">
+            <FormSection title="Organização">
               <ShelfPickerField />
 
               <label className="flex cursor-pointer items-start gap-3 text-sm text-contrast">
@@ -321,7 +263,7 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
               </label>
             </FormSection>
 
-            <FormSection number="04" title="Notas">
+            <FormSection title="Notas">
               <textarea
                 id="notes"
                 name="notes"
@@ -364,20 +306,15 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
 }
 
 function FormSection({
-  number,
   title,
   children,
 }: {
-  number: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
     <section className="flex flex-col gap-5">
-      <h2 className="title-shelf flex items-baseline gap-3 text-3xl text-contrast">
-        <span className="font-sans text-sm font-medium tracking-widest text-danger">{number}</span>
-        {title}
-      </h2>
+      <h2 className="title-shelf text-3xl text-contrast">{title}</h2>
 
       {children}
     </section>

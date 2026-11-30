@@ -3,15 +3,17 @@
 import { useState, useTransition } from "react";
 
 import { removeBookFile } from "@/app/(main)/library/[id]/actions";
+import ChoiceChips from "./ChoiceChips";
 import InputBookFile from "./InputBookFile";
-import { statusLabel, statusOptions, typeOptions } from "@/lib/books/labels";
+import RatingStars from "./RatingStars";
+import { statusChoices, typeOptions } from "@/lib/books/labels";
 import { formatStorageSize } from "@/lib/books/files";
-import { fieldClass as stylePattern, labelClass } from "@/components/common/fieldStyles";
+import { labelClass } from "@/components/common/fieldStyles";
 import type { ContentType, FileFormat, ReadingStatus } from "@/generated/prisma/enums";
 
 /*
- * Campos da aba Detalhes: tipo, status, nota e arquivo. Selects e arquivo
- * salvam no onChange; a nota salva ao perder o foco (onBlur do formulário).
+ * Campos da aba Detalhes: tipo, status, nota e arquivo, com as mesmas
+ * peças do cadastro (ChoiceChips, RatingStars). Todos salvam ao mudar.
  */
 export default function BookDetailsFields({
   book,
@@ -55,67 +57,29 @@ export default function BookDetailsFields({
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flex flex-col">
-          <label htmlFor="type" className={labelClass}>
-            Tipo
-          </label>
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+        <ChoiceChips
+          legend="Tipo"
+          name="type"
+          options={typeOptions}
+          defaultValue={book.type}
+          onChange={(_, form) => save(form)}
+        />
 
-          <select
-            id="type"
-            name="type"
-            defaultValue={book.type}
-            onChange={(e) => save(e.currentTarget.form)}
-            className={`${stylePattern} cursor-pointer`}
-          >
-            {typeOptions.map((type) => (
-              <option key={type.value} value={type.value}>
-                {type.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/*
+          * A chave recria as opções quando o status muda por fora
+          * (registro de leitura), para não regravar o antigo.
+          */}
+        <ChoiceChips
+          key={book.status}
+          legend="Status"
+          name="status"
+          options={statusChoices}
+          defaultValue={book.status}
+          onChange={(_, form) => save(form)}
+        />
 
-        <div className="flex flex-col">
-          <label htmlFor="status" className={labelClass}>
-            Status
-          </label>
-
-          {/*
-            * A chave recria o select quando o status muda por fora
-            * (registro de leitura), para ele não regravar o antigo.
-            */}
-          <select
-            key={book.status}
-            id="status"
-            name="status"
-            defaultValue={book.status}
-            onChange={(e) => save(e.currentTarget.form)}
-            className={`${stylePattern} cursor-pointer`}
-          >
-            {statusOptions.map((status) => (
-              <option key={status} value={status}>
-                {statusLabel[status]}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col">
-          <label htmlFor="rating" className={labelClass}>
-            Nota (0–5)
-          </label>
-
-          <input
-            id="rating"
-            type="number"
-            name="rating"
-            defaultValue={book.rating ?? 0}
-            min={0}
-            max={5}
-            className={`${stylePattern} text-center`}
-          />
-        </div>
+        <RatingStars defaultValue={book.rating} onChange={(_, form) => save(form)} />
       </div>
 
       <div className="flex flex-col">

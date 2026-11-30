@@ -18,7 +18,7 @@ type BookSearchStartProps = {
 };
 
 /*
- * Entrada do cadastro: "Que livro chegou?" com a busca no Open Library em
+ * Entrada do cadastro: "Buscar" com a busca no Open Library em
  * destaque. Escolher um resultado (ou "preencher à mão") abre a ficha.
  */
 export default function BookSearchStart({ onSelect, onManual }: BookSearchStartProps) {
@@ -29,11 +29,11 @@ export default function BookSearchStart({ onSelect, onManual }: BookSearchStartP
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
       <div>
         <p className="mb-3 text-xs uppercase tracking-[0.3em] text-danger sm:text-sm">
-          Colocar na estante
+          Novo livro
         </p>
 
         <h1 className="title-shelf text-[clamp(3.5rem,11vw,6rem)] text-contrast">
-          Que livro chegou?
+          Buscar
         </h1>
       </div>
 
