@@ -4,28 +4,25 @@ import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toolbarFieldClass as stylePattern } from "@/components/common/fieldStyles";
 
-export type OpenLibraryBook = {
-  key: string;
-  title: string;
-  author_name?: string[];
-  first_publish_year?: number;
-  cover_i?: number;
-  number_of_pages_median?: number;
-  subject?: string[];
-};
+import { useOpenLibrarySearch, type OpenLibraryBook } from "./useOpenLibrarySearch";
+
+export type { OpenLibraryBook } from "./useOpenLibrarySearch";
 
 type OpenLibrarySearchProps = {
   onSelect: (book: OpenLibraryBook) => void;
 };
 
-
+/*
+ * Busca compacta (botão que abre um campo com lista), usada na ficha do
+ * livro para trocar os dados já preenchidos. A busca grande, da entrada
+ * do cadastro, é a BookSearchStart.
+ */
 export default function OpenLibrarySearch({
   onSelect,
 }: OpenLibrarySearchProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [books, setBooks] = useState<OpenLibraryBook[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const { books, isLoading } = useOpenLibrarySearch(query);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -56,50 +53,6 @@ export default function OpenLibrarySearch({
     };
   }, [searchOpen]);
 
-  useEffect(() => {
-    const normalizedQuery = query.trim();
-
-    if (normalizedQuery.length < 2) {
-      return;
-    }
-
-    const controller = new AbortController();
-
-    const timeoutId = window.setTimeout(async () => {
-      setIsLoading(true);
-
-      try {
-        const response = await fetch(
-          `https://openlibrary.org/search.json?q=${encodeURIComponent(
-            normalizedQuery,
-          )}&limit=6&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,subject`,
-          { signal: controller.signal },
-        );
-
-        if (!response.ok) {
-          throw new Error("Open Library request failed");
-        }
-
-        const data: { docs?: OpenLibraryBook[] } = await response.json();
-
-        setBooks(data.docs ?? []);
-      } catch (error) {
-        if ((error as Error).name !== "AbortError") {
-          setBooks([]);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }, 150);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-      controller.abort();
-    };
-  }, [query]);
-
   function openSearch() {
     setSearchOpen(true);
 
@@ -111,8 +64,7 @@ export default function OpenLibrarySearch({
   function selectBook(book: OpenLibraryBook) {
     onSelect(book);
 
-    setQuery(book.title);
-    setBooks([]);
+    setQuery("");
     setSearchOpen(false);
   }
 
@@ -130,15 +82,7 @@ export default function OpenLibrarySearch({
             ref={searchInputRef}
             type="search"
             value={query}
-            onChange={(event) => {
-              const value = event.target.value;
-              setQuery(value);
-
-              if (value.trim().length < 2) {
-                setBooks([]);
-                setIsLoading(false);
-              }
-            }}
+            onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar na Open Library..."
             aria-label="Buscar livros na Open Library"
             /* 16px no celular: abaixo disso o iPhone dá zoom ao focar. */
@@ -151,7 +95,7 @@ export default function OpenLibrarySearch({
               aria-label="Resultados da Open Library"
               className="absolute left-0 top-full z-20 mt-2 max-h-[60vh] w-full overflow-y-auto bg-contrast shadow-[6px_6px_0_rgb(0_0_0/0.45)]"
             >
-              {isLoading ? (
+              {isLoading && books.length === 0 ? (
                 <p className="px-3 py-2 text-sm text-primary/70">
                   Buscando livros...
                 </p>
