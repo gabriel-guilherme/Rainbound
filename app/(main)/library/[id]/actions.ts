@@ -3,6 +3,7 @@
 import { ContentType, ReadingStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 import {
+  completeReadingProgress,
   parseManualProgress,
   statusChangeForProgress,
   type ManualProgressEntry,
@@ -18,7 +19,7 @@ import {
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { MAX_PAGE_COUNT } from "@/lib/books/labels";
+import { MAX_PAGE_COUNT, parseRating } from "@/lib/books/labels";
 
 /* Livro do usuário atual; de outra pessoa (ou inexistente) é erro. */
 async function findOwnBook(id: number, userId: string) {
@@ -76,7 +77,7 @@ export async function updateBook(formData: FormData) {
 
     notes: notes || null,
 
-    rating: ratingRaw ? Number(ratingRaw) : null,
+    rating: parseRating(ratingRaw),
   };
 
   /*
@@ -182,6 +183,10 @@ export async function updateBook(formData: FormData) {
   }
 
   await cleanupStorage(replacedFiles);
+
+  if (status === ReadingStatus.READ && current.status !== ReadingStatus.READ) {
+    await completeReadingProgress(id, current.pageCount);
+  }
 
   revalidatePath("/");
   revalidatePath("/library");
