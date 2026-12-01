@@ -22,6 +22,7 @@ export default function BookDetailsFields({
   book: {
     id: number;
     type: ContentType;
+    seriesId?: number | null;
     format: FileFormat | null;
     status: ReadingStatus;
     rating: number | null;
@@ -58,12 +59,16 @@ export default function BookDetailsFields({
   return (
     <>
       <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+        {/* Livro de série segue o tipo dela (a chave recria ao entrar ou sair de uma). */}
         <ChoiceChips
+          key={`${book.type}-${book.seriesId ?? "solo"}`}
           legend="Tipo"
           name="type"
           options={typeOptions}
           defaultValue={book.type}
           onChange={(_, form) => save(form)}
+          disabled={Boolean(book.seriesId)}
+          note={book.seriesId ? "Segue o tipo da série. Para mudar, mude o tipo na página da série." : undefined}
         />
 
         {/*
