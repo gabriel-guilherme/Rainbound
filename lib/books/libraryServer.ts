@@ -59,7 +59,8 @@ function orderByFor(sort: SortOption) {
  */
 function compareTitles(sort: SortOption) {
   return (a: { title: string }, b: { title: string }) => {
-    const comparison = a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" });
+    /* `numeric`: "vol. 2" antes de "vol. 10". */
+    const comparison = a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base", numeric: true });
 
     return sort === "title_asc" ? comparison : -comparison;
   };

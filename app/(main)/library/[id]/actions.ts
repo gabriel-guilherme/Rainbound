@@ -68,7 +68,8 @@ export async function updateBook(formData: FormData) {
 
     status,
 
-    type: type ?? current.type,
+    /* Livro de série segue o tipo dela (o campo fica travado na página). */
+    type: current.seriesId ? current.type : (type ?? current.type),
 
     /*
      * Por padrão mantém o formato atual.

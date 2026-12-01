@@ -4,33 +4,32 @@ import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toolbarFieldClass as stylePattern } from "@/components/common/fieldStyles";
 
-import { useOpenLibrarySearch, type OpenLibraryBook } from "./useOpenLibrarySearch";
+import type { ContentType } from "@/generated/prisma/enums";
+import { SOURCE_LABEL, type CatalogMode, type CatalogResult } from "@/lib/search/rules";
 
-export type { OpenLibraryBook } from "./useOpenLibrarySearch";
+import { useCatalogSearch } from "./useCatalogSearch";
 
-type OpenLibrarySearchProps = {
-  onSelect: (book: OpenLibraryBook) => void;
+type CatalogSearchProps = {
+  onSelect: (result: CatalogResult) => void;
+  /* Escolhe a fonte: mangá na AniList, quadrinho no Metron, o resto no Open Library. */
+  type: ContentType;
+  mode?: CatalogMode;
 };
 
 /*
  * Busca compacta (botão que abre um campo com lista), usada na ficha do
- * livro para trocar os dados já preenchidos. A busca grande, da entrada
- * do cadastro, é a BookSearchStart.
+ * livro para trocar os dados já preenchidos e no cadastro de série. A
+ * busca grande, da entrada do cadastro, é a BookSearchStart.
  */
-export default function OpenLibrarySearch({
-  onSelect,
-}: OpenLibrarySearchProps) {
+export default function CatalogSearch({ onSelect, type, mode = "work" }: CatalogSearchProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const { books, isLoading } = useOpenLibrarySearch(query);
+  const { results, isLoading, searched, error } = useCatalogSearch(query, type, mode);
+  const noun = mode === "series" ? "série" : "obra";
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  /*
-   * Fecha ao tocar/clicar fora ou com Esc. Não fecha no blur: no
-   * celular, esconder o teclado tira o foco e sumiria com os resultados.
-   */
   useEffect(() => {
     if (!searchOpen) return;
 
@@ -61,8 +60,8 @@ export default function OpenLibrarySearch({
     });
   }
 
-  function selectBook(book: OpenLibraryBook) {
-    onSelect(book);
+  function selectResult(result: CatalogResult) {
+    onSelect(result);
 
     setQuery("");
     setSearchOpen(false);
@@ -83,39 +82,44 @@ export default function OpenLibrarySearch({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar na Open Library..."
-            aria-label="Buscar livros na Open Library"
+            placeholder={mode === "series" ? "Nome da série..." : "Título, autor ou ISBN..."}
+            aria-label={`Buscar ${noun}`}
             /* 16px no celular: abaixo disso o iPhone dá zoom ao focar. */
             className={`${stylePattern} w-full max-sm:text-base`}
           />
 
-          {(isLoading || books.length > 0) && (
+          {(isLoading || searched) && (
             <div
               role="listbox"
-              aria-label="Resultados da Open Library"
+              aria-label="Resultados da busca"
               className="absolute left-0 top-full z-20 mt-2 max-h-[60vh] w-full overflow-y-auto bg-contrast shadow-[6px_6px_0_rgb(0_0_0/0.45)]"
             >
-              {isLoading && books.length === 0 ? (
-                <p className="px-3 py-2 text-sm text-primary/70">
-                  Buscando livros...
-                </p>
+              {error ? (
+                <p className="px-3 py-2 text-sm text-primary/80">{error}</p>
+              ) : isLoading && results.length === 0 ? (
+                <p className="px-3 py-2 text-sm text-primary/70">Buscando…</p>
+              ) : results.length === 0 ? (
+                <p className="px-3 py-2 text-sm text-primary/70">Nada encontrado. Dá para preencher à mão.</p>
               ) : (
-                books.map((book) => (
+                results.map((result) => (
                   <button
-                    key={book.key}
+                    key={result.id}
                     type="button"
                     onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => selectBook(book)}
+                    onClick={() => selectResult(result)}
                     className="block w-full cursor-pointer border-b border-primary/10 px-3 py-2 text-left text-sm text-primary transition last:border-b-0 hover:bg-interaction/40"
                   >
-                    <span className="block font-semibold">{book.title}</span>
+                    <span className="block font-semibold">{result.title}</span>
 
                     <span className="block text-xs text-primary/70">
-                      {book.author_name?.slice(0, 2).join(", ") ||
-                        "Autor desconhecido"}
-
-                      {book.first_publish_year &&
-                        ` - ${book.first_publish_year}`}
+                      {[
+                        result.creator ?? "Autor desconhecido",
+                        result.year,
+                        result.totalVolumes && `${result.totalVolumes} volumes`,
+                        SOURCE_LABEL[result.source],
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </button>
                 ))
@@ -126,12 +130,11 @@ export default function OpenLibrarySearch({
       ) : (
         <button
           type="button"
-          aria-label="Buscar livro na Open Library"
           onClick={openSearch}
           className={`${stylePattern} flex h-10 cursor-pointer items-center justify-center gap-2 px-3`}
         >
           <Search size={18} aria-hidden="true" />
-          <span className="hidden sm:inline">Buscar na Open Library</span>
+          <span>Buscar {noun}</span>
         </button>
       )}
     </div>
