@@ -1,8 +1,8 @@
 import { requireApprovedUser } from "@/lib/auth/session";
 
 /*
- * A página de cadastro é um componente de cliente e não confere a sessão;
- * este layout barra quem não está aprovado antes de mostrar o formulário.
+ * Barra quem não está aprovado antes de mostrar o formulário de
+ * cadastro (a página também confere, para buscar os livros da pessoa).
  */
 export default async function NewBookLayout({
   children,

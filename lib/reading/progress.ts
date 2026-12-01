@@ -200,6 +200,48 @@ export async function updateStatusFromProgress(
   return true;
 }
 
+/*
+ * O caminho contrário: marcar o livro como "Lido" (cadastro ou página do
+ * livro) leva o progresso a 100%. Com o total de páginas, vai para a
+ * última; sem ele, só a porcentagem.
+ */
+export function finishedProgress(pageCount: number | null) {
+  return {
+    currentPosition: pageCount ?? 0,
+    totalPositions: pageCount,
+    percentage: 100,
+    locator: pageCount ? `manual-page:${pageCount}` : "manual-percent:100",
+  };
+}
+
+/*
+ * Completa o progresso salvo. Uma posição do leitor do site (PDF, EPUB,
+ * CBZ) fica como está, para o livro abrir onde a pessoa parou; só a
+ * porcentagem e a posição vão para o fim.
+ */
+export async function completeReadingProgress(bookId: number, pageCount: number | null) {
+  const existing = await prisma.readingProgress.findUnique({
+    where: { bookId },
+    select: { totalPositions: true, percentage: true, locator: true },
+  });
+
+  if (!existing) {
+    await prisma.readingProgress.create({ data: { bookId, ...finishedProgress(pageCount) } });
+    return;
+  }
+
+  if (existing.percentage >= 100) return;
+
+  const fromReader = Boolean(existing.locator) && !existing.locator!.startsWith("manual-");
+
+  await prisma.readingProgress.update({
+    where: { bookId },
+    data: fromReader && existing.totalPositions
+      ? { currentPosition: existing.totalPositions, percentage: 100 }
+      : finishedProgress(pageCount ?? existing.totalPositions),
+  });
+}
+
 /// Registro manual (livro lido fora do site)
 
 /*

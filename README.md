@@ -348,7 +348,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 │   ├── editor/         Layout editor: home map, widget options panel, catalog with previews, layout edits
 │   └── parts/          Shared book pieces: card row, spine shelf, lying stack, featured book, list
 ├── books/              Book display: poster, spine, bookcase, status ribbon, progress, actions menu
-│   └── forms/          Book forms: edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, Open Library search
+│   └── forms/          Book forms: new book (search-first entry, sectioned form, shelf preview), edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, Open Library search
 ├── library/            Library pieces: header, empty state, book page (spines or covers), filters, search, pagination, view toggle, storage meter; shelf sections (up/down and collapse arrows on each shelf, saved per account), the open shelf header and the "separate by shelves" switch
 ├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
 ├── home/               Home sections (visitor landing and the signed-in home)

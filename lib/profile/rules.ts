@@ -24,6 +24,22 @@ export function normalizeUsername(value: string) {
   return value.trim().toLowerCase();
 }
 
+/*
+ * Mesmas regras do plugin de username (lib/auth/server.ts): 3 a 20
+ * letras sem acento, números ou _.
+ */
+export const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,20}$/;
+export const USERNAME_RULE_MESSAGE =
+  "O nome de usuário deve ter de 3 a 20 letras sem acento, números ou _.";
+
+export function parseUsername(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+
+  const username = value.trim();
+
+  return USERNAME_PATTERN.test(username) ? username : undefined;
+}
+
 export const MAX_PEOPLE_QUERY_LENGTH = 50;
 
 /* Texto da busca de pessoas: sem "@" no começo e sem espaços nas pontas. */
