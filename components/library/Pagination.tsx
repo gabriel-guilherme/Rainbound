@@ -9,7 +9,10 @@ type PaginationProps = {
   totalItems: number;
   pageSize: number;
   /* Filtros atuais, mantidos nos links. */
-  params: Omit<LibraryParams, "page">;
+  params?: Omit<LibraryParams, "page">;
+  /* Links de outra página que não a estante (ex.: a da série). */
+  hrefFor?: (page: number) => string;
+  label?: string;
 };
 
 /*
@@ -45,7 +48,9 @@ export default function Pagination({
   totalPages,
   totalItems,
   pageSize,
-  params,
+  params = {},
+  hrefFor: customHref,
+  label = "Páginas da estante",
 }: PaginationProps) {
   if (totalPages <= 1) {
     return null;
@@ -53,7 +58,7 @@ export default function Pagination({
 
   const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, totalItems);
-  const hrefFor = (target: number) => buildLibraryHref({ ...params, page: target });
+  const hrefFor = customHref ?? ((target: number) => buildLibraryHref({ ...params, page: target }));
 
   const stepClass =
     "btn-shelf text-contrast ring-2 ring-inset ring-contrast/20 hover:bg-primary hover:ring-primary";
@@ -62,7 +67,7 @@ export default function Pagination({
 
   return (
     <nav
-      aria-label="Páginas da estante"
+      aria-label={label}
       className="mt-12 flex flex-col gap-4 border-t border-contrast/10 pt-6"
     >
       <div className="flex items-center justify-between gap-3">
