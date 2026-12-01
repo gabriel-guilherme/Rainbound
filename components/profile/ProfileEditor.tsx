@@ -1,27 +1,34 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { updateProfile } from "@/app/profile/actions";
+import { updateProfile, updateUsername } from "@/app/profile/actions";
 import SettingSwitch from "@/components/common/SettingSwitch";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
-import { MAX_BIO_LENGTH, parseBio } from "@/lib/profile/rules";
+import {
+  MAX_BIO_LENGTH,
+  parseBio,
+  parseUsername,
+  USERNAME_RULE_MESSAGE,
+} from "@/lib/profile/rules";
 
 import Avatar from "./Avatar";
 import AvatarEditor from "./AvatarEditor";
 
 type ProfileEditorProps = {
   avatar: AvatarData;
+  username: string;
   bio: string | null;
   isPublic: boolean;
 };
 
 /*
- * "Editar perfil" no próprio perfil: avatar (abre o AvatarEditor), frase
- * de apresentação e público ou privado.
+ * "Editar perfil" no próprio perfil: avatar (abre o AvatarEditor), nome de
+ * usuário, frase de apresentação e público ou privado.
  */
-export default function ProfileEditor({ avatar, bio, isPublic }: ProfileEditorProps) {
+export default function ProfileEditor({ avatar, username, bio, isPublic }: ProfileEditorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isEditingAvatar, setIsEditingAvatar] = useState(false);
 
@@ -38,6 +45,7 @@ export default function ProfileEditor({ avatar, bio, isPublic }: ProfileEditorPr
       {isOpen && (
         <ProfileDialog
           avatar={avatar}
+          username={username}
           bio={bio}
           isPublic={isPublic}
           onEditAvatar={() => setIsEditingAvatar(true)}
@@ -58,8 +66,17 @@ type ProfileDialogProps = ProfileEditorProps & {
 };
 
 /* Montado só enquanto aberto: sempre começa do que está salvo. */
-function ProfileDialog({ avatar, bio, isPublic, onEditAvatar, onClose }: ProfileDialogProps) {
+function ProfileDialog({
+  avatar,
+  username,
+  bio,
+  isPublic,
+  onEditAvatar,
+  onClose,
+}: ProfileDialogProps) {
+  const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [usernameInput, setUsernameInput] = useState(username);
   const [bioInput, setBioInput] = useState(bio ?? "");
   const [isPublicInput, setIsPublicInput] = useState(isPublic);
   const [error, setError] = useState("");
@@ -70,6 +87,8 @@ function ProfileDialog({ avatar, bio, isPublic, onEditAvatar, onClose }: Profile
   }, []);
 
   const isBioValid = parseBio(bioInput) !== undefined;
+  const isUsernameValid = parseUsername(usernameInput) !== undefined;
+  const usernameChanged = usernameInput.trim() !== username;
 
   function save() {
     setError("");
@@ -80,6 +99,17 @@ function ProfileDialog({ avatar, bio, isPublic, onEditAvatar, onClose }: Profile
       if (result.error) {
         setError(result.error);
         return;
+      }
+
+      if (usernameChanged) {
+        const renamed = await updateUsername(usernameInput);
+
+        if (renamed.error) {
+          setError(renamed.error);
+          return;
+        }
+
+        router.replace(`/u/${renamed.username}`);
       }
 
       dialogRef.current?.close();
@@ -117,6 +147,37 @@ function ProfileDialog({ avatar, bio, isPublic, onEditAvatar, onClose }: Profile
           >
             Trocar avatar
           </button>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="profile-username" className="text-xs uppercase tracking-widest text-contrast/75">
+            Nome de usuário
+          </label>
+          <div className="flex items-center border border-contrast/20 bg-darkest focus-within:border-interaction has-aria-invalid:border-danger">
+            <span aria-hidden="true" className="pl-3 text-contrast/50">@</span>
+            <input
+              id="profile-username"
+              value={usernameInput}
+              onChange={(event) => setUsernameInput(event.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={20}
+              aria-invalid={!isUsernameValid}
+              aria-describedby="profile-username-hint"
+              className="min-w-0 flex-1 bg-transparent py-2 pl-1 pr-3 text-contrast outline-none"
+            />
+          </div>
+          <p
+            id="profile-username-hint"
+            className={`text-xs ${isUsernameValid ? "text-contrast/70" : "text-danger"}`}
+          >
+            {!isUsernameValid
+              ? USERNAME_RULE_MESSAGE
+              : usernameChanged
+                ? "Seu perfil muda de endereço e links antigos para ele param de funcionar. O login passa a ser com o nome novo."
+                : "Também é o endereço do seu perfil e o nome do login."}
+          </p>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -171,7 +232,7 @@ function ProfileDialog({ avatar, bio, isPublic, onEditAvatar, onClose }: Profile
         <button
           type="button"
           onClick={save}
-          disabled={!isBioValid || isPending}
+          disabled={!isBioValid || !isUsernameValid || isPending}
           className="btn-shelf cursor-pointer bg-danger text-primary hover:bg-contrast disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isPending ? "Salvando..." : "Salvar"}

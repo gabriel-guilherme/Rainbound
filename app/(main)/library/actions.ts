@@ -15,9 +15,10 @@ import { getStorageUsage, StorageLimitError } from "@/lib/books/quota";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { parsePageCount } from "@/lib/books/labels";
+import { parsePageCount, parseRating } from "@/lib/books/labels";
 import { parseIds } from "@/lib/shelves/rules";
 import { getBookQuickViewData } from "@/lib/books/quickView";
+import { finishedProgress } from "@/lib/reading/progress";
 
 /*
  * Gera a URL assinada para o navegador enviar o arquivo do livro
@@ -154,7 +155,7 @@ export async function createBook(formData: FormData) {
         startedAt: status === ReadingStatus.READING ? new Date() : null,
         finishedAt: status === ReadingStatus.READ ? new Date() : null,
 
-        rating: ratingRaw ? Number(ratingRaw) : null,
+        rating: parseRating(ratingRaw),
 
         notes: notes || null,
 
@@ -163,9 +164,8 @@ export async function createBook(formData: FormData) {
 
         coverUrl,
         coverPublicId,
-
         progress: {
-          create: {},
+          create: status === ReadingStatus.READ ? finishedProgress(pageCount) : {},
         },
 
         shelves: {

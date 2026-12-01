@@ -73,6 +73,7 @@ export default async function BookDetailPage({
     </section>
   ) : (
     <LogReadingForm
+      key={book.status}
       bookId={book.id}
       pageCount={book.pageCount}
       progress={book.progress}
@@ -83,7 +84,7 @@ export default async function BookDetailPage({
     <div className="mx-auto max-w-7xl px-4 py-4 pt-32">
       <BackButton />
 
-      <div className="flex flex-col p-4 sm:p-6 md:p-10">
+      <div className="flex flex-col py-4 sm:p-6 md:p-10">
         <EditBookForm
           book={book}
           readingPanel={readingPanel}

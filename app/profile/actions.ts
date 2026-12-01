@@ -9,7 +9,13 @@ import { findAvatarColor, parseAvatarLetter } from "@/lib/profile/avatar";
 import { findFollowTarget, follow, unfollow } from "@/lib/profile/follow";
 import { notifyFollow } from "@/lib/notifications/server";
 import { parseProfileLayout } from "@/lib/profile/layout";
-import { MAX_BIO_LENGTH, parseBio } from "@/lib/profile/rules";
+import {
+  MAX_BIO_LENGTH,
+  normalizeUsername,
+  parseBio,
+  parseUsername,
+  USERNAME_RULE_MESSAGE,
+} from "@/lib/profile/rules";
 import { prisma } from "@/lib/services/prisma";
 
 /*
@@ -57,6 +63,64 @@ export async function updateProfile(value: { bio: unknown; isPublic: unknown }) 
   if (user.username) revalidatePath(`/u/${user.username}`);
 
   return {};
+}
+
+/*
+ * Troca o nome de usuário (e o endereço /u/<username>). Tudo no app
+ * aponta para o id da conta, então seguidores, notificações e atividade
+ * seguem com a pessoa; só links antigos para /u/<antigo> deixam de abrir.
+ * O nome exibido, se ainda era o usuário antigo (vem do cadastro), muda
+ * junto. Devolve o usuário novo para o navegador ir ao endereço novo.
+ */
+export async function updateUsername(value: unknown) {
+  const userId = await getApprovedUserId();
+  const displayUsername = parseUsername(value);
+
+  if (!displayUsername) {
+    return { error: USERNAME_RULE_MESSAGE };
+  }
+
+  const username = normalizeUsername(displayUsername);
+
+  const current = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { name: true, username: true, displayUsername: true },
+  });
+
+  if (!current) {
+    return { error: "Conta não encontrada." };
+  }
+
+  const taken = await prisma.user.findUnique({ where: { username }, select: { id: true } });
+
+  if (taken && taken.id !== userId) {
+    return { error: "Esse nome de usuário já está em uso." };
+  }
+
+  const nameWasUsername =
+    normalizeUsername(current.name) === (current.username ?? "") ||
+    current.name === current.displayUsername;
+
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        username,
+        displayUsername,
+        ...(nameWasUsername ? { name: displayUsername } : {}),
+      },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { error: "Esse nome de usuário já está em uso." };
+    }
+
+    throw error;
+  }
+
+  revalidatePath("/", "layout");
+
+  return { username };
 }
 
 /*

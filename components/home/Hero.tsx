@@ -39,7 +39,7 @@ function describeNow(timeZone: string) {
     timeZone,
   }).format(now);
 
-  return `${greeting} · ${date}`;
+  return { greeting, date };
 }
 
 function describeProgress(book: ContinueReadingBook) {
@@ -74,6 +74,8 @@ function continueHref(book: ContinueReadingBook) {
  * do "Continuar".
  */
 export default function Hero({ continueReading, timeZone }: HeroProps) {
+  const { greeting, date } = describeNow(timeZone);
+
   return (
     <div className="flex flex-col gap-8">
       <div className="order-last lg:order-first">
@@ -81,8 +83,12 @@ export default function Hero({ continueReading, timeZone }: HeroProps) {
       </div>
 
       <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
-        <p className="text-balance text-xs uppercase tracking-[0.2em] text-danger sm:text-sm sm:tracking-[0.3em]">
-          {describeNow(timeZone)}
+        <p className="flex flex-col items-center gap-1 text-xs uppercase tracking-[0.2em] text-danger sm:flex-row sm:gap-3 sm:text-sm sm:tracking-[0.3em] lg:flex-col lg:items-start lg:gap-1">
+          <span>{greeting}</span>
+          <span aria-hidden="true" className="hidden sm:inline lg:hidden">
+            ·
+          </span>
+          <span>{date}</span>
         </p>
 
         <h1 className="title-shelf text-[clamp(3.25rem,13vw,4.75rem)] text-contrast lg:text-[4.25rem]">

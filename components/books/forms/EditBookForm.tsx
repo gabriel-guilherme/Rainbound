@@ -83,13 +83,15 @@ export default function EditBookForm({
         const target = e.target as unknown as HTMLInputElement;
 
         /*
-         * Campos de texto salvam ao perder o foco. Selects e arquivos
-         * salvam no onChange. Campos sem `name` (registro de leitura)
-         * não fazem parte deste formulário.
+         * Campos de texto salvam ao perder o foco. Escolhas (radios),
+         * nota e arquivos salvam no onChange. Campos sem `name` (registro
+         * de leitura) não fazem parte deste formulário.
          */
         if (
           target.name &&
-          ((target.tagName === "INPUT" && target.type !== "file") ||
+          ((target.tagName === "INPUT" &&
+            target.type !== "file" &&
+            target.type !== "radio") ||
             target.tagName === "TEXTAREA")
         ) {
           save(e.currentTarget);

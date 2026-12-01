@@ -1,21 +1,139 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
-import type { ReactNode } from "react";
+import { BookOpen, Star } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import InputBookCover from "@/components/books/forms/InputBookCover";
 import { statusColor, statusLabel, typeLabel } from "@/lib/books/labels";
 import type { ContentType, ReadingStatus } from "@/generated/prisma/enums";
 
-function ratingStars(rating: number | null) {
-  if (!rating) {
-    return null;
-  }
+const RATINGS = [1, 2, 3, 4, 5];
 
+const COVER_MIN_HEIGHT = 200;
+const COVER_MAX_HEIGHT = 400;
+
+/*
+ * Do sm para cima, a capa acompanha a altura das informações ao lado
+ * (título longo = capa maior). No celular ela fica em cima, com largura fixa.
+ */
+function useCoverHeight() {
+  const infoRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const info = infoRef.current;
+    if (!info) return;
+
+    const media = window.matchMedia("(min-width: 40rem)");
+
+    function measure() {
+      setHeight(
+        media.matches
+          ? Math.min(Math.max(info!.offsetHeight, COVER_MIN_HEIGHT), COVER_MAX_HEIGHT)
+          : null,
+      );
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(info);
+    media.addEventListener("change", measure);
+
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", measure);
+    };
+  }, []);
+
+  return { infoRef, height };
+}
+
+function RatingDisplay({ rating }: { rating: number }) {
   const value = Math.min(Math.max(Math.round(rating), 0), 5);
 
-  return "★".repeat(value) + "☆".repeat(5 - value);
+  return (
+    <span role="img" aria-label={`Nota ${value} de 5`} className="inline-flex">
+      {RATINGS.map((star) => (
+        <Star
+          key={star}
+          size={14}
+          aria-hidden="true"
+          fill={star <= value ? "currentColor" : "none"}
+          className={star <= value ? "text-danger" : "text-contrast/30"}
+        />
+      ))}
+    </span>
+  );
+}
+
+/* Mesma fonte e espaçamento no título e no espelho que dita a altura. */
+const titleClass =
+  "title-shelf col-start-1 row-start-1 -mx-2 border border-transparent px-2 py-1 text-[2.75rem] max-sm:text-center sm:text-6xl lg:text-7xl";
+
+/*
+ * Título que quebra linha (títulos longos eram cortados num input de uma
+ * linha): o espelho invisível dá a altura ao textarea. Enter salva em vez
+ * de pular linha.
+ */
+function TitleInput({ defaultValue }: { defaultValue: string }) {
+  const [value, setValue] = useState(defaultValue);
+
+  return (
+    <span className="grid w-full min-w-0">
+      <span aria-hidden="true" className={`${titleClass} invisible whitespace-pre-wrap break-words`}>
+        {value || " "}{" "}
+      </span>
+
+      <textarea
+        name="title"
+        value={value}
+        /* Quebra de linha colada vira espaço: o título é uma linha só. */
+        onChange={(event) => setValue(event.target.value.replace(/\n/g, " "))}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
+        aria-label="Título"
+        required
+        rows={1}
+        className={`${titleClass} resize-none overflow-hidden bg-transparent text-contrast outline-none transition-colors hover:border-contrast/15 focus:border-interaction`}
+      />
+    </span>
+  );
+}
+
+/*
+ * Campo do autor com a largura do próprio texto: um espelho invisível do
+ * valor ocupa a mesma célula do grid e dita a largura (o `size` do input
+ * media por letra e sobrava espaço depois do nome).
+ */
+function CreatorInput({ defaultValue }: { defaultValue: string }) {
+  const [value, setValue] = useState(defaultValue);
+
+  return (
+    <span className="-mx-2 inline-grid max-w-full">
+      <span
+        aria-hidden="true"
+        className="invisible col-start-1 row-start-1 overflow-hidden whitespace-pre border border-transparent px-2 py-0.5"
+      >
+        {value || "Autor"}
+      </span>
+
+      <input
+        type="text"
+        name="creator"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        aria-label="Autor"
+        placeholder="Autor"
+        required
+        size={1}
+        className="col-start-1 row-start-1 w-full min-w-0 border border-transparent bg-transparent px-2 py-0.5 text-contrast/70 outline-none transition-colors placeholder:text-contrast/35 hover:border-contrast/15 focus:border-interaction"
+      />
+    </span>
+  );
 }
 
 /* Cabeçalho da página do livro: capa, título e autor editáveis, tipo, nota e status. */
@@ -37,11 +155,14 @@ export default function EditBookHeader({
   onCoverSelected: (input: HTMLInputElement) => void;
   shelvesSlot?: ReactNode;
 }) {
-  const stars = ratingStars(book.rating);
+  const { infoRef, height: coverHeight } = useCoverHeight();
 
   return (
-    <header className="grid grid-cols-[100px_minmax(0,1fr)] items-end gap-4 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-8">
-      <div className="relative flex aspect-[3/4] w-full flex-col shadow-[5px_5px_0_rgb(0_0_0/0.45)]">
+    <header className="flex flex-col items-center gap-5 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:gap-8">
+      <div
+        style={coverHeight ? { height: coverHeight } : undefined}
+        className="relative flex aspect-[3/4] w-32 flex-col shadow-[5px_5px_0_rgb(0_0_0/0.45)] sm:h-[200px] sm:w-auto"
+      >
         <InputBookCover
           src={book.coverUrl ?? ""}
           alt={`Capa de ${book.title}`}
@@ -49,42 +170,26 @@ export default function EditBookHeader({
         />
       </div>
 
-      <div className="flex min-w-0 flex-col gap-2 sm:gap-3">
-        <input
-          type="text"
-          name="title"
-          defaultValue={book.title}
-          aria-label="Título"
-          required
-          className="title-shelf -mx-2 min-w-0 border border-transparent bg-transparent px-2 text-4xl text-contrast outline-none transition-colors hover:border-contrast/15 focus:border-interaction sm:text-6xl lg:text-7xl"
-        />
+      <div ref={infoRef} className="flex w-full min-w-0 flex-col gap-2 max-sm:items-center sm:gap-3">
+        <TitleInput defaultValue={book.title} />
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-contrast/70 sm:text-[15px]">
-          <input
-            type="text"
-            name="creator"
-            defaultValue={book.creator ?? ""}
-            aria-label="Autor"
-            placeholder="Autor"
-            required
-            size={Math.max((book.creator ?? "").length, 6)}
-            className="-mx-2 max-w-full border border-transparent bg-transparent px-2 py-0.5 text-contrast/70 outline-none transition-colors placeholder:text-contrast/35 hover:border-contrast/15 focus:border-interaction"
-          />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:justify-center text-sm text-contrast/70 sm:text-[15px]">
+          <CreatorInput defaultValue={book.creator ?? ""} />
 
           <span aria-hidden="true">·</span>
           <span>{typeLabel[book.type]}</span>
 
-          {stars && (
+          {book.rating ? (
             <>
               <span aria-hidden="true">·</span>
-              <span aria-label={`Nota ${book.rating} de 5`}>{stars}</span>
+              <RatingDisplay rating={book.rating} />
             </>
-          )}
+          ) : null}
 
           <span className="inline-flex items-center gap-1.5 bg-secondary px-2 py-1 text-xs font-medium text-contrast">
             <span
               aria-hidden="true"
-              className={`size-2 rounded-full ${statusColor[book.status]}`}
+              className={`size-2 ${statusColor[book.status]}`}
             />
             {statusLabel[book.status]}
           </span>

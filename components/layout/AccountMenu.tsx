@@ -1,12 +1,11 @@
 "use client";
 
-import { Inbox, LogOut, Palette, UserRound } from "lucide-react";
+import { Inbox, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import Avatar from "@/components/profile/Avatar";
-import AvatarEditor from "@/components/profile/AvatarEditor";
 import { authClient } from "@/lib/auth/client";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
 
@@ -21,8 +20,8 @@ const itemClass =
   "flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-left text-sm text-contrast transition-colors hover:bg-secondary disabled:opacity-60";
 
 /*
- * Avatar no canto da barra do topo. Abre um menu com o perfil, a troca do
- * avatar e "Sair".
+ * Avatar no canto da barra do topo. Abre um menu com o perfil e "Sair"
+ * (o avatar se troca no "Editar perfil").
  */
 export default function AccountMenu({
   displayName,
@@ -33,7 +32,6 @@ export default function AccountMenu({
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [isEditingAvatar, setIsEditingAvatar] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
@@ -104,8 +102,8 @@ export default function AccountMenu({
             </div>
           </div>
 
-          <div className="py-1">
-            {profileUsername && (
+          {profileUsername && (
+            <div className="py-1">
               <Link
                 role="menuitem"
                 href={`/u/${profileUsername}`}
@@ -115,20 +113,8 @@ export default function AccountMenu({
                 <UserRound size={16} aria-hidden="true" />
                 Meu perfil
               </Link>
-            )}
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setIsOpen(false);
-                setIsEditingAvatar(true);
-              }}
-              className={itemClass}
-            >
-              <Palette size={16} aria-hidden="true" />
-              Trocar avatar
-            </button>
-          </div>
+            </div>
+          )}
 
           {pendingRequests !== null && (
             <div className="border-t border-contrast/10 py-1">
@@ -157,10 +143,6 @@ export default function AccountMenu({
             </button>
           </div>
         </div>
-      )}
-
-      {isEditingAvatar && (
-        <AvatarEditor avatar={avatar} onClose={() => setIsEditingAvatar(false)} />
       )}
     </div>
   );

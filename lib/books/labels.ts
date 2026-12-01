@@ -31,6 +31,12 @@ export const statusColor: Record<ReadingStatus, string> = {
 
 export const statusOptions = Object.values(ReadingStatus);
 
+export const statusChoices = statusOptions.map((value) => ({
+  value,
+  label: statusLabel[value],
+  dot: statusColor[value],
+}));
+
 export function isReadingStatus(value: unknown): value is ReadingStatus {
   return statusOptions.includes(value as ReadingStatus);
 }
@@ -77,6 +83,22 @@ export function parsePageCount(value: unknown): number | null {
     (count as number) >= 1 &&
     (count as number) <= MAX_PAGE_COUNT
     ? (count as number)
+    : null;
+}
+
+/*
+ * Nota do livro: de 1 a 5 estrelas. Sem nota é null, nunca 0 (vazio,
+ * 0 ou valor inválido viram null).
+ */
+export const MAX_RATING = 5;
+
+export function parseRating(value: unknown): number | null {
+  const rating = typeof value === "string" && value !== "" ? Number(value) : value;
+
+  return Number.isInteger(rating) &&
+    (rating as number) >= 1 &&
+    (rating as number) <= MAX_RATING
+    ? (rating as number)
     : null;
 }
 
