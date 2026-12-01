@@ -9,6 +9,7 @@ import BackButton from "@/components/common/BackButton";
 import { SubmitButton } from "@/components/common/SubmitButton";
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import StorageMeter from "@/components/library/StorageMeter";
+import SeriesPickerField from "@/components/series/SeriesPickerField";
 import ShelfPickerField from "@/components/shelves/ShelfPickerField";
 import { ContentType, ReadingStatus } from "@/generated/prisma/enums";
 import {
@@ -20,14 +21,17 @@ import {
 import type { SpineBook } from "@/lib/books/spine";
 import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
 
+import AddModeTabs from "./AddModeTabs";
 import BookSearchStart from "./BookSearchStart";
 import ChoiceChips from "./ChoiceChips";
 import InputBookCover from "./InputBookCover";
 import InputBookFile from "./InputBookFile";
-import OpenLibrarySearch from "./OpenLibrarySearch";
+import type { CatalogResult } from "@/lib/search/rules";
+
+import CatalogSearch from "./CatalogSearch";
+import FormSection from "./FormSection";
 import RatingStars from "./RatingStars";
 import ShelfPreview from "./ShelfPreview";
-import { openLibraryCoverUrl, type OpenLibraryBook } from "./useOpenLibrarySearch";
 
 type BookForm = {
   title: string;
@@ -41,8 +45,8 @@ type BookForm = {
 
 
 /*
- * Cadastro de livro. Começa pela busca no Open Library ("Procure o
- * livro"); escolher um resultado ou "preencher à mão" abre a ficha em
+ * Cadastro de livro. Começa pela busca nos catálogos (BookSearchStart,
+ * com o tipo escolhendo a fonte); escolher um resultado ou "preencher à mão" abre a ficha em
  * seções, com a prévia do livro na prateleira (embaixo da capa) entre os
  * da pessoa.
  */
@@ -58,23 +62,21 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
     coverUrl: "",
   });
 
-  function handleBookSelect(selectedBook: OpenLibraryBook) {
+  /* Resultado da busca: preenche a ficha (as páginas são só sugestão, editáveis). */
+  function handleBookSelect(result: CatalogResult, type?: ContentType) {
     setBook((current) => ({
       ...current,
-      title: selectedBook.title,
-      creator: selectedBook.author_name?.[0] ?? "",
-      type: ContentType.BOOK,
-      /* Mediana das edições no Open Library: só uma sugestão, editável. */
-      pageCount: selectedBook.number_of_pages_median
-        ? String(selectedBook.number_of_pages_median)
-        : current.pageCount,
-      coverUrl: selectedBook.cover_i ? openLibraryCoverUrl(selectedBook.cover_i, "L") : "",
+      title: result.title,
+      creator: result.creator ?? "",
+      type: type ?? current.type,
+      pageCount: result.pageCount ? String(result.pageCount) : current.pageCount,
+      coverUrl: result.coverUrl ?? "",
     }));
     setStage("form");
   }
 
-  function handleManual(query: string) {
-    setBook((current) => ({ ...current, title: query }));
+  function handleManual(query: string, type: ContentType) {
+    setBook((current) => ({ ...current, title: query, type }));
     setStage("form");
   }
 
@@ -89,6 +91,9 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
       .catch(() => setStorage(null));
   }, []);
 
+  /* Tipo da série escolhida em "Organização": trava o tipo do livro. */
+  const [seriesType, setSeriesType] = useState<ContentType | null>(null);
+
   const [submitError, setSubmitError] = useState("");
   const [uploadStatus, setUploadStatus] = useState("");
 
@@ -101,7 +106,12 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
     setUploadStatus("");
 
     try {
-      await createBook(await prepareBookFormData(formData, setUploadStatus));
+      const result = await createBook(await prepareBookFormData(formData, setUploadStatus));
+
+      if (result?.error) {
+        setSubmitError(result.error);
+        setUploadStatus("");
+      }
     } catch (error) {
       unstable_rethrow(error);
 
@@ -124,7 +134,10 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
   if (stage === "search") {
     return (
       <div className="mx-auto max-w-7xl px-4 pb-24 pt-32 sm:px-6 lg:px-10">
-        <BackButton />
+        <div className="flex flex-wrap items-start justify-between gap-x-4">
+          <BackButton />
+          <AddModeTabs current="obra" />
+        </div>
 
         <BookSearchStart onSelect={handleBookSelect} onManual={handleManual} />
       </div>
@@ -144,7 +157,7 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
           Colocar na estante
         </h1>
 
-        <OpenLibrarySearch onSelect={handleBookSelect} />
+        <CatalogSearch onSelect={(result) => handleBookSelect(result)} type={book.type} />
       </div>
 
       <form action={handleSubmit}>
@@ -214,6 +227,8 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
                   options={typeOptions}
                   value={book.type}
                   onChange={(value) => updateField("type", value)}
+                  disabled={seriesType !== null}
+                  note={seriesType ? "Segue o tipo da série escolhida." : undefined}
                 />
 
                 <div className="flex flex-col">
@@ -251,6 +266,13 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
 
             <FormSection title="Organização">
               <ShelfPickerField />
+
+              <SeriesPickerField
+                onSeriesTypeChange={(type) => {
+                  setSeriesType(type);
+                  if (type) updateField("type", type);
+                }}
+              />
 
               <label className="flex cursor-pointer items-start gap-3 text-sm text-contrast">
                 <input type="checkbox" name="isPrivate" className="mt-0.5 size-4 cursor-pointer accent-interaction" />
@@ -302,21 +324,5 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
         </div>
       </form>
     </div>
-  );
-}
-
-function FormSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="flex flex-col gap-5">
-      <h2 className="title-shelf text-3xl text-contrast">{title}</h2>
-
-      {children}
-    </section>
   );
 }
