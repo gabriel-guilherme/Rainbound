@@ -29,6 +29,9 @@ export type SpineBook = {
   currentPosition: number;
   totalPositions: number | null;
   readPages: ReadPages | null;
+  /* Volume de uma série: o número vai no pé da lombada, no lugar do sobrenome. */
+  seriesId: number | null;
+  volumeNumber: number | null;
 };
 
 export type SpineLook = {
@@ -158,9 +161,10 @@ export function getSpineLook(
   };
 }
 
+/* Volumes de uma série saem iguais (cor, altura), como numa coleção de verdade. */
 export function getSpineLookForBook(book: SpineBook) {
   return getSpineLook(
-    `book-${book.id}`,
+    book.seriesId ? `series-${book.seriesId}` : `book-${book.id}`,
     book.type,
     estimatePages(book.format, book.totalPositions, book.pageCount),
   );
@@ -188,6 +192,8 @@ export function toSpineBook(book: {
   coverUrl: string | null;
   filePath: string | null;
   pageCount: number | null;
+  seriesId?: number | null;
+  volumeNumber?: number | null;
   progress: {
     percentage: number;
     currentPosition: number;
@@ -214,5 +220,7 @@ export function toSpineBook(book: {
       readPages && book.status === "READ"
         ? { current: readPages.total, total: readPages.total }
         : readPages,
+    seriesId: book.seriesId ?? null,
+    volumeNumber: book.volumeNumber ?? null,
   };
 }

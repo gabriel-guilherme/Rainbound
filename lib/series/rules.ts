@@ -1,0 +1,157 @@
+import { ReadingStatus } from "@/generated/prisma/enums";
+
+/*
+ * Séries: regras compartilhadas entre o formulário (navegador) e as
+ * actions. Cada volume é um Book com `seriesId` e `volumeNumber`.
+ */
+
+export const SERIES_NAME_MAX = 120;
+export const MAX_TOTAL_VOLUMES = 9999;
+export const MAX_VOLUMES_PER_BATCH = 100;
+export const DEFAULT_TITLE_PATTERN = "{série}, vol. {n}";
+export const TITLE_PATTERN_MAX = 160;
+
+/* Faixa de volumes com o mesmo status ("1–7 lidos"). */
+export type StatusBand = {
+  from: number;
+  to: number;
+  status: ReadingStatus;
+};
+
+const numberFormatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+
+/* 10.5 → "10,5". */
+export function formatVolumeNumber(value: number) {
+  return numberFormatter.format(value);
+}
+
+/* Número de volume: positivo, até duas casas (10.5, 0.5 para prólogos). */
+export function parseVolumeNumber(value: unknown): number | null {
+  const number =
+    typeof value === "number" ? value : Number(String(value ?? "").trim().replace(",", "."));
+
+  if (!Number.isFinite(number) || number < 0 || number > MAX_TOTAL_VOLUMES) return null;
+
+  return Math.round(number * 100) / 100;
+}
+
+/* Total de volumes publicados; vazio ou inválido = em andamento. */
+export function parseTotalVolumes(value: unknown): number | null {
+  const number = Number(value);
+
+  return Number.isInteger(number) && number >= 1 && number <= MAX_TOTAL_VOLUMES ? number : null;
+}
+
+export function parseSeriesName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+
+  /* Sem chaves: "{n}" no nome viraria o número no título de cada volume. */
+  const name = value.replace(/[{}]/g, "").trim().replace(/\s+/g, " ");
+
+  return name && name.length <= SERIES_NAME_MAX ? name : null;
+}
+
+/* Inteiros de `first` a `last` (o lote só cria volumes inteiros; extras, à mão). */
+export function volumeRange(first: number, last: number): number[] {
+  if (!Number.isInteger(first) || !Number.isInteger(last) || first < 0 || last < first) return [];
+
+  return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+}
+
+/* Título de um volume pelo padrão: "{série}, vol. {n}" → "Mar de Cinzas, vol. 3". */
+export function volumeTitle(pattern: string, seriesName: string, volume: number) {
+  const base = pattern.trim() || DEFAULT_TITLE_PATTERN;
+
+  return base
+    .replaceAll("{série}", seriesName)
+    .replaceAll("{serie}", seriesName)
+    .replaceAll("{n}", formatVolumeNumber(volume))
+    .trim();
+}
+
+/* Status de um volume: a última faixa que o contém vence; fora delas, "Quero ler". */
+export function statusForVolume(bands: StatusBand[], volume: number): ReadingStatus {
+  let status: ReadingStatus = ReadingStatus.WANT_TO_READ;
+
+  for (const band of bands) {
+    if (volume >= band.from && volume <= band.to) status = band.status;
+  }
+
+  return status;
+}
+
+/*
+ * Atalho "Li até o volume N": do primeiro ao N lidos, o seguinte lendo
+ * (se `readingNext`) e o resto "Quero ler".
+ */
+export function bandsFromReadUntil(
+  first: number,
+  last: number,
+  readUntil: number,
+  readingNext: boolean,
+): StatusBand[] {
+  const bands: StatusBand[] = [];
+  const lastRead = Math.min(readUntil, last);
+
+  if (lastRead >= first) bands.push({ from: first, to: lastRead, status: ReadingStatus.READ });
+
+  let next = Math.max(lastRead + 1, first);
+
+  if (readingNext && next <= last) {
+    bands.push({ from: next, to: next, status: ReadingStatus.READING });
+    next += 1;
+  }
+
+  if (next <= last) bands.push({ from: next, to: last, status: ReadingStatus.WANT_TO_READ });
+
+  return bands;
+}
+
+export function parseStatusBands(value: unknown): StatusBand[] {
+  let raw: unknown = value;
+
+  if (typeof value === "string") {
+    try {
+      raw = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+
+  if (!Array.isArray(raw)) return [];
+
+  return raw.flatMap((item) => {
+    const from = parseVolumeNumber(item?.from);
+    const to = parseVolumeNumber(item?.to);
+    const status = item?.status;
+
+    if (from === null || to === null || to < from) return [];
+    if (!Object.values(ReadingStatus).includes(status)) return [];
+
+    return [{ from, to, status: status as ReadingStatus }];
+  }).slice(0, 20);
+}
+
+/*
+ * Números que faltam entre 1 e o total (ou o maior volume cadastrado,
+ * numa série em andamento). Só inteiros; a página limita quantos mostra.
+ */
+export function missingVolumes(owned: number[], total: number | null) {
+  const have = new Set(owned);
+  const end = Math.max(total ?? 0, ...owned.map(Math.floor), 0);
+  const missing: number[] = [];
+
+  for (let volume = 1; volume <= end; volume++) {
+    if (!have.has(volume)) missing.push(volume);
+  }
+
+  return missing;
+}
+
+/*
+ * Edição em sequência depois do cadastro em lote: a página do livro, na
+ * aba Detalhes, com a barra que passa pelos volumes de `from` a `to`.
+ */
+export function batchEditHref(bookId: number, seriesId: number, from: number, to: number) {
+  return `/library/${bookId}?aba=detalhes&lote=${seriesId}&de=${from}&ate=${to}`;
+}
