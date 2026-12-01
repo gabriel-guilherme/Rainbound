@@ -11,6 +11,9 @@ import EditBookForm from "@/components/books/forms/EditBookForm";
 import LogReadingForm from "@/components/books/forms/LogReadingForm";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { parseBookId } from "@/lib/books/utils";
+import { getBatchNavigation } from "@/lib/series/server";
+import SeriesBatchBar from "@/components/books/SeriesBatchBar";
+import BookSeriesField from "@/components/series/BookSeriesField";
 
 import BookShelves from "@/components/shelves/BookShelves";
 import BookPrivacyToggle from "@/components/books/BookPrivacyToggle";
@@ -21,7 +24,13 @@ export default async function BookDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ aba?: string | string[]; prateleiras?: string }>;
+  searchParams: Promise<{
+    aba?: string | string[];
+    prateleiras?: string;
+    lote?: string;
+    de?: string;
+    ate?: string;
+  }>;
 }) {
   const { id: userId } = await requireApprovedUser();
   const id = parseBookId((await params).id);
@@ -33,13 +42,15 @@ export default async function BookDetailPage({
   }
 
   /* Livro de outra pessoa responde 404, como se não existisse. */
-  const [book, shelves, bookShelfIds] = await Promise.all([
+  const [book, shelves, bookShelfIds, batchNav] = await Promise.all([
     prisma.book.findFirst({
       where: { id, userId },
-      include: { progress: true },
+      include: { progress: true, series: { select: { id: true, name: true } } },
     }),
     getUserShelves(userId),
     getBookShelfIds(userId, id),
+    /* Edição em sequência depois do cadastro de uma série (?lote=). */
+    query.lote ? getBatchNavigation(userId, id, query) : null,
   ]);
 
   if (!book) {
@@ -82,15 +93,24 @@ export default async function BookDetailPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 pt-32">
-      <BackButton />
+      {batchNav ? <SeriesBatchBar nav={batchNav} /> : <BackButton />}
 
-      <div className="flex flex-col py-4 sm:p-6 md:p-10">
+      {/* key: ao passar de um volume para o outro, os campos recomeçam do livro novo. */}
+      <div key={book.id} className="flex flex-col py-4 sm:p-6 md:p-10">
         <EditBookForm
           book={book}
           readingPanel={readingPanel}
           initialTab={initialTab}
           shelvesSlot={
             <>
+              <BookSeriesField
+                bookId={book.id}
+                current={
+                  book.series
+                    ? { id: book.series.id, name: book.series.name, volumeNumber: book.volumeNumber }
+                    : null
+                }
+              />
               <BookShelves
                 bookId={book.id}
                 bookType={book.type}

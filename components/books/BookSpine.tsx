@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { statusLabel } from "@/lib/books/labels";
 import type { ReadingStatus } from "@/generated/prisma/enums";
 import { getLastName, type SpineLook } from "@/lib/books/spine";
+import { formatVolumeNumber } from "@/lib/series/rules";
 
 import BookQuickLink from "./BookQuickLink";
 import SpineRibbon from "./SpineRibbon";
@@ -14,6 +15,7 @@ type BookSpineProps = {
     creator: string | null;
     status: ReadingStatus;
     percentage: number;
+    volumeNumber?: number | null;
   };
   look: SpineLook;
   /* Vira link. */
@@ -67,9 +69,15 @@ export default function BookSpine({
       <span aria-hidden="true" className="spine-title">
         {book.title}
       </span>
-      <span aria-hidden="true" className="spine-author">
-        {getLastName(book.creator)}
-      </span>
+      {book.volumeNumber != null ? (
+        <span aria-hidden="true" className="spine-volume">
+          {formatVolumeNumber(book.volumeNumber)}
+        </span>
+      ) : (
+        <span aria-hidden="true" className="spine-author">
+          {getLastName(book.creator)}
+        </span>
+      )}
       {showProgress && <span aria-hidden="true" className="spine-progress" />}
     </>
   );

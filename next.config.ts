@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { COVER_HOSTS } from "./lib/books/covers";
+
 const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
@@ -25,24 +27,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "covers.openlibrary.org",
-      },
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "books.google.com",
-      },
-      {
-        protocol: "http",
-        hostname: "books.google.com",
-      },
-    ],
+    /* Lista em lib/books/covers.ts (também filtra o coverUrl dos formulários). */
+    remotePatterns: COVER_HOSTS.map((host) => ({ ...host })),
   },
 };
 

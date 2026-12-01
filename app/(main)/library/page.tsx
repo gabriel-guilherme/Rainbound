@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Layers } from "lucide-react";
 import { redirect } from "next/navigation";
 import { requireApprovedUser } from "@/lib/auth/session";
 
@@ -29,6 +30,7 @@ import {
   getAllLibraryBooks,
   getLibraryPageBooks,
 } from "@/lib/books/libraryServer";
+import { countUserSeries } from "@/lib/series/server";
 import { buildShelfGroups } from "@/lib/shelves/groups";
 import { getShelfBookIds, getUserShelves, shelvesByBook } from "@/lib/shelves/server";
 
@@ -66,9 +68,10 @@ export default async function BooksPage({
    * vez (salvo na conta por ViewToggle e FilterButton). Os links da página
    * levam os dois explícitos.
    */
-  const [{ library: saved }, shelves] = await Promise.all([
+  const [{ library: saved }, shelves, seriesCount] = await Promise.all([
     getUserPreferences(userId),
     getUserShelves(userId),
+    countUserSeries(userId),
   ]);
   const view = isLibraryView(viewParam) ? viewParam : saved.view;
   const sort = isSortOption(sortParam) ? sortParam : saved.sort;
@@ -129,6 +132,16 @@ export default async function BooksPage({
       marker={view === "spines" ? "ribbon" : "dot"}
     >
       {isMain && <ShelvesToggle enabled={saved.shelves} />}
+      {seriesCount > 0 && (
+        <Link
+          href="/library/series"
+          className="flex h-[38px] items-center gap-2 border border-contrast/15 bg-darkest px-3 text-sm text-contrast/80 transition-colors hover:border-contrast/30 hover:text-contrast"
+        >
+          <Layers size={16} aria-hidden="true" />
+          Séries
+          <span className="tabular-nums text-contrast/50">{seriesCount}</span>
+        </Link>
+      )}
       <ViewToggle view={view} params={{ ...linkParams, page: isOverview ? undefined : page }} />
     </FilterBar>
   );

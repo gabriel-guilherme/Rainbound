@@ -19,6 +19,10 @@ import { parsePageCount, parseRating } from "@/lib/books/labels";
 import { parseIds } from "@/lib/shelves/rules";
 import { getBookQuickViewData } from "@/lib/books/quickView";
 import { finishedProgress } from "@/lib/reading/progress";
+import { parseVolumeNumber } from "@/lib/series/rules";
+import { checkSeriesSlot, isTakenVolumeError, TAKEN_VOLUME_ERROR } from "@/lib/series/server";
+import { allowedCoverUrl } from "@/lib/books/covers";
+import { isUploadedBookPath } from "@/lib/books/files";
 
 /*
  * Gera a URL assinada para o navegador enviar o arquivo do livro
@@ -76,7 +80,7 @@ export async function createBook(formData: FormData) {
   const ratingRaw = formData.get("rating") as string;
   const notes = formData.get("notes") as string;
 
-  const coverUrlFromOpenLibrary = formData.get("coverUrl") as string;
+  const coverUrlFromCatalog = allowedCoverUrl(formData.get("coverUrl"));
 
   const filePathRaw = formData.get("filePath");
   const cover = formData.get("cover");
@@ -97,15 +101,34 @@ export async function createBook(formData: FormData) {
     throw new Error("Título e criador são obrigatórios");
   }
 
+  /* Série escolhida: precisa ser da pessoa e o volume, livre; o livro segue o tipo dela. */
+  const seriesIdRaw = Number(formData.get("seriesId"));
+  const volumeNumber = parseVolumeNumber(formData.get("volumeNumber"));
+  const seriesSlot =
+    Number.isSafeInteger(seriesIdRaw) && seriesIdRaw > 0
+      ? await checkSeriesSlot(userId, seriesIdRaw, volumeNumber)
+      : null;
+
+  /*
+   * Volume ocupado (outra aba, por exemplo): volta como `{ error }` para a
+   * mensagem chegar à pessoa, e o arquivo já enviado não fica órfão.
+   */
+  if (seriesSlot && "error" in seriesSlot) {
+    if (typeof filePathRaw === "string" && isUploadedBookPath(filePathRaw, userId)) {
+      await cleanupStorage([deleteBookFile(filePathRaw)]);
+    }
+
+    return { error: seriesSlot.error };
+  }
+
   const status = Object.values(ReadingStatus).includes(
     statusRaw as ReadingStatus,
   )
     ? (statusRaw as ReadingStatus)
     : ReadingStatus.WANT_TO_READ;
 
-  const type = Object.values(ContentType).includes(typeRaw as ContentType)
-    ? (typeRaw as ContentType)
-    : ContentType.BOOK;
+  const type = seriesSlot?.series.type
+    ?? (Object.values(ContentType).includes(typeRaw as ContentType) ? (typeRaw as ContentType) : ContentType.BOOK);
 
   /*
    * Arquivo é opcional: sem ele, o livro é lido fora do site e o
@@ -118,7 +141,7 @@ export async function createBook(formData: FormData) {
       ? await verifyUploadedBookFile(filePathRaw, userId)
       : { filePath: null, format: null, fileSize: null };
 
-  let coverUrl: string | null = coverUrlFromOpenLibrary || null;
+  let coverUrl: string | null = coverUrlFromCatalog;
   let coverPublicId: string | null = null;
 
   /*
@@ -146,6 +169,9 @@ export async function createBook(formData: FormData) {
 
         status,
         isPrivate,
+
+        seriesId: seriesSlot?.series.id ?? null,
+        volumeNumber: seriesSlot ? volumeNumber : null,
 
         /*
          * Mesma regra da edição (updateBook): começar como "Lendo" marca
@@ -181,11 +207,14 @@ export async function createBook(formData: FormData) {
       ...(uploadedCoverPublicId ? [deleteBookCover(uploadedCoverPublicId)] : []),
     ]);
 
+    if (isTakenVolumeError(error)) return { error: TAKEN_VOLUME_ERROR };
+
     throw error;
   }
 
   revalidatePath("/");
   revalidatePath("/library");
+  if (seriesSlot) revalidatePath(`/library/series/${seriesSlot.series.id}`);
 
   redirect("/library");
 }

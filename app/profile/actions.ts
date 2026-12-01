@@ -42,25 +42,40 @@ export async function updateAvatar(value: { color: unknown; letter: unknown }) {
   return {};
 }
 
-export async function updateProfile(value: { bio: unknown; isPublic: unknown }) {
+export async function updateBio(value: unknown) {
   const userId = await getApprovedUserId();
-  const bio = parseBio(value.bio);
+  const bio = parseBio(value);
 
   if (bio === undefined) {
-    return { error: `A apresentação pode ter até ${MAX_BIO_LENGTH} caracteres.` };
+    return { error: `A bio pode ter até ${MAX_BIO_LENGTH} caracteres.` };
   }
 
-  if (typeof value.isPublic !== "boolean") {
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: { bio },
+    select: { username: true },
+  });
+
+  if (user.username) revalidatePath(`/u/${user.username}`);
+
+  return {};
+}
+
+export async function updateProfileVisibility(isPublic: unknown) {
+  const userId = await getApprovedUserId();
+
+  if (typeof isPublic !== "boolean") {
     return { error: "Escolha se o perfil é público ou privado." };
   }
 
   const user = await prisma.user.update({
     where: { id: userId },
-    data: { bio, isProfilePublic: value.isPublic },
+    data: { isProfilePublic: isPublic },
     select: { username: true },
   });
 
-  if (user.username) revalidatePath(`/u/${user.username}`);
+  if (user.username) revalidatePath(`/u/${user.username}`, "layout");
+  revalidatePath("/configuracoes");
 
   return {};
 }

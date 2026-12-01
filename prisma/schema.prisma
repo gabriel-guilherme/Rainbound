@@ -123,6 +123,7 @@ model User {
   accounts    Account[]
   books       Book[]
   shelves     Shelf[]
+  series      Series[]
   readingDays ReadingDay[]
   /* Quem esta pessoa segue e quem a segue (Follow). */
   following   Follow[]     @relation("Follower")
@@ -256,6 +257,15 @@ model Book {
    */
   isPrivate Boolean @default(false)
 
+  /**
+   * Volume de uma série (lib/series). Apagar a série só desfaz o
+   * agrupamento: os livros ficam. O número aceita decimais (10.5, extras).
+   * Único por série: dois livros não ocupam o mesmo volume.
+   */
+  seriesId     Int?
+  series       Series? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  volumeNumber Float?
+
   progress  ReadingProgress?
   bookmarks Bookmark[]
   shelves   ShelfBook[]
@@ -264,6 +274,7 @@ model Book {
   updatedAt DateTime @updatedAt
 
   @@index([userId, status])
+  @@unique([seriesId, volumeNumber])
   @@index([type])
   @@index([format])
   @@index([status])
@@ -423,4 +434,29 @@ model Notification {
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
+}
+
+/**
+ * Série da pessoa: agrupa volumes (cada um é um Book com seriesId e
+ * volumeNumber). Regras em lib/series/rules.ts.
+ */
+model Series {
+  id Int @id @default(autoincrement())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name    String
+  creator String?
+  type    ContentType
+
+  /** Total de volumes publicados. Vazio: em andamento ou não se sabe. */
+  totalVolumes Int?
+
+  books Book[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }

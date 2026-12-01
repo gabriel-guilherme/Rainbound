@@ -14,6 +14,7 @@ import {
 import BookSpine from "@/components/books/BookSpine";
 import ProgressLabel from "@/components/books/ProgressLabel";
 import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
+import { formatVolumeNumber } from "@/lib/series/rules";
 import type { ShelfSummary } from "@/lib/shelves/rules";
 
 type BookcaseProps = {
@@ -197,6 +198,24 @@ function SelectedBook({
               <ProgressLabel percentage={progress} pages={book.readPages} />
             </dd>
           </div>
+
+          {book.seriesId && (
+            <div>
+              <dt className="text-[11px] uppercase tracking-widest text-contrast/40">
+                Série
+              </dt>
+              <dd>
+                <Link
+                  href={`/library/series/${book.seriesId}`}
+                  className="underline underline-offset-4 transition-colors hover:text-interaction"
+                >
+                  {book.volumeNumber != null
+                    ? `Volume ${formatVolumeNumber(book.volumeNumber)} · ver série`
+                    : "Ver série"}
+                </Link>
+              </dd>
+            </div>
+          )}
 
           {shelves.length > 0 && (
             <div>

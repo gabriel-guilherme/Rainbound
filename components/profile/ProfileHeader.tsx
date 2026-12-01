@@ -22,8 +22,8 @@ type ProfileHeaderProps = {
  * Cabeçalho do perfil (versão G): uma faixa de ponta a ponta na cor do
  * avatar, com a letra dele enorme e transparente ao fundo, o nome em
  * tamanho de manchete, a apresentação e os seguidores. O dono vê "Editar
- * perfil"; quem visita, "Seguir". Os números (ProfileStats) sobem por cima
- * da borda de baixo da faixa.
+ * bio" (o avatar se troca nas Configurações); quem visita, "Seguir". Os
+ * números (ProfileStats) sobem por cima da borda de baixo da faixa.
  */
 export default function ProfileHeader({ profile, isOwner, viewerFollows }: ProfileHeaderProps) {
   const base = `/u/${profile.username}`;
@@ -66,17 +66,15 @@ export default function ProfileHeader({ profile, isOwner, viewerFollows }: Profi
         <div className="flex shrink-0 flex-wrap items-center gap-3 md:flex-col md:items-end">
           {isOwner ? (
             <>
-              <ProfileEditor
-                avatar={avatar}
-                username={profile.displayUsername}
-                bio={profile.bio}
-                isPublic={profile.isPublic}
-              />
+              <ProfileEditor bio={profile.bio} />
               {!profile.isPublic && (
-                <span className="flex items-center gap-1.5 text-xs opacity-85">
+                <Link
+                  href="/configuracoes?aba=perfil"
+                  className="flex items-center gap-1.5 text-xs opacity-85 underline-offset-4 hover:underline"
+                >
                   <Lock size={13} aria-hidden="true" />
                   Perfil privado
-                </span>
+                </Link>
               )}
             </>
           ) : (
