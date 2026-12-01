@@ -1,6 +1,6 @@
 "use client";
 
-import { Inbox, LogOut, UserRound } from "lucide-react";
+import { Inbox, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -20,8 +20,8 @@ const itemClass =
   "flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-left text-sm text-contrast transition-colors hover:bg-secondary disabled:opacity-60";
 
 /*
- * Avatar no canto da barra do topo. Abre um menu com o perfil e "Sair"
- * (o avatar se troca no "Editar perfil").
+ * Avatar no canto da barra do topo. Abre um menu com o perfil, as
+ * Configurações e "Sair" (o avatar se troca nas Configurações).
  */
 export default function AccountMenu({
   displayName,
@@ -112,6 +112,15 @@ export default function AccountMenu({
               >
                 <UserRound size={16} aria-hidden="true" />
                 Meu perfil
+              </Link>
+              <Link
+                role="menuitem"
+                href="/configuracoes"
+                onClick={() => setIsOpen(false)}
+                className={itemClass}
+              >
+                <Settings size={16} aria-hidden="true" />
+                Configurações
               </Link>
             </div>
           )}

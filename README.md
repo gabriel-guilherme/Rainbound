@@ -318,6 +318,7 @@ npm run start     # Start the production server
 app/
 ├── (auth)/             Login, sign-up (access request) and waiting screen
 ├── (main)/             Pages with Navbar and Footer; page.tsx is the home (signed in: rain window column, streak, widgets and sections; /dashboard redirects here) and actions.ts saves its per-device layout
+│   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username; e-mail and password later), profile privacy, reader and library preferences (?aba=conta|perfil|leitor|estante)
 │   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios) and streak tests (?aba=sequencia)
 │   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book, book details and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them)
 │   ├── notificacoes/   All notifications by day (loads more on scroll)
@@ -335,7 +336,8 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── reading-session/    Clock, stopwatch and timer shared by the reader and the home widget
 ├── reading-streak/     Reading streak: time tracker, footer button, widgets (streak, year activity, week), goal picker, notice
 ├── notifications/      Notification bell (polls the unread count every minute), feed that loads more on scroll, list
-├── profile/            Profile: avatar (color + letter), header, numbers and editors
+├── profile/            Profile: avatar (color + letter; edited in settings), header, numbers and the bio editor
+├── settings/           Settings page pieces: section, row, segmented control, username form, privacy, reader and library preferences
 ├── widgets/            Home and profile widgets (registry.tsx, types.ts: owner + visitor mode), carousel and section builder
 │   ├── editor/         Layout editor: home map, widget options panel, catalog with previews, layout edits
 │   └── parts/          Shared book pieces: card row, spine shelf, lying stack, featured book, list
