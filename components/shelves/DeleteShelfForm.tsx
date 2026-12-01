@@ -4,7 +4,7 @@ import ConfirmSubmitButton from "@/components/common/ConfirmSubmitButton";
 /* Rodapé da prateleira aberta: excluir (os livros continuam na estante). */
 export default function DeleteShelfForm({ shelf }: { shelf: { id: number; name: string } }) {
   return (
-    <div className="mt-14 flex flex-wrap items-center gap-4 border-t-[12px] border-primary pt-6">
+    <div className="mt-14 flex flex-wrap items-center gap-4">
       <form action={deleteShelf}>
         <input type="hidden" name="id" value={shelf.id} />
         <ConfirmSubmitButton

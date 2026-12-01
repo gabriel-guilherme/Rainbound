@@ -65,6 +65,19 @@ const SPINE_COLORS = [
  */
 const EPUB_POSITIONS_PER_PAGE = 1.5;
 
+/*
+ * Altura por tipo, como nas estantes de verdade: mangá (tankōbon) é mais
+ * baixo que um livro e varia pouco; quadrinho é o mais alto. Cinco degraus
+ * a partir de `base`. O máximo (232px) fica abaixo da altura da prateleira
+ * (--slot em .bookcase) e o mínimo deixa espaço para o título acima do
+ * sobrenome (.spine-title).
+ */
+const SPINE_HEIGHTS: Record<ContentType, { base: number; step: number }> = {
+  MANGA: { base: 164, step: 6 }, // 164–188
+  BOOK: { base: 172, step: 9 }, // 172–208
+  COMIC: { base: 200, step: 8 }, // 200–232
+};
+
 function hashString(value: string) {
   let hash = 0;
 
@@ -132,11 +145,8 @@ export function getSpineLook(
   const fallbackPages = 180 + ((mixed >>> 8) % 280);
   const width = clamp(Math.round(20 + (pages ?? fallbackPages) / 13), 28, 66);
 
-  /*
-   * Quadrinhos e mangás são mais altos que livros. Máximo de 232px, abaixo
-   * da altura da prateleira (--slot em .bookcase).
-   */
-  const height = (type === "BOOK" ? 172 : 196) + (mixed % 5) * 9;
+  const { base, step } = SPINE_HEIGHTS[type];
+  const height = base + (mixed % 5) * step;
 
   return {
     ...color,
