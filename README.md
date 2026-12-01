@@ -240,6 +240,9 @@ R2_BUCKET=
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
+
+METRON_USERNAME=      # optional: free metron.cloud account, for comic search
+METRON_PASSWORD=
 ```
 
 For production, these variables should be configured through the hosting platform rather than committed to the repository.
@@ -320,13 +323,14 @@ app/
 ├── (main)/             Pages with Navbar and Footer; page.tsx is the home (signed in: rain window column, streak, widgets and sections; /dashboard redirects here) and actions.ts saves its per-device layout
 │   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username; e-mail and password later), profile privacy, reader and library preferences (?aba=conta|perfil|leitor|estante)
 │   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios) and streak tests (?aba=sequencia)
-│   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book, book details and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them)
+│   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, edit a series, delete a series with or without its volumes)
 │   ├── notificacoes/   All notifications by day (loads more on scroll)
 │   ├── pessoas/        People: activity feed (you + who you follow, newest first) and search (name or @username)
 │   └── u/[username]/   Public profile (avatar, bio, follow, numbers, widgets chosen by the owner; private profiles show only the header), plus seguidores/ and seguindo/ lists (open as a modal over the profile via @modal intercepted routes; full page when opened directly)
 ├── api/auth/[...all]/  Better Auth endpoints
 ├── api/reading-progress/  Saves progress sent by sendBeacon when the reader tab closes
 ├── api/reading-time/   Receives reading time for the streak (fetch every minute, sendBeacon on close)
+├── api/busca/          Catalog search for the add forms (Open Library, AniList, Metron; see lib/search)
 ├── read/[id]/          In-app reader
 ├── read/actions.ts     Reading progress and bookmark server actions
 └── streak/actions.ts   Daily reading goal server action
@@ -342,8 +346,9 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 │   ├── editor/         Layout editor: home map, widget options panel, catalog with previews, layout edits
 │   └── parts/          Shared book pieces: card row, spine shelf, lying stack, featured book, list
 ├── books/              Book display: poster, spine, bookcase, status ribbon, progress, actions menu
-│   └── forms/          Book forms: new book (search-first entry, sectioned form, shelf preview), edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, Open Library search
+│   └── forms/          Book forms: new book (search-first entry, sectioned form, shelf preview), edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, catalog search (Open Library, AniList, Metron), shared section and big number input
 ├── library/            Library pieces: header, empty state, book page (spines or covers), filters, search, pagination, view toggle, storage meter; shelf sections (up/down and collapse arrows on each shelf, saved per account), the open shelf header and the "separate by shelves" switch
+├── series/             Batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow) and the delete dialog (keep the volumes or delete them too)
 ├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
 ├── home/               Home sections (visitor landing and the signed-in home)
 │   └── landing/        Visitor home: feature sections with sample previews (shelf, reader, streak, widgets, people)
@@ -383,6 +388,15 @@ lib/
 ├── notifications/
 │   ├── server.ts         Notifications: follow notice (one per pair), unread count, mark read (+ 90-day cleanup), grouping by type and day (paged in SQL)
 │   └── format.ts         Notification texts ("há 12 min", "Marina, Caio e mais 2")
+├── series/
+│   ├── rules.ts          Series rules shared by server and browser (volume numbers, title pattern, status bands, missing volumes)
+│   └── server.ts         Series page data (volumes in order, progress, next to read) and the batch form data
+├── search/
+│   ├── rules.ts          Catalog search shared by server and browser (result shape, sources, ISBN check, series name from a volume title)
+│   ├── server.ts         Picks the source: ISBN → Open Library edition, manga → AniList, comic → Metron, else Open Library (falls back to it)
+│   ├── openLibrary.ts    Open Library: Portuguese editions first, exact ISBN lookup, Latin author names
+│   ├── anilist.ts        AniList (manga series with total volumes; GraphQL, cached a day)
+│   └── metron.ts         Metron (comic series and issues; needs METRON_USERNAME/PASSWORD)
 ├── profile/
 │   ├── avatar.ts         Profile avatar: 12-color palette, letter, defaults from the account
 │   ├── rules.ts          Profile rules shared by server and browser (bio length, username)
