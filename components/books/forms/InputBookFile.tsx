@@ -5,11 +5,15 @@ import { useState } from "react";
 
 import {
   BOOK_FILE_ACCEPT,
+  CBR_UPLOAD_ENABLED,
   formatFileSize,
-  getBookFileExtension,
+  formatStorageSize,
   getMaxSelectableSize,
+  getSelectableFileExtension,
   MAX_BOOK_FILE_SIZE,
+  MAX_CBR_SOURCE_SIZE,
   MAX_COMIC_SOURCE_SIZE,
+  SELECTABLE_FORMATS_LABEL,
 } from "@/lib/books/files";
 
 type InputBookFileProps = {
@@ -34,10 +38,10 @@ export default function InputBookFile({
       return;
     }
 
-    const extension = getBookFileExtension(file.name);
+    const extension = getSelectableFileExtension(file.name);
 
     if (!extension) {
-      setError("Use um arquivo EPUB, PDF ou CBZ.");
+      setError(`Use um arquivo ${SELECTABLE_FORMATS_LABEL}.`);
       event.target.value = "";
       setFileName("");
       return;
@@ -46,7 +50,7 @@ export default function InputBookFile({
     const maxSize = getMaxSelectableSize(extension);
 
     if (file.size > maxSize) {
-      setError(`O arquivo deve ter no máximo ${formatFileSize(maxSize)}.`);
+      setError(`O arquivo deve ter no máximo ${formatStorageSize(maxSize)}.`);
       event.target.value = "";
       setFileName("");
       return;
@@ -87,8 +91,19 @@ export default function InputBookFile({
       ) : (
         !fileName && (
           <p className="text-xs text-contrast/40">
-            EPUB ou PDF até {formatFileSize(MAX_BOOK_FILE_SIZE)}; CBZ até{" "}
-            {formatFileSize(MAX_COMIC_SOURCE_SIZE)} (as páginas são otimizadas no envio)
+            {CBR_UPLOAD_ENABLED ? (
+              <>
+                EPUB ou PDF até {formatFileSize(MAX_BOOK_FILE_SIZE)}; CBZ até{" "}
+                {formatFileSize(MAX_COMIC_SOURCE_SIZE)} e CBR até {formatStorageSize(MAX_CBR_SOURCE_SIZE)} (as
+                páginas são otimizadas no envio e o CBR vira CBZ; o resultado precisa ficar com até{" "}
+                {formatFileSize(MAX_BOOK_FILE_SIZE)})
+              </>
+            ) : (
+              <>
+                EPUB ou PDF até {formatFileSize(MAX_BOOK_FILE_SIZE)}; CBZ até{" "}
+                {formatFileSize(MAX_COMIC_SOURCE_SIZE)} (as páginas são otimizadas no envio)
+              </>
+            )}
           </p>
         )
       )}

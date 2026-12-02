@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Código de terceiros já compilado (worker do libarchive.js).
+    "public/vendor/**",
   ]),
   {
     rules: {

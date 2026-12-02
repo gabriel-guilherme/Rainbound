@@ -1,8 +1,11 @@
 /*
  * Formatos e limites de arquivos de livro.
  *
- * CBR (RAR) não é aceito: ler RAR no navegador exige WASM pesado.
- * O enum FileFormat ainda tem CBR por compatibilidade com o banco.
+ * CBR (RAR): a conversão para CBZ no navegador está pronta
+ * (lib/books/comicRar.ts), mas desligada (CBR_UPLOAD_ENABLED). Ligada,
+ * o CBR é aceito só na escolha do arquivo e o que fica guardado é sempre
+ * EPUB, PDF ou CBZ. O enum FileFormat ainda tem CBR por compatibilidade
+ * com o banco.
  * Arquivo puro (sem dependências de servidor): pode ser importado
  * tanto no cliente quanto no servidor. É a fonte única desses valores.
  */
@@ -15,6 +18,14 @@ export const BOOK_FILE_TYPES = {
 } as const satisfies Record<string, { format: FileFormat; contentType: string }>;
 
 export type BookFileExtension = keyof typeof BOOK_FILE_TYPES;
+
+/* Liga o envio de CBR (convertido para CBZ no navegador, lib/books/comicRar.ts). */
+export const CBR_UPLOAD_ENABLED = false;
+
+/* O que se pode escolher no formulário: os guardados mais o CBR, convertido no envio. */
+export type SelectableFileExtension = BookFileExtension | "cbr";
+
+const CBR_CONTENT_TYPES = ["application/vnd.comicbook-rar", "application/x-cbr"];
 
 /*
  * Limite por arquivo no R2 (200 MB, base decimal). O R2 aceitaria muito
@@ -30,12 +41,22 @@ export const MAX_BOOK_FILE_SIZE = 200 * 1000 * 1000;
  */
 export const MAX_COMIC_SOURCE_SIZE = 400 * 1000 * 1000;
 
+/*
+ * CBR escolhido no formulário: maior, porque costuma trazer páginas
+ * pesadas que a otimização reduz bastante. O teto é a memória do
+ * WebAssembly (~2 GB por aba), onde o libarchive.js abre o arquivo
+ * inteiro. O CBZ gerado também precisa caber em MAX_BOOK_FILE_SIZE.
+ */
+export const MAX_CBR_SOURCE_SIZE = 1000 * 1000 * 1000;
+
 /* Páginas de CBZ: maior lado em px e qualidade do WEBP/JPEG gerado. */
 export const COMIC_PAGE_MAX_DIMENSION = 2400;
 export const COMIC_PAGE_QUALITY = 0.8;
 
 /* Tamanho máximo aceito no formulário para cada extensão. */
-export function getMaxSelectableSize(extension: BookFileExtension) {
+export function getMaxSelectableSize(extension: SelectableFileExtension) {
+  if (extension === "cbr") return MAX_CBR_SOURCE_SIZE;
+
   return extension === "cbz" ? MAX_COMIC_SOURCE_SIZE : MAX_BOOK_FILE_SIZE;
 }
 
@@ -46,7 +67,9 @@ export const ALLOWED_COVER_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export const BOOK_FILE_ACCEPT = [
   ...Object.keys(BOOK_FILE_TYPES).map((extension) => `.${extension}`),
+  ...(CBR_UPLOAD_ENABLED ? [".cbr"] : []),
   ...Object.values(BOOK_FILE_TYPES).map((type) => type.contentType),
+  ...(CBR_UPLOAD_ENABLED ? CBR_CONTENT_TYPES : []),
 ].join(",");
 
 export function getBookFileExtension(fileName: string): BookFileExtension | null {
@@ -54,6 +77,16 @@ export function getBookFileExtension(fileName: string): BookFileExtension | null
 
   return extension in BOOK_FILE_TYPES ? (extension as BookFileExtension) : null;
 }
+
+/* Extensão de um arquivo escolhido no formulário (aceita CBR, se ligado). */
+export function getSelectableFileExtension(fileName: string): SelectableFileExtension | null {
+  if (CBR_UPLOAD_ENABLED && fileName.toLowerCase().endsWith(".cbr")) return "cbr";
+
+  return getBookFileExtension(fileName);
+}
+
+/* Formatos para as mensagens de erro e a ajuda do campo. */
+export const SELECTABLE_FORMATS_LABEL = CBR_UPLOAD_ENABLED ? "EPUB, PDF, CBZ ou CBR" : "EPUB, PDF ou CBZ";
 
 /*
  * Caminho no bucket de um arquivo enviado direto pelo navegador:

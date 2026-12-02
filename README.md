@@ -374,6 +374,7 @@ lib/
 │   ├── cache.ts          Browser cache of downloaded PDF/CBZ/EPUB files
 │   ├── comicFiles.ts     CBZ page rules (image types, ordering, unzip)
 │   ├── comicCompression.ts  Browser-side CBZ page compression before upload
+│   ├── comicRar.ts       CBR → CBZ in the browser before upload (libarchive.js; worker and .wasm in public/vendor/libarchive/). Turned off: CBR_UPLOAD_ENABLED in files.ts
 │   ├── spine.ts          Bookshelf spine look (color, width, height)
 │   └── utils.ts          Book file read URL and id parsing
 ├── reading/

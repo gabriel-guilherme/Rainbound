@@ -5,8 +5,10 @@
 import { requestBookUpload } from "@/app/(main)/library/actions";
 import {
   formatFileSize,
-  getBookFileExtension,
+  formatStorageSize,
   getMaxSelectableSize,
+  getSelectableFileExtension,
+  SELECTABLE_FORMATS_LABEL,
   MAX_BOOK_FILE_SIZE,
 } from "./files";
 
@@ -105,33 +107,48 @@ export async function compressCover(file: File) {
 
 /*
  * CBZ: comprime as páginas antes de enviar (lib/books/comicCompression.ts,
- * carregado só quando necessário). Os demais formatos vão como estão.
+ * carregado só quando necessário). CBR (se ligado): vira CBZ
+ * (lib/books/comicRar.ts). Os demais formatos vão como estão.
  */
 async function optimizeBookFile(
   file: File,
   onStatus?: (message: string) => void,
 ) {
-  const extension = getBookFileExtension(file.name);
+  const extension = getSelectableFileExtension(file.name);
 
   if (!extension) {
-    throw new UploadError("Use um arquivo EPUB, PDF ou CBZ.");
+    throw new UploadError(`Use um arquivo ${SELECTABLE_FORMATS_LABEL}.`);
   }
 
   const maxSize = getMaxSelectableSize(extension);
 
   if (file.size > maxSize) {
     throw new UploadError(
-      `O arquivo deve ter no máximo ${formatFileSize(maxSize)}.`,
+      `O arquivo deve ter no máximo ${formatStorageSize(maxSize)}.`,
     );
   }
 
-  if (extension !== "cbz") {
+  if (extension !== "cbz" && extension !== "cbr") {
     return file;
   }
 
-  const { compressComic } = await import("./comicCompression");
-
   let optimized: File;
+
+  if (extension === "cbr") {
+    const { ComicRarError, convertCbrToCbz } = await import("./comicRar");
+
+    try {
+      optimized = await convertCbrToCbz(file, onStatus);
+    } catch (error) {
+      throw new UploadError(
+        error instanceof ComicRarError ? error.message : "Não foi possível converter o CBR. Tente de novo.",
+      );
+    }
+
+    return checkComicSize(optimized);
+  }
+
+  const { compressComic } = await import("./comicCompression");
 
   try {
     optimized = await compressComic(file, ({ done, total }) =>
@@ -143,6 +160,10 @@ async function optimizeBookFile(
     );
   }
 
+  return checkComicSize(optimized);
+}
+
+function checkComicSize(optimized: File) {
   if (optimized.size > MAX_BOOK_FILE_SIZE) {
     throw new UploadError(
       `Mesmo otimizado, o quadrinho ficou com ${formatFileSize(optimized.size)} ` +

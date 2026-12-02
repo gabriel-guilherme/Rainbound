@@ -146,24 +146,19 @@ function renamePage(name: string, extension: string, used: Set<string>) {
 }
 
 /*
- * Devolve o CBZ comprimido, ou o próprio arquivo se a compressão não
- * compensar. Lança erro se o arquivo não for um ZIP válido.
+ * Comprime as páginas de um quadrinho já aberto (`files`: caminho →
+ * bytes) e monta o ZIP. Lança erro se não houver nenhuma imagem.
  */
-export async function compressComic(
-  file: File,
+async function compressPages(
+  files: Record<string, Uint8Array>,
   onProgress?: (progress: CompressionProgress) => void,
-): Promise<File> {
-  const files = await unzipAsync(
-    new Uint8Array(await file.arrayBuffer()),
-    (entry) => !isJunkEntry(entry.name) && !entry.name.endsWith("/"),
-  );
-
+) {
   const names = Object.keys(files);
   const pages = names.filter((name) => getImageType(name));
   const total = pages.length;
 
   if (total === 0) {
-    throw new Error("Nenhuma imagem encontrada no CBZ.");
+    throw new Error("Nenhuma imagem encontrada no quadrinho.");
   }
 
   const output: Zippable = {};
@@ -206,13 +201,45 @@ export async function compressComic(
 
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
 
-  const zipped = await zipAsync(output);
+  return zipAsync(output);
+}
+
+function cbzFile(data: Uint8Array, fileName: string) {
+  return new File([data as BlobPart], fileName, { type: BOOK_FILE_TYPES.cbz.contentType });
+}
+
+/*
+ * Devolve o CBZ comprimido, ou o próprio arquivo se a compressão não
+ * compensar. Lança erro se o arquivo não for um ZIP válido.
+ */
+export async function compressComic(
+  file: File,
+  onProgress?: (progress: CompressionProgress) => void,
+): Promise<File> {
+  const files = await unzipAsync(
+    new Uint8Array(await file.arrayBuffer()),
+    (entry) => !isJunkEntry(entry.name) && !entry.name.endsWith("/"),
+  );
+
+  const zipped = await compressPages(files, onProgress);
 
   if (zipped.byteLength > file.size * (1 - MIN_SAVING)) {
     return file;
   }
 
-  return new File([zipped as BlobPart], file.name, {
-    type: BOOK_FILE_TYPES.cbz.contentType,
-  });
+  return cbzFile(zipped, file.name);
+}
+
+/*
+ * CBZ a partir das entradas de outro formato já aberto (o CBR): sempre
+ * gera o ZIP, mesmo sem economia, porque o original não é guardado.
+ */
+export async function comicFromEntries(
+  files: Record<string, Uint8Array>,
+  fileName: string,
+  onProgress?: (progress: CompressionProgress) => void,
+): Promise<File> {
+  const clean = Object.fromEntries(Object.entries(files).filter(([name]) => !isJunkEntry(name)));
+
+  return cbzFile(await compressPages(clean, onProgress), fileName);
 }
