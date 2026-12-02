@@ -80,6 +80,7 @@ export async function createSeriesVolumes(formData: FormData) {
   const pattern = String(formData.get("titlePattern") ?? "").slice(0, TITLE_PATTERN_MAX);
   const bands = parseStatusBands(formData.get("bands"));
   const coverUrl = allowedCoverUrl(formData.get("coverUrl"));
+  const volumeCovers = parseVolumeCovers(formData.get("volumeCovers"));
   const isPrivate = formData.get("isPrivate") === "on";
 
   const shelfIds = parseIds(formData.getAll("shelfIds").map(Number));
@@ -103,7 +104,7 @@ export async function createSeriesVolumes(formData: FormData) {
       type,
       status,
       isPrivate,
-      coverUrl,
+      coverUrl: volumeCovers.get(volume) ?? coverUrl,
       createdAt: new Date(now - index),
       startedAt: status === ReadingStatus.READING ? new Date() : null,
       finishedAt: status === ReadingStatus.READ ? new Date() : null,
@@ -456,4 +457,66 @@ export async function replaceBatchVolume(
 
   revalidateLibrary(seriesId);
   redirect(next ? batchEditHref(next.id, seriesId, from, to) : `/library/series/${seriesId}`);
+}
+
+function parseVolumeCovers(value: FormDataEntryValue | null) {
+  const covers = new Map<number, string>();
+
+  try {
+    const raw: unknown = JSON.parse(String(value ?? "{}"));
+
+    if (raw && typeof raw === "object") {
+      for (const [key, url] of Object.entries(raw).slice(0, MAX_VOLUMES_PER_BATCH)) {
+        const volume = parseVolumeNumber(key);
+        const cover = allowedCoverUrl(url);
+
+        if (volume !== null && cover) covers.set(volume, cover);
+      }
+    }
+  } catch {
+    /* JSON inválido: os volumes ficam com a capa da série. */
+  }
+
+  return covers;
+}
+
+/*
+ * "Buscar capas" da página da série: põe a capa achada em cada volume
+ * escolhido. Só volumes da série sem capa enviada (essa é da pessoa e
+ * mora no Cloudinary); tudo ou nada.
+ */
+export async function setVolumeCovers(
+  seriesId: number,
+  entries: { bookId: number; coverUrl: string }[],
+): Promise<{ error?: string }> {
+  const userId = await getApprovedUserId();
+
+  if (!Number.isSafeInteger(seriesId)) return { error: "Série não encontrada." };
+  if (entries.length === 0) return { error: "Escolha pelo menos uma capa." };
+  if (entries.length > MAX_VOLUMES_PER_BATCH * 10) return { error: "Capas demais de uma vez." };
+
+  const parsed = entries.map((entry) => ({ bookId: Number(entry.bookId), coverUrl: allowedCoverUrl(entry.coverUrl) }));
+
+  if (parsed.some((entry) => !Number.isSafeInteger(entry.bookId) || !entry.coverUrl)) {
+    return { error: "Alguma capa não é válida." };
+  }
+
+  const ids = [...new Set(parsed.map((entry) => entry.bookId))];
+  const allowed = await prisma.book.count({
+    where: { id: { in: ids }, userId, seriesId, coverPublicId: null },
+  });
+
+  if (allowed !== ids.length || ids.length !== parsed.length) {
+    return { error: "Algum volume mudou. Abra a janela de novo." };
+  }
+
+  await prisma.$transaction(
+    parsed.map((entry) =>
+      prisma.book.update({ where: { id: entry.bookId }, data: { coverUrl: entry.coverUrl } }),
+    ),
+  );
+
+  revalidateLibrary(seriesId);
+
+  return {};
 }

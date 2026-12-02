@@ -11,6 +11,16 @@ enum ContentType {
   BOOK
   COMIC
   MANGA
+  WEBTOON
+}
+
+/**
+ * Situação da publicação de uma obra acompanhada por capítulos.
+ */
+enum ReleaseStatus {
+  ONGOING
+  HIATUS
+  FINISHED
 }
 
 enum FileFormat {
@@ -265,6 +275,20 @@ model Book {
   seriesId     Int?
   series       Series? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
   volumeNumber Float?
+
+  /**
+   * Mangá/webtoon acompanhado por capítulos, lido fora do site semana a
+   * semana (lib/chapters). O capítulo lido fica no progresso
+   * (`manual-chapter:N`). `latestChapter` é o último lançado que a pessoa
+   * anotou, em `latestChapterAt` (numa obra completa, o último dela): com
+   * o dia de lançamento, estima os novos.
+   */
+  byChapters      Boolean        @default(false)
+  releaseStatus   ReleaseStatus?
+  /** Dia de lançamento: 0 = domingo ... 6 = sábado. */
+  releaseWeekday  Int?
+  latestChapter   Float?
+  latestChapterAt DateTime?
 
   progress  ReadingProgress?
   bookmarks Bookmark[]

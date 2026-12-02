@@ -2,7 +2,14 @@ import { ReadingStatus } from "@/generated/prisma/enums";
 import { toSpineBook } from "@/lib/books/spine";
 import { prisma } from "@/lib/services/prisma";
 
-import { batchEditHref, guessVolumeFromTitle, missingVolumes, normalizeForMatch, titleMatchesSeries } from "./rules";
+import {
+  batchEditHref,
+  guessVolumeFromTitle,
+  missingVolumes,
+  normalizeForMatch,
+  pickNextVolume,
+  titleMatchesSeries,
+} from "./rules";
 
 export const TAKEN_VOLUME_ERROR = "Esse volume já está ocupado na série.";
 
@@ -52,6 +59,11 @@ export async function getSeriesForOwner(userId: string, seriesId: number) {
     reading: count(ReadingStatus.READING),
     missing: missingVolumes(numbers, series.totalVolumes, series.knownVolumes),
     next,
+    coverTargets: series.books.flatMap((book) =>
+      book.volumeNumber === null || book.coverPublicId
+        ? []
+        : [{ bookId: book.id, volumeNumber: book.volumeNumber, coverUrl: book.coverUrl }],
+    ),
   };
 }
 
@@ -279,3 +291,53 @@ export async function listSeriesCandidates(userId: string, seriesId: number) {
 }
 
 export type SeriesCandidate = NonNullable<Awaited<ReturnType<typeof listSeriesCandidates>>>[number];
+
+/*
+ * Próximo volume depois deste livro (leitor ao terminar, aba Leitura de um
+ * livro lido). Null se o livro não está numa série ou não tem número.
+ */
+export async function getNextVolume(userId: string, bookId: number) {
+  const book = await prisma.book.findFirst({
+    where: { id: bookId, userId },
+    select: {
+      volumeNumber: true,
+      series: {
+        select: {
+          id: true,
+          name: true,
+          totalVolumes: true,
+          knownVolumes: true,
+          books: {
+            where: { id: { not: bookId } },
+            select: { id: true, title: true, coverUrl: true, filePath: true, status: true, volumeNumber: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!book?.series || book.volumeNumber === null) return null;
+
+  const { series } = book;
+  const choice = pickNextVolume(book.volumeNumber, series.books, series.totalVolumes, series.knownVolumes);
+
+  return {
+    series: { id: series.id, name: series.name },
+    volumeNumber: book.volumeNumber,
+    choice:
+      choice.kind === "book"
+        ? {
+            kind: "book" as const,
+            volumeNumber: choice.volumeNumber,
+            book: {
+              id: choice.book.id,
+              title: choice.book.title,
+              coverUrl: choice.book.coverUrl,
+              hasFile: Boolean(choice.book.filePath),
+            },
+          }
+        : choice,
+  };
+}
+
+export type NextVolume = NonNullable<Awaited<ReturnType<typeof getNextVolume>>>;

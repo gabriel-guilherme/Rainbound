@@ -1,6 +1,6 @@
 "use server";
 
-import { ContentType, ReadingStatus } from "@/generated/prisma/enums";
+import { ContentType, ReadingStatus, ReleaseStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 import {
   completeReadingProgress,
@@ -20,6 +20,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { MAX_PAGE_COUNT, parseRating } from "@/lib/books/labels";
+import {
+  chapterProgress,
+  parseChapter,
+  parseReleaseStatus,
+  parseWeekday,
+  tracksChapters,
+} from "@/lib/chapters/rules";
 
 /* Livro do usuário atual; de outra pessoa (ou inexistente) é erro. */
 async function findOwnBook(id: number, userId: string) {
@@ -80,6 +87,20 @@ export async function updateBook(formData: FormData) {
 
     rating: parseRating(ratingRaw),
   };
+
+  /*
+   * "Acompanhar por" só vem em mangá/webtoon fora de série; sem o campo,
+   * fica como está. Ligar o modo capítulo começa a obra em andamento.
+   */
+  const trackBy = formData.get("trackBy");
+
+  if (trackBy === "chapters" || trackBy === "volumes") {
+    data.byChapters = trackBy === "chapters";
+
+    if (data.byChapters && !current.releaseStatus) {
+      data.releaseStatus = ReleaseStatus.ONGOING;
+    }
+  }
 
   /*
    * ==========================================
@@ -296,6 +317,84 @@ export async function logReadingProgress(id: number, entry: ManualProgressEntry)
   revalidatePath("/");
   revalidatePath("/library");
   revalidatePath(`/library/${book.id}`);
+}
+
+function revalidateBook(id: number) {
+  revalidatePath("/");
+  revalidatePath("/library");
+  revalidatePath(`/library/${id}`);
+}
+
+/*
+ * Modo capítulo: "parei no capítulo N". Grava no progresso como
+ * `manual-chapter:N` e ajusta o status como o registro por página (só uma
+ * obra completa lida até o último capítulo vira "Lido").
+ */
+export async function logChapterProgress(id: number, chapterRaw: number) {
+  const userId = await getApprovedUserId();
+  const book = await findOwnBook(id, userId);
+  const chapter = parseChapter(chapterRaw);
+
+  if (!tracksChapters(book) || chapter === null) {
+    throw new Error("Capítulo inválido.");
+  }
+
+  const progress = chapterProgress(chapter, book);
+
+  await prisma.$transaction([
+    prisma.book.update({
+      where: { id: book.id },
+      /* Sem o último lançado anotado a % fica 0: ter lido algum capítulo já é "Lendo". */
+      data: statusChangeForProgress(book, chapter > 0 ? Math.max(progress.percentage, 0.1) : 0) ?? {},
+    }),
+    prisma.readingProgress.upsert({
+      where: { bookId: book.id },
+      create: { bookId: book.id, ...progress },
+      update: progress,
+    }),
+  ]);
+
+  revalidateBook(book.id);
+}
+
+/*
+ * Quadro "Publicação" do modo capítulo: situação, dia de lançamento e
+ * último capítulo lançado. Anotar o último guarda a data, base da
+ * estimativa dos novos (ver `estimateLatestChapter`).
+ */
+export async function updateChapterRelease(
+  id: number,
+  release: { releaseStatus: unknown; releaseWeekday: unknown; latestChapter: unknown },
+) {
+  const userId = await getApprovedUserId();
+  const book = await findOwnBook(id, userId);
+
+  if (!tracksChapters(book)) {
+    throw new Error("Este livro não está no modo capítulo.");
+  }
+
+  const latestChapter = parseChapter(release.latestChapter);
+
+  if (release.latestChapter !== "" && release.latestChapter !== null && latestChapter === null) {
+    throw new Error("Capítulo inválido.");
+  }
+
+  await prisma.book.update({
+    where: { id: book.id },
+    data: {
+      releaseStatus: parseReleaseStatus(release.releaseStatus),
+      releaseWeekday: parseWeekday(release.releaseWeekday),
+      latestChapter,
+      latestChapterAt:
+        latestChapter === null
+          ? null
+          : latestChapter === book.latestChapter && book.latestChapterAt
+            ? book.latestChapterAt
+            : new Date(),
+    },
+  });
+
+  revalidateBook(book.id);
 }
 
 /*

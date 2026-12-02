@@ -7,6 +7,7 @@ import ChoiceChips from "./ChoiceChips";
 import InputBookFile from "./InputBookFile";
 import RatingStars from "./RatingStars";
 import { statusChoices, typeOptions } from "@/lib/books/labels";
+import { supportsChapters, TRACK_BY_OPTIONS } from "@/lib/chapters/rules";
 import { formatStorageSize } from "@/lib/books/files";
 import { labelClass } from "@/components/common/fieldStyles";
 import type { ContentType, FileFormat, ReadingStatus } from "@/generated/prisma/enums";
@@ -22,7 +23,8 @@ export default function BookDetailsFields({
   book: {
     id: number;
     type: ContentType;
-    seriesId?: number | null;
+    seriesId: number | null;
+    byChapters: boolean;
     format: FileFormat | null;
     status: ReadingStatus;
     rating: number | null;
@@ -70,6 +72,18 @@ export default function BookDetailsFields({
           disabled={Boolean(book.seriesId)}
           note={book.seriesId ? "Segue o tipo da série. Para mudar, mude o tipo na página da série." : undefined}
         />
+
+        {/* Mangá/webtoon fora de série: volumes (como um livro) ou capítulos semanais. */}
+        {supportsChapters(book.type) && !book.seriesId && (
+          <ChoiceChips
+            key={`track-${book.type}-${book.byChapters}`}
+            legend="Acompanhar por"
+            name="trackBy"
+            options={TRACK_BY_OPTIONS}
+            defaultValue={book.byChapters ? "chapters" : "volumes"}
+            onChange={(_, form) => save(form)}
+          />
+        )}
 
         {/*
           * A chave recria as opções quando o status muda por fora

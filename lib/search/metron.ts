@@ -77,3 +77,38 @@ export async function searchMetron(query: string, mode: CatalogMode): Promise<Ca
     };
   });
 }
+
+const ISSUE_PAGES_MAX = 5;
+
+/*
+ * Capas das edições de uma série, pelo número ("3" → URL), para a capa de
+ * cada volume. Vai página por página (até ISSUE_PAGES_MAX) e fica só com
+ * a série de nome igual ao pedido, se houver.
+ */
+export async function listMetronIssueCovers(seriesName: string): Promise<Record<string, string>> {
+  const issues: IssueItem[] = [];
+  let page = 1;
+
+  while (page <= ISSUE_PAGES_MAX) {
+    const data = await getJson<{ results?: IssueItem[]; next?: string | null }>("/issue/", {
+      series_name: seriesName,
+      page: String(page),
+    });
+
+    issues.push(...(data.results ?? []));
+    if (!data.next) break;
+    page += 1;
+  }
+
+  const wanted = seriesName.trim().toLocaleLowerCase("pt-BR");
+  const exact = issues.filter((issue) => cleanSeriesName(issue.series.name).toLocaleLowerCase("pt-BR") === wanted);
+  const covers: Record<string, string> = {};
+
+  for (const issue of exact.length > 0 ? exact : issues) {
+    const number = Number(issue.number.replace(",", "."));
+
+    if (issue.image && Number.isFinite(number) && !(String(number) in covers)) covers[String(number)] = issue.image;
+  }
+
+  return covers;
+}

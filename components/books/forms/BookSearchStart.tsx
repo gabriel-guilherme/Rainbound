@@ -21,6 +21,7 @@ const SOURCE_HINT: Record<ContentType, string> = {
   BOOK: "Open Library",
   COMIC: "Metron e Open Library",
   MANGA: "AniList e Open Library",
+  WEBTOON: "AniList e Open Library",
 };
 
 /*

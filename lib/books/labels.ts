@@ -45,18 +45,21 @@ export const typeLabel: Record<ContentType, string> = {
   BOOK: "Livro",
   COMIC: "Quadrinho",
   MANGA: "Mangá",
+  WEBTOON: "Webtoon",
 };
 
 export const typePluralLabel: Record<ContentType, string> = {
   BOOK: "Livros",
   COMIC: "Quadrinhos",
   MANGA: "Mangás",
+  WEBTOON: "Webtoons",
 };
 
 export const typeParam: Record<ContentType, string> = {
   BOOK: "livros",
   COMIC: "quadrinhos",
   MANGA: "mangas",
+  WEBTOON: "webtoons",
 };
 
 export function contentTypeFromParam(value: unknown): ContentType | null {

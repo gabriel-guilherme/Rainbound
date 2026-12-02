@@ -142,3 +142,20 @@ export async function lookupIsbn(isbn: string): Promise<CatalogResult[]> {
     },
   ];
 }
+
+export async function searchOpenLibraryCovers(query: string, limit: number) {
+  const params = new URLSearchParams({ q: query, lang: "por", limit: String(limit), fields: SEARCH_FIELDS });
+  const data = await getJson<{ docs?: SearchDoc[] }>(`${BASE}/search.json?${params}`);
+
+  return (data.docs ?? []).flatMap((doc) => {
+    const edition = doc.editions?.docs?.[0];
+    const cover = edition?.cover_i ?? doc.cover_i;
+
+    if (!cover) return [];
+
+    /* O título da obra e o da edição podem trazer o número de jeitos diferentes. */
+    return [doc.title, edition?.title]
+      .filter((title): title is string => Boolean(title))
+      .map((title) => ({ title, coverUrl: openLibraryCoverUrl(cover) }));
+  });
+}

@@ -227,3 +227,44 @@ export function suggestSeriesSlot(
 
   return { seriesId: match.id, volume: isFree ? String(guess) : "" };
 }
+
+export type VolumeForNext<T> = T & { volumeNumber: number | null; status: ReadingStatus };
+
+export type NextVolumeChoice<T> =
+  | { kind: "book"; volumeNumber: number; book: VolumeForNext<T> }
+  | { kind: "missing"; volumeNumber: number }
+  | { kind: "complete" }
+  | { kind: "caughtUp" };
+
+/*
+ * O que vem depois do volume `current`: o primeiro número maior que ainda
+ * não foi lido nem abandonado, seja um livro da estante ou um espaço vazio
+ * (só inteiros, como em `missingVolumes`). Sem nenhum: série completa
+ * (com total) ou em dia (em andamento).
+ */
+export function pickNextVolume<T>(
+  current: number,
+  volumes: VolumeForNext<T>[],
+  total: number | null,
+  known: number | null,
+): NextVolumeChoice<T> {
+  const owned = volumes.flatMap((book) => (book.volumeNumber === null ? [] : [book.volumeNumber]));
+  const missing = missingVolumes(owned, total, known).find((volume) => volume > current);
+  const book = volumes
+    .filter(
+      (item): item is VolumeForNext<T> & { volumeNumber: number } =>
+        item.volumeNumber !== null &&
+        item.volumeNumber > current &&
+        item.status !== ReadingStatus.READ &&
+        item.status !== ReadingStatus.ABANDONED,
+    )
+    .sort((a, b) => a.volumeNumber - b.volumeNumber)[0];
+
+  if (missing !== undefined && (!book || missing < book.volumeNumber)) {
+    return { kind: "missing", volumeNumber: missing };
+  }
+
+  if (book) return { kind: "book", volumeNumber: book.volumeNumber, book };
+
+  return total !== null ? { kind: "complete" } : { kind: "caughtUp" };
+}

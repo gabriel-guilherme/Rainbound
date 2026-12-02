@@ -7,6 +7,7 @@
 | PDF | `react-pdf` (`PdfReader.tsx`) | `pdf-page:<página>` |
 | EPUB | `@likecoin/epub-ts` (`EpubReader.tsx`) | CFI do EPUB (`epubcfi(...)`) |
 | CBZ | leitor próprio com `fflate` (`ComicReader.tsx`) | `cbz-page:<página>` |
+| CBZ de webtoon | rolagem vertical contínua (`WebtoonReader.tsx`) | `cbz-page:<página>` (o mesmo: trocar o tipo não perde o progresso) |
 | CBR | não suportado — converter para CBZ | — |
 
 ## Arquitetura
@@ -17,6 +18,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 ├── ReaderNavigation     setas laterais + arraste para o lado (lib/swipe.ts)
 ├── FullScreenButton     tela cheia do navegador (a partir de sm)
 ├── FileError            tela de erro dos motores (com "Tentar de novo")
+├── NextVolumePrompt     livro de série: na última página, sugere o próximo volume (components/series/NextVolumeCard)
 ├── readerTypes          tipos compartilhados (ReaderEngineProps, PageInfo...)
 ├── readerUtils          progresso, locators e sumário do EPUB
 ├── engines/             motores: implementam ReaderEngineProps
@@ -24,7 +26,8 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 │   ├── EpubReader       @likecoin/epub-ts
 │   │   ├── epubUtils    tema do livro, cache das locations, teclado no iframe e posição atual
 │   │   └── epubSanitize limpeza de cada seção antes de virar HTML do iframe
-│   └── ComicReader      CBZ (fflate)
+│   ├── ComicReader      CBZ (fflate), uma página por vez
+│   └── WebtoonReader    CBZ de webtoon: páginas empilhadas, rolagem vertical, página atual pela linha de leitura
 ├── panels/              janelas do cabeçalho
 │   ├── HeaderActionWindow  moldura comum dos painéis
 │   ├── NavigatorPanel   seletor de página (PDF/CBZ) ou sumário (EPUB)
@@ -35,6 +38,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
     ├── useReaderKeyboard atalhos ← → + − 0 Esc
     ├── useBookmarks      lista de marcadores e criar/renomear/apagar
     ├── useReaderProgress salvamento de progresso (só avança; debounce + ao sair/fechar)
+    ├── useComicPages     baixa e descompacta o CBZ (ComicReader e WebtoonReader)
     └── useReaderSettings zoom, tema e o que mostrar (na conta; zoom do PDF/CBZ no navegador)
 ```
 

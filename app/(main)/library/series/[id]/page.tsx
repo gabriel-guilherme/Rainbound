@@ -10,6 +10,7 @@ import DeleteSeriesDialog from "@/components/series/DeleteSeriesDialog";
 import MissingVolumeSlot from "@/components/series/MissingVolumeSlot";
 import SeriesVolumeGrid from "@/components/series/SeriesVolumeGrid";
 import SeriesHeaderFields from "@/components/series/SeriesHeaderFields";
+import VolumeCoversButton from "@/components/series/VolumeCoversButton";
 import { ReadingStatus } from "@/generated/prisma/enums";
 import { DEFAULT_COVER, statusColor, statusLabel } from "@/lib/books/labels";
 import { requireApprovedUser } from "@/lib/auth/session";
@@ -86,6 +87,12 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
             </Link>
           )}
           <AddVolumesButton seriesId={series.id} seriesName={series.name} taken={taken} addHref={addHref} />
+          <VolumeCoversButton
+            seriesId={series.id}
+            seriesName={series.name}
+            type={series.type}
+            targets={series.coverTargets}
+          />
           <DeleteSeriesDialog
             seriesId={series.id}
             name={series.name}
