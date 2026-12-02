@@ -7,6 +7,7 @@ import { getUserPreferences } from "@/lib/preferences/server";
 import { getStreakSummary, getTimeZone } from "@/lib/streak/server";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { getBookFileUrl, parseBookId } from "@/lib/books/utils";
+import { getNextVolume } from "@/lib/series/server";
 
 export default async function Read({
   params,
@@ -40,15 +41,17 @@ export default async function Read({
     notFound();
   }
 
-  const [url, streak, preferences] = await Promise.all([
+  const [url, streak, preferences, nextVolume] = await Promise.all([
     getBookFileUrl(book.filePath),
     getStreakSummary(userId, await getTimeZone()),
     getUserPreferences(userId),
+    book.seriesId ? getNextVolume(userId, book.id) : null,
   ]);
 
   return (
     <div className="min-h-dvh w-full bg-darkest text-contrast">
       <Reader
+        key={book.id}
         bookId={book.id}
         bookUrl={url}
         title={book.title}
@@ -68,6 +71,7 @@ export default async function Read({
         bookmarks={book.bookmarks}
         streak={streak}
         preferences={preferences.reader}
+        nextVolume={nextVolume}
       />
     </div>
   );

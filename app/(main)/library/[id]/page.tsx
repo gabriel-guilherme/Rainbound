@@ -11,9 +11,10 @@ import EditBookForm from "@/components/books/forms/EditBookForm";
 import LogReadingForm from "@/components/books/forms/LogReadingForm";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { parseBookId } from "@/lib/books/utils";
-import { getBatchNavigation } from "@/lib/series/server";
+import { getBatchNavigation, getNextVolume } from "@/lib/series/server";
 import SeriesBatchBar from "@/components/books/SeriesBatchBar";
 import BookSeriesField from "@/components/series/BookSeriesField";
+import NextVolumeCard from "@/components/series/NextVolumeCard";
 
 import BookShelves from "@/components/shelves/BookShelves";
 import BookPrivacyToggle from "@/components/books/BookPrivacyToggle";
@@ -58,11 +59,14 @@ export default async function BookDetailPage({
     notFound();
   }
 
+  const nextVolume =
+    book.status === "READ" && book.seriesId ? await getNextVolume(userId, book.id) : null;
+
   /*
    * Aba Leitura: sem arquivo, o livro é lido fora do site e o progresso
    * é anotado à mão; com arquivo, o progresso vem do leitor.
    */
-  const readingPanel = book.filePath ? (
+  const fileOrManualPanel = book.filePath ? (
     <section
       aria-label="Progresso de leitura"
       className="mx-auto flex w-full max-w-2xl flex-col gap-5 pt-2"
@@ -90,6 +94,19 @@ export default async function BookDetailPage({
       pageCount={book.pageCount}
       progress={book.progress}
     />
+  );
+
+  const readingPanel = nextVolume ? (
+    <div className="flex flex-col gap-8">
+      {fileOrManualPanel}
+      <NextVolumeCard
+        next={nextVolume}
+        eyebrow="Próximo da série"
+        className="mx-auto w-full max-w-2xl"
+      />
+    </div>
+  ) : (
+    fileOrManualPanel
   );
 
   return (

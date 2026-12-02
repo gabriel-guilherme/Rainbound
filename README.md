@@ -348,7 +348,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── books/              Book display: poster, spine, bookcase, status ribbon, progress, actions menu
 │   └── forms/          Book forms: new book (search-first entry, sectioned form, shelf preview), edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, catalog search (Open Library, AniList, Metron), shared section and big number input
 ├── library/            Library pieces: header, empty state, book page (spines or covers), filters, search, pagination, view toggle, storage meter; shelf sections (up/down and collapse arrows on each shelf, saved per account), the open shelf header and the "separate by shelves" switch
-├── series/             Batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too)
+├── series/             Batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume)
 ├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
 ├── home/               Home sections (visitor landing and the signed-in home)
 │   └── landing/        Visitor home: feature sections with sample previews (shelf, reader, streak, widgets, people)
@@ -389,8 +389,8 @@ lib/
 │   ├── server.ts         Notifications: follow notice (one per pair), unread count, mark read (+ 90-day cleanup), grouping by type and day (paged in SQL)
 │   └── format.ts         Notification texts ("há 12 min", "Marina, Caio e mais 2")
 ├── series/
-│   ├── rules.ts          Series rules shared by server and browser (volume numbers, title pattern, status bands, missing volumes)
-│   └── server.ts         Series page data (volumes in order, progress, next to read) and the batch form data
+│   ├── rules.ts          Series rules shared by server and browser (volume numbers, title pattern, status bands, missing volumes, next volume)
+│   └── server.ts         Series page data (volumes in order, progress, next to read), the batch form data and the next volume after a book
 ├── search/
 │   ├── rules.ts          Catalog search shared by server and browser (result shape, sources, ISBN check, series name from a volume title)
 │   ├── server.ts         Picks the source: ISBN → Open Library edition, manga → AniList, comic → Metron, else Open Library (falls back to it)

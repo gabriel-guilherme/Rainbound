@@ -17,6 +17,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 ├── ReaderNavigation     setas laterais + arraste para o lado (lib/swipe.ts)
 ├── FullScreenButton     tela cheia do navegador (a partir de sm)
 ├── FileError            tela de erro dos motores (com "Tentar de novo")
+├── NextVolumePrompt     livro de série: na última página, sugere o próximo volume (components/series/NextVolumeCard)
 ├── readerTypes          tipos compartilhados (ReaderEngineProps, PageInfo...)
 ├── readerUtils          progresso, locators e sumário do EPUB
 ├── engines/             motores: implementam ReaderEngineProps
