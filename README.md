@@ -330,7 +330,7 @@ app/
 ├── api/auth/[...all]/  Better Auth endpoints
 ├── api/reading-progress/  Saves progress sent by sendBeacon when the reader tab closes
 ├── api/reading-time/   Receives reading time for the streak (fetch every minute, sendBeacon on close)
-├── api/busca/          Catalog search for the add forms (Open Library, AniList, Metron; see lib/search)
+├── api/busca/          Catalog search for the add forms (Open Library, AniList, Metron; see lib/search); capas/: the cover of each volume of a series
 ├── read/[id]/          In-app reader
 ├── read/actions.ts     Reading progress and bookmark server actions
 └── streak/actions.ts   Daily reading goal server action
@@ -348,7 +348,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── books/              Book display: poster, spine, bookcase, status ribbon, progress, actions menu
 │   └── forms/          Book forms: new book (search-first entry, sectioned form, shelf preview), edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, catalog search (Open Library, AniList, Metron), shared section and big number input
 ├── library/            Library pieces: header, empty state, book page (spines or covers), filters, search, pagination, view toggle, storage meter; shelf sections (up/down and collapse arrows on each shelf, saved per account), the open shelf header and the "separate by shelves" switch
-├── series/             Batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume)
+├── series/             Batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume); cover of each volume (search hook, cover grid for the batch form, "Buscar capas" dialog on the series page)
 ├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
 ├── home/               Home sections (visitor landing and the signed-in home)
 │   └── landing/        Visitor home: feature sections with sample previews (shelf, reader, streak, widgets, people)
@@ -396,7 +396,8 @@ lib/
 │   ├── server.ts         Picks the source: ISBN → Open Library edition, manga → AniList, comic → Metron, else Open Library (falls back to it)
 │   ├── openLibrary.ts    Open Library: Portuguese editions first, exact ISBN lookup, Latin author names
 │   ├── anilist.ts        AniList (manga series with total volumes; GraphQL, cached a day)
-│   └── metron.ts         Metron (comic series and issues; needs METRON_USERNAME/PASSWORD)
+│   ├── metron.ts         Metron (comic series and issues; needs METRON_USERNAME/PASSWORD)
+│   └── volumeCovers.ts   Cover of each volume of a series (Metron issues for comics, Open Library by name and number)
 ├── profile/
 │   ├── avatar.ts         Profile avatar: 12-color palette, letter, defaults from the account
 │   ├── rules.ts          Profile rules shared by server and browser (bio length, username)

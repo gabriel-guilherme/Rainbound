@@ -59,6 +59,11 @@ export async function getSeriesForOwner(userId: string, seriesId: number) {
     reading: count(ReadingStatus.READING),
     missing: missingVolumes(numbers, series.totalVolumes, series.knownVolumes),
     next,
+    coverTargets: series.books.flatMap((book) =>
+      book.volumeNumber === null || book.coverPublicId
+        ? []
+        : [{ bookId: book.id, volumeNumber: book.volumeNumber, coverUrl: book.coverUrl }],
+    ),
   };
 }
 

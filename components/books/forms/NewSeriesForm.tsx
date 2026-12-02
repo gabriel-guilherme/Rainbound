@@ -11,6 +11,8 @@ import { SubmitButton } from "@/components/common/SubmitButton";
 import SeriesInfoFields, { type SeriesInfo } from "@/components/series/SeriesInfoFields";
 import SeriesPreview from "@/components/series/SeriesPreview";
 import TitlePatternEditor from "@/components/series/TitlePatternEditor";
+import VolumeCoverGrid from "@/components/series/VolumeCoverGrid";
+import { useVolumeCovers } from "@/components/series/useVolumeCovers";
 import { useSeriesDraft } from "@/components/series/useSeriesDraft";
 import SegmentedControl from "@/components/settings/SegmentedControl";
 import ShelfPickerField from "@/components/shelves/ShelfPickerField";
@@ -45,10 +47,35 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
   const [titlePattern, setTitlePattern] = useState(DEFAULT_TITLE_PATTERN);
   const [coverUrl, setCoverUrl] = useState(series?.sharedCoverUrl ?? "");
   const [useCover, setUseCover] = useState(true);
+  const [coverMode, setCoverMode] = useState<"shared" | "each">("shared");
+  const [rejectedCovers, setRejectedCovers] = useState<Set<number>>(new Set());
   const [submitError, setSubmitError] = useState("");
 
   const { volumes, tooMany } = draft;
   const displayName = info.name.trim() || "Série";
+  const volumeCovers = useVolumeCovers(info.name, info.type, tooMany ? [] : volumes);
+  const sharedCover = useCover ? coverUrl : "";
+
+
+  const chosenCovers =
+    coverMode === "each"
+      ? Object.fromEntries(
+          Object.entries(volumeCovers.covers).filter(([volume]) => !rejectedCovers.has(Number(volume))),
+        )
+      : {};
+
+  function searchCovers() {
+    setRejectedCovers(new Set());
+    void volumeCovers.search();
+  }
+
+  function toggleCover(volume: number) {
+    setRejectedCovers((current) => {
+      const next = new Set(current);
+      if (!next.delete(volume)) next.add(volume);
+      return next;
+    });
+  }
 
   function updateInfo(patch: Partial<SeriesInfo>) {
     setInfo((current) => ({ ...current, ...patch }));
@@ -175,8 +202,16 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
               )}
             </FormSection>
 
-            <FormSection title="Para todos os volumes">
-              <ShelfPickerField />
+            <FormSection title="Capas">
+              <SegmentedControl
+                label="Capas dos volumes"
+                options={[
+                  { value: "shared", label: "Mesma capa para todos" },
+                  { value: "each", label: "Capa de cada volume" },
+                ]}
+                value={coverMode}
+                onChange={(choice) => setCoverMode(choice === "each" ? "each" : "shared")}
+              />
 
               {coverUrl && (
                 <label className="flex cursor-pointer items-center gap-3 font-normal">
@@ -189,10 +224,53 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
                   <span className="relative h-14 w-10 shrink-0">
                     <Image src={coverUrl} alt="" fill sizes="40px" className="object-cover" />
                   </span>
-                  {series ? "Usar a mesma capa dos outros volumes" : "Usar esta capa em todos os volumes"}
+                  {coverMode === "each"
+                    ? "Capa da série, para os volumes sem capa achada"
+                    : series
+                      ? "Usar a mesma capa dos outros volumes"
+                      : "Usar esta capa em todos os volumes"}
                 </label>
               )}
-              <input type="hidden" name="coverUrl" value={useCover ? coverUrl : ""} />
+              <input type="hidden" name="coverUrl" value={sharedCover} />
+              <input type="hidden" name="volumeCovers" value={JSON.stringify(chosenCovers)} />
+
+              {coverMode === "each" && (
+                <div className="flex flex-col gap-4 font-normal">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={searchCovers}
+                      disabled={!info.name.trim() || volumes.length === 0 || tooMany || volumeCovers.status === "searching"}
+                      className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {volumeCovers.status === "idle" ? "Buscar capas" : "Buscar de novo"}
+                    </button>
+                    <p className="text-xs text-contrast/60">
+                      {info.type === ContentType.COMIC ? "No Metron e no Open Library" : "No Open Library"}, pelo
+                      nome da série e o número de cada volume.
+                    </p>
+                  </div>
+
+                  {volumeCovers.status !== "idle" && (
+                    <VolumeCoverGrid
+                      items={volumes.map((volume) => ({
+                        volume,
+                        fallback: sharedCover || null,
+                        found: volumeCovers.covers[String(volume)],
+                        chosen: !rejectedCovers.has(volume),
+                      }))}
+                      status={volumeCovers.status}
+                      checked={volumeCovers.checked}
+                      onToggle={toggleCover}
+                    />
+                  )}
+                </div>
+              )}
+            </FormSection>
+
+            <FormSection title="Para todos os volumes">
+              <ShelfPickerField />
+
 
               <label className="flex cursor-pointer items-start gap-3 text-sm text-contrast">
                 <input type="checkbox" name="isPrivate" className="mt-0.5 size-4 cursor-pointer accent-interaction" />
