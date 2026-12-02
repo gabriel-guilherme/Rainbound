@@ -5,7 +5,7 @@ import { Layers, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { listMySeriesSlots, setBookSeries } from "@/app/(main)/library/series/actions";
-import { formatVolumeNumber } from "@/lib/series/rules";
+import { formatVolumeNumber, suggestSeriesSlot } from "@/lib/series/rules";
 import type { SeriesSlots } from "@/lib/series/server";
 
 import SeriesSlotPicker from "./SeriesSlotPicker";
@@ -15,6 +15,11 @@ type Current = { id: number; name: string; volumeNumber: number | null } | null;
 type BookSeriesFieldProps = {
   bookId: number;
   current: Current;
+  /* Para sugerir a série e o volume quando o livro está fora de série. */
+  title: string;
+  creator: string | null;
+  /* Abre a janela ao chegar (`?serie=abrir`, do menu do livro na estante). */
+  initialOpen?: boolean;
 };
 
 /*
@@ -22,8 +27,9 @@ type BookSeriesFieldProps = {
  * para a série). Pôr, trocar de espaço ou tirar abre uma janela por cima,
  * para a página não mudar de tamanho com a grade de volumes.
  */
-export default function BookSeriesField({ bookId, current }: BookSeriesFieldProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function BookSeriesField({ initialOpen = false, ...props }: BookSeriesFieldProps) {
+  const { current } = props;
+  const [isOpen, setIsOpen] = useState(initialOpen);
 
   return (
     <>
@@ -49,12 +55,18 @@ export default function BookSeriesField({ bookId, current }: BookSeriesFieldProp
         </button>
       </div>
 
-      {isOpen && <SeriesDialog bookId={bookId} current={current} onClose={() => setIsOpen(false)} />}
+      {isOpen && <SeriesDialog {...props} onClose={() => setIsOpen(false)} />}
     </>
   );
 }
 
-function SeriesDialog({ bookId, current, onClose }: BookSeriesFieldProps & { onClose: () => void }) {
+function SeriesDialog({
+  bookId,
+  current,
+  title,
+  creator,
+  onClose,
+}: Omit<BookSeriesFieldProps, "initialOpen"> & { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [series, setSeries] = useState<SeriesSlots[] | null>(null);
   const [value, setValue] = useState({
@@ -62,14 +74,26 @@ function SeriesDialog({ bookId, current, onClose }: BookSeriesFieldProps & { onC
     volume: current?.volumeNumber != null ? String(current.volumeNumber) : "",
   });
   const [error, setError] = useState("");
+  const [suggested, setSuggested] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  const hasSeries = current !== null;
 
   useEffect(() => {
     dialogRef.current?.showModal();
     listMySeriesSlots()
-      .then(setSeries)
+      .then((list) => {
+        setSeries(list);
+
+        const suggestion = hasSeries ? null : suggestSeriesSlot(list, title, creator, bookId);
+
+        if (suggestion) {
+          setValue(suggestion);
+          setSuggested(true);
+        }
+      })
       .catch(() => setSeries([]));
-  }, []);
+  }, [bookId, creator, hasSeries, title]);
 
   function save(seriesId: number | null) {
     setError("");
@@ -118,13 +142,20 @@ function SeriesDialog({ bookId, current, onClose }: BookSeriesFieldProps & { onC
             </Link>
           </p>
         ) : (
-          <SeriesSlotPicker
-            series={series}
-            seriesId={value.seriesId}
-            volume={value.volume}
-            onChange={setValue}
-            bookId={bookId}
-          />
+          <>
+            {suggested && (
+              <p className="mb-4 bg-darkest/50 px-3 py-2 text-xs font-normal text-contrast/75">
+                Sugestão pelo título e autor do livro: confira a série e o volume antes de salvar.
+              </p>
+            )}
+            <SeriesSlotPicker
+              series={series}
+              seriesId={value.seriesId}
+              volume={value.volume}
+              onChange={setValue}
+              bookId={bookId}
+            />
+          </>
         )}
       </div>
 

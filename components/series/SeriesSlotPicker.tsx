@@ -1,5 +1,7 @@
 "use client";
 
+import { Check, Layers } from "lucide-react";
+
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import { typeLabel } from "@/lib/books/labels";
 import { formatVolumeNumber, parseVolumeNumber } from "@/lib/series/rules";
@@ -32,34 +34,48 @@ export default function SeriesSlotPicker({ series, seriesId, volume, onChange, b
   const chosen = parseVolumeNumber(volume);
   const chosenTaken = chosen !== null && taken.has(chosen);
 
+  function chooseSeries(id: number | null) {
+    const next = series.find((item) => item.id === id);
+    const free = next
+      ? Array.from({ length: MAX_SLOTS }, (_, i) => i + 1).find(
+          (n) => !next.taken.some((slot) => slot.volume === n && slot.bookId !== bookId),
+        )
+      : undefined;
+
+    onChange({ seriesId: id, volume: free ? String(free) : "" });
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col">
-        <label htmlFor="series-picker" className={labelClass}>Série</label>
-        <select
-          id="series-picker"
-          value={seriesId ?? ""}
-          onChange={(event) => {
-            const id = event.target.value ? Number(event.target.value) : null;
-            const next = series.find((item) => item.id === id);
-            const free = next
-              ? Array.from({ length: MAX_SLOTS }, (_, i) => i + 1).find(
-                  (n) => !next.taken.some((slot) => slot.volume === n && slot.bookId !== bookId),
-                )
-              : undefined;
+      <fieldset className="flex flex-col">
+        <legend className={labelClass}>Série</legend>
+        <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
+          {series.map((item) => {
+            const isOn = item.id === seriesId;
 
-            onChange({ seriesId: id, volume: free ? String(free) : "" });
-          }}
-          className={`${fieldClass} cursor-pointer`}
-        >
-          <option value="">Nenhuma</option>
-          {series.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </div>
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={isOn}
+                onClick={() => chooseSeries(isOn ? null : item.id)}
+                className={`inline-flex h-9 max-w-full cursor-pointer items-center gap-2 px-3 text-sm font-normal transition-colors ${
+                  isOn
+                    ? "bg-contrast text-primary"
+                    : "bg-darkest text-contrast/75 ring-1 ring-inset ring-contrast/15 hover:text-contrast hover:ring-contrast/30"
+                }`}
+              >
+                {isOn ? (
+                  <Check size={14} aria-hidden="true" className="shrink-0" />
+                ) : (
+                  <Layers size={14} aria-hidden="true" className="shrink-0 text-contrast/50" />
+                )}
+                <span className="truncate">{item.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
       {selected && (
         <fieldset className="flex flex-col gap-3">

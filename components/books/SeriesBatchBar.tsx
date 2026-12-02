@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
+import { skipBatchVolume } from "@/app/(main)/library/series/actions";
+import BatchPullButton from "@/components/books/BatchPullButton";
+import SkipVolumeButton from "@/components/books/SkipVolumeButton";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import type { BatchNavigation } from "@/lib/series/server";
 
 /*
  * Barra da edição em sequência depois do cadastro em lote: passa pelos
  * volumes novos um por um, na página de cada livro. O livro já se salva
- * sozinho; "Pular por enquanto" só deixa este para depois, e "Terminar"
+ * sozinho; "Da estante" usa no lugar dele um livro que a pessoa já tem,
+ * "Pular" tira este volume (o espaço fica vazio na série), e "Terminar"
  * sai para a página da série.
  */
 export default function SeriesBatchBar({ nav }: { nav: BatchNavigation }) {
@@ -44,12 +48,24 @@ export default function SeriesBatchBar({ nav }: { nav: BatchNavigation }) {
           </Link>
         )}
 
-        <Link
-          href={nav.next?.href ?? seriesHref}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
-        >
-          Pular por enquanto
-        </Link>
+        {nav.volumeNumber !== null && (
+          <BatchPullButton
+            bookId={nav.bookId}
+            seriesId={nav.seriesId}
+            seriesName={nav.seriesName}
+            volume={nav.volumeNumber}
+            from={nav.from}
+            to={nav.to}
+          />
+        )}
+
+        <form action={skipBatchVolume}>
+          <input type="hidden" name="bookId" value={nav.bookId} />
+          <input type="hidden" name="seriesId" value={nav.seriesId} />
+          <input type="hidden" name="from" value={nav.from} />
+          <input type="hidden" name="to" value={nav.to} />
+          <SkipVolumeButton />
+        </form>
 
         <Link
           href={nav.next?.href ?? seriesHref}

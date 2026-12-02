@@ -2,7 +2,7 @@ import { ReadingStatus } from "@/generated/prisma/enums";
 import { toSpineBook } from "@/lib/books/spine";
 import { prisma } from "@/lib/services/prisma";
 
-import { batchEditHref, missingVolumes } from "./rules";
+import { batchEditHref, guessVolumeFromTitle, missingVolumes, normalizeForMatch, titleMatchesSeries } from "./rules";
 
 export const TAKEN_VOLUME_ERROR = "Esse volume já está ocupado na série.";
 
@@ -50,7 +50,7 @@ export async function getSeriesForOwner(userId: string, seriesId: number) {
     volumes,
     read: count(ReadingStatus.READ),
     reading: count(ReadingStatus.READING),
-    missing: missingVolumes(numbers, series.totalVolumes),
+    missing: missingVolumes(numbers, series.totalVolumes, series.knownVolumes),
     next,
   };
 }
@@ -61,12 +61,27 @@ export async function getSeriesForBatch(userId: string, seriesId: number) {
 
   const series = await prisma.series.findFirst({
     where: { id: seriesId, userId },
-    include: { books: { select: { volumeNumber: true } } },
+    include: { books: { select: { volumeNumber: true, coverUrl: true, coverPublicId: true } } },
   });
 
   if (!series) return null;
 
   const highest = Math.max(0, ...series.books.map((book) => Math.floor(book.volumeNumber ?? 0)));
+
+  /*
+   * Capa que os volumes repartem (a do lote, vinda da busca), para os novos
+   * poderem usar a mesma. Capas enviadas ficam de fora: são de um livro só
+   * e somem do Cloudinary quando ele é apagado.
+   */
+  const coverCounts = new Map<string, number>();
+
+  for (const book of series.books) {
+    if (book.coverUrl && !book.coverPublicId) {
+      coverCounts.set(book.coverUrl, (coverCounts.get(book.coverUrl) ?? 0) + 1);
+    }
+  }
+
+  const sharedCoverUrl = [...coverCounts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
   return {
     id: series.id,
@@ -75,6 +90,7 @@ export async function getSeriesForBatch(userId: string, seriesId: number) {
     type: series.type,
     totalVolumes: series.totalVolumes,
     nextVolume: highest + 1,
+    sharedCoverUrl,
   };
 }
 
@@ -116,8 +132,12 @@ export async function getBatchNavigation(
     book ? { href: batchEditHref(book.id, series.id, from, to), volumeNumber: book.volumeNumber } : null;
 
   return {
+    bookId,
     seriesId: series.id,
     seriesName: series.name,
+    from,
+    to,
+    volumeNumber: series.books[index].volumeNumber,
     position: index + 1,
     total: series.books.length,
     previous: link(series.books[index - 1]),
@@ -168,6 +188,7 @@ export async function listSeriesSlots(userId: string) {
     select: {
       id: true,
       name: true,
+      creator: true,
       type: true,
       totalVolumes: true,
       books: { select: { id: true, volumeNumber: true, title: true } },
@@ -178,6 +199,7 @@ export async function listSeriesSlots(userId: string) {
     .map((item) => ({
       id: item.id,
       name: item.name,
+      creator: item.creator,
       type: item.type,
       totalVolumes: item.totalVolumes,
       taken: item.books.flatMap((book) =>
@@ -217,3 +239,43 @@ export async function checkSeriesSlot(
 
   return { series } as const;
 }
+
+const CANDIDATES_MAX = 500;
+
+/*
+ * Livros da pessoa fora de série que podem entrar nesta: primeiro os que
+ * têm o nome da série no título, depois os do mesmo autor, depois o resto.
+ * Cada um vem com o volume sugerido pelo título (`guess`).
+ */
+export async function listSeriesCandidates(userId: string, seriesId: number) {
+  const series = await prisma.series.findFirst({
+    where: { id: seriesId, userId },
+    select: { name: true, creator: true },
+  });
+
+  if (!series) return null;
+
+  const books = await prisma.book.findMany({
+    where: { userId, seriesId: null },
+    select: { id: true, title: true, creator: true, coverUrl: true, type: true },
+    orderBy: { title: "asc" },
+    take: CANDIDATES_MAX,
+  });
+
+  const creator = series.creator ? normalizeForMatch(series.creator) : null;
+  const rank = (book: (typeof books)[number]) => {
+    if (titleMatchesSeries(book.title, series.name)) return 0;
+    if (creator && book.creator && normalizeForMatch(book.creator) === creator) return 1;
+    return 2;
+  };
+
+  return books
+    .map((book) => ({
+      ...book,
+      match: rank(book),
+      guess: guessVolumeFromTitle(book.title, series.name),
+    }))
+    .sort((a, b) => a.match - b.match);
+}
+
+export type SeriesCandidate = NonNullable<Awaited<ReturnType<typeof listSeriesCandidates>>>[number];

@@ -2,45 +2,39 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
-import Pagination from "@/components/library/Pagination";
+import AddVolumesButton from "@/components/series/AddVolumesButton";
 import DeleteSeriesDialog from "@/components/series/DeleteSeriesDialog";
+import MissingVolumeSlot from "@/components/series/MissingVolumeSlot";
+import SeriesVolumeGrid from "@/components/series/SeriesVolumeGrid";
 import SeriesHeaderFields from "@/components/series/SeriesHeaderFields";
 import { ReadingStatus } from "@/generated/prisma/enums";
 import { DEFAULT_COVER, statusColor, statusLabel } from "@/lib/books/labels";
 import { requireApprovedUser } from "@/lib/auth/session";
-import { parsePageParam } from "@/lib/books/library";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import { getSeriesForOwner } from "@/lib/series/server";
 
 export const metadata: Metadata = { title: "Série" };
 
-const SERIES_PAGE_SIZE = 10;
-
 /*
  * Página da série (/library/series/[id]): os volumes em ordem, os que
  * faltam até o total, o progresso e o próximo para ler. Só do dono.
  */
-export default async function SeriesPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ page?: string }>;
-}) {
+export default async function SeriesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: userId } = await requireApprovedUser();
   const series = await getSeriesForOwner(userId, Number((await params).id));
 
   if (!series) notFound();
 
   const owned = series.volumes.length;
-  const base = series.totalVolumes ?? owned;
+  const base = series.totalVolumes ?? owned + series.missing.length;
   const readPercent = base ? Math.round((series.read / base) * 100) : 0;
   const readingPercent = base ? Math.round((series.reading / base) * 100) : 0;
   const addHref = `/library/new?modo=serie&serie=${series.id}`;
   const next = series.next;
+  const taken = series.volumes.flatMap((book) => (book.volumeNumber === null ? [] : [book.volumeNumber]));
 
   /*
    * Volumes e espaços que faltam numa ordem só (1, 2, [3], 4...); livros
@@ -53,10 +47,6 @@ export default async function SeriesPage({
     ...series.volumes.map((book) => ({ kind: "book" as const, book })),
     ...series.missing.map((volume) => ({ kind: "missing" as const, volume })),
   ].sort((a, b) => slotOrder(a) - slotOrder(b));
-
-  const totalPages = Math.max(1, Math.ceil(allSlots.length / SERIES_PAGE_SIZE));
-  const page = Math.min(parsePageParam((await searchParams).page), totalPages);
-  const slots = allSlots.slice((page - 1) * SERIES_PAGE_SIZE, page * SERIES_PAGE_SIZE);
 
   function slotOrder(slot: Slot) {
     if (slot.kind === "missing") return slot.volume;
@@ -95,9 +85,7 @@ export default async function SeriesPage({
               {next.volumeNumber != null && `: vol. ${formatVolumeNumber(next.volumeNumber)}`}
             </Link>
           )}
-          <Link href={addHref} className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary">
-            Adicionar volumes
-          </Link>
+          <AddVolumesButton seriesId={series.id} seriesName={series.name} taken={taken} addHref={addHref} />
           <DeleteSeriesDialog
             seriesId={series.id}
             name={series.name}
@@ -140,24 +128,21 @@ export default async function SeriesPage({
           Volumes
         </h2>
 
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">
-          {slots.map((slot) => {
+        <SeriesVolumeGrid
+          seriesId={series.id}
+          items={allSlots.map((slot) => {
             if (slot.kind === "missing") {
               const volume = slot.volume;
 
               return (
                 <li key={`missing-${volume}`}>
-                  <Link
-                    href={addHref}
-                    aria-label={`Adicionar o volume ${volume}`}
-                    className="flex flex-col gap-1.5 text-contrast/50 transition-colors hover:text-contrast"
-                  >
-                    <span className="flex aspect-[7/10] w-full flex-col items-center justify-center gap-1 border-2 border-dashed border-contrast/20">
-                      <span className="font-display text-3xl font-extrabold">{volume}</span>
-                      <Plus size={18} aria-hidden="true" />
-                    </span>
-                    <span className="text-xs">Não cadastrado</span>
-                  </Link>
+                  <MissingVolumeSlot
+                    volume={volume}
+                    seriesId={series.id}
+                    seriesName={series.name}
+                    taken={taken}
+                    addHref={addHref}
+                  />
                 </li>
               );
             }
@@ -198,15 +183,6 @@ export default async function SeriesPage({
               </li>
             );
           })}
-        </ul>
-
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          totalItems={allSlots.length}
-          pageSize={SERIES_PAGE_SIZE}
-          hrefFor={(target) => `/library/series/${series.id}${target > 1 ? `?page=${target}` : ""}`}
-          label="Páginas dos volumes"
         />
       </section>
     </div>

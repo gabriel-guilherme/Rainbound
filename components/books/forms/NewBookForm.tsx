@@ -268,6 +268,8 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
               <ShelfPickerField />
 
               <SeriesPickerField
+                title={book.title}
+                creator={book.creator}
                 onSeriesTypeChange={(type) => {
                   setSeriesType(type);
                   if (type) updateField("type", type);
