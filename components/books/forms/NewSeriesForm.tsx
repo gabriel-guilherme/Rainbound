@@ -43,7 +43,7 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
     last: series?.totalVolumes && series.totalVolumes >= nextVolume ? series.totalVolumes : nextVolume + 9,
   });
   const [titlePattern, setTitlePattern] = useState(DEFAULT_TITLE_PATTERN);
-  const [coverUrl, setCoverUrl] = useState("");
+  const [coverUrl, setCoverUrl] = useState(series?.sharedCoverUrl ?? "");
   const [useCover, setUseCover] = useState(true);
   const [submitError, setSubmitError] = useState("");
 
@@ -189,7 +189,7 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
                   <span className="relative h-14 w-10 shrink-0">
                     <Image src={coverUrl} alt="" fill sizes="40px" className="object-cover" />
                   </span>
-                  Usar esta capa em todos os volumes
+                  {series ? "Usar a mesma capa dos outros volumes" : "Usar esta capa em todos os volumes"}
                 </label>
               )}
               <input type="hidden" name="coverUrl" value={useCover ? coverUrl : ""} />

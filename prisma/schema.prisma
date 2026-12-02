@@ -453,6 +453,12 @@ model Series {
   /** Total de volumes publicados. Vazio: em andamento ou não se sabe. */
   totalVolumes Int?
 
+  /**
+   * Até que número a série já foi cadastrada em lote. Mantém os espaços
+   * na página da série quando os volumes são pulados ou apagados.
+   */
+  knownVolumes Int?
+
   books Book[]
 
   createdAt DateTime @default(now())

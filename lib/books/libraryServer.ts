@@ -8,10 +8,11 @@ import { LIBRARY_PAGE_SIZE, orderByOptions, type SortOption } from "./library";
  * Consultas da estante (/library). Sempre filtradas pelo dono.
  */
 
-/* Livro com o que a estante mostra: progresso e em quais prateleiras está. */
+/* Livro com o que a estante mostra: progresso, prateleiras e o nome da série. */
 const bookInclude = {
   progress: true,
   shelves: { select: { shelfId: true } },
+  series: { select: { name: true } },
 } satisfies Prisma.BookInclude;
 
 export type LibraryBook = Prisma.BookGetPayload<{ include: typeof bookInclude }>;

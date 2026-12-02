@@ -8,9 +8,16 @@ import { getApprovedUserId } from "@/lib/auth/session";
 import { allowedCoverUrl } from "@/lib/books/covers";
 import { cleanupStorage, deleteBookCover, deleteBookFile } from "@/lib/books/upload";
 import { finishedProgress } from "@/lib/reading/progress";
-import { checkSeriesSlot, isTakenVolumeError, listSeriesSlots, TAKEN_VOLUME_ERROR } from "@/lib/series/server";
+import {
+  checkSeriesSlot,
+  isTakenVolumeError,
+  listSeriesCandidates,
+  listSeriesSlots,
+  TAKEN_VOLUME_ERROR,
+} from "@/lib/series/server";
 import {
   batchEditHref,
+  formatVolumeNumber,
   MAX_VOLUMES_PER_BATCH,
   parseSeriesName,
   parseVolumeNumber,
@@ -105,12 +112,14 @@ export async function createSeriesVolumes(formData: FormData) {
     };
   });
 
+  const knownVolumes = Math.max(existing?.knownVolumes ?? 0, Math.floor(volumes[volumes.length - 1]));
+
   /* Série e volumes numa escrita só: se algo falhar, não sobra série vazia. */
   let series: { id: number };
 
   try {
     series = existing
-      ? await prisma.series.update({ where: { id: existing.id }, data: { books: { create: books } }, select: { id: true } })
+      ? await prisma.series.update({ where: { id: existing.id }, data: { knownVolumes, books: { create: books } }, select: { id: true } })
       : await prisma.series.create({
           data: {
             userId,
@@ -118,6 +127,7 @@ export async function createSeriesVolumes(formData: FormData) {
             creator,
             type,
             totalVolumes: parseTotalVolumes(formData.get("totalVolumes")),
+            knownVolumes,
             books: { create: books },
           },
           select: { id: true },
@@ -144,6 +154,73 @@ export async function listMySeriesSlots() {
   const userId = await getApprovedUserId();
 
   return listSeriesSlots(userId);
+}
+
+export async function listMySeriesCandidates(seriesId: number) {
+  const userId = await getApprovedUserId();
+
+  return (await listSeriesCandidates(userId, seriesId)) ?? [];
+}
+
+/*
+ * "Adicionar volumes" na página da série: põe de uma vez livros que a pessoa já
+ * tem, cada um no volume escolhido. Só livros fora de série; os números
+ * não podem repetir nem estar ocupados. Tudo ou nada.
+ */
+export async function addBooksToSeries(seriesId: number, entries: { bookId: number; volume: unknown }[]) {
+  const userId = await getApprovedUserId();
+
+  const series = Number.isSafeInteger(seriesId)
+    ? await prisma.series.findFirst({
+        where: { id: seriesId, userId },
+        select: { id: true, type: true, books: { select: { volumeNumber: true } } },
+      })
+    : null;
+
+  if (!series) return { error: "Série não encontrada." };
+  if (entries.length === 0) return { error: "Escolha pelo menos um livro." };
+  if (entries.length > MAX_VOLUMES_PER_BATCH) {
+    return { error: `Dá para adicionar até ${MAX_VOLUMES_PER_BATCH} livros de uma vez.` };
+  }
+
+  const taken = new Set(series.books.map((book) => book.volumeNumber));
+  const parsed: { bookId: number; volumeNumber: number }[] = [];
+
+  for (const entry of entries) {
+    const volumeNumber = parseVolumeNumber(entry.volume);
+
+    if (volumeNumber === null) return { error: "Todo livro escolhido precisa de um número de volume." };
+    if (taken.has(volumeNumber)) return { error: `O volume ${formatVolumeNumber(volumeNumber)} já está ocupado.` };
+
+    taken.add(volumeNumber);
+    parsed.push({ bookId: Number(entry.bookId), volumeNumber });
+  }
+
+  const ownBooks = await prisma.book.count({
+    where: { id: { in: parsed.map((entry) => entry.bookId) }, userId, seriesId: null },
+  });
+
+  if (ownBooks !== new Set(parsed.map((entry) => entry.bookId)).size || ownBooks !== parsed.length) {
+    return { error: "Algum desses livros não está mais disponível. Abra a janela de novo." };
+  }
+
+  try {
+    await prisma.$transaction(
+      parsed.map((entry) =>
+        prisma.book.update({
+          where: { id: entry.bookId },
+          data: { seriesId: series.id, volumeNumber: entry.volumeNumber, type: series.type },
+        }),
+      ),
+    );
+  } catch (error) {
+    if (isTakenVolumeError(error)) return { error: TAKEN_VOLUME_ERROR };
+    throw error;
+  }
+
+  revalidateLibrary(series.id);
+
+  return {};
 }
 
 /*
@@ -289,4 +366,94 @@ export async function deleteSeries(formData: FormData) {
 
   revalidateLibrary();
   redirect("/library");
+}
+
+/*
+ * "Pular" na edição em sequência do lote: tira o volume da estante (o
+ * espaço dele na série fica vazio) e segue para o próximo do intervalo,
+ * ou para a página da série se era o último.
+ */
+export async function skipBatchVolume(formData: FormData) {
+  const userId = await getApprovedUserId();
+  const bookId = Number(formData.get("bookId"));
+  const seriesId = Number(formData.get("seriesId"));
+  const from = Number(formData.get("from"));
+  const to = Number(formData.get("to"));
+
+  if (!Number.isSafeInteger(bookId) || !Number.isSafeInteger(seriesId)) redirect("/library");
+
+  const book = await prisma.book.findFirst({
+    where: { id: bookId, userId, seriesId },
+    select: { id: true, volumeNumber: true, filePath: true, coverPublicId: true },
+  });
+
+  if (!book) redirect(`/library/series/${seriesId}`);
+
+  const next = Number.isFinite(from) && Number.isFinite(to) && book.volumeNumber != null
+    ? await prisma.book.findFirst({
+        where: { userId, seriesId, volumeNumber: { gt: book.volumeNumber, lte: to } },
+        orderBy: [{ volumeNumber: "asc" }, { createdAt: "asc" }],
+        select: { id: true },
+      })
+    : null;
+
+  await prisma.book.delete({ where: { id: book.id } });
+
+  /* O banco já não aponta para eles; falha ao apagar só vai para o log. */
+  await cleanupStorage([
+    ...(book.filePath ? [deleteBookFile(book.filePath)] : []),
+    ...(book.coverPublicId ? [deleteBookCover(book.coverPublicId)] : []),
+  ]);
+
+  revalidateLibrary(seriesId);
+  redirect(next ? batchEditHref(next.id, seriesId, from, to) : `/library/series/${seriesId}`);
+}
+
+/*
+ * "Da estante" na edição em sequência do lote: um livro que a pessoa já
+ * tem (fora de série) ocupa o espaço do volume criado pelo lote, que sai.
+ * Depois segue para o próximo volume do intervalo, como o "Pular".
+ */
+export async function replaceBatchVolume(
+  batch: { bookId: number; seriesId: number; from: number; to: number },
+  pickedId: number,
+) {
+  const userId = await getApprovedUserId();
+  const { seriesId, from, to } = batch;
+
+  const [placeholder, picked, series] = await Promise.all([
+    prisma.book.findFirst({
+      where: { id: batch.bookId, userId, seriesId },
+      select: { id: true, volumeNumber: true, filePath: true, coverPublicId: true },
+    }),
+    prisma.book.findFirst({ where: { id: pickedId, userId, seriesId: null }, select: { id: true } }),
+    prisma.series.findFirst({ where: { id: seriesId, userId }, select: { type: true } }),
+  ]);
+
+  if (!placeholder || placeholder.volumeNumber === null || !series) return { error: "Esse volume não está mais na série." };
+  if (!picked) return { error: "Esse livro não está mais disponível. Abra a janela de novo." };
+
+  const volumeNumber = placeholder.volumeNumber;
+
+  /* Na ordem: o volume do lote sai antes, para o número ficar livre. */
+  await prisma.$transaction([
+    prisma.book.delete({ where: { id: placeholder.id } }),
+    prisma.book.update({ where: { id: picked.id }, data: { seriesId, volumeNumber, type: series.type } }),
+  ]);
+
+  await cleanupStorage([
+    ...(placeholder.filePath ? [deleteBookFile(placeholder.filePath)] : []),
+    ...(placeholder.coverPublicId ? [deleteBookCover(placeholder.coverPublicId)] : []),
+  ]);
+
+  const next = Number.isFinite(to)
+    ? await prisma.book.findFirst({
+        where: { userId, seriesId, volumeNumber: { gt: volumeNumber, lte: to } },
+        orderBy: [{ volumeNumber: "asc" }, { createdAt: "asc" }],
+        select: { id: true },
+      })
+    : null;
+
+  revalidateLibrary(seriesId);
+  redirect(next ? batchEditHref(next.id, seriesId, from, to) : `/library/series/${seriesId}`);
 }

@@ -1,0 +1,65 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useSyncExternalStore, type ReactNode } from "react";
+
+import Pagination from "@/components/library/Pagination";
+import { parsePageParam } from "@/lib/books/library";
+
+/*
+ * Volumes por página conforme as colunas da grade, sempre em fileiras
+ * cheias: 10 colunas × 3 na tela grande, 5 × 4 na média, 2 × 5 no celular.
+ * As larguras são as dos breakpoints `sm` e `lg` do Tailwind.
+ */
+const PAGE_SIZES = [
+  { query: "(min-width: 64rem)", size: 30 },
+  { query: "(min-width: 40rem)", size: 20 },
+] as const;
+const SMALL_PAGE_SIZE = 10;
+const SERVER_PAGE_SIZE = 30;
+
+function subscribe(onChange: () => void) {
+  const lists = PAGE_SIZES.map(({ query }) => window.matchMedia(query));
+
+  lists.forEach((list) => list.addEventListener("change", onChange));
+  return () => lists.forEach((list) => list.removeEventListener("change", onChange));
+}
+
+function currentPageSize() {
+  return PAGE_SIZES.find(({ query }) => window.matchMedia(query).matches)?.size ?? SMALL_PAGE_SIZE;
+}
+
+type SeriesVolumeGridProps = {
+  /* Os `<li>` de cada espaço (volume ou vazio), já em ordem. */
+  items: ReactNode[];
+  seriesId: number;
+};
+
+/*
+ * Grade de volumes da página da série, paginada no navegador para caber
+ * na tela. A página fica em `?page=` (links compartilháveis; se a tela
+ * de quem abre comporta menos, a página é ajustada para a última que existe).
+ */
+export default function SeriesVolumeGrid({ items, seriesId }: SeriesVolumeGridProps) {
+  const pageSize = useSyncExternalStore(subscribe, currentPageSize, () => SERVER_PAGE_SIZE);
+  const searchParams = useSearchParams();
+
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const page = Math.min(parsePageParam(searchParams.get("page") ?? undefined), totalPages);
+  const visible = items.slice((page - 1) * pageSize, page * pageSize);
+
+  return (
+    <>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">{visible}</ul>
+
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={items.length}
+        pageSize={pageSize}
+        hrefFor={(target) => `/library/series/${seriesId}${target > 1 ? `?page=${target}` : ""}`}
+        label="Páginas dos volumes"
+      />
+    </>
+  );
+}

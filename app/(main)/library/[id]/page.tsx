@@ -27,6 +27,7 @@ export default async function BookDetailPage({
   searchParams: Promise<{
     aba?: string | string[];
     prateleiras?: string;
+    serie?: string;
     lote?: string;
     de?: string;
     ate?: string;
@@ -105,6 +106,9 @@ export default async function BookDetailPage({
             <>
               <BookSeriesField
                 bookId={book.id}
+                title={book.title}
+                creator={book.creator}
+                initialOpen={query.serie === "abrir"}
                 current={
                   book.series
                     ? { id: book.series.id, name: book.series.name, volumeNumber: book.volumeNumber }
