@@ -274,15 +274,6 @@ function SelectedBook({
         >
           Ver detalhes
         </Link>
-
-        {book.seriesId && (
-          <Link
-            href={`/library/series/${book.seriesId}`}
-            className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
-          >
-            Editar série
-          </Link>
-        )}
       </div>
     </section>
   );
