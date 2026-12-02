@@ -336,7 +336,7 @@ app/
 └── streak/actions.ts   Daily reading goal server action
 
 components/             Reusable UI components (folders in lowercase kebab-case)
-├── reader/             In-app reader (see components/reader/README.md): engines/, panels/, hooks/
+├── reader/             In-app reader (see components/reader/README.md): engines/ (webtoon CBZ in vertical scroll), panels/, hooks/
 ├── reading-session/    Clock, stopwatch and timer shared by the reader and the home widget
 ├── reading-streak/     Reading streak: time tracker, footer button, widgets (streak, year activity, week), goal picker, notice
 ├── notifications/      Notification bell (polls the unread count every minute), feed that loads more on scroll, list
@@ -394,9 +394,9 @@ lib/
 │   └── server.ts         Series page data (volumes in order, progress, next to read), the batch form data and the next volume after a book
 ├── search/
 │   ├── rules.ts          Catalog search shared by server and browser (result shape, sources, ISBN check, series name from a volume title)
-│   ├── server.ts         Picks the source: ISBN → Open Library edition, manga → AniList, comic → Metron, else Open Library (falls back to it)
+│   ├── server.ts         Picks the source: ISBN → Open Library edition, manga and webtoon → AniList, comic → Metron, else Open Library (falls back to it)
 │   ├── openLibrary.ts    Open Library: Portuguese editions first, exact ISBN lookup, Latin author names
-│   ├── anilist.ts        AniList (manga series with total volumes; GraphQL, cached a day)
+│   ├── anilist.ts        AniList (manga and webtoon series with total volumes; GraphQL, cached a day)
 │   ├── metron.ts         Metron (comic series and issues; needs METRON_USERNAME/PASSWORD)
 │   └── volumeCovers.ts   Cover of each volume of a series (Metron issues for comics, Open Library by name and number)
 ├── profile/

@@ -19,7 +19,7 @@ const cachedMetron = unstable_cache(searchMetron, ["catalog-metron"], { revalida
 
 /*
  * Escolhe a fonte pela busca: ISBN → edição exata no Open Library;
- * mangá → AniList; quadrinho → Metron (se configurado); o resto, Open
+ * mangá e webtoon → AniList (lá os webtoons são "manga" coreanos/chineses); quadrinho → Metron (se configurado); o resto, Open
  * Library em português. No modo obra, mangá e quadrinho juntam as duas:
  * a série da fonte do tipo primeiro e, depois, os volumes soltos do Open
  * Library (lá muitos mangás estão volume a volume, com capa e páginas).
@@ -31,7 +31,7 @@ export async function searchCatalog(query: string, type: ContentType, mode: Cata
   if (isbn) return lookupIsbn(isbn);
 
   const primary =
-    type === ContentType.MANGA
+    type === ContentType.MANGA || type === ContentType.WEBTOON
       ? () => cachedAniList(query)
       : type === ContentType.COMIC && isMetronConfigured()
         ? () => cachedMetron(query, mode)

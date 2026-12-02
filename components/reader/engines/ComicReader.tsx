@@ -2,23 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { fetchBookFile } from "@/lib/books/cache";
-import {
-  getImageType,
-  isComicPage,
-  sortComicPages,
-  unzipAsync,
-} from "@/lib/books/comicFiles";
-
 import FileError from "../FileError";
+import { comicErrorMessage, useComicPages } from "../hooks/useComicPages";
 import { calculateProgress, getComicPage } from "../readerUtils";
 import type { ReaderEngineProps } from "../readerTypes";
 
 /*
- * Leitor de CBZ: o arquivo é um ZIP de imagens. Descompacta no navegador
- * (fflate, em worker) e mostra uma imagem por página, em ordem natural
- * de nome (página 2 antes da 10). O arquivo baixado fica em cache no
- * navegador (lib/books/cache.ts).
+ * Leitor de CBZ: o arquivo é um ZIP de imagens (aberto por useComicPages)
+ * e mostra uma imagem por página. Webtoon em CBZ usa o WebtoonReader,
+ * em rolagem vertical.
  */
 
 export default function ComicReader({
@@ -30,16 +22,8 @@ export default function ComicReader({
   onProgressChange,
   zoom,
 }: ReaderEngineProps) {
-  const [pages, setPages] = useState<string[]>([]);
+  const { pages, status, errorKind, retry } = useComicPages(bookId, bookUrl);
   const [pageNumber, setPageNumber] = useState(() => getComicPage(locator));
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading",
-  );
-  /* Motivo do erro mostrado na tela. */
-  const [errorKind, setErrorKind] = useState<"download" | "file" | "empty">(
-    "file",
-  );
-  const [retryKey, setRetryKey] = useState(0);
 
   const viewerRef = useRef<HTMLDivElement>(null);
 
@@ -48,70 +32,6 @@ export default function ComicReader({
   useEffect(() => {
     callbacksRef.current = { onReady, onPageChange, onProgressChange };
   });
-
-  /*
-   * Baixa e descompacta o CBZ.
-   */
-  useEffect(() => {
-    let cancelled = false;
-    let urls: string[] = [];
-
-    async function load() {
-      let data: ArrayBuffer;
-
-      try {
-        data = await fetchBookFile(bookId, bookUrl);
-      } catch (error) {
-        if (!cancelled) {
-          console.error("Erro ao baixar CBZ:", error);
-          setErrorKind("download");
-          setStatus("error");
-        }
-        return;
-      }
-
-      try {
-
-        if (cancelled) return;
-
-        const files = await unzipAsync(new Uint8Array(data), (file) =>
-          isComicPage(file.name),
-        );
-
-        if (cancelled) return;
-
-        const names = sortComicPages(Object.keys(files));
-
-        if (names.length === 0) {
-          setErrorKind("empty");
-          setStatus("error");
-          return;
-        }
-
-        urls = names.map((name) =>
-          URL.createObjectURL(
-            new Blob([files[name] as BlobPart], { type: getImageType(name) }),
-          ),
-        );
-
-        setPages(urls);
-        setStatus("ready");
-      } catch (error) {
-        if (!cancelled) {
-          console.error("Erro ao abrir CBZ:", error);
-          setErrorKind("file");
-          setStatus("error");
-        }
-      }
-    }
-
-    void load();
-
-    return () => {
-      cancelled = true;
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [bookId, bookUrl, retryKey]);
 
   const totalPages = pages.length;
 
@@ -164,17 +84,8 @@ export default function ComicReader({
     return (
       <FileError
         title="Não foi possível abrir o CBZ."
-        message={
-          errorKind === "download"
-            ? "Não foi possível baixar o arquivo. Verifique a conexão."
-            : errorKind === "empty"
-              ? "Nenhuma imagem encontrada no arquivo."
-              : "O arquivo pode estar corrompido ou fora do padrão CBZ."
-        }
-        onRetry={() => {
-          setStatus("loading");
-          setRetryKey((previous) => previous + 1);
-        }}
+        message={comicErrorMessage(errorKind)}
+        onRetry={retry}
       />
     );
   }

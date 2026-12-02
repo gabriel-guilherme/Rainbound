@@ -1,7 +1,7 @@
 import { CATALOG_LIMIT, type CatalogResult } from "./rules";
 
 /*
- * Mangás na AniList (GraphQL, sem chave). Cada resultado é a série
+ * Mangás e webtoons na AniList (GraphQL, sem chave). Cada resultado é a série
  * inteira, com o total de volumes quando ela já terminou.
  * Termos: uso comercial grátis até US$ 150 de receita por mês.
  */

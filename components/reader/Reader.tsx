@@ -48,7 +48,7 @@ import { getReadingDirection } from "./readerUtils";
  * Motores de leitura (decisão registrada no CLAUDE.md):
  * - PDF: react-pdf
  * - EPUB: @likecoin/epub-ts
- * - CBZ: leitor próprio de imagens (fflate)
+ * - CBZ: leitor próprio de imagens (fflate); webtoon, em rolagem vertical
  * - CBR: não suportado (converter para CBZ)
  */
 const engines: Partial<Record<FileFormat, ComponentType<ReaderEngineProps>>> = {
@@ -56,6 +56,8 @@ const engines: Partial<Record<FileFormat, ComponentType<ReaderEngineProps>>> = {
   EPUB: dynamic(() => import("@/components/reader/engines/EpubReader"), { ssr: false }),
   CBZ: dynamic(() => import("@/components/reader/engines/ComicReader"), { ssr: false }),
 };
+
+const WebtoonEngine = dynamic(() => import("@/components/reader/engines/WebtoonReader"), { ssr: false });
 
 /* Formatos navegados por página (com seletor de página). */
 const PAGED_FORMATS: FileFormat[] = ["PDF", "CBZ"];
@@ -103,7 +105,8 @@ export default function Reader({
   preferences: ReaderPreferences | null;
   nextVolume: NextVolume | null;
 }) {
-  const Engine = engines[format];
+  const isVertical = format === "CBZ" && type === "WEBTOON";
+  const Engine = isVertical ? WebtoonEngine : engines[format];
   const isPaged = PAGED_FORMATS.includes(format);
   const direction = getReadingDirection(type, format);
 
@@ -155,6 +158,7 @@ export default function Reader({
     controllerRef,
     pageInfo,
     direction,
+    !isVertical,
   );
 
   const exitImmersive = useCallback(() => setIsImmersive(false), []);
@@ -356,6 +360,7 @@ export default function Reader({
         {Engine ? (
           <ReaderNavigation
             hideArrowsOnMobile={isImmersive}
+            vertical={isVertical}
             direction={direction}
             onPrevious={goToPrevious}
             onNext={goToNext}

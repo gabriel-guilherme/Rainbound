@@ -27,6 +27,8 @@ export function usePageTurn(
   controllerRef: RefObject<ReaderController | null>,
   pageInfo: PageInfo,
   direction: ReadingDirection,
+  /* Webtoon: a "virada" é uma rolagem, sem a animação de página. */
+  animate = true,
 ) {
   const pageRef = useRef<HTMLDivElement>(null);
   const pendingTurnRef = useRef<{ direction: TurnDirection; time: number } | null>(
@@ -60,7 +62,7 @@ export function usePageTurn(
 
     pendingTurnRef.current = null;
 
-    if (!pending || !element || Date.now() - pending.time > TURN_TIMEOUT) {
+    if (!animate || !pending || !element || Date.now() - pending.time > TURN_TIMEOUT) {
       return;
     }
 
@@ -79,7 +81,7 @@ export function usePageTurn(
       ],
       { duration: TURN_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     );
-  }, [pageInfo, direction]);
+  }, [pageInfo, direction, animate]);
 
   const goToPrevious = useCallback(() => turnPage("previous"), [turnPage]);
   const goToNext = useCallback(() => turnPage("next"), [turnPage]);

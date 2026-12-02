@@ -11,6 +11,7 @@ enum ContentType {
   BOOK
   COMIC
   MANGA
+  WEBTOON
 }
 
 enum FileFormat {

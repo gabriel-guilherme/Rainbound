@@ -71,13 +71,15 @@ const EPUB_POSITIONS_PER_PAGE = 1.5;
 
 /*
  * Altura por tipo, como nas estantes de verdade: mangá (tankōbon) é mais
- * baixo que um livro e varia pouco; quadrinho é o mais alto. Cinco degraus
+ * baixo que um livro e varia pouco; webtoon impresso fica entre mangá e
+ * livro; quadrinho é o mais alto. Cinco degraus
  * a partir de `base`. O máximo (232px) fica abaixo da altura da prateleira
  * (--slot em .bookcase) e o mínimo deixa espaço para o título acima do
  * sobrenome (.spine-title).
  */
 const SPINE_HEIGHTS: Record<ContentType, { base: number; step: number }> = {
   MANGA: { base: 164, step: 6 }, // 164–188
+  WEBTOON: { base: 176, step: 6 }, // 176–200
   BOOK: { base: 172, step: 9 }, // 172–208
   COMIC: { base: 200, step: 8 }, // 200–232
 };

@@ -16,6 +16,7 @@ type ReaderNavigationProps = {
   /* Modo imersivo do celular: esconde as setas (o gesto continua). */
   hideArrowsOnMobile?: boolean;
   direction?: ReadingDirection;
+  vertical?: boolean;
 };
 
 export default function ReaderNavigation({
@@ -26,6 +27,7 @@ export default function ReaderNavigation({
   nextDisabled = false,
   hideArrowsOnMobile = false,
   direction = "ltr",
+  vertical = false,
 }: ReaderNavigationProps) {
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -44,7 +46,7 @@ export default function ReaderNavigation({
   useEffect(() => {
     const content = contentRef.current;
 
-    if (!content) return;
+    if (!content || vertical) return;
 
     return attachSwipe(
       content,
@@ -59,7 +61,15 @@ export default function ReaderNavigation({
       },
       { scrollRoot: content },
     );
-  }, []);
+  }, [vertical]);
+
+  if (vertical) {
+    return (
+      <div ref={contentRef} className="h-full min-h-0 w-full overflow-hidden">
+        {children}
+      </div>
+    );
+  }
 
   const arrowClassName = [
     "flex w-7 shrink-0 cursor-pointer items-center justify-center self-stretch p-0 text-contrast/40 transition-colors hover:text-contrast disabled:pointer-events-none disabled:opacity-0 sm:w-auto sm:p-2",
