@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { Layers } from "lucide-react";
 
 import {
   DEFAULT_COVER,
@@ -160,6 +161,26 @@ function SelectedBook({
           {book.creator ?? "Autor desconhecido"}
         </p>
 
+        {book.seriesId && (
+          <Link
+            href={`/library/series/${book.seriesId}`}
+            title="Abrir a série (lá você edita nome, autor, tipo e total)"
+            className="mt-3 inline-flex max-w-full items-center gap-2 bg-darkest/50 px-3 py-1.5 text-sm transition-colors hover:bg-secondary"
+          >
+            <Layers size={15} aria-hidden="true" className="shrink-0 text-contrast/60" />
+            <span className="truncate">
+              <span className="text-contrast/60">Série </span>
+              {book.seriesName ?? "ver série"}
+              {book.volumeNumber != null && (
+                <span className="text-contrast/60">
+                  {" "}
+                  · vol. {formatVolumeNumber(book.volumeNumber)}
+                </span>
+              )}
+            </span>
+          </Link>
+        )}
+
         <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm">
           <div>
             <dt className="text-[11px] uppercase tracking-widest text-contrast/40">
@@ -199,19 +220,17 @@ function SelectedBook({
             </dd>
           </div>
 
-          {book.seriesId && (
+          {!book.seriesId && (
             <div>
               <dt className="text-[11px] uppercase tracking-widest text-contrast/40">
                 Série
               </dt>
               <dd>
                 <Link
-                  href={`/library/series/${book.seriesId}`}
-                  className="underline underline-offset-4 transition-colors hover:text-interaction"
+                  href={`/library/${book.id}?serie=abrir`}
+                  className="text-contrast/50 underline decoration-contrast/30 underline-offset-4 transition-colors hover:text-contrast hover:decoration-contrast"
                 >
-                  {book.volumeNumber != null
-                    ? `Volume ${formatVolumeNumber(book.volumeNumber)} · ver série`
-                    : "Ver série"}
+                  Pôr numa série
                 </Link>
               </dd>
             </div>
@@ -255,6 +274,15 @@ function SelectedBook({
         >
           Ver detalhes
         </Link>
+
+        {book.seriesId && (
+          <Link
+            href={`/library/series/${book.seriesId}`}
+            className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+          >
+            Editar série
+          </Link>
+        )}
       </div>
     </section>
   );

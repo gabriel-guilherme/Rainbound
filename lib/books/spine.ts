@@ -31,6 +31,7 @@ export type SpineBook = {
   readPages: ReadPages | null;
   /* Volume de uma série: o número vai no pé da lombada, no lugar do sobrenome. */
   seriesId: number | null;
+  seriesName: string | null;
   volumeNumber: number | null;
 };
 
@@ -194,6 +195,7 @@ export function toSpineBook(book: {
   pageCount: number | null;
   seriesId?: number | null;
   volumeNumber?: number | null;
+  series?: { name: string } | null;
   progress: {
     percentage: number;
     currentPosition: number;
@@ -221,6 +223,7 @@ export function toSpineBook(book: {
         ? { current: readPages.total, total: readPages.total }
         : readPages,
     seriesId: book.seriesId ?? null,
+    seriesName: book.series?.name ?? null,
     volumeNumber: book.volumeNumber ?? null,
   };
 }
