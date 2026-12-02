@@ -135,10 +135,11 @@ export default async function BooksPage({
       {seriesCount > 0 && (
         <Link
           href="/library/series"
+          aria-label={`Séries (${seriesCount})`}
           className="flex h-[38px] items-center gap-2 border border-contrast/15 bg-darkest px-3 text-sm text-contrast/80 transition-colors hover:border-contrast/30 hover:text-contrast"
         >
           <Layers size={16} aria-hidden="true" />
-          Séries
+          <span className="max-sm:sr-only">Séries</span>
           <span className="tabular-nums text-contrast/50">{seriesCount}</span>
         </Link>
       )}

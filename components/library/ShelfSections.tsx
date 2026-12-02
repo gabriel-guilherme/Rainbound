@@ -65,42 +65,46 @@ export default function ShelfSections({
           className={`flex flex-col ${group.collapsed ? "mb-5" : "mb-11"}`}
         >
           <div
-            className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 ${
+            className={`flex items-center gap-3 ${
               group.collapsed ? "border-b border-contrast/10 pb-2" : "mb-1"
             }`}
           >
-            <h3
-              className="title-shelf text-[28px] sm:text-[34px]"
-              style={group.color ? { color: shelfTitleColor(group.color) } : undefined}
-            >
-              <Link href={group.href} className="transition-colors hover:text-danger">
-                {group.name}
-              </Link>
-            </h3>
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+              <h3
+                className="title-shelf min-w-0 max-w-full truncate text-[28px] sm:text-[34px]"
+                style={group.color ? { color: shelfTitleColor(group.color) } : undefined}
+                title={group.name}
+              >
+                <Link href={group.href} className="transition-colors hover:text-danger">
+                  {group.name}
+                </Link>
+              </h3>
 
-            <span className="text-sm tabular-nums text-contrast/50">
-              {group.total} {group.total === 1 ? "item" : "itens"}
-            </span>
-
-            {!group.color && (
-              <span className="text-sm text-contrast/40 max-sm:hidden">pelo tipo</span>
-            )}
-
-            {group.description && (
-              <span className="text-sm text-contrast/60 max-sm:hidden">
-                {group.description}
+              <span className="text-sm tabular-nums text-contrast/50">
+                {group.total} {group.total === 1 ? "item" : "itens"}
               </span>
-            )}
 
-            <Link
-              href={group.href}
-              className="ml-auto inline-flex min-h-9 items-center gap-1.5 text-sm text-interaction transition-colors hover:text-contrast"
-            >
-              Ver tudo
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+              {!group.color && (
+                <span className="text-sm text-contrast/40 max-sm:hidden">pelo tipo</span>
+              )}
 
-            <div className="self-center">
+              {group.description && (
+                <span className="truncate text-sm text-contrast/60 max-sm:hidden">
+                  {group.description}
+                </span>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                href={group.href}
+                aria-label={`Ver tudo de ${group.name}`}
+                className="inline-flex min-h-9 items-center gap-1.5 text-sm text-interaction transition-colors hover:text-contrast max-sm:min-w-9 max-sm:justify-center"
+              >
+                <span className="max-sm:hidden">Ver tudo</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+
               <ShelfControls
                 shelfKey={group.key}
                 name={group.name}
