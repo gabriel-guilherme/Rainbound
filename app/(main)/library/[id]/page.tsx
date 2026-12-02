@@ -15,6 +15,9 @@ import { getBatchNavigation, getNextVolume } from "@/lib/series/server";
 import SeriesBatchBar from "@/components/books/SeriesBatchBar";
 import BookSeriesField from "@/components/series/BookSeriesField";
 import NextVolumeCard from "@/components/series/NextVolumeCard";
+import ChapterLogForm from "@/components/chapters/ChapterLogForm";
+import ChapterReleasePanel from "@/components/chapters/ChapterReleasePanel";
+import { chapterFromLocator, estimateLatestChapter, tracksChapters } from "@/lib/chapters/rules";
 
 import BookShelves from "@/components/shelves/BookShelves";
 import BookPrivacyToggle from "@/components/books/BookPrivacyToggle";
@@ -63,10 +66,31 @@ export default async function BookDetailPage({
     book.status === "READ" && book.seriesId ? await getNextVolume(userId, book.id) : null;
 
   /*
-   * Aba Leitura: sem arquivo, o livro é lido fora do site e o progresso
-   * é anotado à mão; com arquivo, o progresso vem do leitor.
+   * Aba Leitura: no modo capítulo (mangá/webtoon lido semana a semana),
+   * o marcador de capítulo e a publicação; sem arquivo, o livro é lido fora
+   * do site e o progresso é anotado à mão; com arquivo, vem do leitor.
    */
-  const fileOrManualPanel = book.filePath ? (
+  const latestEstimate = estimateLatestChapter(book);
+
+  const fileOrManualPanel = tracksChapters(book) ? (
+    <div className="mx-auto grid w-full max-w-4xl gap-8 md:grid-cols-[minmax(0,1fr)_18rem]">
+      <ChapterLogForm
+        key={book.progress?.locator ?? "none"}
+        bookId={book.id}
+        readChapter={chapterFromLocator(book.progress?.locator)}
+        latest={latestEstimate}
+      />
+      <ChapterReleasePanel
+        key={`${book.releaseStatus}-${book.latestChapter}-${latestEstimate}`}
+        bookId={book.id}
+        releaseStatus={book.releaseStatus}
+        releaseWeekday={book.releaseWeekday}
+        latestChapter={book.latestChapter}
+        latestChapterAt={book.latestChapterAt}
+        latestEstimate={latestEstimate}
+      />
+    </div>
+  ) : book.filePath ? (
     <section
       aria-label="Progresso de leitura"
       className="mx-auto flex w-full max-w-2xl flex-col gap-5 pt-2"

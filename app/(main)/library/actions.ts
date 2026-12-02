@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/services/prisma";
 import { getApprovedUserId } from "@/lib/auth/session";
-import { ContentType, ReadingStatus } from "@/generated/prisma/enums";
+import { ContentType, ReadingStatus, ReleaseStatus } from "@/generated/prisma/enums";
 import {
   cleanupStorage,
   createBookUploadUrl,
@@ -20,6 +20,7 @@ import { parseIds } from "@/lib/shelves/rules";
 import { getBookQuickViewData } from "@/lib/books/quickView";
 import { finishedProgress } from "@/lib/reading/progress";
 import { parseVolumeNumber } from "@/lib/series/rules";
+import { supportsChapters } from "@/lib/chapters/rules";
 import { checkSeriesSlot, isTakenVolumeError, TAKEN_VOLUME_ERROR } from "@/lib/series/server";
 import { allowedCoverUrl } from "@/lib/books/covers";
 import { isUploadedBookPath } from "@/lib/books/files";
@@ -87,6 +88,7 @@ export async function createBook(formData: FormData) {
 
   const pageCount = parsePageCount(formData.get("pageCount"));
   const isPrivate = formData.get("isPrivate") === "on";
+  const wantsChapters = formData.get("trackBy") === "chapters";
 
   /* Prateleiras marcadas no cadastro: só as da pessoa. */
   const shelfIds = parseIds(formData.getAll("shelfIds").map(Number));
@@ -169,6 +171,11 @@ export async function createBook(formData: FormData) {
 
         status,
         isPrivate,
+
+        /* Modo capítulo: só mangá/webtoon fora de série; a obra começa em andamento. */
+        ...(wantsChapters && supportsChapters(type) && !seriesSlot
+          ? { byChapters: true, releaseStatus: ReleaseStatus.ONGOING }
+          : {}),
 
         seriesId: seriesSlot?.series.id ?? null,
         volumeNumber: seriesSlot ? volumeNumber : null,

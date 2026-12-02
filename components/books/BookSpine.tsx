@@ -5,6 +5,7 @@ import { statusLabel } from "@/lib/books/labels";
 import type { ReadingStatus } from "@/generated/prisma/enums";
 import { getLastName, type SpineLook } from "@/lib/books/spine";
 import { formatVolumeNumber } from "@/lib/series/rules";
+import { formatChapter, newChaptersLabel } from "@/lib/chapters/rules";
 
 import BookQuickLink from "./BookQuickLink";
 import SpineRibbon from "./SpineRibbon";
@@ -16,6 +17,8 @@ type BookSpineProps = {
     status: ReadingStatus;
     percentage: number;
     volumeNumber?: number | null;
+    chapter?: number | null;
+    newChapters?: number;
   };
   look: SpineLook;
   /* Vira link. */
@@ -60,7 +63,9 @@ export default function BookSpine({
     "--spine-p": `${progress}%`,
   } as CSSProperties;
 
-  const label = `${book.title}${book.creator ? `, ${book.creator}` : ""}, ${statusLabel[book.status]}`;
+  const label = `${book.title}${book.creator ? `, ${book.creator}` : ""}, ${statusLabel[book.status]}${
+    book.newChapters ? `, ${newChaptersLabel(book.newChapters)}` : ""
+  }`;
 
   const content = (
     <>
@@ -69,7 +74,15 @@ export default function BookSpine({
       <span aria-hidden="true" className="spine-title">
         {book.title}
       </span>
-      {book.volumeNumber != null ? (
+      {/* Modo capítulo: o lido no pé, no lugar do sobrenome, e os novos logo acima. */}
+      {book.newChapters ? (
+        <span aria-hidden="true" className="spine-new">+{book.newChapters}</span>
+      ) : null}
+      {book.chapter != null ? (
+        <span aria-hidden="true" className="spine-volume">
+          {formatChapter(book.chapter)}
+        </span>
+      ) : book.volumeNumber != null ? (
         <span aria-hidden="true" className="spine-volume">
           {formatVolumeNumber(book.volumeNumber)}
         </span>

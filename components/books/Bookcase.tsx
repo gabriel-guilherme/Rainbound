@@ -16,6 +16,7 @@ import BookSpine from "@/components/books/BookSpine";
 import ProgressLabel from "@/components/books/ProgressLabel";
 import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
 import { formatVolumeNumber } from "@/lib/series/rules";
+import { formatChapter, newChaptersLabel } from "@/lib/chapters/rules";
 import type { ShelfSummary } from "@/lib/shelves/rules";
 
 type BookcaseProps = {
@@ -216,7 +217,14 @@ function SelectedBook({
               Progresso
             </dt>
             <dd>
-              <ProgressLabel percentage={progress} pages={book.readPages} />
+              {book.chapter !== null ? (
+                <span className="tabular-nums">
+                  cap. {formatChapter(book.chapter)}
+                  {book.newChapters > 0 && ` · ${newChaptersLabel(book.newChapters)}`}
+                </span>
+              ) : (
+                <ProgressLabel percentage={progress} pages={book.readPages} />
+              )}
             </dd>
           </div>
 

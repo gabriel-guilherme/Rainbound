@@ -13,6 +13,13 @@ import BookActionsMenu from "@/components/books/BookActionsMenu";
 import ProgressLabel from "@/components/books/ProgressLabel";
 import type { Book, ReadingProgress } from "@/generated/prisma/client";
 import { getReadPages } from "@/lib/reading/pages";
+import {
+  chapterFromLocator,
+  formatChapter,
+  newChaptersCount,
+  newChaptersLabel,
+  tracksChapters,
+} from "@/lib/chapters/rules";
 
 type BookPosterProps = Book & {
   progress: ReadingProgress | null;
@@ -21,6 +28,9 @@ type BookPosterProps = Book & {
 export default function BookPoster(book: BookPosterProps) {
   const percentage = book.progress?.percentage ?? 0;
   const pages = getReadPages(book.progress);
+  const byChapters = tracksChapters(book);
+  const newChapters = newChaptersCount({ ...book, byChapters }, book.progress);
+  const chapter = byChapters ? (chapterFromLocator(book.progress?.locator) ?? 0) : null;
 
   const cover = (
     <Image
@@ -50,6 +60,12 @@ export default function BookPoster(book: BookPosterProps) {
           {cover}
         </Link>
 
+        {newChapters > 0 && (
+          <span className="pointer-events-none absolute left-2 top-2 z-10 bg-danger px-2 py-1 text-xs font-bold text-primary">
+            {newChaptersLabel(newChapters)}
+          </span>
+        )}
+
         <span className="pointer-events-none absolute right-2 top-2 z-10 inline-flex items-center gap-1.5 whitespace-nowrap bg-darkest/85 px-2 py-1 text-xs font-medium text-contrast">
           <span
             aria-hidden="true"
@@ -67,7 +83,11 @@ export default function BookPoster(book: BookPosterProps) {
         <div className="flex justify-between text-xs text-contrast/50">
           <span>{typeLabel[book.type]}</span>
 
-          <ProgressLabel percentage={percentage} pages={pages} />
+          {chapter !== null ? (
+            <span className="tabular-nums">cap. {formatChapter(chapter)}</span>
+          ) : (
+            <ProgressLabel percentage={percentage} pages={pages} />
+          )}
         </div>
       </div>
     </div>

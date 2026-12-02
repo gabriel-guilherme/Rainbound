@@ -32,6 +32,8 @@ type EditBookFormProps = {
     title: string;
     creator: string | null;
     type: ContentType;
+    seriesId: number | null;
+    byChapters: boolean;
     format: FileFormat | null;
     status: ReadingStatus;
     rating: number | null;

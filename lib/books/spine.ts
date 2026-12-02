@@ -2,7 +2,9 @@ import type {
   ContentType,
   FileFormat,
   ReadingStatus,
+  ReleaseStatus,
 } from "@/generated/prisma/enums";
+import { chapterFromLocator, newChaptersCount, tracksChapters } from "@/lib/chapters/rules";
 import { getReadPages, type ReadPages } from "@/lib/reading/pages";
 
 /*
@@ -33,6 +35,9 @@ export type SpineBook = {
   seriesId: number | null;
   seriesName: string | null;
   volumeNumber: number | null;
+  /* Modo capítulo: o capítulo lido (vai no pé) e quantos saíram depois (o "+N"). */
+  chapter: number | null;
+  newChapters: number;
 };
 
 export type SpineLook = {
@@ -198,6 +203,11 @@ export function toSpineBook(book: {
   seriesId?: number | null;
   volumeNumber?: number | null;
   series?: { name: string } | null;
+  byChapters?: boolean;
+  releaseStatus?: ReleaseStatus | null;
+  releaseWeekday?: number | null;
+  latestChapter?: number | null;
+  latestChapterAt?: Date | null;
   progress: {
     percentage: number;
     currentPosition: number;
@@ -206,6 +216,11 @@ export function toSpineBook(book: {
   } | null;
 }): SpineBook {
   const readPages = getReadPages(book.progress);
+  const byChapters = tracksChapters({
+    byChapters: book.byChapters ?? false,
+    type: book.type,
+    seriesId: book.seriesId ?? null,
+  });
 
   return {
     id: book.id,
@@ -227,5 +242,18 @@ export function toSpineBook(book: {
     seriesId: book.seriesId ?? null,
     seriesName: book.series?.name ?? null,
     volumeNumber: book.volumeNumber ?? null,
+    chapter: byChapters ? (chapterFromLocator(book.progress?.locator) ?? 0) : null,
+    newChapters: byChapters
+      ? newChaptersCount(
+          {
+            byChapters,
+            releaseStatus: book.releaseStatus ?? null,
+            releaseWeekday: book.releaseWeekday ?? null,
+            latestChapter: book.latestChapter ?? null,
+            latestChapterAt: book.latestChapterAt ?? null,
+          },
+          book.progress,
+        )
+      : 0,
   };
 }

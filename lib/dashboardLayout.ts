@@ -29,6 +29,7 @@ export const WIDGET_IDS = [
   "activity",
   "week",
   "feed",
+  "chapters",
 ] as const;
 
 export type WidgetId = (typeof WIDGET_IDS)[number];
@@ -131,6 +132,10 @@ export const WIDGET_INFO: Record<WidgetId, { label: string; description: string 
   feed: {
     label: "Atividade recente",
     description: "Livros começados e terminados e marcos da sequência.",
+  },
+  chapters: {
+    label: "Novos capítulos",
+    description: "Mangás e webtoons acompanhados por capítulos com capítulos que você ainda não leu.",
   },
   week: {
     label: "Minutos da semana",

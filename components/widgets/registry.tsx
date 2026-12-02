@@ -5,6 +5,7 @@ import type { WidgetId } from "@/lib/dashboardLayout";
 import ActivityWidget from "./ActivityWidget";
 import BookStatus from "./BookStatus";
 import Nearly from "./Nearly";
+import NewChapters from "./NewChapters";
 import Queue from "./Queue";
 import Reading from "./Reading";
 import RecentActivity from "./RecentActivity";
@@ -42,4 +43,5 @@ export const WIDGETS = {
   activity: ActivityWidget,
   week: WeekWidget,
   feed: RecentActivity,
+  chapters: NewChapters,
 } satisfies Record<WidgetId, unknown> as Record<WidgetId, WidgetComponent>;

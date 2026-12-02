@@ -24,6 +24,7 @@ import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
 import AddModeTabs from "./AddModeTabs";
 import BookSearchStart from "./BookSearchStart";
 import ChoiceChips from "./ChoiceChips";
+import { defaultByChapters, supportsChapters, TRACK_BY_OPTIONS } from "@/lib/chapters/rules";
 import InputBookCover from "./InputBookCover";
 import InputBookFile from "./InputBookFile";
 import type { CatalogResult } from "@/lib/search/rules";
@@ -230,6 +231,17 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
                   disabled={seriesType !== null}
                   note={seriesType ? "Segue o tipo da série escolhida." : undefined}
                 />
+
+                {/* Mangá/webtoon fora de série: volumes (como um livro) ou capítulos semanais. */}
+                {supportsChapters(book.type) && seriesType === null && (
+                  <ChoiceChips
+                    key={book.type}
+                    legend="Acompanhar por"
+                    name="trackBy"
+                    options={TRACK_BY_OPTIONS}
+                    defaultValue={defaultByChapters(book.type) ? "chapters" : "volumes"}
+                  />
+                )}
 
                 <div className="flex flex-col">
                   <label htmlFor="pageCount" className={labelClass}>Páginas</label>
