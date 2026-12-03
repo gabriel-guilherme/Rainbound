@@ -30,6 +30,8 @@ import {
 } from "@/lib/series/rules";
 import { prisma } from "@/lib/services/prisma";
 import { parseIds } from "@/lib/shelves/rules";
+import { linkSeriesToWorks, syncUserWorks } from "@/lib/works/link";
+import { parseSeriesSourceKey } from "@/lib/works/keys";
 
 function revalidateLibrary(seriesId?: number) {
   revalidatePath("/");
@@ -139,6 +141,8 @@ export async function createSeriesVolumes(formData: FormData) {
     throw error;
   }
 
+  await linkSeriesToWorks(series.id, { sourceKey: parseSeriesSourceKey(formData.get("sourceKey")) });
+
   const firstCreated = await prisma.book.findFirst({
     where: { seriesId: series.id, volumeNumber: volumes[0] },
     select: { id: true },
@@ -219,6 +223,7 @@ export async function addBooksToSeries(seriesId: number, entries: { bookId: numb
     throw error;
   }
 
+  await syncUserWorks(userId);
   revalidateLibrary(series.id);
 
   return {};
@@ -259,6 +264,7 @@ export async function setBookSeries(bookId: number, seriesId: number | null, vol
     }
   }
 
+  await syncUserWorks(userId);
   revalidateLibrary(seriesId ?? undefined);
   if (book.seriesId && book.seriesId !== seriesId) revalidatePath(`/library/series/${book.seriesId}`);
   revalidatePath(`/library/${book.id}`);
@@ -322,6 +328,8 @@ export async function updateSeries(value: {
     ...bookUpdates,
   ]);
 
+  /* Nome ou tipo novos podem ser outra série no Explorar. */
+  await linkSeriesToWorks(series.id, { rematch: name !== series.name || type !== series.type });
   revalidateLibrary(series.id);
   revalidatePath("/library/series");
 
@@ -363,6 +371,9 @@ export async function deleteSeries(formData: FormData) {
       prisma.book.updateMany({ where: { seriesId: id, userId }, data: { volumeNumber: null } }),
       prisma.series.deleteMany({ where: { id, userId } }),
     ]);
+
+    /* Os volumes saem da série compartilhada e viram obras soltas. */
+    await syncUserWorks(userId);
   }
 
   revalidateLibrary();
@@ -446,6 +457,7 @@ export async function replaceBatchVolume(
     ...(placeholder.filePath ? [deleteBookFile(placeholder.filePath)] : []),
     ...(placeholder.coverPublicId ? [deleteBookCover(placeholder.coverPublicId)] : []),
   ]);
+  await syncUserWorks(userId);
 
   const next = Number.isFinite(to)
     ? await prisma.book.findFirst({

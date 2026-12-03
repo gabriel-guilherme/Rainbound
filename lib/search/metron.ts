@@ -55,6 +55,7 @@ export async function searchMetron(query: string, mode: CatalogMode): Promise<Ca
         pageCount: null,
         seriesName: name,
         totalVolumes: series.issue_count,
+        sourceKey: `metron:series:${series.id}`,
       };
     });
   }
@@ -74,6 +75,7 @@ export async function searchMetron(query: string, mode: CatalogMode): Promise<Ca
       pageCount: null,
       seriesName: name,
       totalVolumes: null,
+      sourceKey: `metron:issue:${issue.id}`,
     };
   });
 }

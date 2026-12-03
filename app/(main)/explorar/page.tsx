@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+
+import PageTabs from "@/components/common/PageTabs";
+import CommunityNumbers from "@/components/explore/CommunityNumbers";
+import ExploreCatalog from "@/components/explore/ExploreCatalog";
+import ExploreFilters from "@/components/explore/ExploreFilters";
+import ExploreListGrid from "@/components/explore/ExploreListGrid";
+import ExploreRankings from "@/components/explore/ExploreRankings";
+import ExploreScopeToggle from "@/components/explore/ExploreScopeToggle";
+import ExploreShowcase from "@/components/explore/ExploreShowcase";
+import { requireApprovedUser } from "@/lib/auth/session";
+import { getCommunityNumbers } from "@/lib/works/community";
+import { buildExploreHref, EXPLORE_TABS, parseExploreParams } from "@/lib/works/rules";
+
+export const metadata: Metadata = { title: "Explorar" };
+
+/*
+ * Explorar (/explorar): as obras de todo mundo no Rainbound (por enquanto
+ * só as fora de série), com os números de leitores e notas (anônimos, só
+ * livros não privados). No topo, os números da comunidade; embaixo, a aba:
+ * - Vitrine (padrão, ExploreShowcase); o "Ver tudo" (?lista=), a busca
+ *   (?q=) e uma prateleira (?prateleira=) abrem a grade (ExploreListGrid);
+ * - Todas as obras (?aba=todas, ExploreCatalog), com filtros e paginação;
+ * - Rankings (?aba=rankings, ExploreRankings), de todo mundo ou só de
+ *   quem você segue (?quem=seguindo).
+ * Filtro por tipo (?tipo=) em todas.
+ */
+export default async function ExplorePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const viewer = await requireApprovedUser();
+  const params = parseExploreParams(await searchParams);
+  const showGrid = params.tab === "obras" && (params.list !== null || params.query !== "" || params.shelf !== null);
+  const numbers = await getCommunityNumbers();
+
+  return (
+    /*
+     * Topo compacto (título com os números; abas, tipos e busca numa linha):
+     * com o destaque da vitrine (altura pela tela, ExploreHero), tudo até o
+     * fim dele cabe na primeira tela, com uma folga depois.
+     */
+    <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 pb-10 pt-24 sm:gap-5 sm:px-6 sm:pt-28 lg:px-10">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+        <div className="shrink-0">
+          <h1 className="title-shelf text-4xl text-contrast sm:text-5xl">Explorar</h1>
+          <p className="mt-1 text-sm text-contrast/70">O que se lê no Rainbound e o que as pessoas acharam.</p>
+        </div>
+
+        <div className="lg:pb-1">
+          <CommunityNumbers numbers={numbers} />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
+        <PageTabs
+          label="Seções do Explorar"
+          tabs={EXPLORE_TABS.map((item) => ({
+            id: item.id,
+            label: item.label,
+            href: buildExploreHref({ tab: item.id, type: params.type }),
+            active: params.tab === item.id,
+          }))}
+        />
+
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="min-w-0 sm:flex-1">
+            <ExploreFilters params={params} withSearch={params.tab !== "rankings"} />
+          </div>
+          {params.tab === "rankings" && <ExploreScopeToggle params={params} />}
+        </div>
+      </div>
+
+      {params.tab === "rankings" ? (
+        <ExploreRankings viewerId={viewer.id} params={params} />
+      ) : params.tab === "todas" ? (
+        <ExploreCatalog viewerId={viewer.id} params={params} />
+      ) : showGrid ? (
+        <ExploreListGrid viewerId={viewer.id} params={params} />
+      ) : (
+        <ExploreShowcase viewerId={viewer.id} params={params} />
+      )}
+    </div>
+  );
+}

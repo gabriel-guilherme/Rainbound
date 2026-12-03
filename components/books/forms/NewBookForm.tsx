@@ -42,6 +42,8 @@ type BookForm = {
   status: ReadingStatus;
   notes: string;
   coverUrl: string;
+  /* Obra escolhida na busca (liga o livro à obra do Explorar). */
+  sourceKey: string;
 };
 
 
@@ -61,6 +63,7 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
     status: ReadingStatus.WANT_TO_READ,
     notes: "",
     coverUrl: "",
+    sourceKey: "",
   });
 
   /* Resultado da busca: preenche a ficha (as páginas são só sugestão, editáveis). */
@@ -72,12 +75,13 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
       type: type ?? current.type,
       pageCount: result.pageCount ? String(result.pageCount) : current.pageCount,
       coverUrl: result.coverUrl ?? "",
+      sourceKey: result.sourceKey ?? "",
     }));
     setStage("form");
   }
 
   function handleManual(query: string, type: ContentType) {
-    setBook((current) => ({ ...current, title: query, type }));
+    setBook((current) => ({ ...current, title: query, type, sourceKey: "" }));
     setStage("form");
   }
 
@@ -313,6 +317,7 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
             </FormSection>
 
             <input type="hidden" name="coverUrl" value={book.coverUrl} />
+            <input type="hidden" name="sourceKey" value={book.sourceKey} />
           </div>
         </div>
 

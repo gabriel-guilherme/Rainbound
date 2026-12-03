@@ -46,6 +46,8 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
   });
   const [titlePattern, setTitlePattern] = useState(DEFAULT_TITLE_PATTERN);
   const [coverUrl, setCoverUrl] = useState(series?.sharedCoverUrl ?? "");
+  /* Série escolhida na busca (liga a série à do Explorar). */
+  const [sourceKey, setSourceKey] = useState("");
   const [useCover, setUseCover] = useState(true);
   const [coverMode, setCoverMode] = useState<"shared" | "each">("shared");
   const [rejectedCovers, setRejectedCovers] = useState<Set<number>>(new Set());
@@ -89,6 +91,7 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
       ...(result.totalVolumes ? { totalVolumes: String(result.totalVolumes) } : {}),
     });
     setCoverUrl(result.coverUrl ?? "");
+    setSourceKey(result.sourceKey ?? "");
   }
 
   async function handleSubmit(formData: FormData) {
@@ -131,6 +134,7 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
           </>
         )}
         <input type="hidden" name="bands" value={JSON.stringify(draft.bands)} />
+        <input type="hidden" name="sourceKey" value={sourceKey} />
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16">
           <div className="flex min-w-0 flex-col gap-10 text-sm font-medium text-contrast">

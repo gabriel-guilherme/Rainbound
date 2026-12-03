@@ -24,6 +24,7 @@ import {
   clearTestStreak,
   completeReadingDay,
   rejectRequest,
+  relinkWorks,
   seedTestStreak,
 } from "./actions";
 
@@ -48,6 +49,7 @@ const ADMIN_TABS = [
   { id: "pedidos", label: "Pedidos" },
   { id: "usuarios", label: "Usuários e espaço" },
   { id: "sequencia", label: "Sequência" },
+  { id: "explorar", label: "Explorar" },
 ] as const;
 
 type AdminTab = (typeof ADMIN_TABS)[number]["id"];
@@ -119,6 +121,7 @@ export default async function AdminPage({
       {tab === "pedidos" && <RequestsTab adminId={admin.id} />}
       {tab === "usuarios" && <UsersTab adminId={admin.id} />}
       {tab === "sequencia" && <StreakTab adminId={admin.id} />}
+      {tab === "explorar" && <ExploreTab />}
     </div>
   );
 }
@@ -408,6 +411,53 @@ const dayFormatter = new Intl.DateTimeFormat("pt-BR", {
 
 const smallButtonClass =
   "h-8 min-w-10 cursor-pointer px-2 text-sm tabular-nums text-contrast/80 ring-1 ring-inset ring-contrast/15 transition-colors hover:bg-contrast/10 hover:text-contrast";
+
+/*
+ * Explorar: quantos livros já estão ligados a uma obra compartilhada e o
+ * botão que liga o resto (livros de antes do Explorar, por exemplo).
+ */
+async function ExploreTab() {
+  const [books, linkedBooks, works, series] = await Promise.all([
+    prisma.book.count(),
+    prisma.book.count({ where: { workId: { not: null } } }),
+    prisma.work.count(),
+    prisma.workSeries.count(),
+  ]);
+
+  const stats = [
+    { label: "Livros ligados", value: `${linkedBooks} de ${books}` },
+    { label: "Obras", value: String(works) },
+    { label: "Séries", value: String(series) },
+  ];
+
+  return (
+    <>
+      <section aria-labelledby="explore-title" className="mt-10 flex flex-col gap-2">
+        <h2 id="explore-title" className="text-sm uppercase tracking-[0.3em] text-contrast/50">
+          Obras do Explorar
+        </h2>
+        <p className="max-w-2xl text-sm text-contrast/65">
+          Livros novos já entram ligados a uma obra. A reconexão liga os que ficaram de fora
+          (os de antes do Explorar e os que mudaram de série) pelo título, autor e tipo, e
+          apaga obras e séries que ficaram sem ninguém. Pode rodar quantas vezes quiser.
+        </p>
+      </section>
+
+      <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col gap-1 bg-primary p-4">
+            <dt className="text-[11px] uppercase tracking-[0.2em] text-contrast/60">{stat.label}</dt>
+            <dd className="title-shelf text-3xl text-contrast">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <form action={relinkWorks} className="mt-6 bg-primary p-4">
+        <SubmitButton pendingLabel="Reconectando...">Reconectar obras do Explorar</SubmitButton>
+      </form>
+    </>
+  );
+}
 
 async function StreakTab({ adminId }: { adminId: string }) {
   const timeZone = await getTimeZone();

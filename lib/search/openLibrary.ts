@@ -91,6 +91,7 @@ export async function searchOpenLibrary(query: string, mode: CatalogMode): Promi
       pageCount: doc.number_of_pages_median ?? null,
       seriesName: null,
       totalVolumes: null,
+      sourceKey: mode === "work" ? `openlibrary:${doc.key}` : null,
     };
   });
 
@@ -106,7 +107,7 @@ export async function searchOpenLibrary(query: string, mode: CatalogMode): Promi
     if (seen.has(key)) return [];
     seen.add(key);
 
-    return [{ ...result, title: name, seriesName: name }];
+    return [{ ...result, title: name, seriesName: name, sourceKey: null }];
   }).slice(0, CATALOG_LIMIT);
 }
 
@@ -139,6 +140,7 @@ export async function lookupIsbn(isbn: string): Promise<CatalogResult[]> {
       pageCount: edition?.number_of_pages ?? doc?.number_of_pages_median ?? null,
       seriesName: null,
       totalVolumes: null,
+      sourceKey: doc ? `openlibrary:${doc.key}` : null,
     },
   ];
 }
