@@ -1,25 +1,17 @@
 /*
  * CBR (RAR de imagens) → CBZ, no navegador, antes do envio. O RAR é
- * aberto pelo libarchive.js (libarchive em WebAssembly, licença MIT),
- * carregado só aqui; as páginas seguem a mesma compressão do CBZ
- * (comicCompression.ts). O servidor e o leitor só veem o CBZ.
+ * aberto pelo UnRAR oficial em WebAssembly (node-unrar-js, que lê RAR4 e
+ * RAR5) dentro de um worker (comicRarWorker.ts); as páginas seguem a
+ * mesma compressão do CBZ (comicCompression.ts). O servidor e o leitor
+ * só veem o CBZ.
  *
- * Desligado por enquanto: só é usado com CBR_UPLOAD_ENABLED (files.ts).
- *
- * O worker e o .wasm do libarchive.js não entram no bundle: ficam em
- * public/vendor/libarchive/ (copiados de node_modules/libarchive.js/dist;
- * ao atualizar o pacote, copiar de novo os dois arquivos).
+ * Só é usado com CBR_UPLOAD_ENABLED (files.ts).
  */
-import { Archive } from "libarchive.js";
-
 import { comicFromEntries, compressComic, type CompressionProgress } from "./comicCompression";
+import type { RarWorkerMessage, RarWorkerRequest } from "./comicRarWorker";
 import { BOOK_FILE_TYPES } from "./files";
 
-const WORKER_URL = "/vendor/libarchive/worker-bundle.js";
-
 export class ComicRarError extends Error {}
-
-let initialized = false;
 
 /* Muitos "CBR" são ZIP com a extensão trocada: os 4 primeiros bytes dizem. */
 async function isZip(file: File) {
@@ -32,34 +24,32 @@ function cbzName(fileName: string) {
   return fileName.replace(/\.cbr$/i, "") + ".cbz";
 }
 
-/* Abre o RAR e devolve cada arquivo dele (caminho → bytes). */
-async function readRarEntries(file: File, onExtracted?: (count: number) => void) {
-  if (!initialized) {
-    Archive.init({ workerUrl: WORKER_URL });
-    initialized = true;
-  }
+/* Abre o RAR no worker e devolve cada arquivo dele (caminho → bytes). */
+function readRarEntries(file: File, onExtracted?: (count: number) => void) {
+  const worker = new Worker(new URL("./comicRarWorker.ts", import.meta.url), { type: "module" });
 
-  const archive = await Archive.open(file);
+  return new Promise<Record<string, Uint8Array>>((resolve, reject) => {
+    worker.onmessage = ({ data }: MessageEvent<RarWorkerMessage>) => {
+      if (data.type === "progress") {
+        onExtracted?.(data.count);
+      } else if (data.type === "done") {
+        resolve(Object.fromEntries(data.entries));
+      } else if (data.reason === "encrypted") {
+        reject(new ComicRarError("Este CBR tem senha. Tire a senha ou envie como CBZ."));
+      } else if (data.reason === "damaged") {
+        const page = data.file ? ` (${data.file.split("/").pop()})` : "";
 
-  try {
-    if (await archive.hasEncryptedData()) {
-      throw new ComicRarError("Este CBR tem senha. Tire a senha ou envie como CBZ.");
-    }
-
-    const pending: Promise<[string, Uint8Array]>[] = [];
-
-    await archive.extractFiles((entry: { file: File; path: string }) => {
-      pending.push(
-        entry.file.arrayBuffer().then((buffer) => [`${entry.path}${entry.file.name}`, new Uint8Array(buffer)]),
-      );
-      onExtracted?.(pending.length);
-    });
-
-    return Object.fromEntries(await Promise.all(pending));
-  } finally {
+        reject(new ComicRarError(`Este CBR está corrompido${page}. Baixe o arquivo de novo e envie outra vez.`));
+      } else {
+        reject(new Error(data.detail));
+      }
+    };
+    worker.onerror = (event) => reject(new Error(event.message));
+    worker.postMessage({ file } satisfies RarWorkerRequest);
+  }).finally(() => {
     /* Encerra o worker e devolve a memória do WebAssembly. */
-    await archive.close();
-  }
+    worker.terminate();
+  });
 }
 
 /*

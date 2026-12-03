@@ -2,7 +2,7 @@
  * Formatos e limites de arquivos de livro.
  *
  * CBR (RAR): a conversão para CBZ no navegador está pronta
- * (lib/books/comicRar.ts), mas desligada (CBR_UPLOAD_ENABLED). Ligada,
+ * (lib/books/comicRar.ts), com interruptor (CBR_UPLOAD_ENABLED). Ligada,
  * o CBR é aceito só na escolha do arquivo e o que fica guardado é sempre
  * EPUB, PDF ou CBZ. O enum FileFormat ainda tem CBR por compatibilidade
  * com o banco.
@@ -20,7 +20,7 @@ export const BOOK_FILE_TYPES = {
 export type BookFileExtension = keyof typeof BOOK_FILE_TYPES;
 
 /* Liga o envio de CBR (convertido para CBZ no navegador, lib/books/comicRar.ts). */
-export const CBR_UPLOAD_ENABLED = false;
+export const CBR_UPLOAD_ENABLED = true;
 
 /* O que se pode escolher no formulário: os guardados mais o CBR, convertido no envio. */
 export type SelectableFileExtension = BookFileExtension | "cbr";
@@ -44,7 +44,7 @@ export const MAX_COMIC_SOURCE_SIZE = 400 * 1000 * 1000;
 /*
  * CBR escolhido no formulário: maior, porque costuma trazer páginas
  * pesadas que a otimização reduz bastante. O teto é a memória do
- * WebAssembly (~2 GB por aba), onde o libarchive.js abre o arquivo
+ * WebAssembly (~2 GB por aba), onde o UnRAR (node-unrar-js) abre o arquivo
  * inteiro. O CBZ gerado também precisa caber em MAX_BOOK_FILE_SIZE.
  */
 export const MAX_CBR_SOURCE_SIZE = 1000 * 1000 * 1000;
