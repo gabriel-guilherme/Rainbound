@@ -259,7 +259,13 @@ A `.env.example` file is included as a reference without exposing credentials.
 
 ### Start the development environment
 
-From the project root:
+From the project root, create the `.env` from the example and fill it in (see [Environment Variables](#environment-variables)):
+
+```bash
+cp .env.example .env
+```
+
+Then start everything:
 
 ```bash
 docker compose up --build
@@ -271,7 +277,9 @@ The application will be available at:
 http://localhost:3000
 ```
 
-Docker Compose starts both the Next.js application and the PostgreSQL database.
+Docker Compose starts both the Next.js application and the PostgreSQL database. On every start the app container installs any new dependencies, generates the Prisma Client and applies pending migrations, so after a `git pull` a plain `docker compose up` is enough.
+
+Inside Docker, `DATABASE_URL` and `DIRECT_URL` always point to the container's PostgreSQL (set in `docker-compose.yml`); the values in `.env` are only used when running outside Docker.
 
 ### Database Commands
 

@@ -46,3 +46,7 @@ next-env.d.ts
 generated/prisma
 # arquivos de teste locais (EPUB/PDF de exemplo), fora do repositório
 /samples
+
+# instruções locais do Claude Code, fora do repositório
+CLAUDE.md
+.claude/
