@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
+import BackLink from "@/components/common/BackLink";
 import BookSpine from "@/components/books/BookSpine";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { typeLabel } from "@/lib/books/labels";
@@ -22,13 +23,7 @@ export default async function SeriesListPage() {
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pb-20 pt-32">
-      <Link
-        href="/library"
-        className="inline-flex w-fit items-center gap-2 text-sm uppercase tracking-widest text-contrast/60 transition-colors hover:text-danger"
-      >
-        <ArrowLeft size={20} aria-hidden="true" />
-        Estante
-      </Link>
+      <BackLink href="/library">Estante</BackLink>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>

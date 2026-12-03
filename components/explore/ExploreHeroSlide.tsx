@@ -5,6 +5,7 @@ import { DEFAULT_COVER, typeLabel } from "@/lib/books/labels";
 import { EXPLORE_LISTS, formatAverage, itemHref, listStat, seriesLabel } from "@/lib/works/rules";
 import type { ShowcaseSlide } from "@/lib/works/lists";
 
+import AddSeriesButton from "./AddSeriesButton";
 import WantToReadButton from "./WantToReadButton";
 
 /*
@@ -88,23 +89,21 @@ export default function ExploreHeroSlide({
       </div>
 
       <div className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 sm:col-start-2 sm:flex sm:flex-wrap sm:self-start">
-        {item.kind === "work" && item.seriesId === null ? (
+        {item.kind === "work" ? (
           <WantToReadButton workId={item.id} mine={item.mine} className="w-full sm:w-auto" />
+        ) : item.mine ? (
+          <Link
+            href={item.mine.href}
+            className="btn-shelf w-full text-contrast ring-1 ring-inset ring-contrast/35 hover:bg-contrast/10 sm:w-auto"
+          >
+            {item.mine.label}
+          </Link>
         ) : (
-          item.mine && (
-            <Link
-              href={item.mine.href}
-              className="btn-shelf w-full text-contrast ring-1 ring-inset ring-contrast/35 hover:bg-contrast/10 sm:w-auto"
-            >
-              {item.mine.label}
-            </Link>
-          )
+          <AddSeriesButton workSeriesId={item.id} className="w-full sm:w-auto" />
         )}
         <Link
           href={itemHref(item)}
-          className={`btn-shelf w-full text-contrast ring-1 ring-inset ring-contrast/35 hover:bg-contrast/10 sm:w-auto ${
-            (item.kind === "series" || item.seriesId !== null) && !item.mine ? "col-span-2" : ""
-          }`}
+          className="btn-shelf w-full text-contrast ring-1 ring-inset ring-contrast/35 hover:bg-contrast/10 sm:w-auto"
         >
           {item.kind === "series" ? "Ver a série" : "Ver a obra"}
         </Link>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import BackLink from "@/components/common/BackLink";
+import StatTiles from "@/components/common/StatTiles";
+import AddSeriesButton from "@/components/explore/AddSeriesButton";
 import SeriesVolumes from "@/components/explore/SeriesVolumes";
 import WorkAlsoRead from "@/components/explore/WorkAlsoRead";
 import WorkFollowedPanel from "@/components/explore/WorkFollowedPanel";
@@ -38,13 +40,7 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-10 pt-32 sm:px-6 lg:px-10">
-      <Link
-        href="/explorar"
-        className="inline-flex items-center gap-2 self-start py-1 pr-2 text-sm uppercase tracking-widest text-contrast/60 transition-colors hover:text-danger"
-      >
-        <ArrowLeft size={22} aria-hidden="true" />
-        Explorar
-      </Link>
+      <BackLink href="/explorar">Explorar</BackLink>
 
       <section className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12">
         <div className="relative aspect-[7/10] w-48 shrink-0 self-center sm:w-64 sm:self-auto">
@@ -67,19 +63,10 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
           <h1 className="title-shelf text-5xl text-contrast sm:text-7xl">{series.name}</h1>
           {series.creator && <p className="text-base text-contrast/80">{series.creator}</p>}
 
-          <dl className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {tiles.map((tile) => (
-              <div
-                key={tile.label}
-                className="flex flex-col-reverse gap-1 bg-primary px-4 py-4 shadow-[8px_8px_0_rgb(0_0_0/0.3)] sm:px-5"
-              >
-                <dt className="text-sm text-contrast/75">{tile.label}</dt>
-                <dd className={`title-shelf text-4xl sm:text-5xl ${tile.accent ? "text-danger" : "text-contrast"}`}>
-                  {tile.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* Os mesmos quadros dos números do perfil. */}
+          <div className="mt-2">
+            <StatTiles tiles={tiles} size="medium" />
+          </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {series.mine ? (
@@ -90,15 +77,27 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
                 Ver na sua estante
               </Link>
             ) : (
-              <Link href="/library/new?modo=serie" className="btn-shelf bg-danger text-primary hover:bg-contrast">
-                + Colocar a série na estante
-              </Link>
+              /* Direto: a série na estante, sem volumes; "Ajustar antes" abre o cadastro em lote preenchido. */
+              <>
+                <AddSeriesButton workSeriesId={series.id} />
+                <Link
+                  href={`/library/new?modo=serie&explorar=${series.id}`}
+                  className="inline-flex min-h-11 items-center text-sm text-interaction underline-offset-4 hover:underline"
+                >
+                  Ajustar antes
+                </Link>
+              </>
             )}
           </div>
         </div>
       </section>
 
-      <SeriesVolumes volumes={series.volumes} />
+      <SeriesVolumes
+        seriesId={series.id}
+        volumes={series.volumes}
+        series={{ name: series.name, type: series.type }}
+        myTypeSeries={series.myTypeSeries}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <WorkRatingsPanel work={series} />

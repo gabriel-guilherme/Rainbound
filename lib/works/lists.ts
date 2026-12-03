@@ -26,6 +26,8 @@ import {
 } from "./server";
 import {
   CATALOG_ORDER,
+  COMPLETED,
+  SERIES_TARGET,
   hideMineFilter,
   ITEM_DETAILS,
   ITEM_JOINS,
@@ -110,7 +112,9 @@ export async function listExploreWorks(
         MIN(b."createdAt") AS added,
         BOOL_OR(b.status = 'WANT_TO_READ') AS wants,
         BOOL_OR(b.status = 'READING') AS reads,
-        MAX(b."updatedAt") FILTER (WHERE b.status = 'READING') AS reading_at
+        MAX(b."updatedAt") FILTER (WHERE b.status = 'READING') AS reading_at,
+        COUNT(DISTINCT w.id) FILTER (WHERE b.status = 'READ') AS read_count,
+        MAX(w."volumeNumber") FILTER (WHERE b.status = 'READ') AS read_max
       FROM "Book" b
       JOIN "Work" w ON w.id = b."workId"
       JOIN "User" u ON u.id = b."userId"
@@ -118,18 +122,20 @@ export async function listExploreWorks(
         ${scopeFilter(effectiveScope, viewerId)} ${shelfFilter(shelfIds)}
       GROUP BY 1, 2, 3
     ),
+    ${SERIES_TARGET},
     stats AS (
-      SELECT kind, id,
+      SELECT p.kind, p.id,
         COUNT(*)::int AS readers,
-        AVG(rating)::float AS average,
-        COUNT(rating)::int AS raters,
-        COUNT(*) FILTER (WHERE finished >= ${since})::int AS trending,
-        COUNT(*) FILTER (WHERE wants)::int AS wanting,
-        COUNT(*) FILTER (WHERE reads)::int AS reading,
-        MAX(reading_at) AS reading_at,
-        MIN(added) AS arrived
-      FROM per_user
-      GROUP BY kind, id
+        AVG(p.rating)::float AS average,
+        COUNT(p.rating)::int AS raters,
+        COUNT(*) FILTER (WHERE p.finished >= ${since} AND ${COMPLETED})::int AS trending,
+        COUNT(*) FILTER (WHERE p.wants)::int AS wanting,
+        COUNT(*) FILTER (WHERE p.reads)::int AS reading,
+        MAX(p.reading_at) AS reading_at,
+        MIN(p.added) AS arrived
+      FROM per_user p
+      LEFT JOIN series_target st ON p.kind = 'series' AND st.id = p.id
+      GROUP BY p.kind, p.id
     ),
     overall AS (
       SELECT COALESCE(SUM(average * raters) / NULLIF(SUM(raters), 0), 0)::float AS mean FROM stats

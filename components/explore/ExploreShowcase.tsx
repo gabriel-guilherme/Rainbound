@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import EmptyNote from "@/components/common/EmptyNote";
 import { EXPLORE_EMPTY_TEXT, EXPLORE_LISTS, plural } from "@/lib/works/rules";
 import { buildExploreHref, showcaseSectionId, type ExploreParams } from "@/lib/works/params";
 import { getExploreShowcase, listExploreWorks } from "@/lib/works/lists";
@@ -24,7 +25,7 @@ export default async function ExploreShowcase({ viewerId, params }: { viewerId: 
   ]);
 
   if (slides.length === 0) {
-    return <p className="bg-primary px-5 py-4 text-sm text-contrast/75">{EXPLORE_EMPTY_TEXT}</p>;
+    return <EmptyNote>{EXPLORE_EMPTY_TEXT}</EmptyNote>;
   }
 
   /* Atalhos "Ir para": só as seções que apareceram. */

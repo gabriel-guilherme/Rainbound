@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 
+import EmptyNote from "@/components/common/EmptyNote";
+import BackLink from "@/components/common/BackLink";
 import Pagination from "@/components/library/Pagination";
 import { EXPLORE_EMPTY_TEXT, EXPLORE_LISTS, EXPLORE_PAGE_SIZE, listStat, plural } from "@/lib/works/rules";
 import { buildExploreHref, type ExploreParams } from "@/lib/works/params";
@@ -52,23 +52,17 @@ export default async function ExploreListGrid({ viewerId, params }: { viewerId: 
           </h2>
           {hint && <p className="text-xs text-contrast/65">{hint}</p>}
         </div>
-        <Link
-          href={buildExploreHref({ type: params.type, view: params.view })}
-          className="inline-flex items-center gap-2 py-1 pr-2 text-sm uppercase tracking-widest text-contrast/60 transition-colors hover:text-danger"
-        >
-          <ArrowLeft size={22} aria-hidden="true" />
-          Vitrine
-        </Link>
+        <BackLink href={buildExploreHref({ type: params.type, view: params.view })}>Vitrine</BackLink>
       </div>
 
       {items.length === 0 ? (
-        <p className="bg-primary px-5 py-4 text-sm text-contrast/75">
+        <EmptyNote>
           {params.shelf
             ? "Nenhuma obra nessa prateleira por enquanto."
             : params.query
               ? `Nenhuma obra encontrada para “${params.query}”.`
               : EXPLORE_EMPTY_TEXT}
-        </p>
+        </EmptyNote>
       ) : (
         <ExploreCardGrid items={items} statFor={statFor} />
       )}

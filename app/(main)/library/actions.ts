@@ -25,7 +25,7 @@ import { checkSeriesSlot, isTakenVolumeError, TAKEN_VOLUME_ERROR } from "@/lib/s
 import { allowedCoverUrl } from "@/lib/books/covers";
 import { isUploadedBookPath } from "@/lib/books/files";
 import { linkBookToWork } from "@/lib/works/link";
-import { parseWorkSourceKey } from "@/lib/works/keys";
+import { parseExploreId, parseWorkSourceKey } from "@/lib/works/keys";
 
 /*
  * Gera a URL assinada para o navegador enviar o arquivo do livro
@@ -91,6 +91,7 @@ export async function createBook(formData: FormData) {
   const pageCount = parsePageCount(formData.get("pageCount"));
   const isPrivate = formData.get("isPrivate") === "on";
   const sourceKey = parseWorkSourceKey(formData.get("sourceKey"));
+  const workId = parseExploreId(formData.get("workId"));
   const wantsChapters = formData.get("trackBy") === "chapters";
 
   /* Prateleiras marcadas no cadastro: só as da pessoa. */
@@ -224,7 +225,7 @@ export async function createBook(formData: FormData) {
     throw error;
   }
 
-  await linkBookToWork(createdId, { sourceKey });
+  await linkBookToWork(createdId, { sourceKey, workId });
 
   revalidatePath("/");
   revalidatePath("/library");

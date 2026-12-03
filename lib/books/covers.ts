@@ -27,3 +27,14 @@ export function allowedCoverUrl(value: unknown): string | null {
     return null;
   }
 }
+
+/*
+ * Capa que dá para levar de uma obra do Explorar para a estante de outra
+ * pessoa: a de um catálogo. A enviada por alguém (Cloudinary) é dessa
+ * pessoa e some quando ela apaga o livro.
+ */
+export function shareableCoverUrl(value: string | null): string | null {
+  const allowed = allowedCoverUrl(value);
+
+  return allowed && new URL(allowed).hostname !== "res.cloudinary.com" ? allowed : null;
+}

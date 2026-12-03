@@ -142,3 +142,22 @@ export function hideMineFilter(hideMine: boolean | undefined, viewerId: string, 
       )`
     : Prisma.empty;
 }
+
+/*
+ * "Terminou" numa lista (Em alta): na obra, terminar o livro; na série, a
+ * pessoa completar a série: ler todos os volumes de uma série com total
+ * conhecido, ou, numa série em andamento (sem total), estar em dia (ter
+ * lido o último volume que existe no Rainbound). Usa `p` (a pessoa e o
+ * item, com read_count e read_max) e `st` (SERIES_TARGET).
+ */
+export const SERIES_TARGET = Prisma.sql`series_target AS (
+  SELECT ws.id, ws."totalVolumes" AS total,
+    (SELECT MAX(v."volumeNumber") FROM "Work" v WHERE v."seriesId" = ws.id) AS last_volume
+  FROM "WorkSeries" ws
+)`;
+
+export const COMPLETED = Prisma.sql`(
+  p.kind = 'work'
+  OR (st.total IS NOT NULL AND p.read_count >= st.total)
+  OR (st.total IS NULL AND p.read_max >= st.last_volume)
+)`;

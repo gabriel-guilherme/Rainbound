@@ -53,6 +53,13 @@ export function parseWorkSourceKey(value: unknown) {
   return typeof value === "string" && WORK_SOURCE_KEY.test(value) ? value : null;
 }
 
+/* Id de obra ou série do Explorar vindo de um formulário ("Colocar na estante"). */
+export function parseExploreId(value: unknown) {
+  const id = Number(value);
+
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
 export function parseSeriesSourceKey(value: unknown) {
   return typeof value === "string" && SERIES_SOURCE_KEY.test(value) ? value : null;
 }

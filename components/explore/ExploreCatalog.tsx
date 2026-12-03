@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import EmptyNote from "@/components/common/EmptyNote";
 import Pagination from "@/components/library/Pagination";
 import { EXPLORE_EMPTY_TEXT, EXPLORE_LISTS, EXPLORE_PAGE_SIZE, plural } from "@/lib/works/rules";
 import { buildExploreHref, catalogMode, type ExploreParams } from "@/lib/works/params";
@@ -42,7 +43,7 @@ export default async function ExploreCatalog({ viewerId, params }: { viewerId: s
       </p>
 
       {items.length === 0 ? (
-        <p className="bg-primary px-5 py-4 text-sm text-contrast/75">
+        <EmptyNote>
           {filtered ? (
             <>
               Nenhuma obra com esses filtros.{" "}
@@ -53,7 +54,7 @@ export default async function ExploreCatalog({ viewerId, params }: { viewerId: s
           ) : (
             EXPLORE_EMPTY_TEXT
           )}
-        </p>
+        </EmptyNote>
       ) : (
         <ExploreCardGrid items={items} />
       )}

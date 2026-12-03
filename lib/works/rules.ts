@@ -19,7 +19,10 @@ export type ItemMode = "obras" | "series" | "misto";
  * "Ver tudo", a grade inteira naquela ordem. A busca usa "mais-lidas".
  */
 export const EXPLORE_LISTS = {
-  "em-alta": { title: "Em alta", hint: "Quem terminou de ler nos últimos 30 dias." },
+  "em-alta": {
+    title: "Em alta",
+    hint: "Quem terminou de ler nos últimos 30 dias (numa série em andamento, quem ficou em dia).",
+  },
   "bem-avaliadas": { title: "Mais bem avaliadas", hint: "Média das notas, com mais peso para quem tem mais avaliações." },
   novas: { title: "Chegaram agora", hint: "As obras que entraram no Rainbound por último." },
   desejadas: { title: "Mais desejadas", hint: "Mais gente com “Quero ler”." },
@@ -107,16 +110,30 @@ export function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-/* O número que ordena cada lista, embaixo do cartão: "5 terminaram", "★ 4,6 · 9 notas"... */
+/*
+ * O número que ordena cada lista, embaixo do cartão: "5 terminaram", "★ 4,6 · 9 notas"...
+ * Em alta, numa série em andamento (sem total de volumes): "3 em dia".
+ */
 export function listStat(
   list: ExploreList,
-  item: { readers: number; average: number | null; raters: number; trending: number; wanting: number; reading: number },
+  item: {
+    kind: "work" | "series";
+    totalVolumes: number | null;
+    readers: number;
+    average: number | null;
+    raters: number;
+    trending: number;
+    wanting: number;
+    reading: number;
+  },
 ) {
   switch (list) {
     case "seguindo-lendo":
       return plural(item.reading, "pessoa lendo", "pessoas lendo");
     case "em-alta":
-      return plural(item.trending, "terminou", "terminaram");
+      return item.kind === "series" && item.totalVolumes === null
+        ? `${item.trending} em dia`
+        : plural(item.trending, "terminou", "terminaram");
     case "bem-avaliadas":
       return item.average === null ? "Sem notas" : `★ ${formatAverage(item.average)} · ${plural(item.raters, "nota", "notas")}`;
     case "desejadas":

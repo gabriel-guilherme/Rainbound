@@ -32,15 +32,16 @@ function currentPageSize() {
 type SeriesVolumeGridProps = {
   /* Os `<li>` de cada espaço (volume ou vazio), já em ordem. */
   items: ReactNode[];
-  seriesId: number;
+  /* Página onde a grade fica (a paginação soma `?page=`): a série na estante ou no Explorar. */
+  basePath: string;
 };
 
 /*
- * Grade de volumes da página da série, paginada no navegador para caber
+ * Grade de volumes da página da série (na estante e no Explorar), paginada no navegador para caber
  * na tela. A página fica em `?page=` (links compartilháveis; se a tela
  * de quem abre comporta menos, a página é ajustada para a última que existe).
  */
-export default function SeriesVolumeGrid({ items, seriesId }: SeriesVolumeGridProps) {
+export default function SeriesVolumeGrid({ items, basePath }: SeriesVolumeGridProps) {
   const pageSize = useSyncExternalStore(subscribe, currentPageSize, () => SERVER_PAGE_SIZE);
   const searchParams = useSearchParams();
 
@@ -57,7 +58,7 @@ export default function SeriesVolumeGrid({ items, seriesId }: SeriesVolumeGridPr
         totalPages={totalPages}
         totalItems={items.length}
         pageSize={pageSize}
-        hrefFor={(target) => `/library/series/${seriesId}${target > 1 ? `?page=${target}` : ""}`}
+        hrefFor={(target) => `${basePath}${target > 1 ? `?page=${target}` : ""}`}
         label="Páginas dos volumes"
       />
     </>
