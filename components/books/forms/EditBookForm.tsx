@@ -41,6 +41,7 @@ type EditBookFormProps = {
     coverUrl: string | null;
     filePath: string | null;
     fileSize: number | null;
+    readUrl: string | null;
   };
   readingPanel: ReactNode;
   initialTab?: TabId;

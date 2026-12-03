@@ -2,6 +2,12 @@
 
 import { getApprovedUserId } from "@/lib/auth/session";
 import { getFollowingFeed } from "@/lib/profile/feed";
+import {
+  addActivityComment,
+  deleteActivityComment,
+  listActivityComments,
+  toggleActivityLike,
+} from "@/lib/reading/activitySocial";
 import { normalizePeopleQuery } from "@/lib/profile/rules";
 import { searchPeople } from "@/lib/profile/search";
 import { getTimeZone, todayIn } from "@/lib/streak/server";
@@ -22,4 +28,22 @@ export async function loadFeed(cursor: unknown) {
     todayIn(await getTimeZone()),
     before && !Number.isNaN(before.getTime()) ? before : null,
   );
+}
+
+/* Curtidas e comentários das atividades (lib/reading/activitySocial.ts). */
+
+export async function toggleLike(key: unknown) {
+  return toggleActivityLike(await getApprovedUserId(), key);
+}
+
+export async function loadComments(key: unknown) {
+  return listActivityComments(await getApprovedUserId(), key);
+}
+
+export async function postComment(key: unknown, body: unknown) {
+  return addActivityComment(await getApprovedUserId(), key, body);
+}
+
+export async function removeComment(id: unknown) {
+  return deleteActivityComment(await getApprovedUserId(), id);
 }

@@ -47,13 +47,20 @@ export default function ActivityFeed({ initial, viewerId, now }: ActivityFeedPro
 
   return (
     <>
-      <ol className="flex flex-col bg-primary px-4 sm:px-5">
-        {items.map(({ event, person }, index) => (
+      <ol className="flex flex-col gap-3">
+        {items.map(({ event, person, social }, index) => (
           <li
             key={`${event.userId}-${event.kind}-${event.at.toString()}-${index}`}
-            className="border-t border-contrast/10 first:border-t-0"
+            className="bg-primary px-4 sm:px-5"
           >
-            <ActivityItem event={event} isMine={event.userId === viewerId} person={person} now={now} />
+            <ActivityItem
+              event={event}
+              isMine={event.userId === viewerId}
+              person={person}
+              now={now}
+              social={social}
+              canInteract
+            />
           </li>
         ))}
       </ol>

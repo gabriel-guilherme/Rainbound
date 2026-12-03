@@ -1,6 +1,8 @@
 import { AccountStatus } from "@/generated/prisma/enums";
 
 import { getActivity } from "../reading/activity";
+import { activityKey, activityOldestAt } from "../reading/activityFormat";
+import { getActivitySocial } from "../reading/activitySocial";
 import { prisma } from "../services/prisma";
 import { getAvatar } from "./avatar";
 
@@ -43,11 +45,19 @@ export async function getFollowingFeed(viewerId: string, today: string, before: 
   );
 
   const page = events.slice(0, FEED_PAGE_SIZE);
+  /* A próxima página começa antes do mais antigo já mostrado (um grupo de volumes cobre vários instantes). */
+  const oldest = page.reduce<Date | null>((min, event) => {
+    const at = activityOldestAt(event);
+
+    return !min || at < min ? at : min;
+  }, null);
+
+  const social = await getActivitySocial(viewerId, page.map(activityKey));
 
   return {
     followingCount: followed.length,
-    items: page.map((event) => ({ event, person: people.get(event.userId)! })),
-    nextCursor: events.length > FEED_PAGE_SIZE ? page[page.length - 1].at.toISOString() : null,
+    items: page.map((event) => ({ event, person: people.get(event.userId)!, social: social[activityKey(event)] })),
+    nextCursor: events.length > FEED_PAGE_SIZE && oldest ? oldest.toISOString() : null,
   };
 }
 

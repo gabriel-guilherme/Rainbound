@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/services/prisma";
 import { notFound } from "next/navigation";
 import { deleteBookAndRedirect } from "./actions";
@@ -7,6 +7,7 @@ import BackButton from "@/components/common/BackButton";
 import ConfirmSubmitButton from "@/components/common/ConfirmSubmitButton";
 import ProgressBar from "@/components/books/ProgressBar";
 import { bookTabFromParam } from "@/lib/books/labels";
+import { readUrlLabel } from "@/lib/books/readUrl";
 import EditBookForm from "@/components/books/forms/EditBookForm";
 import LogReadingForm from "@/components/books/forms/LogReadingForm";
 import { requireApprovedUser } from "@/lib/auth/session";
@@ -15,6 +16,7 @@ import { getBatchNavigation, getNextVolume } from "@/lib/series/server";
 import SeriesBatchBar from "@/components/books/SeriesBatchBar";
 import BookSeriesField from "@/components/series/BookSeriesField";
 import NextVolumeCard from "@/components/series/NextVolumeCard";
+import SessionToggle from "@/components/reading-session/SessionToggle";
 import ChapterLogForm from "@/components/chapters/ChapterLogForm";
 import ChapterReleasePanel from "@/components/chapters/ChapterReleasePanel";
 import { chapterFromLocator, estimateLatestChapter, tracksChapters } from "@/lib/chapters/rules";
@@ -72,14 +74,46 @@ export default async function BookDetailPage({
    */
   const latestEstimate = estimateLatestChapter(book);
 
+  /*
+   * Sem arquivo, o livro é lido fora: o link de onde (aba nova) e a
+   * sessão, de onde vem o tempo da sequência, lado a lado antes do
+   * registro. No modo capítulo, na coluna dele, à esquerda; no registro
+   * de páginas, centralizado como ele.
+   */
+  const centerOutside = !tracksChapters(book);
+  const readOutside = book.filePath ? null : (
+    <div className="flex flex-col gap-2.5">
+      <div className={`flex flex-wrap items-start gap-3 ${centerOutside ? "justify-center" : ""}`}>
+        {book.readUrl && (
+          <a
+            href={book.readUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-shelf bg-danger text-primary hover:bg-contrast max-sm:w-full"
+          >
+            <ExternalLink size={18} aria-hidden="true" />
+            {readUrlLabel(book.readUrl)}
+          </a>
+        )}
+        <SessionToggle inRow />
+      </div>
+      <p className={`text-xs text-contrast/55 ${centerOutside ? "text-center" : ""}`}>
+        Lendo fora do site? Ligue o cronômetro para o tempo contar na sua sequência.
+      </p>
+    </div>
+  );
+
   const fileOrManualPanel = tracksChapters(book) ? (
     <div className="mx-auto grid w-full max-w-4xl gap-8 md:grid-cols-[minmax(0,1fr)_18rem]">
-      <ChapterLogForm
-        key={book.progress?.locator ?? "none"}
-        bookId={book.id}
-        readChapter={chapterFromLocator(book.progress?.locator)}
-        latest={latestEstimate}
-      />
+      <div className="flex min-w-0 flex-col gap-8">
+        {readOutside}
+        <ChapterLogForm
+          key={book.progress?.locator ?? "none"}
+          bookId={book.id}
+          readChapter={chapterFromLocator(book.progress?.locator)}
+          latest={latestEstimate}
+        />
+      </div>
       <ChapterReleasePanel
         key={`${book.releaseStatus}-${book.latestChapter}-${latestEstimate}`}
         bookId={book.id}
@@ -120,18 +154,27 @@ export default async function BookDetailPage({
     />
   );
 
-  const readingPanel = nextVolume ? (
-    <div className="flex flex-col gap-8">
-      {fileOrManualPanel}
-      <NextVolumeCard
-        next={nextVolume}
-        eyebrow="Próximo da série"
-        className="mx-auto w-full max-w-2xl"
-      />
-    </div>
-  ) : (
-    fileOrManualPanel
-  );
+  const manualOutside =
+    readOutside && !tracksChapters(book) ? (
+      <div className="mx-auto w-full max-w-2xl">{readOutside}</div>
+    ) : null;
+
+  const readingPanel =
+    nextVolume || manualOutside ? (
+      <div className="flex flex-col gap-8">
+        {manualOutside}
+        {fileOrManualPanel}
+        {nextVolume && (
+          <NextVolumeCard
+            next={nextVolume}
+            eyebrow="Próximo da série"
+            className="mx-auto w-full max-w-2xl"
+          />
+        )}
+      </div>
+    ) : (
+      fileOrManualPanel
+    );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 pt-32">

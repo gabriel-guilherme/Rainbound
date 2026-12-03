@@ -23,9 +23,9 @@ function describe(group: NotificationGroup) {
     case "FOLLOW":
       return `${names} ${group.total === 1 ? "começou" : "começaram"} a seguir você`;
     case "LIKE":
-      return `${names} curtiu sua atividade`;
+      return `${names} ${group.total === 1 ? "curtiu" : "curtiram"} sua atividade`;
     case "COMMENT":
-      return `${names} comentou na sua atividade`;
+      return `${names} ${group.total === 1 ? "comentou" : "comentaram"} na sua atividade`;
   }
 }
 

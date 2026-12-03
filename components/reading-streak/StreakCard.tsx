@@ -6,6 +6,8 @@ import { Droplet } from "lucide-react";
 import type { WidgetVariant } from "@/lib/dashboardLayout";
 import { goalSeconds, toMinutes, type StreakSummary } from "@/lib/streak/rules";
 
+import SessionToggle from "@/components/reading-session/SessionToggle";
+
 import GoalButton from "./GoalButton";
 import GoalPicker from "./GoalPicker";
 import StreakNotice from "./StreakNotice";
@@ -141,6 +143,10 @@ export default function StreakCard({ variant, initial, isOwner = true }: StreakC
               </div>
 
               <StreakWeek week={summary.week} today={summary.today} size={isWide ? "md" : "sm"} />
+
+              {isOwner && (
+                <SessionToggle buttonClassName="inline-flex min-h-9 cursor-pointer items-center gap-1.5 text-sm text-contrast/75 transition-colors hover:text-danger" />
+              )}
             </>
           )}
         </div>

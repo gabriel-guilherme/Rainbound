@@ -28,6 +28,7 @@ import ChoiceChips from "./ChoiceChips";
 import { defaultByChapters, supportsChapters, TRACK_BY_OPTIONS } from "@/lib/chapters/rules";
 import InputBookCover from "./InputBookCover";
 import InputBookFile from "./InputBookFile";
+import ReadUrlField from "./ReadUrlField";
 import type { CatalogResult } from "@/lib/search/rules";
 
 import CatalogSearch from "./CatalogSearch";
@@ -183,6 +184,8 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
               Vai ler em outro lugar? Cadastre sem arquivo e registre as páginas lidas na página do
               livro.
             </p>
+
+            <ReadUrlField />
 
             <ShelfPreview
               draft={{

@@ -2,7 +2,8 @@ import { prisma } from "../services/prisma";
 import { addDays, dateKeyToUtc, utcToDateKey } from "../streak/rules";
 import { todayIn } from "../streak/server";
 import { visibleBooksFor } from "../books/privacy";
-import type { ActivityEvent } from "./activityFormat";
+import { ReadingStatus } from "@/generated/prisma/enums";
+import type { ActivityEvent, ActivitySeries } from "./activityFormat";
 
 export type { ActivityEvent } from "./activityFormat";
 
@@ -13,12 +14,116 @@ export type { ActivityEvent } from "./activityFormat";
  * - terminou um livro (Book.finishedAt, com a nota);
  * - marcos da sequência (ReadingDay.goalMet): 7, 30, 50, 100, 200 e 365
  *   dias seguidos.
+ * Volumes de série levam a série; vários da mesma série começados ou
+ * terminados juntos viram um item só (`groupVolumes`), e o que fecha a
+ * série (todos lidos, total conhecido) marca "completou a série".
  */
 
 /* Até quantos dias para trás a atividade olha. */
 export const ACTIVITY_WINDOW_DAYS = 120;
 
 const STREAK_MILESTONES = [7, 30, 50, 100, 200, 365];
+
+/* Volumes da mesma série com até isso entre eles viram um item só. */
+const VOLUME_GROUP_MS = 24 * 60 * 60 * 1000;
+
+/*
+ * Livros lidos a mais por tipo de evento, para os grupos de volumes não
+ * gastarem a página toda (um lote de 30 volumes vira um item).
+ */
+const RAW_PER_ITEM = 4;
+
+const BOOK_SELECT = {
+  id: true,
+  userId: true,
+  title: true,
+  coverUrl: true,
+  volumeNumber: true,
+  series: { select: { id: true, name: true, workSeriesId: true, totalVolumes: true } },
+} as const;
+
+type BookEvent = Extract<ActivityEvent, { kind: "started" | "finished" }>;
+
+/*
+ * Junta, na ordem do mais novo ao mais antigo, os volumes seguidos da
+ * mesma pessoa, série e verbo com até VOLUME_GROUP_MS entre o mais novo
+ * do grupo e cada um. Um volume sozinho continua como está.
+ */
+function groupVolumes(events: BookEvent[]): ActivityEvent[] {
+  const groups = new Map<string, BookEvent[][]>();
+  const order: BookEvent[][] = [];
+
+  for (const event of events) {
+    if (!event.series) {
+      order.push([event]);
+      continue;
+    }
+
+    const key = `${event.userId}:${event.kind}:${event.series.id}`;
+    const open = groups.get(key)?.at(-1);
+
+    if (open && open[0].at.getTime() - event.at.getTime() <= VOLUME_GROUP_MS) {
+      open.push(event);
+    } else {
+      const group = [event];
+      groups.set(key, [...(groups.get(key) ?? []), group]);
+      order.push(group);
+    }
+  }
+
+  return order.map((group): ActivityEvent => {
+    const [newest] = group;
+
+    if (group.length === 1 || !newest.series) return newest;
+
+    const numbers = group.map((event) => event.volumeNumber).filter((value) => value !== null);
+
+    return {
+      kind: "volumes",
+      verb: newest.kind,
+      userId: newest.userId,
+      at: newest.at,
+      firstAt: group[group.length - 1].at,
+      series: newest.series,
+      count: group.length,
+      range: numbers.length ? [Math.min(...numbers), Math.max(...numbers)] : null,
+      covers: group.slice(0, 3).map((event) => ({ bookId: event.bookId, coverUrl: event.coverUrl })),
+      oldestBookId: group[group.length - 1].bookId,
+      completesSeries: group.some((event) => event.kind === "finished" && event.completesSeries),
+    };
+  });
+}
+
+/*
+ * Séries que cada volume terminado fecha: total conhecido, todos lidos e
+ * ele é o último terminado. Conta todos os volumes da pessoa na série
+ * (também os privados: só decide o "completou", sem mostrar nenhum).
+ */
+async function completedSeries(finished: { seriesId: number; totalVolumes: number | null }[]) {
+  const ids = [...new Set(finished.filter((book) => book.totalVolumes).map((book) => book.seriesId))];
+
+  if (ids.length === 0) return new Map<number, Date>();
+
+  const rows = await prisma.book.groupBy({
+    by: ["seriesId"],
+    where: { seriesId: { in: ids }, status: ReadingStatus.READ },
+    _count: { _all: true },
+    _max: { finishedAt: true },
+  });
+
+  const totals = new Map(finished.map((book) => [book.seriesId, book.totalVolumes ?? 0]));
+
+  /* Série completa → quando o último volume foi terminado. */
+  return new Map(
+    rows
+      .filter((row) => row.seriesId !== null && row._max.finishedAt && row._count._all >= (totals.get(row.seriesId) ?? Infinity))
+      .map((row) => [row.seriesId!, row._max.finishedAt!]),
+  );
+}
+
+function seriesRef(series: { id: number; name: string; workSeriesId: number | null } | null): ActivitySeries | null {
+  return series ? { id: series.id, name: series.name, workSeriesId: series.workSeriesId } : null;
+}
 
 function streakMilestones(metDates: string[]) {
   const events: { date: string; days: number }[] = [];
@@ -60,14 +165,14 @@ export async function getActivity(
     prisma.book.findMany({
       where: { userId, startedAt: range, ...visibleBooksFor(viewerId) },
       orderBy: { startedAt: "desc" },
-      take: limit,
-      select: { id: true, userId: true, title: true, coverUrl: true, startedAt: true },
+      take: limit * RAW_PER_ITEM,
+      select: { ...BOOK_SELECT, startedAt: true },
     }),
     prisma.book.findMany({
       where: { userId, finishedAt: range, ...visibleBooksFor(viewerId) },
       orderBy: { finishedAt: "desc" },
-      take: limit,
-      select: { id: true, userId: true, title: true, coverUrl: true, finishedAt: true, rating: true },
+      take: limit * RAW_PER_ITEM,
+      select: { ...BOOK_SELECT, finishedAt: true, rating: true },
     }),
     prisma.readingDay.findMany({
       where: { userId, goalMet: true, date: { gte: streakSince } },
@@ -83,7 +188,11 @@ export async function getActivity(
     metByUser.set(day.userId, dates);
   }
 
-  const events: ActivityEvent[] = [
+  const completed = await completedSeries(
+    finished.flatMap((book) => (book.series ? [{ seriesId: book.series.id, totalVolumes: book.series.totalVolumes }] : [])),
+  );
+
+  const bookEvents: BookEvent[] = [
     ...started.map((book) => ({
       kind: "started" as const,
       userId: book.userId!,
@@ -91,6 +200,8 @@ export async function getActivity(
       bookId: book.id,
       title: book.title,
       coverUrl: book.coverUrl,
+      series: seriesRef(book.series),
+      volumeNumber: book.volumeNumber,
     })),
     ...finished.map((book) => ({
       kind: "finished" as const,
@@ -100,7 +211,14 @@ export async function getActivity(
       title: book.title,
       coverUrl: book.coverUrl,
       rating: book.rating,
+      series: seriesRef(book.series),
+      volumeNumber: book.volumeNumber,
+      completesSeries: Boolean(book.series && completed.get(book.series.id)?.getTime() === book.finishedAt!.getTime()),
     })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
+
+  const events: ActivityEvent[] = [
+    ...groupVolumes(bookEvents),
     ...[...metByUser].flatMap(([owner, dates]) =>
       streakMilestones(dates)
         .filter(({ date }) => dateKeyToUtc(date) >= since)
