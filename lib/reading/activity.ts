@@ -88,6 +88,7 @@ function groupVolumes(events: BookEvent[]): ActivityEvent[] {
       count: group.length,
       range: numbers.length ? [Math.min(...numbers), Math.max(...numbers)] : null,
       covers: group.slice(0, 3).map((event) => ({ bookId: event.bookId, coverUrl: event.coverUrl })),
+      oldestBookId: group[group.length - 1].bookId,
       completesSeries: group.some((event) => event.kind === "finished" && event.completesSeries),
     };
   });

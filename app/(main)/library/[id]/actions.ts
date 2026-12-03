@@ -21,6 +21,7 @@ import { redirect } from "next/navigation";
 
 import { MAX_PAGE_COUNT, parseRating } from "@/lib/books/labels";
 import { parseReadUrl } from "@/lib/books/readUrl";
+import { deleteBookActivitySocial } from "@/lib/reading/activitySocial";
 import {
   chapterProgress,
   parseChapter,
@@ -237,6 +238,7 @@ async function removeBook(formData: FormData) {
   const book = await findOwnBook(id, userId);
 
   await prisma.book.delete({ where: { id: book.id } });
+  await deleteBookActivitySocial(book.id);
 
   /*
    * O registro já foi removido; falhas ao limpar o storage

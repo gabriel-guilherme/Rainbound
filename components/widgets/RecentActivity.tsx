@@ -1,5 +1,8 @@
 import ActivityItem from "@/components/profile/ActivityItem";
+import { getCurrentUser, isApproved } from "@/lib/auth/session";
 import { getRecentActivity } from "@/lib/reading/activity";
+import { activityKey } from "@/lib/reading/activityFormat";
+import { getActivitySocial } from "@/lib/reading/activitySocial";
 
 import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
@@ -16,7 +19,12 @@ function activityNow() {
  * - tall: uma coluna, menos itens.
  */
 export default async function RecentActivity({ variant, owner, isOwner }: WidgetProps) {
-  const events = await getRecentActivity(owner.id, owner.timeZone, variant === "wide" ? 8 : 5, isOwner);
+  const [events, viewer] = await Promise.all([
+    getRecentActivity(owner.id, owner.timeZone, variant === "wide" ? 8 : 5, isOwner),
+    getCurrentUser(),
+  ]);
+  const viewerId = isApproved(viewer) ? viewer.id : null;
+  const social = await getActivitySocial(viewerId, events.map(activityKey));
   const now = activityNow();
 
   return (
@@ -34,7 +42,13 @@ export default async function RecentActivity({ variant, owner, isOwner }: Widget
                 variant === "wide" ? "md:[&:nth-child(2)]:border-t-0" : ""
               }`}
             >
-              <ActivityItem event={event} isMine={isOwner} now={now} />
+              <ActivityItem
+                event={event}
+                isMine={isOwner}
+                now={now}
+                social={social[activityKey(event)]}
+                canInteract={viewerId !== null}
+              />
             </li>
           ))}
         </ol>

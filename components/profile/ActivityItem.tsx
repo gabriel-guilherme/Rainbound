@@ -1,13 +1,20 @@
-import { BookCheck, BookOpen, Droplet } from "lucide-react";
+"use client";
+
+import { BookCheck, BookOpen, Droplet, Heart, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
+
+import { toggleLike } from "@/app/people/actions";
 
 import { DEFAULT_COVER } from "@/lib/books/labels";
 import {
+  activityKey,
   formatActivityWhen,
+  NO_SOCIAL,
   type ActivityEvent,
   type ActivitySeries,
+  type ActivitySocial,
 } from "@/lib/reading/activityFormat";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
 import { formatVolumeNumber } from "@/lib/series/rules";
@@ -15,6 +22,7 @@ import { seriesHref } from "@/lib/works/rules";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
 
+import ActivityComments from "./ActivityComments";
 import Avatar from "./Avatar";
 
 type ActivityItemProps = {
@@ -22,7 +30,14 @@ type ActivityItemProps = {
   isMine: boolean;
   person?: { name: string; username: string; avatar: AvatarData };
   now: number;
+  /* Curtidas e comentários (lib/reading/activitySocial.ts). */
+  social?: ActivitySocial;
+  /* Quem vê está logado e aprovado: pode curtir e comentar. */
+  canInteract?: boolean;
 };
+
+const socialButtonClass =
+  "inline-flex min-h-7 cursor-pointer items-center gap-1 px-1 tabular-nums transition-colors disabled:cursor-default";
 
 type Verb = "started" | "finished" | "streak";
 
@@ -75,9 +90,44 @@ function volumeText(range: [number, number] | null) {
  * de série mostram a série; vários juntos viram "terminou 4 volumes de
  * Série", com as capas empilhadas, e o que fecha a série diz isso.
  */
-export default function ActivityItem({ event, isMine, person, now }: ActivityItemProps) {
+export default function ActivityItem({
+  event,
+  isMine,
+  person,
+  now,
+  social = NO_SOCIAL,
+  canInteract = false,
+}: ActivityItemProps) {
   const verb: Verb = event.kind === "volumes" ? event.verb : event.kind;
   const Icon = ICON[verb];
+  const key = activityKey(event);
+
+  const [likes, setLikes] = useState(social.likes);
+  const [liked, setLiked] = useState(social.liked);
+  const [comments, setComments] = useState(social.comments);
+  /* Com comentários, a conversa já vem aberta. */
+  const [isOpen, setIsOpen] = useState(social.comments > 0);
+  const [isLiking, startLiking] = useTransition();
+
+  /* Muda na hora e confirma com o servidor (volta se falhar). */
+  function handleLike() {
+    const next = !liked;
+
+    setLiked(next);
+    setLikes((count) => count + (next ? 1 : -1));
+    startLiking(async () => {
+      try {
+        const result = await toggleLike(key);
+
+        if (!result) throw new Error();
+        setLiked(result.liked);
+        setLikes(result.likes);
+      } catch {
+        setLiked(!next);
+        setLikes((count) => count + (next ? -1 : 1));
+      }
+    });
+  }
 
   const subject = isMine ? (
     <>Você {VERB[verb][0]}</>
@@ -183,30 +233,82 @@ export default function ActivityItem({ event, isMine, person, now }: ActivityIte
     }
   }
 
-  return (
-    <div className="flex items-center gap-3 py-2.5">
-      {person ? (
-        <Link href={`/u/${person.username}`} aria-label={`Perfil de ${person.name}`} className="shrink-0">
-          <Avatar avatar={person.avatar} size={40} />
-        </Link>
-      ) : (
-        thumb
-      )}
+  /* Na própria atividade, a curtida é só o número (ninguém curte a si mesmo). */
+  const likeControl =
+    canInteract && !isMine ? (
+      <button
+        type="button"
+        onClick={handleLike}
+        disabled={isLiking}
+        aria-pressed={liked}
+        aria-label={liked ? `Descurtir (${likes})` : `Curtir (${likes})`}
+        className={`${socialButtonClass} ${liked ? "font-semibold text-danger" : "hover:text-danger"}`}
+      >
+        <Heart size={13} aria-hidden="true" fill={liked ? "currentColor" : "none"} />
+        {likes > 0 && likes}
+      </button>
+    ) : likes > 0 ? (
+      <span className="inline-flex items-center gap-1 px-1 tabular-nums" aria-label={`${likes} curtidas`}>
+        <Heart size={13} aria-hidden="true" />
+        {likes}
+      </span>
+    ) : null;
 
-      <div className="min-w-0 flex-1">
-        <p className="text-sm leading-snug">
-          {subject} {what}
-        </p>
-        <p className="flex min-w-0 items-center gap-1 text-xs text-contrast/60">
-          <Icon size={12} aria-hidden="true" className="shrink-0" />
-          <span className="truncate">
-            {formatActivityWhen(event.at, now)}
-            {seriesNote}
-          </span>
-        </p>
+  const commentControl = canInteract ? (
+    <button
+      type="button"
+      onClick={() => setIsOpen((open) => !open)}
+      aria-expanded={isOpen}
+      aria-label={comments > 0 ? `${comments} comentários` : "Comentar"}
+      className={`${socialButtonClass} ${isOpen ? "text-contrast" : "hover:text-contrast"}`}
+    >
+      <MessageCircle size={13} aria-hidden="true" />
+      {comments > 0 ? comments : "Comentar"}
+    </button>
+  ) : null;
+
+  return (
+    <div className="flex flex-col gap-3 py-3.5">
+      <div className="flex items-center gap-3">
+        {person ? (
+          <Link href={`/u/${person.username}`} aria-label={`Perfil de ${person.name}`} className="shrink-0">
+            <Avatar avatar={person.avatar} size={40} />
+          </Link>
+        ) : (
+          thumb
+        )}
+
+        <div className="min-w-0 flex-1">
+          <p className="text-sm leading-snug">
+            {subject} {what}
+          </p>
+          <div className="flex min-w-0 items-center gap-x-2 text-xs text-contrast/60">
+            <p className="flex min-w-0 items-center gap-1">
+              <Icon size={12} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">
+                {formatActivityWhen(event.at, now)}
+                {seriesNote}
+              </span>
+            </p>
+            {likeControl}
+            {commentControl}
+          </div>
+        </div>
+
+        {person && thumb}
       </div>
 
-      {person && thumb}
+      {/* A conversa ocupa a linha toda, a partir da borda do item. */}
+      {isOpen && (
+        <ActivityComments
+          activityKey={key}
+          now={now}
+          initial={social.preview}
+          total={comments}
+          canPost={canInteract}
+          onCountChange={(delta) => setComments((count) => Math.max(0, count + delta))}
+        />
+      )}
     </div>
   );
 }

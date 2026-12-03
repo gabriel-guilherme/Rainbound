@@ -333,7 +333,7 @@ app/
 │   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, put existing books into it, edit a series, delete a series with or without its volumes)
 │   ├── explorar/       Explorar: everyone's works and series with readers and ratings, comparing like with like: Vitrine and Rankings come in two versions (?ver=series), works (series volumes included, compared with standalone works) or whole series; the Catálogo (?aba=catalogo) mixes them (?mostrar=obras|series splits) (anonymous, public books only). Obras: showcase (featured carousel, one slide per row, auto-advancing with arrows + rows: trending, top rated, new, most wanted; ?lista= opens the full grid, ?q= searches); Rankings (?aba=rankings): podium of the top rated, most read and trending, everyone or only who you follow (?quem=seguindo); type filter (?tipo=); community numbers on top (reading time this week, finished readings this month); "Por prateleira": shelf names used by 2+ people (?prateleira= opens the grid). Rows include "Quem você segue está lendo" (public profiles only); the showcase ends with a link to the Catálogo. Catálogo (?aba=catalogo): every work and series with works/series filter, sort (?ordem=az|lidas|notas|novas), minimum rating (?nota=3|4), "hide what I have" (?esconder=minhas), type, search and pagination. obra/[id]: work page; serie/[id]: series page (volumes, ratings, people you follow, "also read"); obra/[id] details (rating and status breakdown, reading now, time to finish, completion rate, shelf names, people you follow, "also read"); actions.ts: "Quero ler" (adds the work to your shelf)
 │   ├── notificacoes/   All notifications by day (loads more on scroll)
-│   ├── pessoas/        People: activity feed (you + who you follow, newest first) and search (name or @username)
+│   ├── pessoas/        People: activity feed (you + who you follow, newest first, with likes and comments) and search (name or @username)
 │   └── u/[username]/   Public profile (avatar, bio, follow, numbers, widgets chosen by the owner; private profiles show only the header), plus seguidores/ and seguindo/ lists (open as a modal over the profile via @modal intercepted routes; full page when opened directly)
 ├── api/auth/[...all]/  Better Auth endpoints
 ├── api/reading-progress/  Saves progress sent by sendBeacon when the reader tab closes
@@ -392,8 +392,9 @@ lib/
 ├── reading/
 │   ├── progress.ts       Reading progress (forward-only), manual log and bookmark validation
 │   ├── pages.ts          Current/total pages from a progress locator ("pág. X de Y" on hover)
-│   ├── activity.ts       Recent activity (started, finished, streak milestones) from existing data, paged by date
-│   └── activityFormat.ts Activity types and "há 3 dias" text (safe for the browser)
+│   ├── activity.ts       Recent activity (started, finished, series volumes grouped, streak milestones) from existing data, paged by date
+│   ├── activitySocial.ts Likes and comments on activities (who can see, counts, notifications)
+│   └── activityFormat.ts Activity types, keys for likes/comments and "há 3 dias" text (safe for the browser)
 ├── streak/
 │   ├── rules.ts          Reading streak rules and dates (shared by server and browser)
 │   ├── server.ts         Reading streak in the database (summary, recording time, goal)

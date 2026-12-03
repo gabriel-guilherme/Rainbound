@@ -4,6 +4,8 @@
  * A montagem dos eventos fica em activity.ts.
  */
 
+import type { Avatar } from "../profile/avatar";
+
 type EventBase = { userId: string; at: Date };
 
 /* Série de um volume na atividade; `workSeriesId` leva quem não é dono ao Explorar. */
@@ -44,8 +46,75 @@ export type ActivityEvent =
       covers: { bookId: number; coverUrl: string | null }[];
       completesSeries: boolean;
       firstAt: Date;
+      /* Volume mais antigo do grupo: a chave do item (activityKey) sai dele. */
+      oldestBookId: number;
     })
   | (EventBase & { kind: "streak"; days: number });
+
+/*
+ * Chave de uma atividade, para curtidas e comentários (ActivityLike,
+ * ActivityComment): "started:12", "finished:12" ou "streak:<usuário>:<dia>".
+ * Um grupo de volumes usa a do volume mais antigo, então o que foi
+ * curtido num volume sozinho continua quando outros se juntam a ele.
+ */
+export function activityKey(event: ActivityEvent) {
+  switch (event.kind) {
+    case "started":
+    case "finished":
+      return `${event.kind}:${event.bookId}`;
+    case "volumes":
+      return `${event.verb}:${event.oldestBookId}`;
+    case "streak":
+      return `streak:${event.userId}:${event.at.toISOString().slice(0, 10)}`;
+  }
+}
+
+export type ParsedActivityKey =
+  | { kind: "started" | "finished"; bookId: number }
+  | { kind: "streak"; userId: string; date: string };
+
+/* Confere uma chave vinda do navegador; inválida devolve null. */
+export function parseActivityKey(value: unknown): ParsedActivityKey | null {
+  if (typeof value !== "string" || value.length > 120) return null;
+
+  const book = /^(started|finished):(\d{1,10})$/.exec(value);
+
+  if (book) {
+    const bookId = Number(book[2]);
+
+    return bookId > 0 && bookId <= 2_147_483_647
+      ? { kind: book[1] as "started" | "finished", bookId }
+      : null;
+  }
+
+  const streak = /^streak:([A-Za-z0-9_-]{1,64}):(\d{4}-\d{2}-\d{2})$/.exec(value);
+
+  return streak ? { kind: "streak", userId: streak[1], date: streak[2] } : null;
+}
+
+/* Curtidas e comentários de uma atividade, para quem vê. */
+export type ActivitySocial = {
+  likes: number;
+  liked: boolean;
+  comments: number;
+  /* Os mais recentes (até COMMENT_PREVIEW), já abertos embaixo do item. */
+  preview: ActivityCommentView[];
+};
+
+export const NO_SOCIAL: ActivitySocial = { likes: 0, liked: false, comments: 0, preview: [] };
+
+export const COMMENT_PREVIEW = 3;
+
+export const MAX_COMMENT_LENGTH = 500;
+
+export type ActivityCommentView = {
+  id: number;
+  body: string;
+  createdAt: Date;
+  author: { name: string; username: string; avatar: Avatar };
+  /* Quem escreveu ou o dono da atividade. */
+  canDelete: boolean;
+};
 
 export function activityOldestAt(event: ActivityEvent) {
   return event.kind === "volumes" ? event.firstAt : event.at;
