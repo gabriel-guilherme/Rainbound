@@ -24,6 +24,8 @@ import { supportsChapters } from "@/lib/chapters/rules";
 import { checkSeriesSlot, isTakenVolumeError, TAKEN_VOLUME_ERROR } from "@/lib/series/server";
 import { allowedCoverUrl } from "@/lib/books/covers";
 import { isUploadedBookPath } from "@/lib/books/files";
+import { linkBookToWork } from "@/lib/works/link";
+import { parseWorkSourceKey } from "@/lib/works/keys";
 
 /*
  * Gera a URL assinada para o navegador enviar o arquivo do livro
@@ -88,6 +90,7 @@ export async function createBook(formData: FormData) {
 
   const pageCount = parsePageCount(formData.get("pageCount"));
   const isPrivate = formData.get("isPrivate") === "on";
+  const sourceKey = parseWorkSourceKey(formData.get("sourceKey"));
   const wantsChapters = formData.get("trackBy") === "chapters";
 
   /* Prateleiras marcadas no cadastro: só as da pessoa. */
@@ -145,6 +148,7 @@ export async function createBook(formData: FormData) {
 
   let coverUrl: string | null = coverUrlFromCatalog;
   let coverPublicId: string | null = null;
+  let createdId: number;
 
   /*
    * Upload da capa e criação do livro. Se algo falhar, remove o que já
@@ -158,7 +162,8 @@ export async function createBook(formData: FormData) {
       coverPublicId = uploadedCover.publicId;
     }
 
-    await prisma.book.create({
+    ({ id: createdId } = await prisma.book.create({
+      select: { id: true },
       data: {
         userId,
 
@@ -205,7 +210,7 @@ export async function createBook(formData: FormData) {
           create: ownShelves.map((shelf) => ({ shelfId: shelf.id })),
         },
       },
-    });
+    }));
   } catch (error) {
     const uploadedCoverPublicId = coverPublicId;
 
@@ -218,6 +223,8 @@ export async function createBook(formData: FormData) {
 
     throw error;
   }
+
+  await linkBookToWork(createdId, { sourceKey });
 
   revalidatePath("/");
   revalidatePath("/library");

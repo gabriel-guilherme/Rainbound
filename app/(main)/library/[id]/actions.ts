@@ -27,6 +27,7 @@ import {
   parseWeekday,
   tracksChapters,
 } from "@/lib/chapters/rules";
+import { linkBookToWork } from "@/lib/works/link";
 
 /* Livro do usuário atual; de outra pessoa (ou inexistente) é erro. */
 async function findOwnBook(id: number, userId: string) {
@@ -209,6 +210,11 @@ export async function updateBook(formData: FormData) {
   if (status === ReadingStatus.READ && current.status !== ReadingStatus.READ) {
     await completeReadingProgress(id, current.pageCount);
   }
+
+  /* Título, autor ou tipo novos podem ser outra obra no Explorar. */
+  await linkBookToWork(id, {
+    rematch: title !== current.title || creator !== current.creator || data.type !== current.type,
+  });
 
   revalidatePath("/");
   revalidatePath("/library");

@@ -1,3 +1,5 @@
+import { normalizeText } from "@/lib/works/keys";
+
 /*
  * Prateleiras criadas pela pessoa (modelo Shelf): limites do nome e da
  * descrição e as cores possíveis. Compartilhado entre o formulário e as
@@ -42,6 +44,8 @@ export type ShelfSummary = {
 
 export type ShelfInput = {
   name: string;
+  /* Nome normalizado (Shelf.nameKey): junta prateleiras de mesmo nome no Explorar. */
+  nameKey: string;
   description: string | null;
   color: string;
 };
@@ -72,6 +76,7 @@ export function parseShelfInput(raw: {
   return {
     value: {
       name,
+      nameKey: normalizeText(name),
       description: description || null,
       color: isShelfColor(raw.color) ? raw.color : DEFAULT_SHELF_COLOR,
     },

@@ -64,6 +64,7 @@ export async function searchAniList(query: string): Promise<CatalogResult[]> {
       pageCount: null,
       seriesName: title,
       totalVolumes: media.volumes,
+      sourceKey: `anilist:${media.id}`,
     };
   });
 }

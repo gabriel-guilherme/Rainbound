@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 import { COVER_HOSTS } from "./lib/books/covers";
 
 const nextConfig: NextConfig = {
+  /*
+   * Dev no Docker (docker-compose.yml define WATCHPACK_POLLING): a pasta do
+   * Windows montada no contêiner não avisa quando um arquivo muda, e sem
+   * polling o Turbopack segue servindo o código antigo. Fora do Docker (e
+   * na Vercel) a variável não existe e nada muda.
+   */
+  ...(process.env.WATCHPACK_POLLING ? { watchOptions: { pollIntervalMs: 1000 } } : {}),
   experimental: {
     serverActions: {
       // Arquivos de livro vão direto ao Supabase; aqui só passam campos e a capa

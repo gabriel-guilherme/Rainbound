@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { tabClass } from "@/components/common/tabStyles";
 import { attachSwipe } from "@/lib/swipe";
 
 export type WidgetSectionItem = {
@@ -155,12 +156,7 @@ export default function WidgetSection({ sections, label }: WidgetSectionProps) {
                   tabIndex={isCurrent ? 0 : -1}
                   onClick={() => goTo(index)}
                   onKeyDown={handleTabKeyDown}
-                  className={[
-                    "shrink-0 cursor-pointer px-3 py-1.5 font-display text-lg font-bold uppercase tracking-wide transition-colors",
-                    isCurrent
-                      ? "bg-contrast text-primary"
-                      : "text-contrast/55 hover:bg-primary hover:text-contrast",
-                  ].join(" ")}
+                  className={`shrink-0 cursor-pointer ${tabClass(isCurrent)}`}
                 >
                   {item.label}
                 </button>

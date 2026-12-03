@@ -4,6 +4,9 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     container_name: nextjs_app
+    mem_limit: 2560m
+    memswap_limit: 2560m
+    cpus: 3
     ports:
       - "3000:3000"
     volumes:
@@ -13,19 +16,19 @@ services:
     environment:
       - NODE_ENV=development
       - WATCHPACK_POLLING=true
+      - NODE_OPTIONS=--max-old-space-size=2048
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/mydb?schema=public
       - DIRECT_URL=postgresql://postgres:postgres@db:5432/mydb?schema=public
     depends_on:
       db:
         condition: service_healthy
-    # npm install mantém o volume de node_modules em dia com o package-lock
-    # (o Docker reaproveita o volume antigo mesmo com --build);
-    # migrate deploy aplica as migrations pendentes no Postgres do container.
-    command: sh -c "npm install && npx prisma generate && npx prisma migrate deploy && npm run dev -- --webpack"
+    command: sh -c "npx prisma generate && npm run dev"
 
   db:
     image: postgres:16-alpine
     container_name: nextjs_db
+    mem_limit: 512m
+    memswap_limit: 512m
     restart: unless-stopped
     ports:
       - "5432:5432"
