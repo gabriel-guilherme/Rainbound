@@ -1,10 +1,17 @@
 import { BookCheck, BookOpen, Droplet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { DEFAULT_COVER } from "@/lib/books/labels";
-import { formatActivityWhen, type ActivityEvent } from "@/lib/reading/activityFormat";
+import {
+  formatActivityWhen,
+  type ActivityEvent,
+  type ActivitySeries,
+} from "@/lib/reading/activityFormat";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
+import { formatVolumeNumber } from "@/lib/series/rules";
+import { seriesHref } from "@/lib/works/rules";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
 
@@ -17,6 +24,8 @@ type ActivityItemProps = {
   now: number;
 };
 
+type Verb = "started" | "finished" | "streak";
+
 const ICON = { started: BookOpen, finished: BookCheck, streak: Droplet };
 
 const VERB = {
@@ -25,33 +34,123 @@ const VERB = {
   streak: ["chegou a", "Chegou a"],
 } as const;
 
+const coverClass = "relative block aspect-[7/10] w-8 shrink-0";
+
+/*
+ * Para onde a série leva: a página dela na estante, para o dono; a do
+ * Explorar, para os outros (se ligada a uma série compartilhada).
+ */
+function seriesLink(series: ActivitySeries, isMine: boolean) {
+  if (isMine) return `/library/series/${series.id}`;
+
+  return series.workSeriesId ? seriesHref(series.workSeriesId) : null;
+}
+
+function SeriesName({ series, isMine }: { series: ActivitySeries; isMine: boolean }) {
+  const href = seriesLink(series, isMine);
+
+  return href ? (
+    <Link href={href} className="font-semibold hover:text-danger">
+      {series.name}
+    </Link>
+  ) : (
+    <strong>{series.name}</strong>
+  );
+}
+
+/* "vol. 3", "vol. 1–4" (ou nada sem números). */
+function volumeText(range: [number, number] | null) {
+  if (!range) return "";
+
+  const [from, to] = range;
+
+  return from === to
+    ? ` (vol. ${formatVolumeNumber(from)})`
+    : ` (vol. ${formatVolumeNumber(from)}–${formatVolumeNumber(to)})`;
+}
+
 /*
  * Uma linha de atividade: quem, o quê, o livro e quando. Título e capa
- * abrem a janela rápida do livro (com as ações só para o dono).
+ * abrem a janela rápida do livro (com as ações só para o dono). Volumes
+ * de série mostram a série; vários juntos viram "terminou 4 volumes de
+ * Série", com as capas empilhadas, e o que fecha a série diz isso.
  */
 export default function ActivityItem({ event, isMine, person, now }: ActivityItemProps) {
-  const Icon = ICON[event.kind];
-  const hasBook = event.kind !== "streak";
+  const verb: Verb = event.kind === "volumes" ? event.verb : event.kind;
+  const Icon = ICON[verb];
 
   const subject = isMine ? (
-    <>Você {VERB[event.kind][0]}</>
+    <>Você {VERB[verb][0]}</>
   ) : person ? (
     <>
       <Link href={`/u/${person.username}`} className="font-semibold hover:text-danger">
         {person.name}
       </Link>{" "}
-      {VERB[event.kind][0]}
+      {VERB[verb][0]}
     </>
   ) : (
-    <>{VERB[event.kind][1]}</>
+    <>{VERB[verb][1]}</>
   );
 
-  const what =
-    event.kind === "streak" ? (
+  const completed =
+    (event.kind === "finished" || event.kind === "volumes") && event.completesSeries ? (
+      <span className="text-interaction"> · completou a série</span>
+    ) : null;
+
+  let what: ReactNode;
+  let thumb: ReactNode;
+  /* Série do volume sozinho, na linha de baixo (com o número). */
+  let seriesNote: ReactNode = null;
+
+  if (event.kind === "streak") {
+    what = (
       <>
         <strong>{event.days} dias seguidos</strong> lendo
       </>
+    );
+    thumb = (
+      <span aria-hidden="true" className={`${coverClass} flex items-center justify-center bg-interaction/15 text-interaction`}>
+        <Droplet size={16} fill="currentColor" strokeWidth={1.5} />
+      </span>
+    );
+  } else if (event.kind === "volumes") {
+    what = (
+      <>
+        <strong>{event.count} volumes</strong> de <SeriesName series={event.series} isMine={isMine} />
+        <span className="text-contrast/70">{volumeText(event.range)}</span>
+        {completed}
+      </>
+    );
+
+    const href = seriesLink(event.series, isMine);
+    const stack = (
+      <>
+        {event.covers.slice(0, 2).reverse().map((cover, index, list) => (
+          <span
+            key={cover.bookId}
+            className={`absolute inset-y-0 w-8 shadow-[2px_0_4px_rgb(0_0_0/0.5)] ${index === list.length - 1 ? "left-0" : "left-2"}`}
+          >
+            <Image src={cover.coverUrl ?? DEFAULT_COVER} alt="" fill sizes="32px" className="object-cover" />
+          </span>
+        ))}
+        <span className="absolute -bottom-1 -right-1 bg-darkest px-1 text-[0.65rem] font-semibold leading-tight text-contrast">
+          {event.count}
+        </span>
+      </>
+    );
+    const stackClass = "relative block aspect-[7/10] w-10 shrink-0 transition-transform hover:-translate-y-0.5";
+
+    thumb = href ? (
+      <Link href={href} aria-label={`Ver a série ${event.series.name}`} className={stackClass}>
+        {stack}
+      </Link>
     ) : (
+      <span aria-hidden="true" className={stackClass}>
+        {stack}
+      </span>
+    );
+  } else {
+    what = (
       <>
         <BookQuickLink bookId={event.bookId} isOwner={isMine} className="font-semibold hover:text-danger">
           {event.title}
@@ -59,26 +158,30 @@ export default function ActivityItem({ event, isMine, person, now }: ActivityIte
         {event.kind === "finished" && event.rating ? (
           <span className="text-contrast/70"> · ★ {event.rating}</span>
         ) : null}
+        {completed}
       </>
     );
+    thumb = (
+      <BookQuickLink
+        bookId={event.bookId}
+        isOwner={isMine}
+        aria-label={`Detalhes de ${event.title}`}
+        className={`${coverClass} transition-transform hover:-translate-y-0.5`}
+      >
+        <Image src={event.coverUrl ?? DEFAULT_COVER} alt="" fill sizes="32px" className="object-cover" />
+      </BookQuickLink>
+    );
 
-  const thumb = hasBook ? (
-    <BookQuickLink
-      bookId={event.bookId}
-      isOwner={isMine}
-      aria-label={`Detalhes de ${event.title}`}
-      className="relative block aspect-[7/10] w-8 shrink-0 transition-transform hover:-translate-y-0.5"
-    >
-      <Image src={event.coverUrl ?? DEFAULT_COVER} alt="" fill sizes="32px" className="object-cover" />
-    </BookQuickLink>
-  ) : (
-    <span
-      aria-hidden="true"
-      className="flex aspect-[7/10] w-8 shrink-0 items-center justify-center bg-interaction/15 text-interaction"
-    >
-      <Droplet size={16} fill="currentColor" strokeWidth={1.5} />
-    </span>
-  );
+    if (event.series) {
+      seriesNote = (
+        <>
+          {" · "}
+          <SeriesName series={event.series} isMine={isMine} />
+          {event.volumeNumber !== null && `, vol. ${formatVolumeNumber(event.volumeNumber)}`}
+        </>
+      );
+    }
+  }
 
   return (
     <div className="flex items-center gap-3 py-2.5">
@@ -94,9 +197,12 @@ export default function ActivityItem({ event, isMine, person, now }: ActivityIte
         <p className="text-sm leading-snug">
           {subject} {what}
         </p>
-        <p className="flex items-center gap-1 text-xs text-contrast/60">
-          <Icon size={12} aria-hidden="true" />
-          {formatActivityWhen(event.at, now)}
+        <p className="flex min-w-0 items-center gap-1 text-xs text-contrast/60">
+          <Icon size={12} aria-hidden="true" className="shrink-0" />
+          <span className="truncate">
+            {formatActivityWhen(event.at, now)}
+            {seriesNote}
+          </span>
         </p>
       </div>
 

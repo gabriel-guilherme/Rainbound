@@ -9,8 +9,9 @@ function activityNow() {
 }
 
 /*
- * "Atividade recente": começou, terminou e marcos da sequência dos
- * últimos meses (lib/reading/activity.ts), do mais novo ao mais antigo.
+ * "Atividade recente": começou, terminou (volumes da mesma série juntos,
+ * e quando completa a série) e marcos da sequência dos últimos meses
+ * (lib/reading/activity.ts), do mais novo ao mais antigo.
  * - wide: duas colunas;
  * - tall: uma coluna, menos itens.
  */
