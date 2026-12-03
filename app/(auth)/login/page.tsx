@@ -22,9 +22,16 @@ function safeNext(value: string | undefined) {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; senha?: string; conta?: string }>;
 }) {
-  const next = safeNext((await searchParams).next);
+  const params = await searchParams;
+  const next = safeNext(params.next);
+  const notice =
+    params.senha === "redefinida"
+      ? "Senha trocada. Entre com a senha nova."
+      : params.conta === "excluida"
+        ? "Sua conta foi excluída, com todos os livros e arquivos. Até a próxima chuva."
+        : undefined;
 
   if (await getCurrentUser()) redirect(next);
 
@@ -39,7 +46,7 @@ export default async function LoginPage({
         </>
       }
     >
-      <LoginForm next={next} />
+      <LoginForm next={next} notice={notice} />
     </AuthShell>
   );
 }
