@@ -1,0 +1,287 @@
+import type { Prisma } from "@/generated/prisma/client";
+import type { ContentType } from "@/generated/prisma/enums";
+import { prisma } from "@/lib/services/prisma";
+
+import { seriesMatchKey, workMatchKey } from "./keys";
+
+/*
+ * Ligação dos livros e séries das pessoas às obras e séries
+ * compartilhadas do Explorar (Work, WorkSeries). Ordem de preferência:
+ * 1. id do catálogo escolhido no cadastro (`sourceKey`);
+ * 2. volume de série: a série compartilhada + o número do volume;
+ * 3. título, sobrenome do autor e tipo normalizados (`matchKey`).
+ * Uma ligação pelo catálogo vale mais que o título: editar o título não
+ * a desfaz.
+ *
+ * As actions chamam isto depois de gravar; uma falha aqui vai para o log
+ * e não desfaz o que a pessoa fez (a reconexão do admin conserta).
+ */
+
+const bookSelect = {
+  id: true,
+  title: true,
+  creator: true,
+  type: true,
+  coverUrl: true,
+  isPrivate: true,
+  seriesId: true,
+  volumeNumber: true,
+  workId: true,
+  work: { select: { sourceKey: true, seriesId: true, volumeNumber: true, type: true } },
+  series: { select: { workSeriesId: true } },
+} satisfies Prisma.BookSelect;
+
+type LinkBook = Prisma.BookGetPayload<{ select: typeof bookSelect }>;
+
+const seriesSelect = {
+  id: true,
+  name: true,
+  creator: true,
+  type: true,
+  totalVolumes: true,
+  workSeriesId: true,
+  workSeries: { select: { sourceKey: true, type: true, totalVolumes: true } },
+} satisfies Prisma.SeriesSelect;
+
+type LinkSeries = Prisma.SeriesGetPayload<{ select: typeof seriesSelect }>;
+
+type LinkOptions = {
+  /** Id do catálogo escolhido no cadastro (já validado em lib/works/rules.ts). */
+  sourceKey?: string | null;
+  /** Título, nome ou tipo mudou: procura de novo, salvo ligação pelo catálogo. */
+  rematch?: boolean;
+};
+
+async function logFailure(task: Promise<unknown>) {
+  try {
+    await task;
+  } catch (error) {
+    console.error("Ligação com o Explorar falhou:", error);
+  }
+}
+
+/* Volume que pertence à série compartilhada (precisa de série e número). */
+function isSeriesVolume(book: LinkBook) {
+  return book.series?.workSeriesId != null && book.volumeNumber != null;
+}
+
+/* ---------- Séries ---------- */
+
+async function resolveWorkSeries(series: LinkSeries, { sourceKey, rematch }: LinkOptions) {
+  const keepCatalog = series.workSeries?.sourceKey && series.workSeries.type === series.type;
+
+  if (series.workSeriesId && !sourceKey && (!rematch || keepCatalog)) return series.workSeriesId;
+
+  const data = {
+    name: series.name,
+    creator: series.creator,
+    type: series.type,
+    totalVolumes: series.totalVolumes,
+    matchKey: seriesMatchKey(series.name, series.type),
+  };
+
+  if (sourceKey) {
+    const found = await prisma.workSeries.upsert({
+      where: { sourceKey },
+      create: { ...data, sourceKey },
+      update: {},
+      select: { id: true },
+    });
+
+    return found.id;
+  }
+
+  const match = await prisma.workSeries.findFirst({
+    where: { matchKey: data.matchKey },
+    orderBy: { id: "asc" },
+    select: { id: true },
+  });
+
+  return match?.id ?? (await prisma.workSeries.create({ data, select: { id: true } })).id;
+}
+
+async function linkSeriesRecord(series: LinkSeries, options: LinkOptions) {
+  const workSeriesId = await resolveWorkSeries(series, options);
+
+  if (workSeriesId !== series.workSeriesId) {
+    await prisma.series.update({ where: { id: series.id }, data: { workSeriesId } });
+  }
+
+  /* O maior total informado vale para todo mundo. */
+  if (series.totalVolumes) {
+    await prisma.workSeries.updateMany({
+      where: { id: workSeriesId, OR: [{ totalVolumes: null }, { totalVolumes: { lt: series.totalVolumes } }] },
+      data: { totalVolumes: series.totalVolumes },
+    });
+  }
+
+  return workSeriesId;
+}
+
+/* ---------- Obras ---------- */
+
+function workData(book: LinkBook, type: ContentType) {
+  return {
+    title: book.title,
+    creator: book.creator,
+    type,
+    /* Capa só de livro público: a obra aparece para todo mundo. */
+    coverUrl: book.isPrivate ? null : book.coverUrl,
+    matchKey: workMatchKey(book.title, book.creator, type),
+  };
+}
+
+async function resolveWork(book: LinkBook, { sourceKey, rematch }: LinkOptions) {
+  if (isSeriesVolume(book)) {
+    const seriesId = book.series!.workSeriesId!;
+    const volumeNumber = book.volumeNumber!;
+
+    if (book.work?.seriesId === seriesId && book.work.volumeNumber === volumeNumber) return book.workId!;
+
+    const found = await prisma.work.upsert({
+      where: { seriesId_volumeNumber: { seriesId, volumeNumber } },
+      create: { ...workData(book, book.type), seriesId, volumeNumber },
+      update: {},
+      select: { id: true },
+    });
+
+    return found.id;
+  }
+
+  if (sourceKey) {
+    const found = await prisma.work.upsert({
+      where: { sourceKey },
+      create: { ...workData(book, book.type), sourceKey },
+      update: {},
+      select: { id: true },
+    });
+
+    return found.id;
+  }
+
+  const current = book.work;
+  const standalone = current && current.seriesId === null;
+  const keepCatalog = standalone && current.sourceKey && current.type === book.type;
+
+  if (book.workId && standalone && (!rematch || keepCatalog)) return book.workId;
+
+  const data = workData(book, book.type);
+  const match = await prisma.work.findFirst({
+    where: { matchKey: data.matchKey, seriesId: null },
+    orderBy: { id: "asc" },
+    select: { id: true },
+  });
+
+  return match?.id ?? (await prisma.work.create({ data, select: { id: true } })).id;
+}
+
+async function linkBookRecord(book: LinkBook, options: LinkOptions) {
+  const workId = await resolveWork(book, options);
+
+  if (workId !== book.workId) {
+    await prisma.book.update({ where: { id: book.id }, data: { workId } });
+  }
+
+  if (book.coverUrl && !book.isPrivate) {
+    await prisma.work.updateMany({ where: { id: workId, coverUrl: null }, data: { coverUrl: book.coverUrl } });
+  }
+}
+
+/* Série primeiro (os volumes dependem dela), depois o livro. */
+async function linkBookById(bookId: number, options: LinkOptions) {
+  const book = await prisma.book.findUnique({
+    where: { id: bookId },
+    select: { ...bookSelect, series: { select: seriesSelect } },
+  });
+
+  if (!book) return;
+
+  let workSeriesId = book.series?.workSeriesId ?? null;
+
+  if (book.series && workSeriesId === null) {
+    workSeriesId = await linkSeriesRecord(book.series, {});
+  }
+
+  await linkBookRecord({ ...book, series: book.series ? { workSeriesId } : null }, options);
+}
+
+async function linkSeriesById(seriesId: number, options: LinkOptions) {
+  const series = await prisma.series.findUnique({ where: { id: seriesId }, select: seriesSelect });
+
+  if (!series) return;
+
+  await linkSeriesRecord(series, options);
+
+  const books = await prisma.book.findMany({ where: { seriesId }, select: bookSelect, orderBy: { id: "asc" } });
+
+  for (const book of books) await linkBookRecord(book, { rematch: options.rematch });
+}
+
+/* Ligação que não bate mais com a série ou o volume do livro. */
+function isStale(book: LinkBook) {
+  if (book.workId === null || book.work === null) return true;
+
+  if (isSeriesVolume(book)) {
+    return book.work.seriesId !== book.series!.workSeriesId || book.work.volumeNumber !== book.volumeNumber;
+  }
+
+  return book.work.seriesId !== null || book.work.type !== book.type;
+}
+
+/*
+ * Confere tudo de uma pessoa e liga o que falta ou mudou (livro que
+ * entrou ou saiu de série, volume trocado, livro antigo sem obra).
+ */
+async function syncUser(userId: string) {
+  const series = await prisma.series.findMany({
+    where: { userId, workSeriesId: null },
+    select: seriesSelect,
+    orderBy: { id: "asc" },
+  });
+
+  for (const item of series) await linkSeriesRecord(item, {});
+
+  const books = await prisma.book.findMany({ where: { userId }, select: bookSelect, orderBy: { id: "asc" } });
+
+  for (const book of books.filter(isStale)) await linkBookRecord(book, {});
+}
+
+/* ---------- Para as actions ---------- */
+
+export function linkBookToWork(bookId: number, options: LinkOptions = {}) {
+  return logFailure(linkBookById(bookId, options));
+}
+
+export function linkSeriesToWorks(seriesId: number, options: LinkOptions = {}) {
+  return logFailure(linkSeriesById(seriesId, options));
+}
+
+export function syncUserWorks(userId: string) {
+  return logFailure(syncUser(userId));
+}
+
+/*
+ * Reconexão do admin: liga os livros de todo mundo e apaga obras e
+ * séries que ficaram sem ninguém.
+ */
+export async function relinkAllWorks() {
+  const users = await prisma.user.findMany({
+    where: { books: { some: {} } },
+    select: { id: true },
+  });
+
+  for (const user of users) await syncUser(user.id);
+
+  const [works, series] = await prisma.$transaction([
+    prisma.work.deleteMany({ where: { books: { none: {} } } }),
+    prisma.workSeries.deleteMany({ where: { works: { none: {} }, userSeries: { none: {} } } }),
+  ]);
+
+  const [linkedBooks, totalWorks, totalSeries] = await Promise.all([
+    prisma.book.count({ where: { workId: { not: null } } }),
+    prisma.work.count(),
+    prisma.workSeries.count(),
+  ]);
+
+  return { linkedBooks, totalWorks, totalSeries, removed: works.count + series.count };
+}

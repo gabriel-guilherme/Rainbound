@@ -27,6 +27,12 @@ export type CatalogResult = {
   pageCount: number | null;
   seriesName: string | null;
   totalVolumes: number | null;
+  /*
+   * Id que identifica a obra ou a série no Explorar (lib/works/rules.ts):
+   * a obra do Open Library (não a edição), a série da AniList ou do Metron
+   * e a edição do Metron. Vazio quando a fonte não tem um id estável.
+   */
+  sourceKey: string | null;
 };
 
 export const MIN_QUERY_LENGTH = 2;

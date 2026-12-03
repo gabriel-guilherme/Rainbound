@@ -277,6 +277,14 @@ model Book {
   volumeNumber Float?
 
   /**
+   * Obra compartilhada que este livro representa (Explorar, lib/works).
+   * Ligada no cadastro e pela reconexão do admin; apagar a obra só desfaz
+   * a ligação.
+   */
+  workId Int?
+  work   Work? @relation(fields: [workId], references: [id], onDelete: SetNull)
+
+  /**
    * Mangá/webtoon acompanhado por capítulos, lido fora do site semana a
    * semana (lib/chapters). O capítulo lido fica no progresso
    * (`manual-chapter:N`). `latestChapter` é o último lançado que a pessoa
@@ -302,6 +310,7 @@ model Book {
   @@index([type])
   @@index([format])
   @@index([status])
+  @@index([workId])
 }
 
 model ReadingProgress {
@@ -332,6 +341,12 @@ model Shelf {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   name        String
+  /**
+   * Nome normalizado (minúsculas, sem acento e pontuação; normalizeText em
+   * lib/works/keys.ts): o Explorar junta prateleiras de mesmo nome de
+   * pessoas diferentes por ele, no banco ("Por prateleira").
+   */
+  nameKey     String
   description String?
   /** Uma das cores de SHELF_COLORS (lib/shelves/rules.ts). */
   color       String
@@ -345,6 +360,7 @@ model Shelf {
   updatedAt DateTime @updatedAt
 
   @@index([userId, position])
+  @@index([nameKey])
 }
 
 /**
@@ -483,10 +499,83 @@ model Series {
    */
   knownVolumes Int?
 
+  /** Série compartilhada que esta representa (Explorar, lib/works). */
+  workSeriesId Int?
+  workSeries   WorkSeries? @relation(fields: [workSeriesId], references: [id], onDelete: SetNull)
+
   books Book[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+  @@index([workSeriesId])
+}
+
+/**
+ * Obra compartilhada entre as pessoas (Explorar): um livro, um volume de
+ * série ou uma edição de quadrinho. Cada `Book` continua sendo de quem o
+ * cadastrou; a obra só diz que livros de pessoas diferentes são o mesmo.
+ * Ligação em lib/works/link.ts: pelo id do catálogo de origem
+ * (`sourceKey`), pelo volume da série (`seriesId` + `volumeNumber`) ou
+ * pelo título, autor e tipo normalizados (`matchKey`).
+ */
+model Work {
+  id Int @id @default(autoincrement())
+
+  title   String
+  creator String?
+  type    ContentType
+
+  coverUrl String?
+
+  /** Id no catálogo de origem: "openlibrary:/works/OL27448W", "metron:issue:9". */
+  sourceKey String? @unique
+
+  /** Título, sobrenome do autor e tipo sem acento e em minúsculas (lib/works/rules.ts). */
+  matchKey String
+
+  /** Volume de uma série compartilhada: a série mais o número identificam a obra. */
+  seriesId     Int?
+  series       WorkSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  volumeNumber Float?
+
+  books Book[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([seriesId, volumeNumber])
+  @@index([matchKey])
+  @@index([type])
+}
+
+/**
+ * Série compartilhada (Explorar): junta as `Series` das pessoas e as
+ * obras dos volumes. Ligação pelo id do catálogo (`sourceKey`) ou pelo
+ * nome e tipo normalizados (`matchKey`).
+ */
+model WorkSeries {
+  id Int @id @default(autoincrement())
+
+  name    String
+  creator String?
+  type    ContentType
+
+  /** Maior total de volumes informado pelas pessoas ou pelo catálogo. */
+  totalVolumes Int?
+  coverUrl     String?
+
+  /** Id no catálogo de origem: "anilist:30002", "metron:series:12". */
+  sourceKey String? @unique
+  matchKey  String
+
+  works      Work[]
+  userSeries Series[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([matchKey])
+  @@index([type])
 }

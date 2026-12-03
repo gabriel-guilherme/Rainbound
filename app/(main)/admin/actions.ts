@@ -14,6 +14,7 @@ import {
 } from "@/lib/streak/admin";
 import { getAdminUserId } from "@/lib/auth/session";
 import { addDays, isDateKey } from "@/lib/streak/rules";
+import { relinkAllWorks } from "@/lib/works/link";
 
 /*
  * Aprovar ou recusar um pedido de acesso. Só o admin; ele não muda o
@@ -171,4 +172,16 @@ export async function clearTestStreak() {
   await clearReadingDays(adminId);
 
   revalidateStreak();
+}
+
+/*
+ * "Reconectar obras": liga ao Explorar os livros e séries de todo mundo
+ * que ainda não têm obra (ou mudaram de série) e apaga obras sem ninguém.
+ */
+export async function relinkWorks() {
+  await getAdminUserId();
+  await relinkAllWorks();
+
+  revalidatePath("/admin");
+  revalidatePath("/explorar");
 }
