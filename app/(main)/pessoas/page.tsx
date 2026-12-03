@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import EmptyNote from "@/components/common/EmptyNote";
 import PageTabs from "@/components/common/PageTabs";
 import ActivityFeed from "@/components/profile/ActivityFeed";
 import PeopleResults from "@/components/profile/PeopleResults";
@@ -98,13 +99,13 @@ async function ActivityTab({ viewerId }: { viewerId: string }) {
       </h2>
 
       {feed.followingCount === 0 && (
-        <p className="bg-primary px-5 py-4 text-sm text-contrast/75">
+        <EmptyNote>
           Você ainda não segue ninguém.{" "}
           <Link href="/pessoas?aba=buscar" className="text-danger hover:underline">
             Buscar pessoas
           </Link>{" "}
           para ver a atividade delas aqui.
-        </p>
+        </EmptyNote>
       )}
 
       <ActivityFeed initial={feed} viewerId={viewerId} now={now} />

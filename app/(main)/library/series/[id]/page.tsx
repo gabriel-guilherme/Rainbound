@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
+import BackLink from "@/components/common/BackLink";
 import BookQuickLink from "@/components/books/BookQuickLink";
 import AddVolumesButton from "@/components/series/AddVolumesButton";
 import DeleteSeriesDialog from "@/components/series/DeleteSeriesDialog";
 import MissingVolumeSlot from "@/components/series/MissingVolumeSlot";
 import SeriesVolumeGrid from "@/components/series/SeriesVolumeGrid";
+import VolumeCover from "@/components/series/VolumeCover";
 import SeriesHeaderFields from "@/components/series/SeriesHeaderFields";
 import VolumeCoversButton from "@/components/series/VolumeCoversButton";
 import { ReadingStatus } from "@/generated/prisma/enums";
-import { DEFAULT_COVER, statusColor, statusLabel } from "@/lib/books/labels";
+import { statusLabel } from "@/lib/books/labels";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import { getSeriesForOwner } from "@/lib/series/server";
@@ -56,13 +56,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pb-20 pt-32 sm:px-6 lg:px-10">
-      <Link
-        href="/library"
-        className="inline-flex w-fit items-center gap-2 text-sm uppercase tracking-widest text-contrast/60 transition-colors hover:text-danger"
-      >
-        <ArrowLeft size={20} aria-hidden="true" />
-        Biblioteca
-      </Link>
+      <BackLink href="/library">Biblioteca</BackLink>
 
       <div className="flex flex-wrap items-end justify-between gap-6">
         <SeriesHeaderFields
@@ -136,7 +130,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
         </h2>
 
         <SeriesVolumeGrid
-          seriesId={series.id}
+          basePath={`/library/series/${series.id}`}
           items={allSlots.map((slot) => {
             if (slot.kind === "missing") {
               const volume = slot.volume;
@@ -164,24 +158,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
                   aria-label={`${book.title}, ${statusLabel[book.status]}`}
                   className="group flex flex-col gap-1.5"
                 >
-                  <span className="relative block aspect-[7/10] w-full shadow-[0_12px_18px_-12px_rgb(0_0_0/0.8)] transition-transform group-hover:-translate-y-1">
-                    <Image
-                      src={book.coverUrl ?? DEFAULT_COVER}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 20vw, 10vw"
-                      className="object-cover"
-                    />
-                    {book.volumeNumber != null && (
-                      <span className="absolute bottom-0 left-0 bg-darkest/80 px-2 py-0.5 font-display text-2xl font-extrabold leading-tight text-contrast">
-                        {formatVolumeNumber(book.volumeNumber)}
-                      </span>
-                    )}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute right-1.5 top-1.5 size-2.5 rounded-full ring-2 ring-darkest/70 ${statusColor[book.status]}`}
-                    />
-                  </span>
+                  <VolumeCover coverUrl={book.coverUrl} volumeNumber={book.volumeNumber} status={book.status} />
                   <span className="text-xs text-contrast/75">
                     {statusLabel[book.status]}
                     {book.status === ReadingStatus.READING && ` · ${Math.round(book.percentage)}%`}

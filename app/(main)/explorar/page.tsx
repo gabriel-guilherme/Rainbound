@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 
 import PageTabs from "@/components/common/PageTabs";
+import SegmentedLinks from "@/components/common/SegmentedLinks";
 import CommunityNumbers from "@/components/explore/CommunityNumbers";
 import ExploreCatalog from "@/components/explore/ExploreCatalog";
 import ExploreFilters from "@/components/explore/ExploreFilters";
 import ExploreListGrid from "@/components/explore/ExploreListGrid";
 import ExploreRankings from "@/components/explore/ExploreRankings";
-import ExploreScopeToggle from "@/components/explore/ExploreScopeToggle";
 import ExploreShowcase from "@/components/explore/ExploreShowcase";
-import ExploreViewToggle from "@/components/explore/ExploreViewToggle";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { getCommunityNumbers } from "@/lib/works/community";
-import { buildExploreHref, EXPLORE_TABS, parseExploreParams } from "@/lib/works/params";
+import {
+  buildExploreHref,
+  EXPLORE_SCOPES,
+  EXPLORE_TABS,
+  EXPLORE_VIEWS,
+  parseExploreParams,
+} from "@/lib/works/params";
 
 export const metadata: Metadata = { title: "Explorar" };
 
@@ -25,7 +30,7 @@ export const metadata: Metadata = { title: "Explorar" };
  * - Rankings (?aba=rankings, ExploreRankings), de todo mundo ou só de
  *   quem você segue (?quem=seguindo).
  * Vitrine e rankings comparam igual com igual, em duas versões
- * (ExploreViewToggle, ?ver=series): obras (volumes inclusive) ou séries.
+ * (?ver=series): obras (volumes inclusive) ou séries.
  * Filtro por tipo (?tipo=) em todas.
  */
 export default async function ExplorePage({
@@ -68,11 +73,31 @@ export default async function ExplorePage({
         />
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
-          {params.tab !== "catalogo" && <ExploreViewToggle params={params} />}
+          {params.tab !== "catalogo" && (
+            <SegmentedLinks
+              label="Ver obras ou séries"
+              options={EXPLORE_VIEWS.map((view) => ({
+                key: view.id,
+                label: view.label,
+                href: buildExploreHref({ ...params, view: view.id, list: null, page: 1 }),
+                active: params.view === view.id,
+              }))}
+            />
+          )}
           <div className="min-w-0 sm:flex-1">
             <ExploreFilters params={params} withSearch={params.tab !== "rankings"} />
           </div>
-          {params.tab === "rankings" && <ExploreScopeToggle params={params} />}
+          {params.tab === "rankings" && (
+            <SegmentedLinks
+              label="De quem contar"
+              options={EXPLORE_SCOPES.map((scope) => ({
+                key: scope.id,
+                label: scope.label,
+                href: buildExploreHref({ ...params, scope: scope.id, page: 1 }),
+                active: params.scope === scope.id,
+              }))}
+            />
+          )}
         </div>
       </div>
 

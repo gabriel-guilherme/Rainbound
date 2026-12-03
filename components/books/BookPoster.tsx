@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 
 import {
-  statusColor,
   statusLabel,
   typeLabel,
   DEFAULT_COVER,
 } from "@/lib/books/labels";
 import BookActionsMenu from "@/components/books/BookActionsMenu";
 import ProgressLabel from "@/components/books/ProgressLabel";
+import StatusBadge from "@/components/books/StatusBadge";
 import type { Book, ReadingProgress } from "@/generated/prisma/client";
 import { getReadPages } from "@/lib/reading/pages";
 import {
@@ -66,13 +66,7 @@ export default function BookPoster(book: BookPosterProps) {
           </span>
         )}
 
-        <span className="pointer-events-none absolute right-2 top-2 z-10 inline-flex items-center gap-1.5 whitespace-nowrap bg-darkest/85 px-2 py-1 text-xs font-medium text-contrast">
-          <span
-            aria-hidden="true"
-            className={`size-2 rounded-full ${statusColor[book.status]}`}
-          />
-          {statusLabel[book.status]}
-        </span>
+        <StatusBadge status={book.status} label={statusLabel[book.status]} className="absolute right-2 top-2 z-10" />
       </div>
 
       <div className="mt-1 flex min-w-0 flex-col gap-1 text-contrast">

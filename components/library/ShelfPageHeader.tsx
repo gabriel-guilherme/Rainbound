@@ -1,6 +1,6 @@
-import { ArrowLeft, Pencil, Plus } from "lucide-react";
-import Link from "next/link";
+import { Pencil, Plus } from "lucide-react";
 
+import BackLink from "@/components/common/BackLink";
 import ShelfDialogButton from "@/components/shelves/ShelfDialogButton";
 import { shelfTitleColor, type ShelfSummary } from "@/lib/shelves/rules";
 
@@ -18,13 +18,7 @@ type ShelfPageHeaderProps = {
 export default function ShelfPageHeader({ label, name, total, shelf }: ShelfPageHeaderProps) {
   return (
     <div className="mb-8 flex flex-col gap-6">
-      <Link
-        href="/library"
-        className="inline-flex items-center gap-2 self-start py-1 pr-2 text-sm uppercase tracking-widest text-contrast/60 transition-colors hover:text-danger"
-      >
-        <ArrowLeft size={22} aria-hidden="true" />
-        Minha estante
-      </Link>
+      <BackLink href="/library">Minha estante</BackLink>
 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 flex-col gap-2.5">

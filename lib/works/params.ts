@@ -28,7 +28,12 @@ export const EXPLORE_VIEWS = [
 export type ExploreView = (typeof EXPLORE_VIEWS)[number]["id"];
 
 /* De quem contar nos rankings (`?quem=seguindo`): todo mundo ou só quem você segue. */
-export type ExploreScope = "todos" | "seguindo";
+export const EXPLORE_SCOPES = [
+  { id: "todos", label: "Todo mundo" },
+  { id: "seguindo", label: "Só quem eu sigo" },
+] as const;
+
+export type ExploreScope = (typeof EXPLORE_SCOPES)[number]["id"];
 
 /* Catálogo: ordem (`?ordem=`). */
 export const CATALOG_SORTS = [

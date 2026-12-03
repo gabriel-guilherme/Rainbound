@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { DEFAULT_COVER, statusColor, typeLabel } from "@/lib/books/labels";
+import StatusBadge from "@/components/books/StatusBadge";
+import { DEFAULT_COVER, typeLabel } from "@/lib/books/labels";
 import { itemHref, seriesLabel } from "@/lib/works/rules";
 import type { ExploreItem } from "@/lib/works/server";
 
@@ -39,13 +40,9 @@ export default function ExploreCard({
           className="object-cover shadow-[0_14px_22px_-12px_rgb(0_0_0/0.8)] transition-transform duration-300 group-hover/cover:-translate-y-1.5"
         />
 
+        {/* O mesmo selo de status das capas da estante (BookPoster); na série, sem bolinha. */}
         {item.mine && (
-          <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1.5 whitespace-nowrap bg-darkest/85 px-2 py-1 text-xs font-medium text-contrast">
-            {item.mine.status && (
-              <span aria-hidden="true" className={`size-2 rounded-full ${statusColor[item.mine.status]}`} />
-            )}
-            {item.mine.label}
-          </span>
+          <StatusBadge status={item.mine.status} label={item.mine.label} className="absolute right-2 top-2" />
         )}
       </Link>
 
