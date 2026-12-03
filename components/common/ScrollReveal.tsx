@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 
 type ScrollRevealProps = {
@@ -30,7 +25,9 @@ const ORDER_STEP = 0.03;
 /*
  * Aparece subindo quando entra na tela e some subindo quando sai por cima,
  * acompanhando o scroll nos dois sentidos. Com "reduzir movimento" ativo,
- * mostra o conteúdo parado.
+ * mostra o conteúdo parado: pelo CSS (motion-reduce), e não pelo
+ * useReducedMotion, que no servidor não sabe a preferência. O HTML vinha
+ * com opacity 0 e, sem o style no cliente, a hidratação não o tirava.
  */
 export default function ScrollReveal({
   children,
@@ -40,7 +37,6 @@ export default function ScrollReveal({
   distance = 40,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -69,8 +65,8 @@ export default function ScrollReveal({
   return (
     <motion.div
       ref={ref}
-      style={shouldReduceMotion ? undefined : { opacity, y }}
-      className={className}
+      style={{ opacity, y }}
+      className={`motion-reduce:transform-none! motion-reduce:opacity-100! ${className ?? ""}`}
     >
       {children}
     </motion.div>
