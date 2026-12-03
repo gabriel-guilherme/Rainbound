@@ -376,6 +376,7 @@ lib/
 ├── books/
 │   ├── files.ts          Book file formats and size limits
 │   ├── labels.ts         Status/type labels and colors, default cover, page count, book page tabs
+│   ├── readUrl.ts        Link to read a book without a file elsewhere (validation and button label; owner only)
 │   ├── library.ts        Library listing: sort, view, pagination and filter links
 │   ├── libraryServer.ts  Library queries: filters, all books (shelves view) or one page (title sort in JS)
 │   ├── upload.ts         Cover and book file uploads (server)

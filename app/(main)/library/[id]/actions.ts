@@ -20,6 +20,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { MAX_PAGE_COUNT, parseRating } from "@/lib/books/labels";
+import { parseReadUrl } from "@/lib/books/readUrl";
 import {
   chapterProgress,
   parseChapter,
@@ -102,6 +103,14 @@ export async function updateBook(formData: FormData) {
       data.releaseStatus = ReleaseStatus.ONGOING;
     }
   }
+
+  /*
+   * Link para ler fora do site: só vem sem arquivo (o campo some com
+   * ele). Vazio apaga; inválido mantém o que estava.
+   */
+  const readUrl = parseReadUrl(formData.get("readUrl"));
+
+  if (readUrl !== undefined) data.readUrl = readUrl;
 
   /*
    * ==========================================

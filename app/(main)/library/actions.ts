@@ -16,6 +16,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { parsePageCount, parseRating } from "@/lib/books/labels";
+import { parseReadUrl } from "@/lib/books/readUrl";
 import { parseIds } from "@/lib/shelves/rules";
 import { getBookQuickViewData } from "@/lib/books/quickView";
 import { finishedProgress } from "@/lib/reading/progress";
@@ -89,6 +90,7 @@ export async function createBook(formData: FormData) {
   const cover = formData.get("cover");
 
   const pageCount = parsePageCount(formData.get("pageCount"));
+  const readUrl = parseReadUrl(formData.get("readUrl")) ?? null;
   const isPrivate = formData.get("isPrivate") === "on";
   const sourceKey = parseWorkSourceKey(formData.get("sourceKey"));
   const workId = parseExploreId(formData.get("workId"));
@@ -200,6 +202,7 @@ export async function createBook(formData: FormData) {
 
         filePath,
         fileSize,
+        readUrl,
 
         coverUrl,
         coverPublicId,

@@ -16,11 +16,14 @@ import { useReadingSession } from "./useReadingSession";
  */
 export default function SessionToggle({
   hint,
+  inRow = false,
   className = "",
   buttonClassName = "btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary",
 }: {
   /* Texto acima do botão (ex.: por que ligar o cronômetro). */
   hint?: string;
+  /* Numa fileira de botões (flex-wrap): sem caixa própria, o painel abre numa linha inteira embaixo. */
+  inRow?: boolean;
   className?: string;
   buttonClassName?: string;
 }) {
@@ -40,7 +43,7 @@ export default function SessionToggle({
       : `${state.mode === "timer" ? "Timer" : "Cronômetro"}: ${formatDuration(timeMs)}${state.running ? "" : " (pausado)"}`;
 
   return (
-    <div className={`flex flex-col gap-3 ${className}`}>
+    <div className={inRow ? "contents" : `flex flex-col gap-3 ${className}`}>
       {hint && <p className="text-sm text-contrast/60">{hint}</p>}
 
       <button
@@ -59,7 +62,7 @@ export default function SessionToggle({
       </button>
 
       {isOpen && (
-        <div role="region" aria-label="Sessão de leitura" className="border border-contrast/10 bg-darkest/40 p-3.5">
+        <div role="region" aria-label="Sessão de leitura" className="w-full border border-contrast/10 bg-darkest/40 p-3.5">
           <SessionPanel />
         </div>
       )}

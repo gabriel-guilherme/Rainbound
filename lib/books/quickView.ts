@@ -17,6 +17,7 @@ export type BookQuickViewData = {
   status: ReadingStatus;
   coverUrl: string | null;
   hasFile: boolean;
+  readUrl: string | null;
   pageCount: number | null;
   rating: number | null;
   notes: string | null;
@@ -70,6 +71,7 @@ export async function getBookQuickViewData(
     status: book.status,
     coverUrl: book.coverUrl,
     hasFile: Boolean(book.filePath),
+    readUrl: isOwner && !book.filePath ? book.readUrl : null,
     pageCount: book.pageCount,
     rating: book.rating,
     notes: isOwner ? book.notes : null,

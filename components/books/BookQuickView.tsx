@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getBookQuickView } from "@/app/(main)/library/actions";
 import { DEFAULT_COVER, statusColor, statusLabel, typeLabel } from "@/lib/books/labels";
 import type { BookQuickViewData } from "@/lib/books/quickView";
+import { readUrlLabel } from "@/lib/books/readUrl";
 import { formatReadPages } from "@/lib/reading/pages";
 
 import CoverZoom from "./CoverZoom";
@@ -185,12 +186,29 @@ function QuickViewActions({ book }: { book: BookQuickViewData }) {
             {readLabel(book)}
           </Link>
         ) : (
-          <Link
-            href={`/library/${book.id}?aba=leitura`}
-            className="btn-shelf bg-danger text-primary hover:bg-contrast max-sm:flex-1"
-          >
-            Registrar leitura
-          </Link>
+          <>
+            {book.readUrl && (
+              <a
+                href={book.readUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-shelf bg-danger text-primary hover:bg-contrast max-sm:flex-1"
+              >
+                <ExternalLink size={18} aria-hidden="true" />
+                {readUrlLabel(book.readUrl)}
+              </a>
+            )}
+            <Link
+              href={`/library/${book.id}?aba=leitura`}
+              className={`btn-shelf max-sm:flex-1 ${
+                book.readUrl
+                  ? "text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+                  : "bg-danger text-primary hover:bg-contrast"
+              }`}
+            >
+              Registrar leitura
+            </Link>
+          </>
         )}
 
         <Link

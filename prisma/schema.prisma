@@ -248,6 +248,12 @@ model Book {
   filePath String?
 
   /**
+   * Onde a pessoa lê o livro fora do site (sem arquivo): abre numa aba
+   * nova pela página e pela janela rápida. Só o dono vê (lib/books/readUrl.ts).
+   */
+  readUrl String?
+
+  /**
    * Tamanho do arquivo no R2, em bytes (conta para o limite de espaço do
    * dono). Livros enviados antes do limite ficam vazios até o uso ser
    * calculado pela primeira vez (lib/books/quota.ts).

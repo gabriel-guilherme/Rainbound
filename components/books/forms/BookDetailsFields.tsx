@@ -6,6 +6,7 @@ import { removeBookFile } from "@/app/(main)/library/[id]/actions";
 import ChoiceChips from "./ChoiceChips";
 import InputBookFile from "./InputBookFile";
 import RatingStars from "./RatingStars";
+import ReadUrlField from "./ReadUrlField";
 import { statusChoices, typeOptions } from "@/lib/books/labels";
 import { supportsChapters, TRACK_BY_OPTIONS } from "@/lib/chapters/rules";
 import { formatStorageSize } from "@/lib/books/files";
@@ -13,7 +14,7 @@ import { labelClass } from "@/components/common/fieldStyles";
 import type { ContentType, FileFormat, ReadingStatus } from "@/generated/prisma/enums";
 
 /*
- * Campos da aba Detalhes: tipo, status, nota e arquivo, com as mesmas
+ * Campos da aba Detalhes: tipo, status, nota, arquivo e, sem ele, o link para ler, com as mesmas
  * peças do cadastro (ChoiceChips, RatingStars). Todos salvam ao mudar.
  */
 export default function BookDetailsFields({
@@ -30,6 +31,7 @@ export default function BookDetailsFields({
     rating: number | null;
     filePath: string | null;
     fileSize: number | null;
+    readUrl: string | null;
   };
   save: (form: HTMLFormElement | null) => void;
 }) {
@@ -139,6 +141,8 @@ export default function BookDetailsFields({
           </p>
         )}
       </div>
+
+      {!book.filePath && <ReadUrlField defaultValue={book.readUrl} />}
     </>
   );
 }
