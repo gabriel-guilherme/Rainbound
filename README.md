@@ -345,7 +345,7 @@ app/
 
 components/             Reusable UI components (folders in lowercase kebab-case)
 ├── reader/             In-app reader (see components/reader/README.md): engines/ (webtoon CBZ in vertical scroll), panels/, hooks/
-├── reading-session/    Clock, stopwatch and timer shared by the reader and the home widget
+├── reading-session/    Clock, stopwatch and timer shared by the reader and the home widget; SessionToggle opens it from books without a file and the streak card
 ├── reading-streak/     Reading streak: time tracker, footer button, widgets (streak, year activity, week), goal picker, notice
 ├── notifications/      Notification bell (polls the unread count every minute), feed that loads more on scroll, list
 ├── profile/            Profile: avatar (color + letter; edited in settings), header, numbers and the bio editor

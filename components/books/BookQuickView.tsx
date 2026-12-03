@@ -12,6 +12,7 @@ import { formatReadPages } from "@/lib/reading/pages";
 import CoverZoom from "./CoverZoom";
 import QuickViewDialog from "./QuickViewDialog";
 import StarRating from "./StarRating";
+import SessionToggle from "@/components/reading-session/SessionToggle";
 
 type BookQuickViewProps = {
   bookId: number;
@@ -174,27 +175,31 @@ function QuickViewContent({ book }: { book: BookQuickViewData }) {
 
 function QuickViewActions({ book }: { book: BookQuickViewData }) {
   return (
-    <div className="flex flex-wrap gap-2 border-t border-contrast/10 px-4 py-3 sm:px-5">
-      {book.hasFile ? (
-        <Link href={`/read/${book.id}`} className="btn-shelf bg-danger text-primary hover:bg-contrast max-sm:flex-1">
-          <BookOpen size={18} aria-hidden="true" />
-          {readLabel(book)}
-        </Link>
-      ) : (
-        <Link
-          href={`/library/${book.id}?aba=leitura`}
-          className="btn-shelf bg-danger text-primary hover:bg-contrast max-sm:flex-1"
-        >
-          Registrar leitura
-        </Link>
-      )}
+    <div className="flex flex-col gap-3 border-t border-contrast/10 px-4 py-3 sm:px-5">
+      {!book.hasFile && <SessionToggle />}
 
-      <Link
-        href={`/library/${book.id}`}
-        className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary max-sm:flex-1"
-      >
-        Ver página do livro
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        {book.hasFile ? (
+          <Link href={`/read/${book.id}`} className="btn-shelf bg-danger text-primary hover:bg-contrast max-sm:flex-1">
+            <BookOpen size={18} aria-hidden="true" />
+            {readLabel(book)}
+          </Link>
+        ) : (
+          <Link
+            href={`/library/${book.id}?aba=leitura`}
+            className="btn-shelf bg-danger text-primary hover:bg-contrast max-sm:flex-1"
+          >
+            Registrar leitura
+          </Link>
+        )}
+
+        <Link
+          href={`/library/${book.id}`}
+          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary max-sm:flex-1"
+        >
+          Ver página do livro
+        </Link>
+      </div>
     </div>
   );
 }

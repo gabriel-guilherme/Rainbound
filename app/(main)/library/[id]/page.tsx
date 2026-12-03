@@ -15,6 +15,7 @@ import { getBatchNavigation, getNextVolume } from "@/lib/series/server";
 import SeriesBatchBar from "@/components/books/SeriesBatchBar";
 import BookSeriesField from "@/components/series/BookSeriesField";
 import NextVolumeCard from "@/components/series/NextVolumeCard";
+import SessionToggle from "@/components/reading-session/SessionToggle";
 import ChapterLogForm from "@/components/chapters/ChapterLogForm";
 import ChapterReleasePanel from "@/components/chapters/ChapterReleasePanel";
 import { chapterFromLocator, estimateLatestChapter, tracksChapters } from "@/lib/chapters/rules";
@@ -120,18 +121,29 @@ export default async function BookDetailPage({
     />
   );
 
-  const readingPanel = nextVolume ? (
-    <div className="flex flex-col gap-8">
-      {fileOrManualPanel}
-      <NextVolumeCard
-        next={nextVolume}
-        eyebrow="Próximo da série"
-        className="mx-auto w-full max-w-2xl"
-      />
-    </div>
-  ) : (
-    fileOrManualPanel
+  const sessionToggle = book.filePath ? null : (
+    <SessionToggle
+      hint="Lendo fora do site? Ligue o cronômetro para o tempo contar na sua sequência."
+      className="mx-auto w-full max-w-2xl"
+    />
   );
+
+  const readingPanel =
+    nextVolume || sessionToggle ? (
+      <div className="flex flex-col gap-8">
+        {fileOrManualPanel}
+        {sessionToggle}
+        {nextVolume && (
+          <NextVolumeCard
+            next={nextVolume}
+            eyebrow="Próximo da série"
+            className="mx-auto w-full max-w-2xl"
+          />
+        )}
+      </div>
+    ) : (
+      fileOrManualPanel
+    );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-4 pt-32">
