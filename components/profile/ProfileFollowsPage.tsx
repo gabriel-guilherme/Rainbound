@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import PageTabs from "@/components/common/PageTabs";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { FOLLOW_LIST_LIMIT, listFollows } from "@/lib/profile/follow";
 import { getProfileByUsername } from "@/lib/profile/server";
@@ -37,8 +38,8 @@ export default async function ProfileFollowsPage({
   const base = `/u/${profile.username}`;
 
   const tabs = [
-    { href: `${base}/seguidores`, label: "Seguidores", count: profile.followers, active: direction === "followers" },
-    { href: `${base}/seguindo`, label: "Seguindo", count: profile.following, active: direction === "following" },
+    { id: "seguidores", href: `${base}/seguidores`, label: "Seguidores", count: profile.followers, active: direction === "followers" },
+    { id: "seguindo", href: `${base}/seguindo`, label: "Seguindo", count: profile.following, active: direction === "following" },
   ];
 
   const emptyText =
@@ -50,24 +51,21 @@ export default async function ProfileFollowsPage({
         ? "Você ainda não segue ninguém."
         : `${profile.name} ainda não segue ninguém.`;
 
+  /* No modal, trocar de aba não empilha histórico: "voltar" fecha. */
   const tabsNav = (
-    <nav aria-label="Listas do perfil" className="flex gap-1">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.href}
-          href={tab.href}
-          /* No modal, trocar de aba não empilha histórico: "voltar" fecha. */
-          replace={variant === "modal"}
-          scroll={false}
-          aria-current={tab.active ? "page" : undefined}
-          className={`px-3 py-1.5 font-display text-lg font-bold uppercase tracking-wide transition-colors ${
-            tab.active ? "bg-contrast text-primary" : "text-contrast/70 hover:bg-secondary hover:text-contrast"
-          }`}
-        >
-          {tab.label} <span className="tabular-nums">{tab.count}</span>
-        </Link>
-      ))}
-    </nav>
+    <PageTabs
+      label="Listas do perfil"
+      replace={variant === "modal"}
+      surface="panel"
+      tabs={tabs.map((tab) => ({
+        ...tab,
+        label: (
+          <>
+            {tab.label} <span className="tabular-nums">{tab.count}</span>
+          </>
+        ),
+      }))}
+    />
   );
 
   const list = (

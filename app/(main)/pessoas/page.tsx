@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import PageTabs from "@/components/common/PageTabs";
 import ActivityFeed from "@/components/profile/ActivityFeed";
 import PeopleResults from "@/components/profile/PeopleResults";
 import PeopleSearchInput from "@/components/profile/PeopleSearchInput";
@@ -51,23 +52,7 @@ export default async function PeoplePage({
         </p>
       </div>
 
-      <nav aria-label="Seções de pessoas" className="flex gap-1">
-        {tabs.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            scroll={false}
-            aria-current={tab === item.id ? "page" : undefined}
-            className={`px-3 py-1.5 font-display text-lg font-bold uppercase tracking-wide transition-colors ${
-              tab === item.id
-                ? "bg-contrast text-primary"
-                : "text-contrast/70 hover:bg-primary hover:text-contrast"
-            }`}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <PageTabs label="Seções de pessoas" tabs={tabs.map((item) => ({ ...item, active: tab === item.id }))} />
 
       {tab === "buscar" ? (
         <SearchTab query={query} viewerId={viewer.id} />
