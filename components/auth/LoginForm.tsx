@@ -11,7 +11,7 @@ import { authClient, describeAuthError } from "@/lib/auth/client";
  * Entrar com usuário OU e-mail + senha. Com "@" vai como e-mail; sem,
  * como nome de usuário (plugin username do Better Auth).
  */
-export default function LoginForm({ next }: { next: string }) {
+export default function LoginForm({ next, notice }: { next: string; notice?: string }) {
   const router = useRouter();
 
   const [error, setError] = useState("");
@@ -48,6 +48,12 @@ export default function LoginForm({ next }: { next: string }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {notice && (
+        <p role="status" className="border-l-[6px] border-interaction bg-primary px-4 py-3 text-sm">
+          {notice}
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col">
           <label htmlFor="login-identifier" className={labelClass}>
@@ -66,9 +72,14 @@ export default function LoginForm({ next }: { next: string }) {
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="login-password" className={labelClass}>
-            Senha
-          </label>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="login-password" className={labelClass}>
+              Senha
+            </label>
+            <Link href="/esqueci-senha" className="mb-1.5 text-xs text-contrast/60 underline-offset-4 hover:text-danger hover:underline">
+              Esqueci a senha
+            </Link>
+          </div>
           <input
             id="login-password"
             name="password"
@@ -93,10 +104,6 @@ export default function LoginForm({ next }: { next: string }) {
           {isPending ? "Entrando..." : "Entrar"}
         </button>
       </form>
-
-      <p className="text-sm text-contrast/60">
-        Esqueceu a senha? Fale com Gabriel, doidão.
-      </p>
 
       <p className="text-[15px] text-contrast/70">
         Ainda não tem estante?{" "}

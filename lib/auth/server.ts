@@ -1,9 +1,21 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins";
+import { after } from "next/server";
 
+import { deleteStoredFiles, getStoredFiles, type StoredFiles } from "@/lib/account/server";
+import { sendEmail, sendEmailLater } from "@/lib/services/email";
 import { prisma } from "@/lib/services/prisma";
+
+import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "./rules";
+import {
+  confirmEmailChangeEmail,
+  newAccessRequestEmail,
+  resetPasswordEmail,
+  verifyNewEmailEmail,
+} from "./emails";
 
 /*
  * Autenticação (Better Auth). Usuários, sessões e senhas ficam no próprio
@@ -13,12 +25,22 @@ import { prisma } from "@/lib/services/prisma";
  * Cadastro aberto com aprovação: toda conta nasce PENDING e só usa a
  * estante depois que o admin aprova (/admin). A conta com o
  * e-mail de ADMIN_EMAIL já nasce aprovada e como admin.
+ *
+ * E-mails (lib/services/email.ts): redefinir a senha, confirmar a troca de
+ * e-mail e avisar o admin de um pedido novo. Saem depois da resposta
+ * (`backgroundTasks`), para não atrasar nem revelar se a conta existe.
  */
 
-/* Mesmo limite do formulário de cadastro. */
-export const USERNAME_MIN_LENGTH = 3;
-export const USERNAME_MAX_LENGTH = 20;
-export const PASSWORD_MIN_LENGTH = 8;
+/* Links dos e-mails (redefinir senha, confirmar e-mail) valem 1 hora. */
+const EMAIL_LINK_SECONDS = 60 * 60;
+
+/*
+ * Arquivos de quem está excluindo a conta: lidos antes de apagar o usuário
+ * e removidos do R2/Cloudinary depois (a cascata do banco não alcança o
+ * armazenamento).
+ */
+const pendingDeletions = new Map<string, StoredFiles>();
+
 
 function isAdminEmail(email: string) {
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -32,9 +54,23 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
-    /* Sem envio de e-mail por enquanto: não exige confirmação. */
+    /* Contas antigas não têm e-mail confirmado: entrar não exige. */
     requireEmailVerification: false,
     autoSignIn: true,
+    resetPasswordTokenExpiresIn: EMAIL_LINK_SECONDS,
+    /* Quem redefine pela senha esquecida sai de todos os aparelhos. */
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail(resetPasswordEmail(user.email, user.name, url));
+    },
+  },
+
+  /* Usado na troca de e-mail: o link vai para o endereço novo. */
+  emailVerification: {
+    expiresIn: EMAIL_LINK_SECONDS,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail(verifyNewEmailEmail(user.email, user.name, url));
+    },
   },
 
   user: {
@@ -45,6 +81,39 @@ export const auth = betterAuth({
     additionalFields: {
       status: { type: "string", input: false, defaultValue: "PENDING" },
       role: { type: "string", input: false, defaultValue: "USER" },
+    },
+
+    /*
+     * Trocar o e-mail (Configurações). Com o e-mail atual confirmado, ele
+     * autoriza primeiro; depois (ou direto, se nunca foi confirmado) o
+     * endereço novo confirma. Só então o e-mail muda.
+     */
+    changeEmail: {
+      enabled: true,
+      sendChangeEmailConfirmation: async ({ user, newEmail, url }) => {
+        await sendEmail(confirmEmailChangeEmail(user.email, user.name, newEmail, url));
+      },
+    },
+
+    /* Excluir a conta (Configurações → Seus dados), pedindo a senha. */
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        if (isAdminEmail(user.email) || (user as { role?: string }).role === "ADMIN") {
+          throw new APIError("BAD_REQUEST", {
+            message: "A conta do administrador não pode ser excluída por aqui.",
+            code: "ADMIN_CANNOT_DELETE",
+          });
+        }
+
+        pendingDeletions.set(user.id, await getStoredFiles(user.id));
+      },
+      afterDelete: async (user) => {
+        const files = pendingDeletions.get(user.id);
+
+        pendingDeletions.delete(user.id);
+        if (files) after(() => deleteStoredFiles(files));
+      },
     },
   },
 
@@ -59,7 +128,16 @@ export const auth = betterAuth({
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-in/username": { window: 60, max: 5 },
       "/sign-up/email": { window: 60 * 10, max: 3 },
+      "/request-password-reset": { window: 60 * 10, max: 3 },
+      "/change-email": { window: 60 * 10, max: 3 },
+      "/change-password": { window: 60, max: 5 },
+      "/delete-user": { window: 60, max: 5 },
     },
+  },
+
+  /* Envio de e-mail e limpeza depois da resposta (na Vercel, com `after`). */
+  advanced: {
+    backgroundTasks: { handler: (promise) => after(() => promise) },
   },
 
   databaseHooks: {
@@ -73,11 +151,17 @@ export const auth = betterAuth({
           };
         },
         /*
-         * Livros de antes da autenticação (sem dono) passam para o admin
-         * assim que a conta dele existe.
+         * Pedido novo: avisa o admin por e-mail. Conta do admin: os livros
+         * de antes da autenticação (sem dono) passam para ele.
          */
         after: async (user) => {
-          if (!isAdminEmail(user.email)) return;
+          if (!isAdminEmail(user.email)) {
+            const adminEmail = process.env.ADMIN_EMAIL?.trim();
+            const name = (user as { username?: string | null }).username ?? user.name;
+
+            if (adminEmail) sendEmailLater(newAccessRequestEmail(adminEmail, name, user.email));
+            return;
+          }
 
           await prisma.book.updateMany({
             where: { userId: null },

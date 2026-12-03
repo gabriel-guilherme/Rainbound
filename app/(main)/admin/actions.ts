@@ -12,14 +12,16 @@ import {
   seedReadingStreak,
   setReadingDaySeconds,
 } from "@/lib/streak/admin";
+import { accessApprovedEmail } from "@/lib/auth/emails";
 import { getAdminUserId } from "@/lib/auth/session";
+import { sendEmailLater } from "@/lib/services/email";
 import { addDays, isDateKey } from "@/lib/streak/rules";
 import { relinkAllWorks } from "@/lib/works/link";
 
 /*
  * Aprovar ou recusar um pedido de acesso. Só o admin; ele não muda o
  * próprio status. O usuário vê o resultado no próximo acesso (a sessão
- * relê o status do banco a cada requisição).
+ * relê o status do banco a cada requisição); quem é aprovado recebe e-mail.
  */
 async function reviewRequest(userId: string, status: AccountStatus) {
   const adminId = await getAdminUserId();
@@ -28,10 +30,15 @@ async function reviewRequest(userId: string, status: AccountStatus) {
     throw new Error("Pedido inválido.");
   }
 
-  await prisma.user.update({
+  const user = await prisma.user.update({
     where: { id: userId },
     data: { status, reviewedAt: new Date() },
+    select: { email: true, name: true },
   });
+
+  if (status === AccountStatus.APPROVED) {
+    sendEmailLater(accessApprovedEmail(user.email, user.name));
+  }
 
   revalidatePath("/admin");
   revalidatePath("/", "layout");

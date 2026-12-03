@@ -6,10 +6,8 @@ import { useState, type FormEvent } from "react";
 
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import { authClient, describeAuthError } from "@/lib/auth/client";
+import { PASSWORD_MIN_LENGTH } from "@/lib/auth/rules";
 import { USERNAME_PATTERN, USERNAME_RULE_MESSAGE } from "@/lib/profile/rules";
-
-/* Mesmo limite de lib/auth/server.ts (não importado: lá é código de servidor). */
-const PASSWORD_MIN_LENGTH = 8;
 
 /*
  * Pedido de acesso: cria a conta (status PENDING) e leva para a tela de
