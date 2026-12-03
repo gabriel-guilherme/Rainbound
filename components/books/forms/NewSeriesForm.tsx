@@ -21,6 +21,7 @@ import { getSpineLook } from "@/lib/books/spine";
 import { seriesNameFromTitle, type CatalogResult } from "@/lib/search/rules";
 import { DEFAULT_TITLE_PATTERN, MAX_VOLUMES_PER_BATCH, volumeTitle } from "@/lib/series/rules";
 import type { SeriesForBatch } from "@/lib/series/server";
+import type { SeriesPrefill } from "@/lib/works/prefill";
 
 import AddModeTabs from "./AddModeTabs";
 import BigNumberInput from "./BigNumberInput";
@@ -30,24 +31,33 @@ import FormSection from "./FormSection";
 /*
  * Cadastro de uma série em lote (`/library/new?modo=serie`): os dados da
  * série, o intervalo de volumes, onde está a leitura e o que vale para
- * todos. Com `series`, adiciona volumes a uma série que já existe.
+ * todos. Com `series`, adiciona volumes a uma série que já existe. Com
+ * `prefill` ("Colocar a série na estante" no Explorar), os dados vêm da
+ * série compartilhada e a nova nasce ligada a ela (`workSeriesId`).
  */
-export default function NewSeriesForm({ series }: { series: SeriesForBatch | null }) {
+export default function NewSeriesForm({
+  series,
+  prefill = null,
+}: {
+  series: SeriesForBatch | null;
+  prefill?: SeriesPrefill | null;
+}) {
   const [info, setInfo] = useState<SeriesInfo>({
-    name: series?.name ?? "",
-    creator: series?.creator ?? "",
-    type: series?.type ?? ContentType.MANGA,
-    totalVolumes: series?.totalVolumes ? String(series.totalVolumes) : "",
+    name: series?.name ?? prefill?.name ?? "",
+    creator: series?.creator ?? prefill?.creator ?? "",
+    type: series?.type ?? prefill?.type ?? ContentType.MANGA,
+    totalVolumes: series?.totalVolumes ? String(series.totalVolumes) : (prefill?.totalVolumes ?? ""),
   });
   const nextVolume = series?.nextVolume ?? 1;
+  const knownTotal = series?.totalVolumes ?? (prefill?.totalVolumes ? Number(prefill.totalVolumes) : null);
   const draft = useSeriesDraft({
     first: nextVolume,
-    last: series?.totalVolumes && series.totalVolumes >= nextVolume ? series.totalVolumes : nextVolume + 9,
+    last: knownTotal && knownTotal >= nextVolume ? knownTotal : nextVolume + 9,
   });
   const [titlePattern, setTitlePattern] = useState(DEFAULT_TITLE_PATTERN);
-  const [coverUrl, setCoverUrl] = useState(series?.sharedCoverUrl ?? "");
+  const [coverUrl, setCoverUrl] = useState(series?.sharedCoverUrl ?? prefill?.coverUrl ?? "");
   /* Série escolhida na busca (liga a série à do Explorar). */
-  const [sourceKey, setSourceKey] = useState("");
+  const [sourceKey, setSourceKey] = useState(prefill?.sourceKey ?? "");
   const [useCover, setUseCover] = useState(true);
   const [coverMode, setCoverMode] = useState<"shared" | "each">("shared");
   const [rejectedCovers, setRejectedCovers] = useState<Set<number>>(new Set());
@@ -135,6 +145,7 @@ export default function NewSeriesForm({ series }: { series: SeriesForBatch | nul
         )}
         <input type="hidden" name="bands" value={JSON.stringify(draft.bands)} />
         <input type="hidden" name="sourceKey" value={sourceKey} />
+        {prefill && <input type="hidden" name="workSeriesId" value={prefill.workSeriesId} />}
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16">
           <div className="flex min-w-0 flex-col gap-10 text-sm font-medium text-contrast">

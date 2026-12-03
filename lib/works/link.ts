@@ -46,8 +46,11 @@ const seriesSelect = {
 type LinkSeries = Prisma.SeriesGetPayload<{ select: typeof seriesSelect }>;
 
 type LinkOptions = {
-  /** Id do catálogo escolhido no cadastro (já validado em lib/works/rules.ts). */
+  /** Id do catálogo escolhido no cadastro (já validado em lib/works/keys.ts). */
   sourceKey?: string | null;
+  /** Obra ou série escolhida no Explorar ("Colocar na estante"): liga direto a ela, se for do mesmo tipo. */
+  workId?: number | null;
+  workSeriesId?: number | null;
   /** Título, nome ou tipo mudou: procura de novo, salvo ligação pelo catálogo. */
   rematch?: boolean;
 };
@@ -67,7 +70,13 @@ function isSeriesVolume(book: LinkBook) {
 
 /* ---------- Séries ---------- */
 
-async function resolveWorkSeries(series: LinkSeries, { sourceKey, rematch }: LinkOptions) {
+async function resolveWorkSeries(series: LinkSeries, { sourceKey, rematch, workSeriesId }: LinkOptions) {
+  if (workSeriesId) {
+    const chosen = await prisma.workSeries.findUnique({ where: { id: workSeriesId }, select: { id: true, type: true } });
+
+    if (chosen?.type === series.type) return chosen.id;
+  }
+
   const keepCatalog = series.workSeries?.sourceKey && series.workSeries.type === series.type;
 
   if (series.workSeriesId && !sourceKey && (!rematch || keepCatalog)) return series.workSeriesId;
@@ -131,7 +140,7 @@ function workData(book: LinkBook, type: ContentType) {
   };
 }
 
-async function resolveWork(book: LinkBook, { sourceKey, rematch }: LinkOptions) {
+async function resolveWork(book: LinkBook, { sourceKey, rematch, workId }: LinkOptions) {
   if (isSeriesVolume(book)) {
     const seriesId = book.series!.workSeriesId!;
     const volumeNumber = book.volumeNumber!;
@@ -148,6 +157,13 @@ async function resolveWork(book: LinkBook, { sourceKey, rematch }: LinkOptions) 
     return found.id;
   }
 
+  /* Escolhida no Explorar: pode ser um volume de série, mesmo o livro estando fora dela. */
+  if (workId) {
+    const chosen = await prisma.work.findUnique({ where: { id: workId }, select: { id: true, type: true } });
+
+    if (chosen?.type === book.type) return chosen.id;
+  }
+
   if (sourceKey) {
     const found = await prisma.work.upsert({
       where: { sourceKey },
@@ -159,11 +175,16 @@ async function resolveWork(book: LinkBook, { sourceKey, rematch }: LinkOptions) 
     return found.id;
   }
 
+  /*
+   * Livro fora de série mantém a obra que tem (inclusive um volume, vindo
+   * do Explorar ou de quando estava numa série); com título novo, procura
+   * de novo, salvo ligação pelo catálogo ou a um volume.
+   */
   const current = book.work;
-  const standalone = current && current.seriesId === null;
-  const keepCatalog = standalone && current.sourceKey && current.type === book.type;
+  const sameType = current !== null && current.type === book.type;
+  const keepChosen = sameType && (current.sourceKey !== null || current.seriesId !== null);
 
-  if (book.workId && standalone && (!rematch || keepCatalog)) return book.workId;
+  if (book.workId && sameType && (!rematch || keepChosen)) return book.workId;
 
   const data = workData(book, book.type);
   const match = await prisma.work.findFirst({
@@ -225,7 +246,8 @@ function isStale(book: LinkBook) {
     return book.work.seriesId !== book.series!.workSeriesId || book.work.volumeNumber !== book.volumeNumber;
   }
 
-  return book.work.seriesId !== null || book.work.type !== book.type;
+  /* Fora de série, um livro pode continuar ligado a um volume (ver resolveWork). */
+  return book.work.type !== book.type;
 }
 
 /*

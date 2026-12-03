@@ -38,6 +38,11 @@ export type ExploreSeriesPage = {
   volumes: ExploreSeriesVolume[];
   /* A série de quem vê, na estante dela. */
   mine: { id: number } | null;
+  /*
+   * As séries de quem vê do mesmo tipo, para "Adicionar a uma série" na
+   * janela de um volume (`linked`: a ligada a esta série do Explorar).
+   */
+  myTypeSeries: { id: number; name: string; linked: boolean }[];
   followed: FollowedReader[];
   alsoRead: AlsoReadItem[];
 };
@@ -62,7 +67,7 @@ export async function getExploreSeries(viewerId: string, id: number): Promise<Ex
 
   if (!series) return null;
 
-  const [volumes, myBooks, mySeries, followedBooks, alsoRead] = await Promise.all([
+  const [volumes, myBooks, mySeries, followedBooks, alsoRead, myTypeSeries] = await Promise.all([
     prisma.work.findMany({
       where: { seriesId: id },
       orderBy: [{ volumeNumber: "asc" }, { id: "asc" }],
@@ -101,6 +106,11 @@ export async function getExploreSeries(viewerId: string, id: number): Promise<Ex
       },
     }),
     getAlsoRead({ kind: "series", id }),
+    prisma.series.findMany({
+      where: { userId: viewerId, type: series.type },
+      select: { id: true, name: true, workSeriesId: true },
+      orderBy: { name: "asc" },
+    }),
   ]);
 
   const allBooks = volumes.flatMap((volume) => volume.books);
@@ -173,6 +183,7 @@ export async function getExploreSeries(viewerId: string, id: number): Promise<Ex
       };
     }),
     mine: mySeries,
+    myTypeSeries: myTypeSeries.map((item) => ({ id: item.id, name: item.name, linked: item.workSeriesId === id })),
     followed: [...followed.values()].map(({ reader, read, ratings }) => {
       const average = mean(ratings);
 

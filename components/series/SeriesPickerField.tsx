@@ -14,6 +14,8 @@ type SeriesPickerFieldProps = {
   /* Título e autor do formulário, para sugerir a série num clique. */
   title: string;
   creator: string;
+  /* Série e volume já escolhidos (ex.: volume vindo do Explorar). */
+  initial?: { seriesId: number; volume: string } | null;
   onSeriesTypeChange: (type: ContentType | null) => void;
 };
 
@@ -23,14 +25,22 @@ type SeriesPickerFieldProps = {
  * null sem série) para o formulário travar o tipo do livro no dela.
  * Enquanto não há série escolhida, o título e o autor sugerem uma.
  */
-export default function SeriesPickerField({ title, creator, onSeriesTypeChange }: SeriesPickerFieldProps) {
+export default function SeriesPickerField({ title, creator, initial = null, onSeriesTypeChange }: SeriesPickerFieldProps) {
   const [series, setSeries] = useState<SeriesSlots[] | null>(null);
-  const [value, setValue] = useState<{ seriesId: number | null; volume: string }>({ seriesId: null, volume: "" });
+  const [value, setValue] = useState<{ seriesId: number | null; volume: string }>(
+    initial ?? { seriesId: null, volume: "" },
+  );
 
   useEffect(() => {
     listMySeriesSlots()
-      .then(setSeries)
+      .then((loaded) => {
+        setSeries(loaded);
+        /* Série já escolhida: o formulário trava o tipo do livro no dela, como ao escolher. */
+        if (initial) onSeriesTypeChange(loaded.find((item) => item.id === initial.seriesId)?.type ?? null);
+      })
       .catch(() => setSeries([]));
+    // Só ao montar: `initial` é o valor de partida, não acompanha mudanças.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!series || series.length === 0) return null;

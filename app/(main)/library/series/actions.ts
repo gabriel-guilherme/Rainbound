@@ -31,7 +31,7 @@ import {
 import { prisma } from "@/lib/services/prisma";
 import { parseIds } from "@/lib/shelves/rules";
 import { linkSeriesToWorks, syncUserWorks } from "@/lib/works/link";
-import { parseSeriesSourceKey } from "@/lib/works/keys";
+import { parseExploreId, parseSeriesSourceKey } from "@/lib/works/keys";
 
 function revalidateLibrary(seriesId?: number) {
   revalidatePath("/");
@@ -141,7 +141,10 @@ export async function createSeriesVolumes(formData: FormData) {
     throw error;
   }
 
-  await linkSeriesToWorks(series.id, { sourceKey: parseSeriesSourceKey(formData.get("sourceKey")) });
+  await linkSeriesToWorks(series.id, {
+    sourceKey: parseSeriesSourceKey(formData.get("sourceKey")),
+    workSeriesId: parseExploreId(formData.get("workSeriesId")),
+  });
 
   const firstCreated = await prisma.book.findFirst({
     where: { seriesId: series.id, volumeNumber: volumes[0] },

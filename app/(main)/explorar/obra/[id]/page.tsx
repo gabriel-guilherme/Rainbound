@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import BackLink from "@/components/common/BackLink";
+import StatTiles from "@/components/common/StatTiles";
 import WantToReadButton from "@/components/explore/WantToReadButton";
 import WorkAlsoRead from "@/components/explore/WorkAlsoRead";
 import WorkFollowedPanel from "@/components/explore/WorkFollowedPanel";
@@ -47,14 +48,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-10 pt-32 sm:px-6 lg:px-10">
-      {/* O mesmo "voltar" com destino fixo da estante (ShelfPageHeader). */}
-      <Link
-        href="/explorar"
-        className="inline-flex items-center gap-2 self-start py-1 pr-2 text-sm uppercase tracking-widest text-contrast/60 transition-colors hover:text-danger"
-      >
-        <ArrowLeft size={22} aria-hidden="true" />
-        Explorar
-      </Link>
+      <BackLink href="/explorar">Explorar</BackLink>
 
       <section className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12">
         <div className="relative aspect-[7/10] w-48 shrink-0 self-center sm:w-64 sm:self-auto">
@@ -85,37 +79,40 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
           <h1 className="title-shelf text-5xl text-contrast sm:text-7xl">{work.title}</h1>
           {work.creator && <p className="text-base text-contrast/80">{work.creator}</p>}
 
-          {/* Os mesmos quadros dos números do perfil (ProfileStats). */}
-          <dl className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {tiles.map((tile) => (
-              <div
-                key={tile.label}
-                className="flex flex-col-reverse gap-1 bg-primary px-4 py-4 shadow-[8px_8px_0_rgb(0_0_0/0.3)] sm:px-5"
-              >
-                <dt className="text-sm text-contrast/75">{tile.label}</dt>
-                <dd className={`title-shelf text-4xl sm:text-5xl ${tile.accent ? "text-danger" : "text-contrast"}`}>
-                  {tile.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* Os mesmos quadros dos números do perfil. */}
+          <div className="mt-2">
+            <StatTiles tiles={tiles} size="medium" />
+          </div>
 
-          {/* "Quero ler" só para obra solta: um volume entra na estante pela série. */}
-          <div className="flex flex-wrap items-center gap-3">
-            {work.series && !mine ? (
+          {/*
+            * "Quero ler" põe direto na estante (um volume, na série da pessoa,
+            * criada se ela não tem); "Ajustar antes" abre o cadastro já
+            * preenchido e ligado à obra.
+            */}
+          <div className="flex flex-wrap items-start gap-3">
+            <WantToReadButton workId={work.id} mine={mine} />
+            {work.series && (
               <Link
                 href={seriesHref(work.series.id)}
                 className="btn-shelf text-contrast ring-1 ring-inset ring-contrast/35 hover:bg-contrast/10"
               >
                 Ver a série
               </Link>
-            ) : (
-              <WantToReadButton workId={work.id} mine={mine} />
             )}
-            {!mine && !work.series && (
-              <span className="text-sm text-contrast/70">Coloca na sua estante, já ligada a esta obra.</span>
+            {!mine && (
+              <Link
+                href={`/library/new?modo=obra&explorar=${work.id}`}
+                className="inline-flex min-h-11 items-center text-sm text-interaction underline-offset-4 hover:underline"
+              >
+                Ajustar antes
+              </Link>
             )}
           </div>
+          {!mine && work.series && (
+            <p className="text-sm text-contrast/70">
+              “Quero ler” põe este volume na sua série de {work.series.name}, criada se você ainda não tem.
+            </p>
+          )}
         </div>
       </section>
 

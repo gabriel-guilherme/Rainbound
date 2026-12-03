@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { BookOpen } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { getBookQuickView } from "@/app/(main)/library/actions";
 import { DEFAULT_COVER, statusColor, statusLabel, typeLabel } from "@/lib/books/labels";
@@ -11,6 +10,8 @@ import type { BookQuickViewData } from "@/lib/books/quickView";
 import { formatReadPages } from "@/lib/reading/pages";
 
 import CoverZoom from "./CoverZoom";
+import QuickViewDialog from "./QuickViewDialog";
+import StarRating from "./StarRating";
 
 type BookQuickViewProps = {
   bookId: number;
@@ -29,17 +30,13 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
 /*
  * Janela rápida de um livro: capa, status, progresso, datas, prateleiras
  * e notas, com atalhos para o leitor e a página do livro (só para o dono;
- * quem visita o perfil vê as informações, sem notas nem ações). Vai para o
- * <body> por portal: os widgets têm zoom e transform que deformariam o
- * <dialog>.
+ * quem visita o perfil vê as informações, sem notas nem ações). A moldura
+ * (dialog, portal, fechar) é a QuickViewDialog.
  */
 export default function BookQuickView({ bookId, isOwner, onClose }: BookQuickViewProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<LoadState>({ kind: "loading" });
 
   useEffect(() => {
-    dialogRef.current?.showModal();
-
     let active = true;
 
     getBookQuickView(bookId)
@@ -55,54 +52,33 @@ export default function BookQuickView({ bookId, isOwner, onClose }: BookQuickVie
     };
   }, [bookId]);
 
-  return createPortal(
-    <dialog
-      ref={dialogRef}
-      aria-label={state.kind === "ready" ? state.book.title : "Detalhes do livro"}
-      aria-busy={state.kind === "loading"}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      className="m-auto w-[min(40rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80"
+  return (
+    <QuickViewDialog
+      label={state.kind === "ready" ? state.book.title : "Detalhes do livro"}
+      busy={state.kind === "loading"}
+      onClose={onClose}
     >
-      <div className="relative flex max-h-[90dvh] flex-col">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar"
-          className="absolute right-2 top-2 z-10 flex size-10 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-        >
-          <X size={18} />
-        </button>
+      {state.kind === "loading" && <QuickViewSkeleton />}
 
-        {state.kind === "loading" && <QuickViewSkeleton />}
+      {state.kind === "error" && (
+        <p className="px-5 py-10 text-sm text-contrast/70">
+          Não foi possível carregar este livro.{" "}
+          {isOwner && (
+            <Link href={`/library/${bookId}`} className="text-interaction underline-offset-4 hover:underline">
+              Abrir a página do livro
+            </Link>
+          )}
+        </p>
+      )}
 
-        {state.kind === "error" && (
-          <p className="px-5 py-10 text-sm text-contrast/70">
-            Não foi possível carregar este livro.{" "}
-            {isOwner && (
-              <Link href={`/library/${bookId}`} className="text-interaction underline-offset-4 hover:underline">
-                Abrir a página do livro
-              </Link>
-            )}
-          </p>
-        )}
-
-        {state.kind === "ready" && <QuickViewContent book={state.book} />}
-      </div>
-    </dialog>,
-    document.body,
+      {state.kind === "ready" && <QuickViewContent book={state.book} />}
+    </QuickViewDialog>
   );
 }
 
 function QuickViewContent({ book }: { book: BookQuickViewData }) {
   const progress = Math.round(Math.min(Math.max(book.percentage, 0), 100));
   const showProgress = book.status !== "WANT_TO_READ" || progress > 0;
-  const stars = book.rating ? Math.min(Math.max(Math.round(book.rating), 0), 5) : 0;
 
   const dates = [
     book.startedAt && `Começou em ${dateFormatter.format(book.startedAt)}`,
@@ -131,12 +107,7 @@ function QuickViewContent({ book }: { book: BookQuickViewData }) {
                 {typeLabel[book.type]}
                 {book.format ? ` · ${book.format}` : " · sem arquivo"}
               </span>
-              {stars > 0 && (
-                <span aria-label={`Nota ${stars} de 5`} className="text-sm tracking-wider text-danger">
-                  {"★".repeat(stars)}
-                  <span className="text-contrast/25">{"★".repeat(5 - stars)}</span>
-                </span>
-              )}
+              {book.rating && <StarRating value={book.rating} label={`Nota ${Math.round(book.rating)} de 5`} />}
             </div>
 
             {showProgress && (

@@ -19,6 +19,7 @@ import {
   typeOptions,
 } from "@/lib/books/labels";
 import type { SpineBook } from "@/lib/books/spine";
+import type { WorkPrefill } from "@/lib/works/prefill";
 import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
 
 import AddModeTabs from "./AddModeTabs";
@@ -51,19 +52,21 @@ type BookForm = {
  * Cadastro de livro. Começa pela busca nos catálogos (BookSearchStart,
  * com o tipo escolhendo a fonte); escolher um resultado ou "preencher à mão" abre a ficha em
  * seções, com a prévia do livro na prateleira (embaixo da capa) entre os
- * da pessoa.
+ * da pessoa. Com `prefill` ("Colocar na estante" no Explorar), a ficha já
+ * abre preenchida, ligada à obra (`workId`) e, se for volume de uma série
+ * que a pessoa tem, nela e no número certo.
  */
-export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
-  const [stage, setStage] = useState<"search" | "form">("search");
+export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBook[]; prefill?: WorkPrefill | null }) {
+  const [stage, setStage] = useState<"search" | "form">(prefill ? "form" : "search");
   const [book, setBook] = useState<BookForm>({
-    title: "",
-    creator: "",
-    type: ContentType.BOOK,
+    title: prefill?.title ?? "",
+    creator: prefill?.creator ?? "",
+    type: prefill?.type ?? ContentType.BOOK,
     pageCount: "",
     status: ReadingStatus.WANT_TO_READ,
     notes: "",
-    coverUrl: "",
-    sourceKey: "",
+    coverUrl: prefill?.coverUrl ?? "",
+    sourceKey: prefill?.sourceKey ?? "",
   });
 
   /* Resultado da busca: preenche a ficha (as páginas são só sugestão, editáveis). */
@@ -286,6 +289,7 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
               <SeriesPickerField
                 title={book.title}
                 creator={book.creator}
+                initial={prefill?.seriesSlot ?? null}
                 onSeriesTypeChange={(type) => {
                   setSeriesType(type);
                   if (type) updateField("type", type);
@@ -318,6 +322,7 @@ export default function NewBookForm({ neighbors }: { neighbors: SpineBook[] }) {
 
             <input type="hidden" name="coverUrl" value={book.coverUrl} />
             <input type="hidden" name="sourceKey" value={book.sourceKey} />
+            {prefill && <input type="hidden" name="workId" value={prefill.workId} />}
           </div>
         </div>
 

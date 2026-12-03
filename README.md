@@ -353,12 +353,12 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── widgets/            Home and profile widgets (registry.tsx, types.ts: owner + visitor mode), carousel and section builder
 │   ├── editor/         Layout editor: home map, widget options panel, catalog with previews, layout edits
 │   └── parts/          Shared book pieces: card row, spine shelf, lying stack, featured book, list
-├── books/              Book display: poster, spine, bookcase, status ribbon, progress, actions menu
+├── books/              Book display: poster, spine, bookcase, status ribbon, progress, actions menu, status badge on covers (StatusBadge), read-only stars (StarRating), quick view frame (QuickViewDialog, also used by the Explorar volume quick view)
 │   └── forms/          Book forms: new book (search-first entry, sectioned form, shelf preview), edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, catalog search (Open Library, AniList, Metron), shared section and big number input
 ├── library/            Library pieces: header, empty state, book page (spines or covers), filters, search, pagination, view toggle, storage meter; shelf sections (up/down and collapse arrows on each shelf, saved per account), the open shelf header and the "separate by shelves" switch
 ├── chapters/           Chapter mode (manga/webtoon read week by week): chapter marker and the "Publicação" panel of the Reading tab
-├── explore/            Explorar page pieces: the tabs (ExploreShowcase, ExploreListGrid for "Ver tudo"/search/shelf, ExploreCatalog, ExploreRankings), works/series switch (ExploreViewToggle), series volumes grid, card grid, work page panels (WorkPanel box + ratings, status, reading, followed, shelves, "also read"), community numbers, All works filters (sort, rating, hide mine), "Ir para" section shortcuts, featured carousel (ExploreHero with stacked ExploreHeroSlide slides, crossfaded), showcase row, shelf name chips, work card, readers and rating line, "Quero ler" button, ranking podium and side list, everyone / following switch, type filter and search
-├── series/             Batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume); cover of each volume (search hook, cover grid for the batch form, "Buscar capas" dialog on the series page)
+├── explore/            Explorar page pieces: volume quick view (VolumeQuickLink + VolumeQuickView, same frame as the book quick view), the tabs (ExploreShowcase, ExploreListGrid for "Ver tudo"/search/shelf, ExploreCatalog, ExploreRankings), works/series switch (ExploreViewToggle), series volumes grid, card grid, work page panels (WorkPanel box + ratings, status, reading, followed, shelves, "also read"), community numbers, All works filters (sort, rating, hide mine), "Ir para" section shortcuts, featured carousel (ExploreHero with stacked ExploreHeroSlide slides, crossfaded), showcase row, shelf name chips, work card, readers and rating line, "Quero ler" button, ranking podium and side list, everyone / following switch, type filter and search
+├── series/             Volume cover for series grids (VolumeCover) and the paginated grid (SeriesVolumeGrid, library and Explorar), batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume); cover of each volume (search hook, cover grid for the batch form, "Buscar capas" dialog on the series page)
 ├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
 ├── home/               Home sections (visitor landing and the signed-in home)
 │   └── landing/        Visitor home: feature sections with sample previews (shelf, reader, streak, widgets, people)
@@ -366,7 +366,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── layout/             Navbar and footer
 ├── auth/               Login, sign-up and sign-out
 ├── admin/              Admin controls (storage limit picker)
-└── common/             Generic pieces: submit/back buttons, scroll reveal, NoSsr, field styles, useLoadMore (load more at the end of a list), page tabs (PageTabs: URL tabs of People, Explorar and the profile follow lists; tabStyles: the shared tab look, also used by the home carousel)
+└── common/             Generic pieces: submit/back buttons, scroll reveal, NoSsr, field styles, useLoadMore (load more at the end of a list), page tabs (PageTabs: URL tabs of People, Explorar and the profile follow lists; tabStyles: the shared tab look, also used by the home carousel), BackLink (back link to a fixed page), StatTiles (big number tiles: profile, Explorar work and series pages), SegmentedLinks (two or three URL options in one frame), EmptyNote (empty list box)
 
 lib/
 ├── auth/
@@ -417,7 +417,8 @@ lib/
 │   ├── shelves.ts        People's shelf names grouped by Shelf.nameKey (2+ people): "Por prateleira" grouped in the database, the work page and an opened shelf
 │   ├── community.ts      Community numbers (reading time this week, finished readings this month)
 │   ├── workPage.ts       Work page data (ratings, statuses, reading now, time to finish, completion, shelves, people you follow, "also read"); series volumes count in their series
-│   └── seriesPage.ts     Series page data (people count once per series, volumes with readers and ratings, people you follow, "also read")
+│   ├── seriesPage.ts     Series page data (people count once per series, volumes with readers and ratings, people you follow, "also read")
+│   └── prefill.ts        "Colocar na estante" from the Explorar: work or series data to prefill the add forms (/library/new?explorar=), linked by workId/workSeriesId
 ├── search/
 │   ├── rules.ts          Catalog search shared by server and browser (result shape with the id that links to the Explorar, sources, ISBN check, series name from a volume title)
 │   ├── server.ts         Picks the source: ISBN → Open Library edition, manga and webtoon → AniList, comic → Metron, else Open Library (falls back to it)
