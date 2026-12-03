@@ -241,8 +241,7 @@ CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 
-METRON_USERNAME=      # optional: free metron.cloud account, for comic search
-METRON_PASSWORD=
+METRON_API_TOKEN=     # optional: API token from a free metron.cloud account (account page), for comic search
 ```
 
 For production, these variables should be configured through the hosting platform rather than committed to the repository.
@@ -375,7 +374,8 @@ lib/
 │   ├── cache.ts          Browser cache of downloaded PDF/CBZ/EPUB files
 │   ├── comicFiles.ts     CBZ page rules (image types, ordering, unzip)
 │   ├── comicCompression.ts  Browser-side CBZ page compression before upload
-│   ├── comicRar.ts       CBR → CBZ in the browser before upload (libarchive.js; worker and .wasm in public/vendor/libarchive/). Turned off: CBR_UPLOAD_ENABLED in files.ts
+│   ├── comicRar.ts       CBR → CBZ in the browser before upload (switch: CBR_UPLOAD_ENABLED in files.ts)
+│   ├── comicRarWorker.ts Worker that opens the RAR with UnRAR in WebAssembly (node-unrar-js; .wasm in public/vendor/unrar/)
 │   ├── spine.ts          Bookshelf spine look (color, width, height)
 │   └── utils.ts          Book file read URL and id parsing
 ├── reading/
@@ -400,7 +400,7 @@ lib/
 │   ├── server.ts         Picks the source: ISBN → Open Library edition, manga and webtoon → AniList, comic → Metron, else Open Library (falls back to it)
 │   ├── openLibrary.ts    Open Library: Portuguese editions first, exact ISBN lookup, Latin author names
 │   ├── anilist.ts        AniList (manga and webtoon series with total volumes; GraphQL, cached a day)
-│   ├── metron.ts         Metron (comic series and issues; needs METRON_USERNAME/PASSWORD)
+│   ├── metron.ts         Metron (comic series and issues; needs METRON_API_TOKEN)
 │   └── volumeCovers.ts   Cover of each volume of a series (Metron issues for comics, Open Library by name and number)
 ├── profile/
 │   ├── avatar.ts         Profile avatar: 12-color palette, letter, defaults from the account

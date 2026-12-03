@@ -2,8 +2,9 @@ import { CATALOG_LIMIT, type CatalogMode, type CatalogResult } from "./rules";
 
 /*
  * Quadrinhos no Metron (metron.cloud, comunitário, dados CC BY-SA 4.0).
- * Pede login de uma conta grátis (METRON_USERNAME / METRON_PASSWORD);
- * sem elas, a busca de quadrinhos fica só com o Open Library.
+ * Pede o token de API de uma conta grátis (METRON_API_TOKEN, gerado na
+ * página da conta); sem ele, a busca de quadrinhos fica só com o Open
+ * Library.
  */
 
 const BASE = "https://metron.cloud/api";
@@ -18,13 +19,12 @@ type IssueItem = {
 };
 
 export function isMetronConfigured() {
-  return Boolean(process.env.METRON_USERNAME && process.env.METRON_PASSWORD);
+  return Boolean(process.env.METRON_API_TOKEN);
 }
 
 async function getJson<T>(path: string, params: Record<string, string>): Promise<T> {
-  const auth = Buffer.from(`${process.env.METRON_USERNAME}:${process.env.METRON_PASSWORD}`).toString("base64");
   const response = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, {
-    headers: { Authorization: `Basic ${auth}`, Accept: "application/json" },
+    headers: { Authorization: `Bearer ${process.env.METRON_API_TOKEN}`, Accept: "application/json" },
     signal: AbortSignal.timeout(8000),
   });
 
