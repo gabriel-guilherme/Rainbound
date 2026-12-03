@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CloudRainWind } from "lucide-react-motion";
-import { Library, Plus, Users } from "lucide-react";
+import { Compass, Library, Plus, Users } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
 
@@ -52,6 +52,7 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
     pathname === "/library" || pathname.startsWith("/library/");
   const isNewBookRoute = pathname === "/library/new";
   const isPeopleRoute = pathname === "/pessoas";
+  const isExploreRoute = pathname === "/explorar";
 
   return (
     <motion.nav
@@ -103,6 +104,23 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
             >
               <Library size={20} aria-hidden="true" className="sm:hidden" />
               <span className="hidden sm:inline">Biblioteca</span>
+            </Link>
+          )}
+
+          {account && (
+            <Link
+              href="/explorar"
+              aria-label="Explorar"
+              title="Explorar"
+              aria-current={isExploreRoute ? "page" : undefined}
+              className={`flex h-10 items-center px-2 text-sm font-medium uppercase tracking-widest text-contrast transition sm:h-auto sm:px-1 sm:py-1 sm:text-base ${
+                isExploreRoute
+                  ? "shadow-[inset_0_-2px_0_var(--color-danger)]"
+                  : "opacity-60 hover:opacity-100"
+              }`}
+            >
+              <Compass size={20} aria-hidden="true" className="sm:hidden" />
+              <span className="hidden sm:inline">Explorar</span>
             </Link>
           )}
         </div>

@@ -56,6 +56,20 @@
 }
 
 /* Base dos botões: cantos retos, condensada em caixa alta. Cor fica no uso. */
+/*
+ * Linha do destaque do Explorar (components/explore/ExploreHero.tsx), sob
+ * a categoria atual: enche no tempo de um slide; o fim passa para o próximo.
+ */
+@keyframes explore-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @utility btn-shelf {
   display: inline-flex;
   align-items: center;

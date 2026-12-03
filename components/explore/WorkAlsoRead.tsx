@@ -1,0 +1,30 @@
+import type { ExploreWorkPage } from "@/lib/works/workPage";
+
+import ExploreCard from "./ExploreCard";
+
+/* Página da obra: o que mais aparece na estante de quem tem esta obra (fileira de cartões). */
+export default function WorkAlsoRead({ items }: { items: ExploreWorkPage["alsoRead"] }) {
+  if (items.length === 0) return null;
+
+  return (
+    <section aria-labelledby="tambem-leu" className="flex flex-col gap-3">
+      <div>
+        <h2 id="tambem-leu" className="title-shelf text-3xl text-contrast">
+          Quem leu também leu
+        </h2>
+        <p className="text-xs text-contrast/65">O que mais aparece na estante de quem tem esta obra.</p>
+      </div>
+
+      <ul className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-2 pt-2 max-sm:scrollbar-none">
+        {items.map((item) => (
+          <li key={item.id} className="w-36 shrink-0 sm:w-40">
+            <ExploreCard
+              item={{ ...item, readers: 0, average: null, raters: 0, trending: 0, wanting: 0, reading: 0, mine: null }}
+              stat={`${item.shared} em comum`}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
