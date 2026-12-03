@@ -52,7 +52,7 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
     pathname === "/library" || pathname.startsWith("/library/");
   const isNewBookRoute = pathname === "/library/new";
   const isPeopleRoute = pathname === "/pessoas";
-  const isExploreRoute = pathname === "/explorar";
+  const isExploreRoute = pathname === "/explorar" || pathname.startsWith("/explorar/");
 
   return (
     <motion.nav
