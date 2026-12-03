@@ -8,9 +8,10 @@ import ExploreListGrid from "@/components/explore/ExploreListGrid";
 import ExploreRankings from "@/components/explore/ExploreRankings";
 import ExploreScopeToggle from "@/components/explore/ExploreScopeToggle";
 import ExploreShowcase from "@/components/explore/ExploreShowcase";
+import ExploreViewToggle from "@/components/explore/ExploreViewToggle";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { getCommunityNumbers } from "@/lib/works/community";
-import { buildExploreHref, EXPLORE_TABS, parseExploreParams } from "@/lib/works/rules";
+import { buildExploreHref, EXPLORE_TABS, parseExploreParams } from "@/lib/works/params";
 
 export const metadata: Metadata = { title: "Explorar" };
 
@@ -20,9 +21,11 @@ export const metadata: Metadata = { title: "Explorar" };
  * livros não privados). No topo, os números da comunidade; embaixo, a aba:
  * - Vitrine (padrão, ExploreShowcase); o "Ver tudo" (?lista=), a busca
  *   (?q=) e uma prateleira (?prateleira=) abrem a grade (ExploreListGrid);
- * - Todas as obras (?aba=todas, ExploreCatalog), com filtros e paginação;
+ * - Catálogo (?aba=catalogo, ExploreCatalog), com filtros e paginação;
  * - Rankings (?aba=rankings, ExploreRankings), de todo mundo ou só de
  *   quem você segue (?quem=seguindo).
+ * Vitrine e rankings comparam igual com igual, em duas versões
+ * (ExploreViewToggle, ?ver=series): obras (volumes inclusive) ou séries.
  * Filtro por tipo (?tipo=) em todas.
  */
 export default async function ExplorePage({
@@ -59,12 +62,13 @@ export default async function ExplorePage({
           tabs={EXPLORE_TABS.map((item) => ({
             id: item.id,
             label: item.label,
-            href: buildExploreHref({ tab: item.id, type: params.type }),
+            href: buildExploreHref({ tab: item.id, type: params.type, view: params.view }),
             active: params.tab === item.id,
           }))}
         />
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+          {params.tab !== "catalogo" && <ExploreViewToggle params={params} />}
           <div className="min-w-0 sm:flex-1">
             <ExploreFilters params={params} withSearch={params.tab !== "rankings"} />
           </div>
@@ -74,7 +78,7 @@ export default async function ExplorePage({
 
       {params.tab === "rankings" ? (
         <ExploreRankings viewerId={viewer.id} params={params} />
-      ) : params.tab === "todas" ? (
+      ) : params.tab === "catalogo" ? (
         <ExploreCatalog viewerId={viewer.id} params={params} />
       ) : showGrid ? (
         <ExploreListGrid viewerId={viewer.id} params={params} />

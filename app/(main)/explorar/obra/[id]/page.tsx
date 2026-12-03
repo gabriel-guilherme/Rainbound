@@ -13,15 +13,17 @@ import WorkShelvesPanel from "@/components/explore/WorkShelvesPanel";
 import WorkStatusPanel from "@/components/explore/WorkStatusPanel";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { DEFAULT_COVER, statusLabel, typeLabel } from "@/lib/books/labels";
-import { formatAverage } from "@/lib/works/rules";
+import { formatVolumeNumber } from "@/lib/series/rules";
+import { formatAverage, seriesHref } from "@/lib/works/rules";
 import { getExploreWork } from "@/lib/works/workPage";
 
 export const metadata: Metadata = { title: "Obra — Explorar" };
 
 /*
- * Página de uma obra no Explorar (/explorar/obra/[id]): os números de todo
- * mundo (anônimos) e "Quero ler"; embaixo, os painéis (notas, status, como
- * as pessoas leem, quem você segue, prateleiras) e "Quem leu também leu".
+ * Página de uma obra no Explorar (/explorar/obra/[id]), solta ou volume de
+ * série (com o link da série): os números de todo mundo (anônimos) e
+ * "Quero ler" (só obra solta); embaixo, os painéis (notas, status, como as
+ * pessoas leem, quem você segue, prateleiras) e "Quem leu também leu".
  */
 export default async function ExploreWorkPage({ params }: { params: Promise<{ id: string }> }) {
   const viewer = await requireApprovedUser();
@@ -60,14 +62,26 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
             src={work.coverUrl || DEFAULT_COVER}
             alt={`Capa de ${work.title}`}
             fill
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="256px"
             className="object-cover shadow-[0_24px_36px_-16px_rgb(0_0_0/0.9)]"
           />
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <span className="text-xs uppercase tracking-[0.3em] text-contrast/70">{typeLabel[work.type]}</span>
+          <span className="text-xs uppercase tracking-[0.3em] text-contrast/70">
+            {typeLabel[work.type]}
+            {work.series && (
+              <>
+                {" · "}
+                {work.series.volumeNumber !== null ? `Volume ${formatVolumeNumber(work.series.volumeNumber)} de ` : "Da série "}
+                <Link href={seriesHref(work.series.id)} className="text-interaction normal-case tracking-normal hover:underline">
+                  {work.series.name}
+                </Link>
+              </>
+            )}
+          </span>
           <h1 className="title-shelf text-5xl text-contrast sm:text-7xl">{work.title}</h1>
           {work.creator && <p className="text-base text-contrast/80">{work.creator}</p>}
 
@@ -86,9 +100,21 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
             ))}
           </dl>
 
+          {/* "Quero ler" só para obra solta: um volume entra na estante pela série. */}
           <div className="flex flex-wrap items-center gap-3">
-            <WantToReadButton workId={work.id} mine={mine} />
-            {!mine && <span className="text-sm text-contrast/70">Coloca na sua estante, já ligada a esta obra.</span>}
+            {work.series && !mine ? (
+              <Link
+                href={seriesHref(work.series.id)}
+                className="btn-shelf text-contrast ring-1 ring-inset ring-contrast/35 hover:bg-contrast/10"
+              >
+                Ver a série
+              </Link>
+            ) : (
+              <WantToReadButton workId={work.id} mine={mine} />
+            )}
+            {!mine && !work.series && (
+              <span className="text-sm text-contrast/70">Coloca na sua estante, já ligada a esta obra.</span>
+            )}
           </div>
         </div>
       </section>

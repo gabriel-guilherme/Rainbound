@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { DEFAULT_COVER } from "@/lib/books/labels";
-import { EXPLORE_LISTS, listStat, workHref, type ExploreList } from "@/lib/works/rules";
+import { EXPLORE_LISTS, listStat, itemHref, type ExploreList } from "@/lib/works/rules";
+import { itemKey } from "@/lib/works/rules";
 import type { ExploreItem } from "@/lib/works/server";
 
 /* Ranking da lateral (Mais lidas, Em alta): posição, capa pequena, nome e o número que ordena. */
@@ -31,7 +32,7 @@ export default function RankingList({
       ) : (
         <ol className="flex flex-col gap-2.5">
           {items.map((item, index) => (
-            <li key={item.id} className="flex items-center gap-3">
+            <li key={itemKey(item)} className="flex items-center gap-3">
               <span className="w-5 shrink-0 text-right font-display text-xl font-extrabold text-contrast/65">
                 {index + 1}
               </span>
@@ -39,7 +40,7 @@ export default function RankingList({
                 <Image src={item.coverUrl || DEFAULT_COVER} alt="" fill sizes="32px" className="object-cover" />
               </div>
               <div className="flex min-w-0 flex-1 flex-col">
-                <Link href={workHref(item.id)} className="truncate text-sm font-semibold text-contrast hover:underline">
+                <Link href={itemHref(item)} className="truncate text-sm font-semibold text-contrast hover:underline">
                   {item.title}
                 </Link>
                 <span className="text-xs text-contrast/75">{listStat(list, item)}</span>

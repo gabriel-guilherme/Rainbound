@@ -2,15 +2,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import Pagination from "@/components/library/Pagination";
-import {
-  buildExploreHref,
-  EXPLORE_EMPTY_TEXT,
-  EXPLORE_LISTS,
-  EXPLORE_PAGE_SIZE,
-  listStat,
-  plural,
-  type ExploreParams,
-} from "@/lib/works/rules";
+import { EXPLORE_EMPTY_TEXT, EXPLORE_LISTS, EXPLORE_PAGE_SIZE, listStat, plural } from "@/lib/works/rules";
+import { buildExploreHref, type ExploreParams } from "@/lib/works/params";
 import { listExploreWorks } from "@/lib/works/lists";
 import { findShelfTag } from "@/lib/works/shelves";
 
@@ -27,6 +20,7 @@ export default async function ExploreListGrid({ viewerId, params }: { viewerId: 
   const { items, total } = await listExploreWorks(viewerId, {
     ...params,
     list,
+    mode: params.view,
     shelfIds: params.shelf ? (shelf?.shelfIds ?? []) : undefined,
   });
   const totalPages = Math.ceil(total / EXPLORE_PAGE_SIZE);
@@ -59,7 +53,7 @@ export default async function ExploreListGrid({ viewerId, params }: { viewerId: 
           {hint && <p className="text-xs text-contrast/65">{hint}</p>}
         </div>
         <Link
-          href={buildExploreHref({ type: params.type })}
+          href={buildExploreHref({ type: params.type, view: params.view })}
           className="inline-flex items-center gap-2 py-1 pr-2 text-sm uppercase tracking-widest text-contrast/60 transition-colors hover:text-danger"
         >
           <ArrowLeft size={22} aria-hidden="true" />

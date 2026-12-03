@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { buildExploreHref, type ExploreParams, type ExploreScope } from "@/lib/works/rules";
+import { buildExploreHref, type ExploreParams, type ExploreScope } from "@/lib/works/params";
 
 const OPTIONS: { scope: ExploreScope; label: string }[] = [
   { scope: "todos", label: "Todo mundo" },

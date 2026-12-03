@@ -5,12 +5,18 @@ import type { ExploreWorkPage } from "@/lib/works/workPage";
 
 import WorkPanel from "./WorkPanel";
 
-/* Página da obra: quem você segue (perfis públicos) que tem a obra, com o status e a nota. */
-export default function WorkFollowedPanel({ work }: { work: ExploreWorkPage }) {
+/* Páginas da obra e da série: quem você segue (perfis públicos) que a tem, com o status e a nota. */
+export default function WorkFollowedPanel({
+  work,
+  emptyText = "Ninguém que você segue tem esta obra na estante.",
+}: {
+  work: Pick<ExploreWorkPage, "followed">;
+  emptyText?: string;
+}) {
   return (
     <WorkPanel id="seguidos" title="Quem você segue" hint="Só perfis públicos.">
       {work.followed.length === 0 ? (
-        <p className="text-sm text-contrast/65">Ninguém que você segue tem esta obra na estante.</p>
+        <p className="text-sm text-contrast/65">{emptyText}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {work.followed.map((person) => (
