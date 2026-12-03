@@ -1,138 +1,78 @@
-import { Prisma } from "@/generated/prisma/client";
 import type { ContentType } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 
-import { normalizeText } from "./keys";
+import type { CatalogMinRating, CatalogSort, ExploreScope } from "./params";
 import {
   EXPLORE_PAGE_SIZE,
   FOLLOWING_LISTS,
   HERO_LISTS,
-  RANKING_MIN_RATERS,
+  itemKey,
   RANKING_SIDE_SIZE,
   RANKING_SIZE,
   SHOWCASE_LISTS,
   SHOWCASE_ROW_SIZE,
   TRENDING_DAYS,
-  type CatalogMinRating,
-  type CatalogSort,
   type ExploreList,
-  type ExploreScope,
+  type ItemMode,
 } from "./rules";
-import { DAY_MS, viewerWorks, VISIBLE, type ExploreItem, type ExplorePage } from "./server";
+import {
+  DAY_MS,
+  viewerSeries,
+  viewerWorks,
+  VISIBLE,
+  type ExploreItem,
+  type ExploreItemKind,
+  type ExplorePage,
+} from "./server";
+import {
+  CATALOG_ORDER,
+  hideMineFilter,
+  ITEM_DETAILS,
+  ITEM_JOINS,
+  itemId,
+  itemKind,
+  LIST_SQL,
+  minRatingFilter,
+  modeFilter,
+  queryFilter,
+  scopeFilter,
+  shelfFilter,
+  typeFilter,
+} from "./sql";
 
 /*
- * Listas de obras do Explorar: uma consulta só (listExploreWorks) serve
- * às fileiras da vitrine, ao "Ver tudo", à busca, às prateleiras, à aba
- * Todas as obras e aos rankings. Por enquanto só obras fora de série.
+ * Listas do Explorar: uma consulta só (listExploreWorks) serve às fileiras
+ * da vitrine, ao "Ver tudo", à busca, às prateleiras, ao Catálogo e aos
+ * rankings. O modo diz o que é um item e com o que ele é comparado:
+ * - "obras": cada obra, inclusive os volumes de série, que competem com
+ *   as obras soltas;
+ * - "series": cada série inteira (os volumes somam nela);
+ * - "misto" (Catálogo): obras soltas e séries juntas.
+ * Uma pessoa conta uma vez por item; numa série, a nota dela é a média
+ * dos volumes que avaliou. As peças de SQL ficam em sql.ts.
  *
  * Em SQL (e não no client do Prisma) de propósito: agrega em dois níveis
- * (pessoa e obra, depois obra), conta com FILTER, ordena pela média
+ * (pessoa e item, depois item), conta com FILTER, ordena pela média
  * ponderada e pagina com o total junto (COUNT OVER). No client, isso
  * traria todos os livros públicos para o servidor a cada página.
  */
 
-function typeFilter(type: ContentType | null) {
-  return type ? Prisma.sql`AND w.type = ${type}::"ContentType"` : Prisma.empty;
-}
-
-/* Busca no título e no sobrenome do autor (matchKey já está normalizado). */
-function queryFilter(query: string) {
-  const text = normalizeText(query);
-
-  return text ? Prisma.sql`AND w."matchKey" LIKE ${`%${text}%`}` : Prisma.empty;
-}
+type ItemRow = Omit<ExploreItem, "mine"> & { total: number };
 
 /*
- * Só quem a pessoa segue, e só perfis públicos: com um perfil privado,
- * a lista entregaria o que essa pessoa lê.
- */
-function scopeFilter(scope: ExploreScope, viewerId: string) {
-  return scope === "seguindo"
-    ? Prisma.sql`AND b."userId" IN (
-        SELECT f."followedId" FROM "Follow" f
-        JOIN "User" fu ON fu.id = f."followedId"
-        WHERE f."followerId" = ${viewerId} AND fu."isProfilePublic"
-      )`
-    : Prisma.empty;
-}
-
-function shelfFilter(shelfIds: number[] | undefined) {
-  return shelfIds
-    ? Prisma.sql`AND b.id IN (SELECT "bookId" FROM "ShelfBook" WHERE "shelfId" IN (${Prisma.join(shelfIds)}))`
-    : Prisma.empty;
-}
-
-/* Média ponderada (bayesiana) com a média geral `o.mean`; ver RANKING_MIN_RATERS. */
-const MIN_RATERS = Prisma.raw(String(RANKING_MIN_RATERS));
-const WEIGHTED = Prisma.sql`(s.raters::float / (s.raters + ${MIN_RATERS})) * COALESCE(s.average, 0)
-  + (${MIN_RATERS}::float / (s.raters + ${MIN_RATERS})) * o.mean`;
-
-/* O que entra e a ordem de cada lista. */
-const LIST_SQL: Record<ExploreList, { where: Prisma.Sql; order: Prisma.Sql }> = {
-  "em-alta": {
-    where: Prisma.sql`AND s.trending > 0`,
-    order: Prisma.sql`s.trending DESC, s.readers DESC, w.title`,
-  },
-  "bem-avaliadas": {
-    where: Prisma.sql`AND s.raters > 0`,
-    order: Prisma.sql`${WEIGHTED} DESC, s.readers DESC, w.title`,
-  },
-  novas: {
-    where: Prisma.empty,
-    order: Prisma.sql`s.arrived DESC, w.id DESC`,
-  },
-  desejadas: {
-    where: Prisma.sql`AND s.wanting > 0`,
-    order: Prisma.sql`s.wanting DESC, s.readers DESC, w.title`,
-  },
-  "mais-lidas": {
-    where: Prisma.empty,
-    order: Prisma.sql`s.readers DESC, s.average DESC NULLS LAST, w.title`,
-  },
-  "seguindo-lendo": {
-    where: Prisma.sql`AND s.reading > 0`,
-    order: Prisma.sql`s.reading_at DESC NULLS LAST, s.reading DESC, w.title`,
-  },
-  todas: {
-    where: Prisma.empty,
-    order: Prisma.sql`w.title, w.id`,
-  },
-};
-
-/* Ordens da aba "Todas as obras" (todas entram; sem nota vão para o fim em "notas"). */
-const CATALOG_ORDER: Record<CatalogSort, Prisma.Sql> = {
-  az: Prisma.sql`w.title, w.id`,
-  lidas: Prisma.sql`s.readers DESC, s.average DESC NULLS LAST, w.title`,
-  notas: Prisma.sql`(s.raters > 0) DESC, ${WEIGHTED} DESC, s.readers DESC, w.title`,
-  novas: Prisma.sql`s.arrived DESC, w.id DESC`,
-};
-
-function minRatingFilter(minRating: CatalogMinRating | null | undefined) {
-  return minRating ? Prisma.sql`AND s.average >= ${minRating}` : Prisma.empty;
-}
-
-/* Obras que quem vê já tem (qualquer exemplar, inclusive privado). */
-function hideMineFilter(hideMine: boolean | undefined, viewerId: string) {
-  return hideMine
-    ? Prisma.sql`AND NOT EXISTS (SELECT 1 FROM "Book" mb WHERE mb."workId" = w.id AND mb."userId" = ${viewerId})`
-    : Prisma.empty;
-}
-
-type WorkRow = Omit<ExploreItem, "mine"> & { total: number };
-
-/*
- * Uma lista de obras (fileira da vitrine, "Ver tudo", busca, prateleira ou
- * ranking). `scope` "seguindo" conta só os livros de quem a pessoa segue
- * (as listas de FOLLOWING_LISTS sempre); `shelfIds`, só os livros dessas
- * prateleiras. Na lista "todas" (aba Todas as obras), `sort` escolhe a
- * ordem, `minRating` corta pela nota média e `hideMine` tira as obras
- * que quem vê já tem.
+ * Uma lista (fileira da vitrine, "Ver tudo", busca, prateleira, Catálogo ou
+ * ranking), no modo \`mode\`. \`scope\` "seguindo" conta só os livros de quem
+ * a pessoa segue (as listas de FOLLOWING_LISTS sempre); \`shelfIds\`, só os
+ * livros dessas prateleiras. Na lista "todas" (Catálogo), \`sort\` escolhe a
+ * ordem, \`minRating\` corta pela nota média e \`hideMine\` tira o que quem
+ * vê já tem.
  */
 export async function listExploreWorks(
   viewerId: string,
   {
     list,
     type,
+    mode = "obras",
     query = "",
     scope = "todos",
     shelfIds,
@@ -144,6 +84,7 @@ export async function listExploreWorks(
   }: {
     list: ExploreList;
     type: ContentType | null;
+    mode?: ItemMode;
     query?: string;
     scope?: ExploreScope;
     shelfIds?: number[];
@@ -161,9 +102,9 @@ export async function listExploreWorks(
   const order = list === "todas" && sort ? CATALOG_ORDER[sort] : listOrder;
   const effectiveScope = FOLLOWING_LISTS.includes(list) ? "seguindo" : scope;
 
-  const rows = await prisma.$queryRaw<WorkRow[]>`
+  const rows = await prisma.$queryRaw<ItemRow[]>`
     WITH per_user AS (
-      SELECT w.id, b."userId",
+      SELECT ${itemKind(mode, "w")} AS kind, ${itemId(mode, "w")} AS id, b."userId",
         AVG(b.rating) AS rating,
         MAX(b."finishedAt") AS finished,
         MIN(b."createdAt") AS added,
@@ -173,12 +114,12 @@ export async function listExploreWorks(
       FROM "Book" b
       JOIN "Work" w ON w.id = b."workId"
       JOIN "User" u ON u.id = b."userId"
-      WHERE w."seriesId" IS NULL AND ${VISIBLE}
-        ${typeFilter(type)} ${scopeFilter(effectiveScope, viewerId)} ${shelfFilter(shelfIds)}
-      GROUP BY w.id, b."userId"
+      WHERE ${VISIBLE} ${typeFilter(type)} ${modeFilter(mode)}
+        ${scopeFilter(effectiveScope, viewerId)} ${shelfFilter(shelfIds)}
+      GROUP BY 1, 2, 3
     ),
     stats AS (
-      SELECT id,
+      SELECT kind, id,
         COUNT(*)::int AS readers,
         AVG(rating)::float AS average,
         COUNT(rating)::int AS raters,
@@ -188,38 +129,45 @@ export async function listExploreWorks(
         MAX(reading_at) AS reading_at,
         MIN(added) AS arrived
       FROM per_user
-      GROUP BY id
+      GROUP BY kind, id
     ),
     overall AS (
       SELECT COALESCE(SUM(average * raters) / NULLIF(SUM(raters), 0), 0)::float AS mean FROM stats
     )
-    SELECT w.id, w.title, w.creator, w.type, w."coverUrl",
+    SELECT s.kind, s.id, ${ITEM_DETAILS},
       s.readers, s.average, s.raters, s.trending, s.wanting, s.reading,
       COUNT(*) OVER ()::int AS total
     FROM stats s
-    JOIN "Work" w ON w.id = s.id
+    ${ITEM_JOINS}
     CROSS JOIN overall o
-    WHERE true ${queryFilter(query)} ${where} ${minRatingFilter(minRating)} ${hideMineFilter(hideMine, viewerId)}
+    WHERE true ${queryFilter(query)} ${where} ${minRatingFilter(minRating)} ${hideMineFilter(hideMine, viewerId, mode)}
     ORDER BY ${order}
     LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
   `;
 
-  const mine = await viewerWorks(viewerId, rows.map((row) => row.id));
+  const idsOf = (kind: ExploreItemKind) => rows.filter((row) => row.kind === kind).map((row) => row.id);
+  const [myWorks, mySeries] = await Promise.all([
+    viewerWorks(viewerId, idsOf("work")),
+    viewerSeries(viewerId, idsOf("series")),
+  ]);
 
   return {
     items: rows.map((row) => ({
+      kind: row.kind,
       id: row.id,
       title: row.title,
       creator: row.creator,
       type: row.type,
       coverUrl: row.coverUrl,
+      totalVolumes: row.totalVolumes,
+      seriesId: row.seriesId,
       readers: row.readers,
       average: row.average,
       raters: row.raters,
       trending: row.trending,
       wanting: row.wanting,
       reading: row.reading,
-      mine: mine.get(row.id) ?? null,
+      mine: (row.kind === "series" ? mySeries : myWorks).get(row.id) ?? null,
     })),
     total: rows[0]?.total ?? 0,
   };
@@ -228,38 +176,43 @@ export async function listExploreWorks(
 export type ShowcaseSlide = { list: ExploreList; item: ExploreItem };
 
 /*
- * Vitrine: as fileiras e o destaque, um slide por fileira de HERO_LISTS
- * com a obra que a lidera (sem repetir obra entre os slides quando a
- * fileira tem outra).
+ * Vitrine (de obras ou de séries): as fileiras e o destaque, um slide por
+ * fileira de HERO_LISTS com o item que a lidera (sem repetir item entre os
+ * slides quando a fileira tem outro).
  */
-export async function getExploreShowcase(viewerId: string, type: ContentType | null) {
+export async function getExploreShowcase(viewerId: string, type: ContentType | null, mode: ItemMode) {
   const rows = (
     await Promise.all(
       SHOWCASE_LISTS.map(async (list) => ({
         list,
-        items: (await listExploreWorks(viewerId, { list, type, pageSize: SHOWCASE_ROW_SIZE })).items,
+        items: (await listExploreWorks(viewerId, { list, type, mode, pageSize: SHOWCASE_ROW_SIZE })).items,
       })),
     )
   ).filter((row) => row.items.length > 0);
 
-  const used = new Set<number>();
+  const used = new Set<string>();
   const slides: ShowcaseSlide[] = rows
     .filter((row) => HERO_LISTS.includes(row.list))
     .map((row) => {
-      const item = row.items.find((candidate) => !used.has(candidate.id)) ?? row.items[0];
+      const item = row.items.find((candidate) => !used.has(itemKey(candidate))) ?? row.items[0];
 
-      used.add(item.id);
+      used.add(itemKey(item));
       return { list: row.list, item };
     });
 
   return { slides, rows };
 }
 
-export async function getExploreRankings(viewerId: string, type: ContentType | null, scope: ExploreScope) {
+export async function getExploreRankings(
+  viewerId: string,
+  type: ContentType | null,
+  scope: ExploreScope,
+  mode: ItemMode,
+) {
   const [topRated, mostRead, trending] = await Promise.all([
-    listExploreWorks(viewerId, { list: "bem-avaliadas", type, scope, pageSize: RANKING_SIZE }),
-    listExploreWorks(viewerId, { list: "mais-lidas", type, scope, pageSize: RANKING_SIDE_SIZE }),
-    listExploreWorks(viewerId, { list: "em-alta", type, scope, pageSize: RANKING_SIDE_SIZE }),
+    listExploreWorks(viewerId, { list: "bem-avaliadas", type, scope, mode, pageSize: RANKING_SIZE }),
+    listExploreWorks(viewerId, { list: "mais-lidas", type, scope, mode, pageSize: RANKING_SIDE_SIZE }),
+    listExploreWorks(viewerId, { list: "em-alta", type, scope, mode, pageSize: RANKING_SIDE_SIZE }),
   ]);
 
   return { topRated: topRated.items, mostRead: mostRead.items, trending: trending.items };

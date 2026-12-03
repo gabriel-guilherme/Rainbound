@@ -1,9 +1,10 @@
-import type { ExploreWorkPage } from "@/lib/works/workPage";
+import type { AlsoReadItem } from "@/lib/works/alsoRead";
+import { itemKey } from "@/lib/works/rules";
 
 import ExploreCard from "./ExploreCard";
 
-/* Página da obra: o que mais aparece na estante de quem tem esta obra (fileira de cartões). */
-export default function WorkAlsoRead({ items }: { items: ExploreWorkPage["alsoRead"] }) {
+/* Páginas da obra e da série: o que mais aparece na estante de quem tem esta (fileira de cartões). */
+export default function WorkAlsoRead({ items }: { items: AlsoReadItem[] }) {
   if (items.length === 0) return null;
 
   return (
@@ -12,12 +13,12 @@ export default function WorkAlsoRead({ items }: { items: ExploreWorkPage["alsoRe
         <h2 id="tambem-leu" className="title-shelf text-3xl text-contrast">
           Quem leu também leu
         </h2>
-        <p className="text-xs text-contrast/65">O que mais aparece na estante de quem tem esta obra.</p>
+        <p className="text-xs text-contrast/65">O que mais aparece na estante de quem tem esta.</p>
       </div>
 
       <ul className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-2 pt-2 max-sm:scrollbar-none">
         {items.map((item) => (
-          <li key={item.id} className="w-36 shrink-0 sm:w-40">
+          <li key={itemKey(item)} className="w-36 shrink-0 sm:w-40">
             <ExploreCard
               item={{ ...item, readers: 0, average: null, raters: 0, trending: 0, wanting: 0, reading: 0, mine: null }}
               stat={`${item.shared} em comum`}

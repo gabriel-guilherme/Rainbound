@@ -3,8 +3,8 @@ import { statusLabel } from "@/lib/books/labels";
 import { getAvatar, type Avatar } from "@/lib/profile/avatar";
 import { prisma } from "@/lib/services/prisma";
 
-import { ALSO_READ_SIZE } from "./rules";
-import { DAY_MS, VISIBLE, VISIBLE_BOOK, type ExploreItem } from "./server";
+import { getAlsoRead, type AlsoReadItem } from "./alsoRead";
+import { DAY_MS, VISIBLE_BOOK } from "./server";
 import { getWorkShelfTags, type ShelfTag } from "./shelves";
 
 /* Página de uma obra no Explorar (/explorar/obra/[id]). */
@@ -21,6 +21,8 @@ export type ExploreWorkPage = {
   creator: string | null;
   type: ContentType;
   coverUrl: string | null;
+  /* Volume de série: a série (para o link) e o número. */
+  series: { id: number; name: string; volumeNumber: number | null } | null;
   readers: number;
   average: number | null;
   raters: number;
@@ -37,7 +39,7 @@ export type ExploreWorkPage = {
   shelves: ShelfTag[];
   mine: { id: number; status: ReadingStatus } | null;
   followed: FollowedReader[];
-  alsoRead: (Pick<ExploreItem, "id" | "title" | "creator" | "type" | "coverUrl"> & { shared: number })[];
+  alsoRead: AlsoReadItem[];
 };
 
 const STATUS_ORDER = [ReadingStatus.READ, ReadingStatus.READING, ReadingStatus.WANT_TO_READ, ReadingStatus.ABANDONED];
@@ -62,21 +64,31 @@ type Person = {
 };
 
 /*
- * Obra fora de série com os números de todo mundo, como as pessoas a
- * leem (lendo agora, tempo até terminar, quem termina), as prateleiras
- * em que ela aparece, quem você segue que a tem (só perfis públicos) e o
- * que mais aparece na estante de quem a tem. Null se não existe, é volume
- * de série ou ninguém (nem você) a tem.
+ * Obra (solta ou volume de série) com os números de todo mundo, como as
+ * pessoas a leem (lendo agora, tempo até terminar, quem termina), as
+ * prateleiras em que ela aparece, quem você segue que a tem (só perfis
+ * públicos) e as obras que mais aparecem na estante de quem a tem. Null
+ * se não existe ou ninguém (nem você) a tem.
  */
 export async function getExploreWork(viewerId: string, id: number): Promise<ExploreWorkPage | null> {
   if (!Number.isSafeInteger(id) || id <= 0) return null;
 
-  const work = await prisma.work.findFirst({
-    where: { id, seriesId: null },
-    select: { id: true, title: true, creator: true, type: true, coverUrl: true },
+  const found = await prisma.work.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      title: true,
+      creator: true,
+      type: true,
+      coverUrl: true,
+      volumeNumber: true,
+      series: { select: { id: true, name: true } },
+    },
   });
 
-  if (!work) return null;
+  if (!found) return null;
+
+  const { volumeNumber, series, ...work } = found;
 
   const visible = { ...VISIBLE_BOOK, workId: id };
 
@@ -119,23 +131,7 @@ export async function getExploreWork(viewerId: string, id: number): Promise<Expl
       orderBy: { updatedAt: "desc" },
       take: 24,
     }),
-    /* Em SQL: conta pessoas distintas por obra (o groupBy do client conta livros). */
-    prisma.$queryRaw<ExploreWorkPage["alsoRead"]>`
-      WITH readers AS (
-        SELECT DISTINCT b."userId"
-        FROM "Book" b JOIN "User" u ON u.id = b."userId"
-        WHERE b."workId" = ${id} AND ${VISIBLE}
-      )
-      SELECT w.id, w.title, w.creator, w.type, w."coverUrl", COUNT(DISTINCT b."userId")::int AS shared
-      FROM "Book" b
-      JOIN "Work" w ON w.id = b."workId"
-      JOIN "User" u ON u.id = b."userId"
-      WHERE b."userId" IN (SELECT "userId" FROM readers)
-        AND w.id <> ${id} AND w."seriesId" IS NULL AND ${VISIBLE}
-      GROUP BY w.id
-      ORDER BY shared DESC, w.title
-      LIMIT ${ALSO_READ_SIZE}
-    `,
+    getAlsoRead({ kind: "work", id }),
     getWorkShelfTags(id),
   ]);
 
@@ -206,6 +202,7 @@ export async function getExploreWork(viewerId: string, id: number): Promise<Expl
 
   return {
     ...work,
+    series: series ? { ...series, volumeNumber } : null,
     readers: people.size,
     average: mean(personalRatings),
     raters: personalRatings.length,

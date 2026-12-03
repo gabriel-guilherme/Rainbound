@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { buildExploreHref } from "@/lib/works/rules";
+import { buildExploreHref } from "@/lib/works/params";
 import type { ShelfTag } from "@/lib/works/shelves";
 
 /*

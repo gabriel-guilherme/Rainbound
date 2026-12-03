@@ -3,7 +3,7 @@ import Link from "next/link";
 import SearchInput from "@/components/library/SearchInput";
 import { ContentType } from "@/generated/prisma/enums";
 import { typePluralLabel, typeParam } from "@/lib/books/labels";
-import { buildExploreHref, type ExploreParams } from "@/lib/works/rules";
+import { buildExploreHref, type ExploreParams } from "@/lib/works/params";
 
 /*
  * Filtro por tipo e busca do Explorar. Tudo por link e formulário GET:
@@ -40,11 +40,13 @@ export default function ExploreFilters({ params, withSearch }: { params: Explore
         <form action="/explorar" className="flex w-full gap-2 sm:w-64 sm:shrink-0 lg:w-72">
           {params.tab !== "obras" && <input type="hidden" name="aba" value={params.tab} />}
           {params.list && <input type="hidden" name="lista" value={params.list} />}
+          {params.tab !== "catalogo" && params.view === "series" && <input type="hidden" name="ver" value="series" />}
           {params.shelf && <input type="hidden" name="prateleira" value={params.shelf} />}
           {params.type && <input type="hidden" name="tipo" value={typeParam[params.type]} />}
-          {params.tab === "todas" && params.sort !== "az" && <input type="hidden" name="ordem" value={params.sort} />}
-          {params.tab === "todas" && params.minRating && <input type="hidden" name="nota" value={params.minRating} />}
-          {params.tab === "todas" && params.hideMine && <input type="hidden" name="esconder" value="minhas" />}
+          {params.tab === "catalogo" && params.sort !== "az" && <input type="hidden" name="ordem" value={params.sort} />}
+          {params.tab === "catalogo" && params.kind && <input type="hidden" name="mostrar" value={params.kind} />}
+          {params.tab === "catalogo" && params.minRating && <input type="hidden" name="nota" value={params.minRating} />}
+          {params.tab === "catalogo" && params.hideMine && <input type="hidden" name="esconder" value="minhas" />}
           <SearchInput q={params.query} />
         </form>
       )}

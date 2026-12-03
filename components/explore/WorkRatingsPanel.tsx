@@ -2,8 +2,8 @@ import type { ExploreWorkPage } from "@/lib/works/workPage";
 
 import WorkPanel from "./WorkPanel";
 
-/* Página da obra: quantas pessoas deram cada nota (5 a 1), sem nomes. */
-export default function WorkRatingsPanel({ work }: { work: ExploreWorkPage }) {
+/* Páginas da obra e da série: quantas pessoas deram cada nota (5 a 1), sem nomes. */
+export default function WorkRatingsPanel({ work }: { work: Pick<ExploreWorkPage, "ratings" | "raters"> }) {
   const most = Math.max(1, ...work.ratings.map((item) => item.count));
 
   return (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { buildExploreHref, EXPLORE_EMPTY_TEXT, EXPLORE_LISTS, showcaseSectionId, type ExploreParams } from "@/lib/works/rules";
+import { EXPLORE_EMPTY_TEXT, EXPLORE_LISTS, plural } from "@/lib/works/rules";
+import { buildExploreHref, showcaseSectionId, type ExploreParams } from "@/lib/works/params";
 import { getExploreShowcase, listExploreWorks } from "@/lib/works/lists";
 import { getShelfTags } from "@/lib/works/shelves";
 
@@ -10,15 +11,16 @@ import SectionJumpNav from "./SectionJumpNav";
 import ShelfTags from "./ShelfTags";
 
 /*
- * Aba Vitrine do Explorar: os atalhos "Ir para", o destaque (um slide por
- * fileira, passa sozinho), as fileiras por lista, os nomes de prateleira
- * mais usados e, no fim, o convite para a aba Todas as obras.
+ * Aba Vitrine do Explorar, de obras ou de séries (?ver=series): os atalhos
+ * "Ir para", o destaque (um slide por fileira, passa sozinho), as fileiras
+ * por lista, os nomes de prateleira mais usados e, no fim, o convite para
+ * o Catálogo.
  */
 export default async function ExploreShowcase({ viewerId, params }: { viewerId: string; params: ExploreParams }) {
   const [{ slides, rows }, shelfTags, all] = await Promise.all([
-    getExploreShowcase(viewerId, params.type),
+    getExploreShowcase(viewerId, params.type, params.view),
     getShelfTags(params.type),
-    listExploreWorks(viewerId, { list: "todas", type: params.type, pageSize: 1 }),
+    listExploreWorks(viewerId, { list: "todas", type: params.type, mode: "misto", pageSize: 1 }),
   ]);
 
   if (slides.length === 0) {
@@ -43,7 +45,7 @@ export default async function ExploreShowcase({ viewerId, params }: { viewerId: 
           key={row.list}
           list={row.list}
           items={row.items}
-          href={buildExploreHref({ list: row.list, type: params.type })}
+          href={buildExploreHref({ list: row.list, type: params.type, view: params.view })}
         />
       ))}
 
@@ -75,16 +77,16 @@ export default async function ExploreShowcase({ viewerId, params }: { viewerId: 
             {EXPLORE_LISTS.todas.title}
           </h2>
           <p className="text-xs text-contrast/65">
-            {all.total} {all.total === 1 ? "obra" : "obras"} no Rainbound, com filtros por ordem, nota e o que você
-            ainda não tem.
+            {plural(all.total, "título", "títulos")} no Rainbound, obras e séries juntas, com filtros por ordem,
+            nota e o que você ainda não tem.
           </p>
         </div>
 
         <Link
-          href={buildExploreHref({ tab: "todas", type: params.type })}
+          href={buildExploreHref({ tab: "catalogo", type: params.type })}
           className="btn-shelf text-contrast ring-1 ring-inset ring-contrast/35 hover:bg-contrast/10 max-sm:w-full"
         >
-          Ver todas as obras
+          Abrir o catálogo
         </Link>
       </section>
     </div>

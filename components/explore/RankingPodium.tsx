@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { DEFAULT_COVER } from "@/lib/books/labels";
-import { EXPLORE_LISTS, listStat, workHref } from "@/lib/works/rules";
+import { EXPLORE_LISTS, listStat, itemHref } from "@/lib/works/rules";
+import { itemKey } from "@/lib/works/rules";
 import type { ExploreItem } from "@/lib/works/server";
 
 /*
@@ -40,7 +41,7 @@ export default function RankingPodium({ items, emptyText }: { items: ExploreItem
                   {item && (
                     <>
                       <Link
-                        href={workHref(item.id)}
+                        href={itemHref(item)}
                         aria-label={`${spot.place}º lugar: ${item.title}`}
                         className={`relative aspect-[7/10] ${spot.cover}`}
                       >
@@ -49,6 +50,7 @@ export default function RankingPodium({ items, emptyText }: { items: ExploreItem
                           alt=""
                           fill
                           sizes="160px"
+                          loading="eager"
                           className="object-cover shadow-[0_18px_26px_-12px_rgb(0_0_0/0.9)]"
                         />
                       </Link>
@@ -73,7 +75,7 @@ export default function RankingPodium({ items, emptyText }: { items: ExploreItem
           {rest.length > 0 && (
             <ol start={4} className="mt-6 flex flex-col">
               {rest.map((item, index) => (
-                <li key={item.id} className="flex items-center gap-3 border-t border-contrast/10 py-2.5">
+                <li key={itemKey(item)} className="flex items-center gap-3 border-t border-contrast/10 py-2.5">
                   <span className="w-6 shrink-0 text-right font-display text-2xl font-extrabold text-contrast/65 sm:w-7">
                     {index + 4}
                   </span>
@@ -82,7 +84,7 @@ export default function RankingPodium({ items, emptyText }: { items: ExploreItem
                   </div>
                   {/* Celular: o número vai para baixo do nome, em vez de espremer o nome. */}
                   <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
-                    <Link href={workHref(item.id)} className="min-w-0 flex-1 truncate text-sm font-semibold text-contrast hover:underline">
+                    <Link href={itemHref(item)} className="min-w-0 flex-1 truncate text-sm font-semibold text-contrast hover:underline">
                       {item.title}
                       {item.creator && <span className="font-normal text-contrast/65"> · {item.creator}</span>}
                     </Link>

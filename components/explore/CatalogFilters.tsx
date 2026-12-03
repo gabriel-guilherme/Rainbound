@@ -3,18 +3,20 @@ import { Check } from "lucide-react";
 
 import {
   buildExploreHref,
+  CATALOG_KINDS,
   CATALOG_MIN_RATINGS,
   CATALOG_SORTS,
   type ExploreParams,
-} from "@/lib/works/rules";
+} from "@/lib/works/params";
 
 const CHIP = "shrink-0 px-2.5 py-1 text-xs font-medium uppercase tracking-widest transition-colors";
 const CHIP_ACTIVE = "bg-contrast text-primary";
 const CHIP_IDLE = "text-contrast/70 ring-1 ring-inset ring-contrast/15 hover:bg-primary hover:text-contrast";
 
 /*
- * Filtros da aba "Todas as obras" (além do tipo e da busca): ordem, nota
- * mínima e esconder as que a pessoa já tem. Tudo por link (a página é do
+ * Filtros da aba "Todas as obras" (além do tipo e da busca): obras ou
+ * séries, ordem, nota mínima (uma opção por estrela) e esconder as que a
+ * pessoa já tem. Tudo por link (a página é do
  * servidor); trocar um filtro volta para a página 1. No celular, cada
  * grupo rola de lado numa linha.
  */
@@ -23,6 +25,25 @@ export default function CatalogFilters({ params }: { params: ExploreParams }) {
 
   return (
     <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-6">
+      <nav aria-label="Mostrar" className="scrollbar-none flex items-center gap-1 overflow-x-auto">
+        <span className="mr-1 shrink-0 text-[0.65rem] uppercase tracking-[0.2em] text-contrast/60">Mostrar</span>
+        {[{ id: null, label: "Tudo" }, ...CATALOG_KINDS].map((kind) => {
+          const active = params.kind === kind.id;
+
+          return (
+            <Link
+              key={kind.id ?? "tudo"}
+              href={href({ kind: kind.id })}
+              scroll={false}
+              aria-current={active ? "page" : undefined}
+              className={`${CHIP} ${active ? CHIP_ACTIVE : CHIP_IDLE}`}
+            >
+              {kind.label}
+            </Link>
+          );
+        })}
+      </nav>
+
       <nav aria-label="Ordenar" className="scrollbar-none flex items-center gap-1 overflow-x-auto">
         <span className="mr-1 shrink-0 text-[0.65rem] uppercase tracking-[0.2em] text-contrast/60">Ordem</span>
         {CATALOG_SORTS.map((sort) => {

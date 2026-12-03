@@ -14,12 +14,12 @@ import { VISIBLE_BOOK } from "./server";
  */
 export type ShelfTag = { key: string; label: string; people: number };
 
-/* Prateleira que entra: de conta aprovada, com algum livro que o Explorar mostra. */
+/* Prateleira que entra: de conta aprovada, com algum livro público ligado a uma obra (solta ou volume). */
 function shelfWhere(book: Prisma.BookWhereInput): Prisma.ShelfWhereInput {
   return {
     user: { status: AccountStatus.APPROVED },
     nameKey: { not: "" },
-    books: { some: { book: { ...VISIBLE_BOOK, work: { is: { seriesId: null } }, ...book } } },
+    books: { some: { book: { ...VISIBLE_BOOK, workId: { not: null }, ...book } } },
   };
 }
 
@@ -68,7 +68,7 @@ export async function getShelfTags(type: ContentType | null) {
         FROM "ShelfBook" sb
         JOIN "Book" b ON b.id = sb."bookId"
         JOIN "Work" w ON w.id = b."workId"
-        WHERE sb."shelfId" = s.id AND b."isPrivate" = false AND w."seriesId" IS NULL
+        WHERE sb."shelfId" = s.id AND b."isPrivate" = false
           ${type ? Prisma.sql`AND w.type = ${type}::"ContentType"` : Prisma.empty}
       )
     GROUP BY s."nameKey"
