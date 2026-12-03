@@ -1,10 +1,14 @@
+import { itemKey } from "@/lib/works/rules";
 import type { ExploreItem } from "@/lib/works/server";
 
 import ExploreCard from "./ExploreCard";
 
+/* Cartões da primeira fileira no desktop (6 colunas), carregados já: estão no topo da página. */
+const EAGER_CARDS = 6;
+
 /*
- * Grade de cartões do Explorar ("Ver tudo", prateleira, busca, Todas as
- * obras). `statFor` troca a linha de leitores e nota pelo número da lista.
+ * Grade de cartões do Explorar ("Ver tudo", prateleira, busca, Catálogo).
+ * `statFor` troca a linha de leitores e nota pelo número da lista.
  */
 export default function ExploreCardGrid({
   items,
@@ -15,9 +19,9 @@ export default function ExploreCardGrid({
 }) {
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 lg:grid-cols-6">
-      {items.map((item) => (
-        <li key={item.id}>
-          <ExploreCard item={item} stat={statFor?.(item)} />
+      {items.map((item, index) => (
+        <li key={itemKey(item)}>
+          <ExploreCard item={item} stat={statFor?.(item)} eager={index < EAGER_CARDS} />
         </li>
       ))}
     </ul>

@@ -1,17 +1,14 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-import { DEFAULT_COVER, typeLabel } from "@/lib/books/labels";
 import { attachSwipe } from "@/lib/swipe";
-import { EXPLORE_LISTS, formatAverage, listStat, workHref } from "@/lib/works/rules";
+import { EXPLORE_LISTS, itemKey } from "@/lib/works/rules";
 import type { ShowcaseSlide } from "@/lib/works/lists";
 
-import WantToReadButton from "./WantToReadButton";
+import ExploreHeroSlide from "./ExploreHeroSlide";
 
 const SLIDE_MS = 7000;
 
@@ -31,7 +28,7 @@ const HERO_HEIGHT = [
 ].join(" ");
 
 const ARROW_CLASS =
-  "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center bg-darkest/70 text-contrast opacity-0 transition-[opacity,background-color,color] hover:bg-contrast hover:text-primary focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:hidden";
+  "absolute top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center bg-darkest/70 text-contrast opacity-0 transition-[opacity,background-color,color] hover:bg-contrast hover:text-primary focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:hidden";
 
 /*
  * Destaque da vitrine: um slide por fileira (Em alta, Mais bem avaliadas,
@@ -69,8 +66,6 @@ export default function ExploreHero({ slides }: { slides: ShowcaseSlide[] }) {
 
   if (count === 0) return null;
 
-  const { list, item } = slides[Math.min(current, count - 1)];
-  const cover = item.coverUrl || DEFAULT_COVER;
   const autoplay = count > 1 && !reduceMotion;
 
   return (
@@ -97,74 +92,17 @@ export default function ExploreHero({ slides }: { slides: ShowcaseSlide[] }) {
       }}
       className={`group relative isolate min-h-[18.5rem] overflow-hidden bg-primary sm:h-[var(--hero-h)] ${HERO_HEIGHT}`}
     >
-      <AnimatePresence initial={false} mode="wait">
-        <motion.div
-          key={`${list}:${item.id}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.35 }}
-          aria-roledescription="slide"
-          aria-label={`${current + 1} de ${count}: ${EXPLORE_LISTS[list].title}`}
-          className="grid h-full grid-cols-[6.5rem_minmax(0,1fr)] content-start gap-x-4 gap-y-5 p-5 pb-16 sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-[1fr_auto] sm:content-stretch sm:gap-x-10 sm:gap-y-4 sm:px-16 sm:pb-16 sm:pt-8"
-        >
-          <Image src={cover} alt="" fill sizes="100vw" className="-z-10 scale-110 object-cover opacity-25 blur-2xl" />
-
-          <Link
-            href={workHref(item.id)}
-            aria-label={`Abrir ${item.title}`}
-            className="relative aspect-[7/10] w-full sm:row-span-2 sm:w-[calc((var(--hero-h)_-_6rem)*0.7)] sm:self-center"
-          >
-            <Image
-              src={cover}
-              alt=""
-              fill
-              priority={current === 0}
-              sizes="208px"
-              className="object-cover shadow-[0_22px_32px_-14px_rgb(0_0_0/0.9)]"
-            />
-          </Link>
-
-          <div className="flex min-w-0 flex-col gap-2 sm:justify-end sm:gap-3">
-            <span className="text-[0.65rem] uppercase tracking-[0.3em] text-status-read sm:text-xs">
-              {EXPLORE_LISTS[list].title}
-            </span>
-            <h2 className="title-shelf line-clamp-3 text-3xl text-contrast sm:line-clamp-2 sm:text-[clamp(2.25rem,calc(var(--hero-h)*0.15),4.5rem)]">
-              <Link href={workHref(item.id)} className="hover:text-interaction">
-                {item.title}
-              </Link>
-            </h2>
-            <p className="truncate text-xs text-contrast/75 sm:text-sm">
-              {[item.creator, typeLabel[item.type]].filter(Boolean).join(" · ")}
-            </p>
-
-            <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-contrast/85 sm:gap-x-5 sm:text-sm">
-              <span>{listStat(list, item)}</span>
-              {list !== "bem-avaliadas" && item.average !== null && (
-                <span>
-                  <strong className="text-danger">★ {formatAverage(item.average)}</strong>
-                </span>
-              )}
-              {list !== "novas" && list !== "mais-lidas" && (
-                <span>
-                  {item.readers} {item.readers === 1 ? "leitor" : "leitores"}
-                </span>
-              )}
-            </p>
-          </div>
-
-          {/* Celular: os botões dividem a largura toda, embaixo da capa e do texto. */}
-          <div className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 sm:col-start-2 sm:flex sm:flex-wrap sm:self-start">
-            <WantToReadButton workId={item.id} mine={item.mine} className="w-full sm:w-auto" />
-            <Link
-              href={workHref(item.id)}
-              className="btn-shelf w-full text-contrast ring-1 ring-inset ring-contrast/35 hover:bg-contrast/10 sm:w-auto"
-            >
-              Ver a obra
-            </Link>
-          </div>
-        </motion.div>
-      </AnimatePresence>
+      <div className="grid h-full">
+        {slides.map((slide, index) => (
+          <ExploreHeroSlide
+            key={`${slide.list}:${itemKey(slide.item)}`}
+            slide={slide}
+            index={index}
+            count={count}
+            active={index === Math.min(current, count - 1)}
+          />
+        ))}
+      </div>
 
       {count > 1 && (
         <>
@@ -178,7 +116,7 @@ export default function ExploreHero({ slides }: { slides: ShowcaseSlide[] }) {
           <div
             role="group"
             aria-label="Escolher destaque"
-            className="absolute inset-x-0 bottom-2 grid max-w-2xl gap-2 px-5 sm:gap-3 sm:px-16"
+            className="absolute inset-x-0 bottom-2 z-20 grid max-w-2xl gap-2 px-5 sm:gap-3 sm:px-16"
             style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
           >
             {slides.map((slide, index) => {

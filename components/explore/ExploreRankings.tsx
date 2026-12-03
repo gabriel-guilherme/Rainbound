@@ -1,16 +1,18 @@
-import { TRENDING_DAYS, type ExploreParams } from "@/lib/works/rules";
+import { TRENDING_DAYS } from "@/lib/works/rules";
+import { type ExploreParams } from "@/lib/works/params";
 import { getExploreRankings } from "@/lib/works/lists";
 
 import RankingList from "./RankingList";
 import RankingPodium from "./RankingPodium";
 
 /*
- * Aba Rankings (?aba=rankings): pódio das mais bem avaliadas e, ao lado,
- * mais lidas e em alta; de todo mundo ou só de quem você segue
- * (?quem=seguindo, perfis públicos).
+ * Aba Rankings (?aba=rankings), de obras (volumes inclusive) ou de séries
+ * (?ver=series): pódio das mais bem avaliadas e, ao lado, mais lidas e em
+ * alta; de todo mundo ou só de quem você segue (?quem=seguindo, perfis
+ * públicos).
  */
 export default async function ExploreRankings({ viewerId, params }: { viewerId: string; params: ExploreParams }) {
-  const rankings = await getExploreRankings(viewerId, params.type, params.scope);
+  const rankings = await getExploreRankings(viewerId, params.type, params.scope, params.view);
   const following = params.scope === "seguindo";
 
   return (

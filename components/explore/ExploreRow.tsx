@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { EXPLORE_LISTS, listStat, showcaseSectionId, type ExploreList } from "@/lib/works/rules";
+import { EXPLORE_LISTS, listStat, type ExploreList } from "@/lib/works/rules";
+import { showcaseSectionId } from "@/lib/works/params";
+import { itemKey } from "@/lib/works/rules";
 import type { ExploreItem } from "@/lib/works/server";
 
 import ExploreCard from "./ExploreCard";
@@ -36,7 +38,7 @@ export default function ExploreRow({ list, items, href }: { list: ExploreList; i
 
       <ul className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-2 pt-2 max-sm:scrollbar-none">
         {items.map((item) => (
-          <li key={item.id} className="w-36 shrink-0 sm:w-40">
+          <li key={itemKey(item)} className="w-36 shrink-0 sm:w-40">
             <ExploreCard item={item} stat={listStat(list, item)} />
           </li>
         ))}
