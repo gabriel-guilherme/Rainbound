@@ -1,15 +1,16 @@
 "use client";
 
-import { BookCheck, BookOpen, Droplet, Heart, MessageCircle } from "lucide-react";
+import { BookCheck, BookOpen, Droplet, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useTransition, type ReactNode } from "react";
-
-import { toggleLike } from "@/app/people/actions";
+import { useRouter } from "next/navigation";
+import { useState, type MouseEvent, type ReactNode } from "react";
 
 import { DEFAULT_COVER } from "@/lib/books/labels";
 import {
+  activityHref,
   activityKey,
+  activitySeriesHref,
   formatActivityWhen,
   NO_SOCIAL,
   type ActivityEvent,
@@ -18,22 +19,28 @@ import {
 } from "@/lib/reading/activityFormat";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
 import { formatVolumeNumber } from "@/lib/series/rules";
-import { seriesHref } from "@/lib/works/rules";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
 
+import { toggleLike } from "@/app/people/actions";
+
 import ActivityComments from "./ActivityComments";
 import Avatar from "./Avatar";
+import LikeButton from "./LikeButton";
 
 type ActivityItemProps = {
   event: ActivityEvent;
   isMine: boolean;
   person?: { name: string; username: string; avatar: AvatarData };
   now: number;
-  /* Curtidas e comentários (lib/reading/activitySocial.ts). */
+
   social?: ActivitySocial;
-  /* Quem vê está logado e aprovado: pode curtir e comentar. */
   canInteract?: boolean;
+  /*
+   * Margem lateral do item, igual à de quem o contém e com sinal trocado
+   * ("-mx-5 px-5"), para o fundo do hover ir até a borda.
+   */
+  bleedClass?: string;
 };
 
 const socialButtonClass =
@@ -51,18 +58,8 @@ const VERB = {
 
 const coverClass = "relative block aspect-[7/10] w-8 shrink-0";
 
-/*
- * Para onde a série leva: a página dela na estante, para o dono; a do
- * Explorar, para os outros (se ligada a uma série compartilhada).
- */
-function seriesLink(series: ActivitySeries, isMine: boolean) {
-  if (isMine) return `/library/series/${series.id}`;
-
-  return series.workSeriesId ? seriesHref(series.workSeriesId) : null;
-}
-
 function SeriesName({ series, isMine }: { series: ActivitySeries; isMine: boolean }) {
-  const href = seriesLink(series, isMine);
+  const href = activitySeriesHref(series, isMine);
 
   return href ? (
     <Link href={href} className="font-semibold hover:text-danger">
@@ -97,36 +94,26 @@ export default function ActivityItem({
   now,
   social = NO_SOCIAL,
   canInteract = false,
+  bleedClass = "-mx-2 px-2",
 }: ActivityItemProps) {
   const verb: Verb = event.kind === "volumes" ? event.verb : event.kind;
   const Icon = ICON[verb];
   const key = activityKey(event);
 
-  const [likes, setLikes] = useState(social.likes);
-  const [liked, setLiked] = useState(social.liked);
   const [comments, setComments] = useState(social.comments);
   /* Com comentários, a conversa já vem aberta. */
   const [isOpen, setIsOpen] = useState(social.comments > 0);
-  const [isLiking, startLiking] = useTransition();
+  const router = useRouter();
+  const href = activityHref(key);
 
-  /* Muda na hora e confirma com o servidor (volta se falhar). */
-  function handleLike() {
-    const next = !liked;
+  function handleItemClick(event: MouseEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
 
-    setLiked(next);
-    setLikes((count) => count + (next ? 1 : -1));
-    startLiking(async () => {
-      try {
-        const result = await toggleLike(key);
+    if (!event.currentTarget.contains(target) || window.getSelection()?.toString()) return;
+    if (target.closest("a, button, input, textarea, label, form, dialog")) return;
 
-        if (!result) throw new Error();
-        setLiked(result.liked);
-        setLikes(result.likes);
-      } catch {
-        setLiked(!next);
-        setLikes((count) => count + (next ? -1 : 1));
-      }
-    });
+    if (event.metaKey || event.ctrlKey) window.open(href, "_blank");
+    else router.push(href);
   }
 
   const subject = isMine ? (
@@ -172,7 +159,7 @@ export default function ActivityItem({
       </>
     );
 
-    const href = seriesLink(event.series, isMine);
+    const href = activitySeriesHref(event.series, isMine);
     const stack = (
       <>
         {event.covers.slice(0, 2).reverse().map((cover, index, list) => (
@@ -234,25 +221,9 @@ export default function ActivityItem({
   }
 
   /* Na própria atividade, a curtida é só o número (ninguém curte a si mesmo). */
-  const likeControl =
-    canInteract && !isMine ? (
-      <button
-        type="button"
-        onClick={handleLike}
-        disabled={isLiking}
-        aria-pressed={liked}
-        aria-label={liked ? `Descurtir (${likes})` : `Curtir (${likes})`}
-        className={`${socialButtonClass} ${liked ? "font-semibold text-danger" : "hover:text-danger"}`}
-      >
-        <Heart size={13} aria-hidden="true" fill={liked ? "currentColor" : "none"} />
-        {likes > 0 && likes}
-      </button>
-    ) : likes > 0 ? (
-      <span className="inline-flex items-center gap-1 px-1 tabular-nums" aria-label={`${likes} curtidas`}>
-        <Heart size={13} aria-hidden="true" />
-        {likes}
-      </span>
-    ) : null;
+  const likeControl = (
+    <LikeButton toggle={() => toggleLike(key)} initial={social} canLike={canInteract && !isMine} />
+  );
 
   const commentControl = canInteract ? (
     <button
@@ -268,7 +239,10 @@ export default function ActivityItem({
   ) : null;
 
   return (
-    <div className="flex flex-col gap-3 py-3.5">
+    <div
+      onClick={handleItemClick}
+      className={`${bleedClass} flex cursor-pointer flex-col gap-3 py-3.5 transition-colors hover:bg-contrast/5`}
+    >
       <div className="flex items-center gap-3">
         {person ? (
           <Link href={`/u/${person.username}`} aria-label={`Perfil de ${person.name}`} className="shrink-0">
@@ -286,7 +260,9 @@ export default function ActivityItem({
             <p className="flex min-w-0 items-center gap-1">
               <Icon size={12} aria-hidden="true" className="shrink-0" />
               <span className="truncate">
-                {formatActivityWhen(event.at, now)}
+                <Link href={href} className="underline-offset-2 hover:text-contrast hover:underline">
+                  {formatActivityWhen(event.at, now)}
+                </Link>
                 {seriesNote}
               </span>
             </p>

@@ -54,6 +54,8 @@ enum NotificationType {
   FOLLOW
   LIKE
   COMMENT
+  REPLY
+  COMMENT_LIKE
 }
 
 enum Role {
@@ -146,6 +148,7 @@ model User {
   activityLikesReceived    ActivityLike[]    @relation("ActivityLikeOwner")
   activityComments         ActivityComment[] @relation("ActivityCommentAuthor")
   activityCommentsReceived ActivityComment[] @relation("ActivityCommentOwner")
+  commentLikes             ActivityCommentLike[] @relation("CommentLiker")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -489,7 +492,11 @@ model ActivityLike {
   @@index([ownerId])
 }
 
-/** Comentário numa atividade (mesma chave da curtida). Apaga quem escreveu ou o dono da atividade. */
+/**
+ * Comentário numa atividade (mesma chave da curtida). Apaga quem escreveu
+ * ou o dono da atividade. Resposta: `parentId` aponta o comentário de cima
+ * (um nível só; apagar o de cima apaga as respostas).
+ */
 model ActivityComment {
   id Int @id @default(autoincrement())
 
@@ -501,12 +508,34 @@ model ActivityComment {
   ownerId String
   owner   User   @relation("ActivityCommentOwner", fields: [ownerId], references: [id], onDelete: Cascade)
 
+  parentId Int?
+  parent   ActivityComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  ActivityComment[] @relation("CommentReplies")
+
   body String
+
+  likes         ActivityCommentLike[]
+  notifications Notification[]
 
   createdAt DateTime @default(now())
 
   @@index([activityKey, createdAt])
+  @@index([parentId, createdAt])
   @@index([ownerId])
+}
+
+/** Curtida num comentário. Uma por pessoa; ninguém curte o próprio. */
+model ActivityCommentLike {
+  commentId Int
+  comment   ActivityComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation("CommentLiker", fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([commentId, userId])
+  @@index([userId])
 }
 
 model Notification {
@@ -522,6 +551,10 @@ model Notification {
 
   /** Atividade curtida ou comentada (chave em lib/reading/activityFormat.ts). */
   activityKey String?
+
+  /** Comentário feito, respondido ou curtido; apagar o comentário apaga o aviso. */
+  commentId Int?
+  comment   ActivityComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
 
   readAt    DateTime?
   createdAt DateTime  @default(now())

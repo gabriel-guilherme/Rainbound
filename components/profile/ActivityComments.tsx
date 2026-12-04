@@ -1,205 +1,150 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useRef, useState } from "react";
 
-import { loadComments, postComment, removeComment } from "@/app/people/actions";
-import { fieldClass } from "@/components/common/fieldStyles";
+import EmptyNote from "@/components/common/EmptyNote";
 import FormError from "@/components/common/FormError";
-import {
-  formatActivityWhen,
-  MAX_COMMENT_LENGTH,
-  type ActivityCommentView,
-} from "@/lib/reading/activityFormat";
+import type { ActivityCommentView } from "@/lib/reading/activityFormat";
 
-import Avatar from "./Avatar";
+import ActivityCommentRow from "./ActivityCommentRow";
+import CommentComposer from "./CommentComposer";
+import { useCommentThread } from "./useCommentThread";
 
 type ActivityCommentsProps = {
   activityKey: string;
   now: number;
-  /* Já carregados com a atividade (os mais recentes); sem eles, carrega ao abrir. */
   initial: ActivityCommentView[];
-  /* Quantos existem: mais que os carregados mostra "Ver todos". */
   total: number;
-  /* Sem login aprovado, só lê. */
+  complete?: boolean;
+  variant?: "feed" | "page";
   canPost: boolean;
-  /* Avisa o item quando a contagem muda (+1 ao enviar, -1 ao apagar). */
+  /* Avisa o item quando a contagem muda (+1 ao enviar, -N ao apagar). */
   onCountChange: (delta: number) => void;
 };
 
+const loadMoreClass =
+  "cursor-pointer self-start text-xs text-contrast/70 underline-offset-2 hover:text-contrast hover:underline disabled:cursor-wait";
+
 /*
- * Conversa de uma atividade embaixo do item (ActivityItem): aberta já
- * com os mais recentes quando há comentários, ou pelo botão. "Ver todos"
- * carrega o resto. Do mais antigo ao mais novo, com o campo para escrever
- * no fim. Apaga quem escreveu ou o dono da atividade.
+ * Conversa de uma atividade embaixo do item (ActivityItem) e na página
+ * dela: os comentários do mais antigo ao mais novo, cada um com as
+ * respostas recuadas embaixo, e o campo para escrever (que vira
+ * "Respondendo a ..." pelo "Responder"). No feed vêm só os mais recentes,
+ * sem as respostas; "Ver a conversa inteira" e "Ver respostas" carregam
+ * tudo. O estado e as ações ficam em useCommentThread.
  */
 export default function ActivityComments({
   activityKey,
   now,
   initial,
   total,
+  complete = false,
+  variant = "feed",
   canPost,
   onCountChange,
 }: ActivityCommentsProps) {
-  const [comments, setComments] = useState<ActivityCommentView[] | null>(
-    initial.length > 0 || total === 0 ? initial : null,
-  );
-  const [failed, setFailed] = useState(false);
-  const [isLoadingAll, startLoadingAll] = useTransition();
+  const thread = useCommentThread({ activityKey, initial, total, complete, onCountChange });
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [replyTo, setReplyTo] = useState<ActivityCommentView | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isPage = variant === "page";
 
-  /* Sem os já carregados (aberto pelo botão numa atividade sem prévia): carrega agora. */
-  useEffect(() => {
-    if (comments !== null) return;
+  function handleReply(comment: ActivityCommentView) {
+    setReplyTo(comment);
+    /* Resposta de resposta fica no mesmo fio: o @ diz a quem. */
+    if (comment.parentId !== null && !draft.trim()) setDraft(`@${comment.author.username} `);
+    inputRef.current?.focus();
+  }
 
-    let active = true;
-
-    loadComments(activityKey)
-      .then((result) => {
-        if (!active) return;
-        if (result) setComments(result);
-        else setFailed(true);
-      })
-      .catch(() => active && setFailed(true));
-
-    return () => {
-      active = false;
-    };
-  }, [activityKey, comments]);
-
-  function handleLoadAll() {
-    startLoadingAll(async () => {
-      try {
-        const result = await loadComments(activityKey);
-
-        if (result) setComments(result);
-      } catch {
-        setError("Não foi possível carregar. Tente de novo.");
-      }
+  function handleDelete(target: ActivityCommentView) {
+    thread.remove(target, () => {
+      if (replyTo && (replyTo.id === target.id || replyTo.parentId === target.id)) setReplyTo(null);
     });
   }
 
-  const hidden = comments ? total - comments.length : 0;
+  const rowProps = {
+    now,
+    canInteract: canPost,
+    busy: thread.isPending,
+    large: isPage,
+    onReply: handleReply,
+    onDelete: handleDelete,
+  };
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const loadMore = (label: string) => (
+    <button type="button" onClick={thread.loadAll} disabled={thread.isLoadingAll} className={loadMoreClass}>
+      {thread.isLoadingAll ? "Carregando…" : label}
+    </button>
+  );
 
-    const body = draft.trim();
-
-    if (!body) return;
-
-    setError("");
-    startTransition(async () => {
-      try {
-        const comment = await postComment(activityKey, body);
-
-        if (!comment) {
-          setError("Não foi possível comentar.");
-          return;
-        }
-
-        setComments((current) => [...(current ?? []), comment]);
-        setDraft("");
-        onCountChange(1);
-      } catch {
-        setError("Não foi possível comentar. Tente de novo.");
+  const composer = canPost && (
+    <CommentComposer
+      id={`comment-${activityKey}`}
+      draft={draft}
+      onDraftChange={setDraft}
+      replyTo={replyTo}
+      onCancelReply={() => setReplyTo(null)}
+      onSubmit={(body) =>
+        thread.post(body, replyTo?.id ?? null, () => {
+          setDraft("");
+          setReplyTo(null);
+        })
       }
-    });
-  }
+      pending={thread.isPending}
+      large={isPage}
+      inputRef={inputRef}
+    />
+  );
 
-  function handleDelete(id: number) {
-    if (!confirm("Apagar este comentário?")) return;
-
-    startTransition(async () => {
-      try {
-        if (await removeComment(id)) {
-          setComments((current) => current?.filter((comment) => comment.id !== id) ?? null);
-          onCountChange(-1);
-        }
-      } catch {
-        setError("Não foi possível apagar. Tente de novo.");
-      }
-    });
-  }
+  const { comments } = thread;
 
   return (
-    <div className="flex flex-col gap-3 bg-darkest/30 p-3">
-      {failed ? (
+    <div className={isPage ? "flex flex-col gap-6" : "flex flex-col gap-3 bg-darkest/30 p-3"}>
+      {isPage && composer}
+
+      {isPage && comments !== null && comments.length === 0 && !thread.failed && (
+        <EmptyNote>Ninguém comentou ainda.{canPost && " Comece a conversa."}</EmptyNote>
+      )}
+
+      {thread.failed ? (
         <p className="text-xs text-contrast/60">Não foi possível carregar os comentários.</p>
       ) : comments === null ? (
         <p className="text-xs text-contrast/60">Carregando…</p>
       ) : (
         comments.length > 0 && (
           <>
-            {hidden > 0 && (
-              <button
-                type="button"
-                onClick={handleLoadAll}
-                disabled={isLoadingAll}
-                className="cursor-pointer self-start text-xs text-contrast/70 underline-offset-2 hover:text-contrast hover:underline disabled:cursor-wait"
-              >
-                {isLoadingAll ? "Carregando…" : `Ver ${hidden === 1 ? "o comentário anterior" : `os ${hidden} anteriores`}`}
-              </button>
-            )}
-            <ol className="flex flex-col gap-3">
-              {comments.map((comment) => (
-                <li key={comment.id} className="flex gap-2.5">
-                  <Link href={`/u/${comment.author.username}`} aria-label={`Perfil de ${comment.author.name}`} className="shrink-0">
-                    <Avatar avatar={comment.author.avatar} size={26} />
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-baseline gap-x-1.5 text-xs">
-                      <Link href={`/u/${comment.author.username}`} className="text-[13px] font-semibold hover:text-danger">
-                        {comment.author.name}
-                      </Link>
-                      <span className="text-contrast/55">{formatActivityWhen(new Date(comment.createdAt), now)}</span>
-                      {comment.canDelete && (
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(comment.id)}
-                          disabled={isPending}
-                          className="cursor-pointer text-contrast/55 underline-offset-2 hover:text-danger hover:underline disabled:cursor-wait"
-                        >
-                          Apagar
-                        </button>
-                      )}
-                    </p>
-                    <p className="whitespace-pre-line break-words text-sm leading-snug text-contrast/90">{comment.body}</p>
-                  </div>
-                </li>
-              ))}
+            {thread.hidden > 0 && loadMore("Ver a conversa inteira")}
+            <ol className={isPage ? "flex flex-col divide-y divide-contrast/10" : "flex flex-col gap-3"}>
+              {comments.map((comment) => {
+                const missingReplies = comment.replyCount - comment.replies.length;
+
+                return (
+                  <li key={comment.id} className={isPage ? "flex flex-col gap-4 py-5 first:pt-0" : "flex flex-col gap-2.5"}>
+                    <ActivityCommentRow comment={comment} {...rowProps} />
+
+                    {(comment.replies.length > 0 || missingReplies > 0) && (
+                      <div
+                        className={`flex flex-col border-l border-contrast/10 ${isPage ? "ml-[3.25rem] gap-4 pl-4" : "ml-[2.1rem] gap-2.5 pl-3"}`}
+                      >
+                        {comment.replies.map((reply) => (
+                          <ActivityCommentRow key={reply.id} comment={reply} {...rowProps} />
+                        ))}
+
+                        {missingReplies > 0 &&
+                          loadMore(missingReplies === 1 ? "Ver 1 resposta" : `Ver ${missingReplies} respostas`)}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           </>
         )
       )}
 
-      {canPost && (
-        <form onSubmit={handleSubmit} className="flex gap-2">
-          <label htmlFor={`comment-${activityKey}`} className="sr-only">
-            Comentário
-          </label>
-          <input
-            id={`comment-${activityKey}`}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            maxLength={MAX_COMMENT_LENGTH}
-            placeholder="Escreva um comentário…"
-            autoComplete="off"
-            className={`${fieldClass} h-10 min-w-0 flex-1 text-sm`}
-          />
-          <button
-            type="submit"
-            disabled={isPending || !draft.trim()}
-            className="btn-shelf shrink-0 bg-danger text-primary hover:bg-contrast disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Enviar
-          </button>
-        </form>
-      )}
+      {!isPage && composer}
 
-      <FormError message={error} size="xs" />
+      <FormError message={thread.error} size="xs" />
     </div>
   );
 }

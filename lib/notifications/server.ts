@@ -56,12 +56,16 @@ export type NotificationActor = {
   followedBack: boolean;
 };
 
-/* Uma linha: as notificações do mesmo tipo e do mesmo dia. */
+/* Uma linha: as notificações do mesmo tipo, do mesmo dia e da mesma atividade. */
 export type NotificationGroup = {
   key: string;
   type: NotificationType;
   /* "AAAA-MM-DD", no fuso de quem vê. */
   day: string;
+  /* Atividade curtida, comentada ou respondida (null nas de seguir). */
+  activityKey: string | null;
+  /* Comentário mais recente do grupo (feito, respondido ou curtido), para a página rolar até ele. */
+  commentId: number | null;
   actors: NotificationActor[];
   total: number;
   latestAt: Date;
@@ -76,6 +80,8 @@ export type NotificationPage = {
 type GroupRow = {
   type: NotificationType;
   day: string;
+  activityKey: string | null;
+  commentId: number | null;
   latest: Date;
   total: number;
   unread: boolean;
@@ -83,9 +89,10 @@ type GroupRow = {
 };
 
 /*
- * Notificações agrupadas por tipo e dia (no fuso de quem vê), da mais
- * recente para a mais antiga: "Marina, Caio e mais 2 começaram a seguir
- * você". Paginada pelos grupos: `cursor` é a data da mais recente do
+ * Notificações agrupadas por tipo, dia (no fuso de quem vê) e atividade
+ * (as de seguir não têm), da mais recente para a mais antiga: "Marina,
+ * Caio e mais 2 começaram a seguir você", "Marina e Caio curtiram sua
+ * atividade" (uma linha por atividade, que leva à página dela). Paginada pelos grupos: `cursor` é a data da mais recente do
  * último grupo já mostrado. Agrupamento e contagem saem do banco, para o
  * "e mais N" ficar certo.
  */
@@ -99,35 +106,37 @@ export async function listNotificationGroups(
 
   const rows = await prisma.$queryRaw<GroupRow[]>`
     WITH base AS (
-      SELECT n."actorId", n."type", n."createdAt", n."readAt",
+      SELECT n."actorId", n."type", n."createdAt", n."readAt", n."activityKey", n."commentId",
              ((n."createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${timeZone})::date AS day
       FROM "Notification" n
       JOIN "User" u ON u."id" = n."actorId"
       WHERE n."userId" = ${userId} AND u."status" = 'APPROVED' AND u."username" IS NOT NULL
     ),
     groups AS (
-      SELECT "type", day, max("createdAt") AS latest,
+      SELECT "type", day, "activityKey", max("createdAt") AS latest,
              count(DISTINCT "actorId")::int AS total,
-             bool_or("readAt" IS NULL) AS unread
+             bool_or("readAt" IS NULL) AS unread,
+             (array_agg("commentId" ORDER BY "createdAt" DESC) FILTER (WHERE "commentId" IS NOT NULL))[1] AS "commentId"
       FROM base
-      GROUP BY "type", day
+      GROUP BY "type", day, "activityKey"
       HAVING max("createdAt") < ${before}
       ORDER BY latest DESC
       LIMIT ${limit + 1}
     ),
     actors AS (
-      SELECT b."type", b.day, b."actorId", max(b."createdAt") AS at
+      SELECT b."type", b.day, b."activityKey", b."actorId", max(b."createdAt") AS at
       FROM base b
-      JOIN groups g ON g."type" = b."type" AND g.day = b.day
-      GROUP BY b."type", b.day, b."actorId"
+      JOIN groups g ON g."type" = b."type" AND g.day = b.day AND g."activityKey" IS NOT DISTINCT FROM b."activityKey"
+      GROUP BY b."type", b.day, b."activityKey", b."actorId"
     ),
     ranked AS (
-      SELECT *, row_number() OVER (PARTITION BY "type", day ORDER BY at DESC) AS rn
+      SELECT *, row_number() OVER (PARTITION BY "type", day, "activityKey" ORDER BY at DESC) AS rn
       FROM actors
     )
-    SELECT g."type", g.day::text AS day, g.latest, g.total, g.unread, r."actorId"
+    SELECT g."type", g.day::text AS day, g."activityKey", g."commentId", g.latest, g.total, g.unread, r."actorId"
     FROM groups g
-    JOIN ranked r ON r."type" = g."type" AND r.day = g.day AND r.rn <= ${ACTORS_PER_GROUP}
+    JOIN ranked r ON r."type" = g."type" AND r.day = g.day
+      AND r."activityKey" IS NOT DISTINCT FROM g."activityKey" AND r.rn <= ${ACTORS_PER_GROUP}
     ORDER BY g.latest DESC, r.rn
   `;
 
@@ -153,7 +162,7 @@ export async function listNotificationGroups(
 
     if (!person?.username) continue;
 
-    const key = `${row.type}:${row.day}`;
+    const key = `${row.type}:${row.day}:${row.activityKey ?? ""}`;
     let group = groups.get(key);
 
     if (!group) {
@@ -161,6 +170,8 @@ export async function listNotificationGroups(
         key,
         type: row.type,
         day: row.day,
+        activityKey: row.activityKey,
+        commentId: row.commentId,
         actors: [],
         total: row.total,
         latestAt: new Date(row.latest),
