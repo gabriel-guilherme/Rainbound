@@ -4,7 +4,10 @@
  * A montagem dos eventos fica em activity.ts.
  */
 
+import type { ContentType } from "@/generated/prisma/enums";
+
 import type { Avatar } from "../profile/avatar";
+import { seriesHref } from "../works/rules";
 
 type EventBase = { userId: string; at: Date };
 
@@ -114,7 +117,47 @@ export type ActivityCommentView = {
   author: { name: string; username: string; avatar: Avatar };
   /* Quem escreveu ou o dono da atividade. */
   canDelete: boolean;
+  likes: number;
+  liked: boolean;
+  canLike: boolean;
+  /* Comentário de cima (resposta) ou null. */
+  parentId: number | null;
+  replies: ActivityCommentView[];
+  replyCount: number;
 };
+
+/*
+ * Livro de uma atividade na página dela (getActivityBooks): o livro, ou
+ * os volumes de um grupo. Datas já em texto, no fuso de quem vê.
+ */
+export type ActivityBookDetail = {
+  id: number;
+  title: string;
+  creator: string | null;
+  type: ContentType;
+  pageCount: number | null;
+  coverUrl: string | null;
+  rating: number | null;
+  volumeNumber: number | null;
+  startedOn: string | null;
+  finishedOn: string | null;
+  workId: number | null;
+};
+
+/*
+ * Para onde a série de uma atividade leva: a página dela na estante, para
+ * o dono; a do Explorar, para os outros (se ligada a uma série
+ * compartilhada; senão, null).
+ */
+export function activitySeriesHref(series: ActivitySeries, isMine: boolean) {
+  if (isMine) return `/library/series/${series.id}`;
+
+  return series.workSeriesId ? seriesHref(series.workSeriesId) : null;
+}
+
+export function activityHref(key: string) {
+  return `/atividade/${encodeURIComponent(key)}`;
+}
 
 export function activityOldestAt(event: ActivityEvent) {
   return event.kind === "volumes" ? event.firstAt : event.at;

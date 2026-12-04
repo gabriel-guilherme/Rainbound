@@ -60,6 +60,7 @@ export default function ActivityFeed({ initial, viewerId, now }: ActivityFeedPro
               now={now}
               social={social}
               canInteract
+              bleedClass="-mx-4 px-4 sm:-mx-5 sm:px-5"
             />
           </li>
         ))}
