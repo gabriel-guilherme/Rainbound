@@ -178,10 +178,13 @@ function checkComicSize(optimized: File) {
  * Prepara o FormData de um formulário de livro antes de chamar a action:
  * otimiza e envia o arquivo direto ao storage (trocando-o pelo caminho) e
  * comprime a capa. `onStatus` recebe mensagens de progresso para a tela.
+ * Com `coverFromFile` e sem capa escolhida, a capa sai do arquivo já
+ * otimizado (o CBR só tem páginas legíveis depois de virar CBZ).
  */
 export async function prepareBookFormData(
   formData: FormData,
   onStatus?: (message: string) => void,
+  { coverFromFile = false }: { coverFromFile?: boolean } = {},
 ) {
   const bookFile = formData.get("bookFile");
 
@@ -192,6 +195,15 @@ export async function prepareBookFormData(
 
   if (bookFile instanceof File && bookFile.size > 0) {
     const file = await optimizeBookFile(bookFile, onStatus);
+    const chosenCover = formData.get("cover");
+
+    if (coverFromFile && !(chosenCover instanceof File && chosenCover.size > 0)) {
+      onStatus?.("Tirando a capa do arquivo...");
+      const { extractFileCover } = await import("./fileCover");
+      const fileCover = await extractFileCover(file);
+
+      if (fileCover) formData.set("cover", fileCover);
+    }
 
     onStatus?.(`Enviando arquivo (${formatFileSize(file.size)})...`);
     formData.set("filePath", await uploadBookFileDirect(file, bookId));

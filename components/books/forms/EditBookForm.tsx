@@ -56,7 +56,8 @@ export default function EditBookForm({
   shelvesSlot,
 }: EditBookFormProps) {
   const [tab, setTabState] = useState<TabId>(initialTab);
-  const { save, saveState, saveMessage } = useBookAutoSave();
+  /* Livro sem capa: o arquivo adicionado ou trocado aqui dá a capa. */
+  const { save, saveState, saveMessage } = useBookAutoSave({ coverFromFile: !book.coverUrl });
 
   /*
    * Troca a aba e grava em `?aba=` (sem nova navegação), para o recarregar

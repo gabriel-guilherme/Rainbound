@@ -397,6 +397,7 @@ lib/
 │   ├── libraryServer.ts  Library queries: filters, all books (shelves view) or one page (title sort in JS)
 │   ├── upload.ts         Cover and book file uploads (server)
 │   ├── clientUpload.ts   Browser upload straight to R2 (presigned URL)
+│   ├── fileCover.ts      Cover from the chosen file in the browser (PDF first page, EPUB declared cover, CBZ first page; CBR from the converted CBZ on upload)
 │   ├── quota.ts          Per-user storage usage and limit checks
 │   ├── cache.ts          Browser cache of downloaded PDF/CBZ/EPUB files
 │   ├── comicFiles.ts     CBZ page rules (image types, ordering, unzip)

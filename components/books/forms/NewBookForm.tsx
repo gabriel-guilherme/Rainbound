@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { createBook, getMyStorageUsage } from "@/app/(main)/library/actions";
 import BackButton from "@/components/common/BackButton";
@@ -20,6 +20,8 @@ import {
 import type { SpineBook } from "@/lib/books/spine";
 import type { WorkPrefill } from "@/lib/works/prefill";
 import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
+import { extractFileCover } from "@/lib/books/fileCover";
+import { getSelectableFileExtension } from "@/lib/books/files";
 
 import AddModeTabs from "./AddModeTabs";
 import BookSearchStart from "./BookSearchStart";
@@ -104,6 +106,46 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
   /* Tipo da série escolhida em "Organização": trava o tipo do livro. */
   const [seriesType, setSeriesType] = useState<ContentType | null>(null);
 
+  /*
+   * Capa tirada do arquivo escolhido (lib/books/fileCover.ts). Só vale
+   * sem capa do catálogo e sem uma escolhida à mão; o contador descarta
+   * a leitura de um arquivo que já foi trocado por outro. CBR não abre
+   * aqui: a capa sai do CBZ convertido, no envio (prepareBookFormData).
+   */
+  const [fileCover, setFileCover] = useState<{ file: File; url: string } | null>(null);
+  const [readingCover, setReadingCover] = useState(false);
+  const [ownCover, setOwnCover] = useState(false);
+  const [cbrSelected, setCbrSelected] = useState(false);
+  const coverRequest = useRef(0);
+
+  useEffect(() => () => {
+    if (fileCover) URL.revokeObjectURL(fileCover.url);
+  }, [fileCover]);
+
+  async function handleBookFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    const request = ++coverRequest.current;
+
+    setFileCover(null);
+    setReadingCover(false);
+
+    const isCbr = file ? getSelectableFileExtension(file.name) === "cbr" : false;
+
+    setCbrSelected(isCbr);
+    if (!file || isCbr) return;
+
+    setReadingCover(true);
+    const cover = await extractFileCover(file);
+
+    if (request !== coverRequest.current) return;
+
+    setReadingCover(false);
+    setFileCover(cover ? { file: cover, url: URL.createObjectURL(cover) } : null);
+  }
+
+  const usesFileCover = Boolean(fileCover) && !book.coverUrl && !ownCover;
+  const cbrCover = cbrSelected && !book.coverUrl && !ownCover;
+
   const [submitError, setSubmitError] = useState("");
   const [uploadStatus, setUploadStatus] = useState("");
 
@@ -115,8 +157,16 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
     setSubmitError("");
     setUploadStatus("");
 
+    const chosenCover = formData.get("cover");
+
+    if (usesFileCover && fileCover && !(chosenCover instanceof File && chosenCover.size > 0)) {
+      formData.set("cover", fileCover.file);
+    }
+
     try {
-      const result = await createBook(await prepareBookFormData(formData, setUploadStatus));
+      const result = await createBook(
+        await prepareBookFormData(formData, setUploadStatus, { coverFromFile: cbrCover }),
+      );
 
       if (result?.error) {
         setSubmitError(result.error);
@@ -173,11 +223,25 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
       <form action={handleSubmit}>
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-16 lg:gap-20">
           <div className="flex flex-col gap-4">
-            <div className="relative mx-auto flex aspect-[3/4] w-full max-w-64 md:max-w-none">
-              <InputBookCover src={book.coverUrl || undefined} alt={`Capa de ${book.title}`} />
+            <div className="relative mx-auto flex aspect-[7/10] w-full max-w-64 md:max-w-none">
+              <InputBookCover
+                src={book.coverUrl || (usesFileCover ? fileCover?.url : undefined)}
+                alt={`Capa de ${book.title}`}
+                onFileSelected={() => setOwnCover(true)}
+              />
             </div>
 
-            <InputBookFile label="Juntar o arquivo (opcional)" />
+            {!book.coverUrl && !ownCover && (readingCover || usesFileCover || cbrCover) && (
+              <p className="-mt-2 text-center text-xs text-contrast/55">
+                {readingCover
+                  ? "Procurando a capa no arquivo..."
+                  : cbrCover
+                    ? "A capa sai da primeira página do arquivo, ao enviar."
+                    : "Capa tirada do arquivo; clique nela para trocar."}
+              </p>
+            )}
+
+            <InputBookFile label="Juntar o arquivo (opcional)" onFileSelected={handleBookFile} />
 
             {storage && <StorageMeter used={storage.used} limit={storage.limit} />}
 

@@ -174,7 +174,7 @@ export default function EditBookHeader({
     <header className="flex flex-col items-center gap-5 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:gap-8">
       <div
         style={coverHeight ? { height: coverHeight } : undefined}
-        className="relative flex aspect-[3/4] w-32 flex-col shadow-hard sm:h-[200px] sm:w-auto"
+        className="relative flex aspect-[7/10] w-32 flex-col shadow-hard sm:h-[200px] sm:w-auto"
       >
         <InputBookCover
           src={book.coverUrl ?? ""}
