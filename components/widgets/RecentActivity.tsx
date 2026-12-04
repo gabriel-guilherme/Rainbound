@@ -48,6 +48,8 @@ export default async function RecentActivity({ variant, owner, isOwner }: Widget
                 now={now}
                 social={social[activityKey(event)]}
                 canInteract={viewerId !== null}
+                /* Até a borda do cartão (p-5); em duas colunas, até o meio do vão entre elas. */
+                bleedClass={variant === "wide" ? "-mx-5 px-5 md:-mx-4 md:px-4" : "-mx-5 px-5"}
               />
             </li>
           ))}

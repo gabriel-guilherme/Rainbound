@@ -19,8 +19,9 @@ const saveStateLabel: Record<SaveState, string> = {
 /*
  * Salvamento automático da página do livro: envia o formulário inteiro
  * (com capa e arquivo, se escolhidos) e devolve a mensagem de estado.
+ * Com `coverFromFile` (livro sem capa), um arquivo novo também dá a capa.
  */
-export function useBookAutoSave() {
+export function useBookAutoSave({ coverFromFile = false }: { coverFromFile?: boolean } = {}) {
   const [state, setState] = useState<SaveState>("idle");
   const [error, setError] = useState(DEFAULT_SAVE_ERROR);
   const [progressLabel, setProgressLabel] = useState("");
@@ -48,7 +49,7 @@ export function useBookAutoSave() {
 
     startTransition(async () => {
       try {
-        await updateBook(await prepareBookFormData(formData, setProgressLabel));
+        await updateBook(await prepareBookFormData(formData, setProgressLabel, { coverFromFile }));
         setState("saved");
       } catch (caught) {
         setError(caught instanceof UploadError ? caught.message : DEFAULT_SAVE_ERROR);

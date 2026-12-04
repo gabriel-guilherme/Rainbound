@@ -25,7 +25,7 @@ export const ACTIVITY_WINDOW_DAYS = 120;
 const STREAK_MILESTONES = [7, 30, 50, 100, 200, 365];
 
 /* Volumes da mesma série com até isso entre eles viram um item só. */
-const VOLUME_GROUP_MS = 24 * 60 * 60 * 1000;
+export const VOLUME_GROUP_MS = 24 * 60 * 60 * 1000;
 
 /*
  * Livros lidos a mais por tipo de evento, para os grupos de volumes não

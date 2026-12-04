@@ -6,8 +6,9 @@ import {
   addActivityComment,
   deleteActivityComment,
   listActivityComments,
-  toggleActivityLike,
-} from "@/lib/reading/activitySocial";
+  toggleCommentLike,
+} from "@/lib/reading/activityComments";
+import { toggleActivityLike } from "@/lib/reading/activitySocial";
 import { normalizePeopleQuery } from "@/lib/profile/rules";
 import { searchPeople } from "@/lib/profile/search";
 import { getTimeZone, todayIn } from "@/lib/streak/server";
@@ -40,8 +41,12 @@ export async function loadComments(key: unknown) {
   return listActivityComments(await getApprovedUserId(), key);
 }
 
-export async function postComment(key: unknown, body: unknown) {
-  return addActivityComment(await getApprovedUserId(), key, body);
+export async function postComment(key: unknown, body: unknown, replyTo?: unknown) {
+  return addActivityComment(await getApprovedUserId(), key, body, replyTo);
+}
+
+export async function toggleCommentLikeAction(id: unknown) {
+  return toggleCommentLike(await getApprovedUserId(), id);
 }
 
 export async function removeComment(id: unknown) {

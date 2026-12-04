@@ -6,6 +6,7 @@ import Avatar from "@/components/profile/Avatar";
 import FollowButton from "@/components/profile/FollowButton";
 import { formatActorNames, formatNotificationWhen } from "@/lib/notifications/format";
 import type { NotificationGroup } from "@/lib/notifications/server";
+import { activityHref } from "@/lib/reading/activityFormat";
 
 type NotificationListProps = {
   groups: NotificationGroup[];
@@ -26,13 +27,30 @@ function describe(group: NotificationGroup) {
       return `${names} ${group.total === 1 ? "curtiu" : "curtiram"} sua atividade`;
     case "COMMENT":
       return `${names} ${group.total === 1 ? "comentou" : "comentaram"} na sua atividade`;
+    case "REPLY":
+      return `${names} ${group.total === 1 ? "respondeu" : "responderam"} seu comentário`;
+    case "COMMENT_LIKE":
+      return `${names} ${group.total === 1 ? "curtiu" : "curtiram"} seu comentário`;
   }
+}
+
+/*
+ * Para onde a linha leva: a página da atividade (rolando até o
+ * comentário, quando há um) ou, nas de seguir de uma pessoa só, o perfil.
+ */
+function groupHref(group: NotificationGroup, single: boolean) {
+  if (group.activityKey) {
+    return activityHref(group.activityKey) + (group.commentId ? `#comentario-${group.commentId}` : "");
+  }
+
+  return single ? `/u/${group.actors[0].username}` : null;
 }
 
 /*
  * Linhas de notificação (painel do sino e /notificacoes): avatar (dois
  * sobrepostos quando agrupadas), texto, quando e "Seguir de volta" para
- * quem ainda não segue de volta. As não lidas ficam destacadas.
+ * quem ainda não segue de volta. O texto leva à atividade (curtidas,
+ * comentários, respostas) ou ao perfil. As não lidas ficam destacadas.
  */
 export default function NotificationList({ groups, now, onNavigate }: NotificationListProps) {
   return (
@@ -40,6 +58,7 @@ export default function NotificationList({ groups, now, onNavigate }: Notificati
       {groups.map((group) => {
         const [first, second] = group.actors;
         const single = group.total === 1;
+        const href = groupHref(group, single);
 
         return (
           <li
@@ -66,8 +85,8 @@ export default function NotificationList({ groups, now, onNavigate }: Notificati
 
             <div className="min-w-0 flex-1">
               <p className="text-sm leading-snug">
-                {single ? (
-                  <Link href={`/u/${first.username}`} onClick={onNavigate} className="hover:text-danger">
+                {href ? (
+                  <Link href={href} onClick={onNavigate} className="hover:text-danger">
                     {describe(group)}
                   </Link>
                 ) : (
