@@ -1,35 +1,29 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
-import { createBook, getMyStorageUsage } from "@/app/(main)/library/actions";
+import { createBook } from "@/app/(main)/library/actions";
 import BackButton from "@/components/common/BackButton";
 import { SubmitButton } from "@/components/common/SubmitButton";
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
-import StorageMeter from "@/components/library/StorageMeter";
 import SeriesPickerField from "@/components/series/SeriesPickerField";
 import ShelfPickerField from "@/components/shelves/ShelfPickerField";
 import { ContentType, ReadingStatus } from "@/generated/prisma/enums";
 import {
   MAX_PAGE_COUNT,
-  parsePageCount,
   statusChoices,
   typeOptions,
 } from "@/lib/books/labels";
 import type { SpineBook } from "@/lib/books/spine";
 import type { WorkPrefill } from "@/lib/works/prefill";
 import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
-import { extractFileCover } from "@/lib/books/fileCover";
-import { getSelectableFileExtension } from "@/lib/books/files";
 
 import AddModeTabs from "./AddModeTabs";
 import BookSearchStart from "./BookSearchStart";
 import ChoiceChips from "./ChoiceChips";
 import { defaultByChapters, supportsChapters, TRACK_BY_OPTIONS } from "@/lib/chapters/rules";
-import InputBookCover from "./InputBookCover";
-import InputBookFile from "./InputBookFile";
-import ReadUrlField from "./ReadUrlField";
+import NewBookSidebar from "./NewBookSidebar";
 import type { CatalogResult } from "@/lib/search/rules";
 
 import CatalogSearch from "./CatalogSearch";
@@ -37,7 +31,7 @@ import FormActionBar from "./FormActionBar";
 import FormSection from "./FormSection";
 import RatingStars from "./RatingStars";
 import CreatorsField from "./CreatorsField";
-import ShelfPreview from "./ShelfPreview";
+import { useFileCover } from "./useFileCover";
 
 type BookForm = {
   title: string;
@@ -92,59 +86,10 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
     setStage("form");
   }
 
-  /* Espaço usado e limite, mostrados junto do campo de arquivo. */
-  const [storage, setStorage] = useState<Awaited<
-    ReturnType<typeof getMyStorageUsage>
-  > | null>(null);
-
-  useEffect(() => {
-    getMyStorageUsage()
-      .then(setStorage)
-      .catch(() => setStorage(null));
-  }, []);
-
   /* Tipo da série escolhida em "Organização": trava o tipo do livro. */
   const [seriesType, setSeriesType] = useState<ContentType | null>(null);
 
-  /*
-   * Capa tirada do arquivo escolhido (lib/books/fileCover.ts). Só vale
-   * sem capa do catálogo e sem uma escolhida à mão; o contador descarta
-   * a leitura de um arquivo que já foi trocado por outro. CBR não abre
-   * aqui: a capa sai do CBZ convertido, no envio (prepareBookFormData).
-   */
-  const [fileCover, setFileCover] = useState<{ file: File; url: string } | null>(null);
-  const [readingCover, setReadingCover] = useState(false);
-  const [ownCover, setOwnCover] = useState(false);
-  const [cbrSelected, setCbrSelected] = useState(false);
-  const coverRequest = useRef(0);
-
-  useEffect(() => () => {
-    if (fileCover) URL.revokeObjectURL(fileCover.url);
-  }, [fileCover]);
-
-  async function handleBookFile(input: HTMLInputElement) {
-    const file = input.files?.[0];
-    const request = ++coverRequest.current;
-
-    setFileCover(null);
-    setReadingCover(false);
-
-    const isCbr = file ? getSelectableFileExtension(file.name) === "cbr" : false;
-
-    setCbrSelected(isCbr);
-    if (!file || isCbr) return;
-
-    setReadingCover(true);
-    const cover = await extractFileCover(file);
-
-    if (request !== coverRequest.current) return;
-
-    setReadingCover(false);
-    setFileCover(cover ? { file: cover, url: URL.createObjectURL(cover) } : null);
-  }
-
-  const usesFileCover = Boolean(fileCover) && !book.coverUrl && !ownCover;
-  const cbrCover = cbrSelected && !book.coverUrl && !ownCover;
+  const fileCover = useFileCover(Boolean(book.coverUrl));
 
   const [submitError, setSubmitError] = useState("");
   const [uploadStatus, setUploadStatus] = useState("");
@@ -157,15 +102,11 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
     setSubmitError("");
     setUploadStatus("");
 
-    const chosenCover = formData.get("cover");
-
-    if (usesFileCover && fileCover && !(chosenCover instanceof File && chosenCover.size > 0)) {
-      formData.set("cover", fileCover.file);
-    }
+    fileCover.applyTo(formData);
 
     try {
       const result = await createBook(
-        await prepareBookFormData(formData, setUploadStatus, { coverFromFile: cbrCover }),
+        await prepareBookFormData(formData, setUploadStatus, { coverFromFile: fileCover.coverFromFile }),
       );
 
       if (result?.error) {
@@ -222,47 +163,7 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
 
       <form action={handleSubmit}>
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-16 lg:gap-20">
-          <div className="flex flex-col gap-4">
-            <div className="relative mx-auto flex aspect-[7/10] w-full max-w-64 md:max-w-none">
-              <InputBookCover
-                src={book.coverUrl || (usesFileCover ? fileCover?.url : undefined)}
-                alt={`Capa de ${book.title}`}
-                onFileSelected={() => setOwnCover(true)}
-              />
-            </div>
-
-            {!book.coverUrl && !ownCover && (readingCover || usesFileCover || cbrCover) && (
-              <p className="-mt-2 text-center text-xs text-contrast/55">
-                {readingCover
-                  ? "Procurando a capa no arquivo..."
-                  : cbrCover
-                    ? "A capa sai da primeira página do arquivo, ao enviar."
-                    : "Capa tirada do arquivo; clique nela para trocar."}
-              </p>
-            )}
-
-            <InputBookFile label="Juntar o arquivo (opcional)" onFileSelected={handleBookFile} />
-
-            {storage && <StorageMeter used={storage.used} limit={storage.limit} />}
-
-            <p className="text-xs text-contrast/55">
-              Vai ler em outro lugar? Cadastre sem arquivo e registre as páginas lidas na página do
-              livro.
-            </p>
-
-            <ReadUrlField />
-
-            <ShelfPreview
-              draft={{
-                title: book.title,
-                creator: book.creator,
-                type: book.type,
-                status: book.status,
-                pageCount: parsePageCount(book.pageCount),
-              }}
-              neighbors={neighbors}
-            />
-          </div>
+          <NewBookSidebar book={book} fileCover={fileCover} neighbors={neighbors} />
 
           <div className="flex min-w-0 flex-col gap-10 text-sm font-medium text-contrast">
             <FormSection title="O livro">
