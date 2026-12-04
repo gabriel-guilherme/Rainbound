@@ -53,7 +53,7 @@ export default function AuthShell({
           </Link>
 
           <div className="flex flex-col gap-3">
-            <p className="text-xs uppercase tracking-[0.3em] text-danger">{eyebrow}</p>
+            <p className="text-xs eyebrow text-danger">{eyebrow}</p>
             <h1 className="title-shelf text-6xl">{title}</h1>
           </div>
 

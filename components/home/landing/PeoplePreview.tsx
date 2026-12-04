@@ -22,7 +22,7 @@ export default function PeoplePreview() {
               <p className="text-[13px] text-contrast/55">@marina</p>
             </div>
 
-            <span className="btn-shelf h-10 bg-danger text-primary shadow-[4px_4px_0_rgb(0_0_0/0.45)]">
+            <span className="btn-shelf h-10 bg-danger text-primary shadow-hard-sm">
               Seguir
             </span>
           </div>

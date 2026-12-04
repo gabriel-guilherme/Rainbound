@@ -3,6 +3,9 @@
 import { Check, CornerDownRight, MapPinned, Pencil, Trash2, X } from "lucide-react";
 import { useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 
+import FormError from "@/components/common/FormError";
+
+
 import type { Bookmark, ReaderProgress } from "../readerTypes";
 
 type Position = Pick<
@@ -283,11 +286,7 @@ export default function BookmarksPanel({
         </button>
       </form>
 
-      {error && (
-        <p role="alert" className="px-2 text-xs text-danger">
-          {error}
-        </p>
-      )}
+      <FormError message={error} size="xs" className="px-2" />
     </div>
   );
 }

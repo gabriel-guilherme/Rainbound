@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
+import FormError from "@/components/common/FormError";
 import { authClient, describeAuthError } from "@/lib/auth/client";
+import { PASSWORD_MIN_LENGTH } from "@/lib/auth/rules";
 import { USERNAME_PATTERN, USERNAME_RULE_MESSAGE } from "@/lib/profile/rules";
-
-/* Mesmo limite de lib/auth/server.ts (não importado: lá é código de servidor). */
-const PASSWORD_MIN_LENGTH = 8;
 
 /*
  * Pedido de acesso: cria a conta (status PENDING) e leva para a tela de
@@ -127,16 +126,12 @@ export default function SignupForm() {
           </p>
         </div>
 
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
+        <FormError message={error} />
 
         <button
           type="submit"
           disabled={isPending}
-          className="btn-shelf mt-1 h-13 bg-danger text-primary shadow-[6px_6px_0_rgb(0_0_0/0.45)] hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
+          className="btn-shelf mt-1 h-13 bg-danger text-primary shadow-hard hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
         >
           {isPending ? "Enviando..." : "Pedir acesso"}
         </button>

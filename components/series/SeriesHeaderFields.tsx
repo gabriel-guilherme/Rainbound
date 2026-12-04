@@ -4,6 +4,7 @@ import { useState, useTransition, type KeyboardEvent } from "react";
 
 import { updateSeries } from "@/app/(main)/library/series/actions";
 import type { ContentType } from "@/generated/prisma/enums";
+import { formatCreators, joinCreators, parseCreatorsText } from "@/lib/books/creators";
 import { typeOptions } from "@/lib/books/labels";
 import { SERIES_NAME_MAX } from "@/lib/series/rules";
 
@@ -131,27 +132,27 @@ export default function SeriesHeaderFields({ series }: { series: SeriesFields })
           contentEditable="plaintext-only"
           suppressContentEditableWarning
           role="textbox"
-          aria-label="Autor da série"
-          title="Clique para editar"
+          aria-label="Autores da série (separe por vírgula)"
+          title="Clique para editar; vários autores, separe por vírgula"
           spellCheck={false}
-          onKeyDown={(event) => handleKeys(event, saved.creator ?? "")}
+          onKeyDown={(event) => handleKeys(event, formatCreators(saved.creator))}
           onBlur={(event) => {
             const element = event.currentTarget;
-            const creator = (element.textContent ?? "").trim().replace(/\s+/g, " ");
+            const creator = joinCreators(parseCreatorsText(element.textContent ?? ""));
 
             if (!creator) {
-              element.textContent = saved.creator ?? "";
+              element.textContent = formatCreators(saved.creator);
               return;
             }
 
-            element.textContent = creator;
+            element.textContent = formatCreators(creator);
             commit({ creator }, () => {
-              element.textContent = saved.creator ?? "";
+              element.textContent = formatCreators(saved.creator);
             });
           }}
           className={`${editableClass} -mx-1 px-1`}
         >
-          {saved.creator ?? ""}
+          {formatCreators(saved.creator)}
         </span>
         <span aria-hidden="true">·</span>
         <input

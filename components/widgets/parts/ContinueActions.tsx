@@ -27,7 +27,7 @@ export default function ContinueActions({ book, label }: ContinueActionsProps) {
       </Link>
       <Link
         href={`/library/${book.id}`}
-        className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+        className="btn-shelf btn-outline"
       >
         Ver livro
       </Link>

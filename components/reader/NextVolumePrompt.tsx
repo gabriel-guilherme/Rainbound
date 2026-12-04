@@ -20,7 +20,7 @@ export default function NextVolumePrompt({ next, atEnd }: NextVolumePromptProps)
     <NextVolumeCard
       next={next}
       eyebrow={`Volume ${formatVolumeNumber(next.volumeNumber)} lido`}
-      className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-[min(34rem,calc(100vw-1rem))] -translate-x-1/2 shadow-[8px_8px_0_rgb(0_0_0/0.55)]"
+      className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 w-[min(34rem,calc(100vw-1rem))] -translate-x-1/2 shadow-hard-lg"
       extraActions={
         <button
           type="button"

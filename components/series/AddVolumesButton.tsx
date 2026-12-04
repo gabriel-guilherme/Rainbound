@@ -23,7 +23,7 @@ export default function AddVolumesButton(props: AddVolumesButtonProps) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+        className="btn-shelf btn-outline"
       >
         Adicionar volumes
       </button>

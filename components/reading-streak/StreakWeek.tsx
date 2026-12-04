@@ -47,7 +47,7 @@ export default function StreakWeek({ week, today, size = "md" }: StreakWeekProps
                 "flex aspect-square w-full items-center justify-center",
                 size === "md" ? "max-w-10" : "max-w-9",
                 day.met
-                  ? "bg-interaction text-darkest"
+                  ? "bg-interaction text-primary"
                   : isToday
                     ? "border-2 border-dashed border-interaction text-interaction"
                     : "bg-contrast/10",

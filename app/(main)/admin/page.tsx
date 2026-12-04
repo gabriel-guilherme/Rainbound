@@ -146,7 +146,7 @@ async function RequestsTab({ adminId }: { adminId: string }) {
   return (
     <>
       <section aria-labelledby="pending-title" className="mt-10">
-        <h2 id="pending-title" className="text-sm uppercase tracking-[0.3em] text-danger">
+        <h2 id="pending-title" className="text-sm eyebrow text-danger">
           Esperando ({pending.length})
         </h2>
 
@@ -191,7 +191,7 @@ async function RequestsTab({ adminId }: { adminId: string }) {
 
       {reviewed.length > 0 && (
         <section aria-labelledby="reviewed-title" className="mt-14">
-          <h2 id="reviewed-title" className="text-sm uppercase tracking-[0.3em] text-contrast/50">
+          <h2 id="reviewed-title" className="text-sm eyebrow text-contrast/50">
             Já decididos
           </h2>
 
@@ -308,7 +308,7 @@ async function UsersTab({ adminId }: { adminId: string }) {
       </section>
 
       <section aria-labelledby="users-title" className="mt-10">
-        <h2 id="users-title" className="text-sm uppercase tracking-[0.3em] text-contrast/50">
+        <h2 id="users-title" className="text-sm eyebrow text-contrast/50">
           Usuários ({rows.length})
         </h2>
 
@@ -433,7 +433,7 @@ async function ExploreTab() {
   return (
     <>
       <section aria-labelledby="explore-title" className="mt-10 flex flex-col gap-2">
-        <h2 id="explore-title" className="text-sm uppercase tracking-[0.3em] text-contrast/50">
+        <h2 id="explore-title" className="text-sm eyebrow text-contrast/50">
           Obras do Explorar
         </h2>
         <p className="max-w-2xl text-sm text-contrast/65">
@@ -493,7 +493,7 @@ async function StreakTab({ adminId }: { adminId: string }) {
   return (
     <>
       <section aria-labelledby="streak-test-title" className="mt-10 flex flex-col gap-2">
-        <h2 id="streak-test-title" className="text-sm uppercase tracking-[0.3em] text-contrast/50">
+        <h2 id="streak-test-title" className="text-sm eyebrow text-contrast/50">
           Testes na sua conta
         </h2>
         <p className="max-w-2xl text-sm text-contrast/65">
@@ -547,7 +547,7 @@ async function StreakTab({ adminId }: { adminId: string }) {
       </div>
 
       <section aria-labelledby="streak-days-title" className="mt-10">
-        <h2 id="streak-days-title" className="text-sm uppercase tracking-[0.3em] text-contrast/50">
+        <h2 id="streak-days-title" className="text-sm eyebrow text-contrast/50">
           Últimos {STREAK_TEST_DAYS} dias
         </h2>
 
@@ -566,7 +566,7 @@ async function StreakTab({ adminId }: { adminId: string }) {
                     aria-hidden="true"
                     className={[
                       "flex size-7 shrink-0 items-center justify-center",
-                      day.met ? "bg-interaction text-darkest" : "bg-contrast/10",
+                      day.met ? "bg-interaction text-primary" : "bg-contrast/10",
                     ].join(" ")}
                   >
                     {day.met && <Droplet size={14} fill="currentColor" strokeWidth={1.5} />}

@@ -49,7 +49,7 @@ export default function BookPrivacyToggle({
         title={isPrivate ? "Só você vê este livro" : "Aparece no seu perfil para os outros"}
         className={`inline-flex cursor-pointer items-center gap-1.5 px-2 py-1 text-xs font-medium transition-colors disabled:cursor-wait ${
           isPrivate
-            ? "bg-interaction text-darkest hover:bg-contrast"
+            ? "bg-interaction text-primary hover:bg-contrast"
             : "text-contrast/70 ring-1 ring-inset ring-contrast/25 hover:bg-contrast/10 hover:text-contrast"
         }`}
       >

@@ -8,6 +8,7 @@ import { requireApprovedUser } from "@/lib/auth/session";
 import { typeLabel } from "@/lib/books/labels";
 import { getSpineLookForBook } from "@/lib/books/spine";
 import { listUserSeries } from "@/lib/series/server";
+import { formatCreators } from "@/lib/books/creators";
 
 export const metadata: Metadata = { title: "Séries" };
 
@@ -61,7 +62,7 @@ export default async function SeriesListPage() {
                     <h2 className="title-shelf break-words text-3xl text-contrast group-hover:text-interaction">
                       {item.name}
                     </h2>
-                    <p className="text-sm text-contrast/70">{item.creator ?? "Autor desconhecido"}</p>
+                    <p className="text-sm text-contrast/70">{formatCreators(item.creator) || "Autor desconhecido"}</p>
                     <p className="mt-1 text-sm">
                       <strong className="tabular-nums">{item.read}</strong> de {base} lidos
                       {!item.totalVolumes && <span className="text-contrast/60"> · em andamento</span>}
@@ -74,7 +75,7 @@ export default async function SeriesListPage() {
 
                   <div
                     aria-hidden="true"
-                    className="scrollbar-none flex min-w-0 flex-1 items-end gap-[3px] overflow-hidden border-b-[10px] border-darkest pt-4 [zoom:0.6]"
+                    className="scrollbar-none flex min-w-0 flex-1 items-end gap-[3px] overflow-hidden card-plank pt-4 [zoom:0.6]"
                   >
                     {item.volumes.slice(0, SPINE_LIMIT).map((book) => (
                       <BookSpine key={book.id} book={book} look={getSpineLookForBook(book)} />

@@ -14,6 +14,7 @@ import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
 import { visibleBooks } from "@/lib/books/privacy";
+import { formatCreators } from "@/lib/books/creators";
 
 type QueueBook = SpineBook & { description: string | null };
 
@@ -88,7 +89,7 @@ function SuggestionActions({ book }: { book: QueueBook }) {
 
       <Link
         href={`/library/${book.id}`}
-        className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+        className="btn-shelf btn-outline"
       >
         Ver livro
       </Link>
@@ -110,7 +111,7 @@ function SuggestionAside({ suggestion, isOwner }: { suggestion: QueueBook; isOwn
       <FeaturedBookHeading
         eyebrow="Que tal este?"
         title={suggestion.title}
-        subtitle={suggestion.creator ?? "Autor desconhecido"}
+        subtitle={formatCreators(suggestion.creator) || "Autor desconhecido"}
       />
 
       {isOwner && <SuggestionActions book={suggestion} />}
@@ -125,7 +126,7 @@ function QueueCoverRow({ books, suggestion, isOwner }: ContentProps) {
         isOwner={isOwner}
         items={books.map((book) => ({
           book,
-          detail: book.creator ?? "Autor desconhecido",
+          detail: formatCreators(book.creator) || "Autor desconhecido",
         }))}
       />
 

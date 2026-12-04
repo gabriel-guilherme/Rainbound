@@ -54,7 +54,7 @@ export default function DashboardPreview() {
         <span className="title-shelf text-6xl tabular-nums text-contrast">25:00</span>
 
         <div className="flex gap-1.5 text-[13px]">
-          <span className="bg-interaction px-3 py-1.5 text-darkest">Timer</span>
+          <span className="bg-interaction px-3 py-1.5 text-primary">Timer</span>
           <span className="bg-darkest px-3 py-1.5 text-contrast">Cronômetro</span>
         </div>
       </div>

@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
+import FormError from "@/components/common/FormError";
 import { authClient, describeAuthError } from "@/lib/auth/client";
 
 /*
  * Entrar com usuário OU e-mail + senha. Com "@" vai como e-mail; sem,
  * como nome de usuário (plugin username do Better Auth).
  */
-export default function LoginForm({ next }: { next: string }) {
+export default function LoginForm({ next, notice }: { next: string; notice?: string }) {
   const router = useRouter();
 
   const [error, setError] = useState("");
@@ -48,6 +49,12 @@ export default function LoginForm({ next }: { next: string }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {notice && (
+        <p role="status" className="border-l-[6px] border-interaction bg-primary px-4 py-3 text-sm">
+          {notice}
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col">
           <label htmlFor="login-identifier" className={labelClass}>
@@ -66,9 +73,14 @@ export default function LoginForm({ next }: { next: string }) {
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="login-password" className={labelClass}>
-            Senha
-          </label>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="login-password" className={labelClass}>
+              Senha
+            </label>
+            <Link href="/esqueci-senha" className="mb-1.5 text-xs text-contrast/60 underline-offset-4 hover:text-danger hover:underline">
+              Esqueci a senha
+            </Link>
+          </div>
           <input
             id="login-password"
             name="password"
@@ -79,24 +91,16 @@ export default function LoginForm({ next }: { next: string }) {
           />
         </div>
 
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
+        <FormError message={error} />
 
         <button
           type="submit"
           disabled={isPending}
-          className="btn-shelf mt-1 h-13 bg-danger text-primary shadow-[6px_6px_0_rgb(0_0_0/0.45)] hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
+          className="btn-shelf mt-1 h-13 bg-danger text-primary shadow-hard hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
         >
           {isPending ? "Entrando..." : "Entrar"}
         </button>
       </form>
-
-      <p className="text-sm text-contrast/60">
-        Esqueceu a senha? Fale com Gabriel, doidão.
-      </p>
 
       <p className="text-[15px] text-contrast/70">
         Ainda não tem estante?{" "}

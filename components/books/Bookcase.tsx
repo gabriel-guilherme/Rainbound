@@ -18,6 +18,7 @@ import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import { formatChapter, newChaptersLabel } from "@/lib/chapters/rules";
 import type { ShelfSummary } from "@/lib/shelves/rules";
+import { formatCreators } from "@/lib/books/creators";
 
 type BookcaseProps = {
   books: SpineBook[];
@@ -149,7 +150,7 @@ function SelectedBook({
           alt={`Capa do livro ${book.title}`}
           fill
           sizes="120px"
-          className="object-cover shadow-[0_14px_22px_-12px_rgb(0_0_0/0.8)]"
+          className="object-cover shadow-cover"
         />
       </div>
 
@@ -159,7 +160,7 @@ function SelectedBook({
         </h2>
 
         <p className="mt-1 truncate text-contrast/60">
-          {book.creator ?? "Autor desconhecido"}
+          {formatCreators(book.creator) || "Autor desconhecido"}
         </p>
 
         {book.seriesId && (
@@ -278,7 +279,7 @@ function SelectedBook({
 
         <Link
           href={`/library/${book.id}`}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+          className="btn-shelf btn-outline"
         >
           Ver detalhes
         </Link>

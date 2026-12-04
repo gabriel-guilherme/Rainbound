@@ -14,6 +14,7 @@ import { requireApprovedUser } from "@/lib/auth/session";
 import { DEFAULT_COVER, typeLabel } from "@/lib/books/labels";
 import { formatAverage } from "@/lib/works/rules";
 import { getExploreSeries } from "@/lib/works/seriesPage";
+import { formatCreators } from "@/lib/books/creators";
 
 export const metadata: Metadata = { title: "Série — Explorar" };
 
@@ -56,12 +57,12 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <span className="text-xs uppercase tracking-[0.3em] text-contrast/70">
+          <span className="text-xs eyebrow text-contrast/70">
             Série · {typeLabel[series.type]}
             {series.totalVolumes ? ` · ${series.totalVolumes} volumes` : ""}
           </span>
           <h1 className="title-shelf text-5xl text-contrast sm:text-7xl">{series.name}</h1>
-          {series.creator && <p className="text-base text-contrast/80">{series.creator}</p>}
+          {series.creator && <p className="text-base text-contrast/80">{formatCreators(series.creator)}</p>}
 
           {/* Os mesmos quadros dos números do perfil. */}
           <div className="mt-2">

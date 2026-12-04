@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { setFollowing } from "@/app/profile/actions";
+import FormError from "@/components/common/FormError";
 
 type FollowButtonProps = {
   userId: string;
@@ -76,11 +77,7 @@ export default function FollowButton({
         )}
       </button>
 
-      {error && (
-        <p role="alert" className="text-xs text-danger">
-          {error}
-        </p>
-      )}
+      <FormError message={error} size="xs" />
     </div>
   );
 }

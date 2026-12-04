@@ -131,7 +131,7 @@ export default function NotificationBell({ initialUnread }: { initialUnread: num
         <section
           role="dialog"
           aria-label="Notificações"
-          className="z-20 flex flex-col bg-primary shadow-[8px_8px_0_rgb(0_0_0/0.5)] ring-1 ring-contrast/10 max-sm:fixed max-sm:inset-0 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:max-h-[70dvh] sm:w-[26rem]"
+          className="z-20 flex flex-col bg-primary shadow-hard-lg ring-1 ring-contrast/10 max-sm:fixed max-sm:inset-0 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:max-h-[70dvh] sm:w-[26rem]"
         >
           <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-4 py-3">
             <h2 className="title-shelf text-2xl">Notificações</h2>

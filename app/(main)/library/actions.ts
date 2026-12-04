@@ -1,5 +1,6 @@
 "use server";
 
+import { joinCreators, parseCreators } from "@/lib/books/creators";
 import { prisma } from "@/lib/services/prisma";
 import { getApprovedUserId } from "@/lib/auth/session";
 import { ContentType, ReadingStatus, ReleaseStatus } from "@/generated/prisma/enums";
@@ -76,7 +77,7 @@ export async function createBook(formData: FormData) {
   const userId = await getApprovedUserId();
 
   const title = formData.get("title") as string;
-  const creator = formData.get("creator") as string;
+  const creator = joinCreators(parseCreators(formData.get("creator") as string | null));
 
   const typeRaw = formData.get("type");
   const statusRaw = formData.get("status");

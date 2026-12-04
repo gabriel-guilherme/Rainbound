@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 
 import { createShelf, listMyShelves } from "@/app/(main)/library/shelves/actions";
 import { labelClass } from "@/components/common/fieldStyles";
+import FormError from "@/components/common/FormError";
 import { DEFAULT_SHELF_COLOR, SHELF_NAME_MAX, type ShelfSummary } from "@/lib/shelves/rules";
 
 /*
@@ -125,11 +126,7 @@ export default function ShelfPickerField() {
         </span>
       </div>
 
-      {error && (
-        <p role="alert" className="mt-2 text-xs font-normal text-danger">
-          {error}
-        </p>
-      )}
+      <FormError message={error} size="xs" className="mt-2 font-normal" />
     </fieldset>
   );
 }

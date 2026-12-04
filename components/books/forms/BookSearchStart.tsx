@@ -10,6 +10,7 @@ import { DEFAULT_COVER, typeOptions } from "@/lib/books/labels";
 import { SOURCE_LABEL, type CatalogResult } from "@/lib/search/rules";
 
 import { useCatalogSearch } from "./useCatalogSearch";
+import { formatCreators } from "@/lib/books/creators";
 
 type BookSearchStartProps = {
   onSelect: (result: CatalogResult, type: ContentType) => void;
@@ -37,7 +38,7 @@ export default function BookSearchStart({ onSelect, onManual }: BookSearchStartP
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
       <div>
-        <p className="mb-3 text-xs uppercase tracking-[0.3em] text-danger sm:text-sm">Nova obra</p>
+        <p className="mb-3 text-xs eyebrow text-danger sm:text-sm">Nova obra</p>
 
         <h1 className="title-shelf text-[clamp(3.5rem,11vw,6rem)] text-contrast">Buscar</h1>
       </div>
@@ -90,7 +91,7 @@ export default function BookSearchStart({ onSelect, onManual }: BookSearchStartP
                     <span className="block truncate font-medium text-contrast">{result.title}</span>
                     <span className="block truncate text-sm text-contrast/60">
                       {[
-                        result.creator ?? "Autor desconhecido",
+                        formatCreators(result.creator) || "Autor desconhecido",
                         result.year,
                         result.pageCount && `${result.pageCount} páginas`,
                         result.totalVolumes && `${result.totalVolumes} volumes`,

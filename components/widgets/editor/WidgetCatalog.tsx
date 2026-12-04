@@ -61,7 +61,7 @@ export default function WidgetCatalog({
       aria-labelledby="widget-catalog-title"
       className="fixed inset-0 z-10 flex items-center justify-center bg-darkest/75 md:p-6"
     >
-      <div className="flex max-h-full w-full flex-col overflow-y-auto bg-primary shadow-[8px_8px_0_rgb(0_0_0/0.5)] max-md:h-full md:max-h-[85dvh] md:max-w-3xl">
+      <div className="flex max-h-full w-full flex-col overflow-y-auto bg-primary shadow-hard-lg max-md:h-full md:max-h-[85dvh] md:max-w-3xl">
         <div className="flex items-center gap-2 border-b border-contrast/10 px-4 py-3 md:px-5">
           <button type="button" onClick={onClose} aria-label="Voltar ao mapa" className={iconButtonClass}>
             <ArrowLeft size={18} />

@@ -5,6 +5,7 @@ import { fieldClass } from "@/components/common/fieldStyles";
 import { DEFAULT_COVER } from "@/lib/books/labels";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import type { SeriesCandidate } from "@/lib/series/server";
+import { formatCreators } from "@/lib/books/creators";
 
 type ShelfCandidateRowProps = {
   book: SeriesCandidate;
@@ -48,7 +49,7 @@ export default function ShelfCandidateRow({
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-sm text-contrast">{book.title}</span>
           <span className="truncate text-xs text-contrast/60">
-            {book.creator ?? "Sem autor"}
+            {formatCreators(book.creator) || "Sem autor"}
             {book.guess !== null && !single && ` · parece o vol. ${formatVolumeNumber(book.guess)}`}
           </span>
         </span>

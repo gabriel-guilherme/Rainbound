@@ -83,7 +83,7 @@ export default function StreakButton({ initial }: { initial: StreakSummary }) {
           className={[
             "fixed inset-x-2 bottom-[calc(2.5rem+env(safe-area-inset-bottom)+0.5rem)] z-50",
             "sm:absolute sm:inset-x-auto sm:bottom-full sm:right-0 sm:mb-2 sm:w-80",
-            "border border-contrast/10 bg-primary p-4 shadow-[6px_6px_0_rgb(0_0_0/0.45)]",
+            "border border-contrast/10 bg-primary p-4 shadow-hard",
           ].join(" ")}
         >
           <p className="mb-3 text-[11px] uppercase tracking-widest text-contrast/50">

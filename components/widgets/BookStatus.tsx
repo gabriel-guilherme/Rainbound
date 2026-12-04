@@ -11,10 +11,10 @@ import { visibleBooks } from "@/lib/books/privacy";
  * das lombadas (statusColor). Todas são claras, então o texto vai escuro.
  */
 const barColor: Record<ReadingStatus, string> = {
-  WANT_TO_READ: `${statusColor.WANT_TO_READ} text-darkest`,
-  READING: `${statusColor.READING} text-darkest`,
-  READ: `${statusColor.READ} text-darkest`,
-  ABANDONED: `${statusColor.ABANDONED} text-darkest`,
+  WANT_TO_READ: `${statusColor.WANT_TO_READ} text-on-status`,
+  READING: `${statusColor.READING} text-on-status`,
+  READ: `${statusColor.READ} text-on-status`,
+  ABANDONED: `${statusColor.ABANDONED} text-on-status`,
 };
 
 /*

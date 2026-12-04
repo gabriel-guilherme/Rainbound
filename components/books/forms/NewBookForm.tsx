@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -32,8 +31,10 @@ import ReadUrlField from "./ReadUrlField";
 import type { CatalogResult } from "@/lib/search/rules";
 
 import CatalogSearch from "./CatalogSearch";
+import FormActionBar from "./FormActionBar";
 import FormSection from "./FormSection";
 import RatingStars from "./RatingStars";
+import CreatorsField from "./CreatorsField";
 import ShelfPreview from "./ShelfPreview";
 
 type BookForm = {
@@ -216,19 +217,12 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
                   />
                 </div>
 
-                <div className="flex flex-col">
-                  <label htmlFor="creator" className={labelClass}>Autor</label>
-
-                  <input
-                    type="text"
-                    id="creator"
-                    name="creator"
-                    required
-                    value={book.creator}
-                    onChange={(e) => updateField("creator", e.target.value)}
-                    className={fieldClass}
-                  />
-                </div>
+                <CreatorsField
+                  id="creator"
+                  required
+                  value={book.creator}
+                  onChange={(value) => updateField("creator", value)}
+                />
               </div>
 
               <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
@@ -329,26 +323,15 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
           </div>
         </div>
 
-        {/* Barra fixa no pé da tela: o botão fica sempre à mão. */}
-        <div className="sticky bottom-0 z-10 -mx-4 mt-12 flex flex-wrap items-center justify-end gap-x-6 gap-y-2 bg-primary px-4 py-4 shadow-[0_-6px_0_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-          {submitError ? (
-            <p role="alert" className="mr-auto text-sm text-danger">
-              {submitError}
-            </p>
-          ) : (
-            <p className="mr-auto hidden text-xs text-contrast/60 sm:block">
-              Título e autor são obrigatórios; o resto pode ficar para depois.
-            </p>
-          )}
-
-          <Link href="/library" className="text-sm text-contrast/70 transition-colors hover:text-contrast">
-            Cancelar
-          </Link>
-
+        <FormActionBar
+          error={submitError}
+          hint="Título e autor são obrigatórios; o resto pode ficar para depois."
+          cancelHref="/library"
+        >
           <SubmitButton pendingLabel={uploadStatus || "Enviando..."} className="h-12 px-7">
             Colocar na estante
           </SubmitButton>
-        </div>
+        </FormActionBar>
       </form>
     </div>
   );

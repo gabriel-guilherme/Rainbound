@@ -17,6 +17,7 @@ import { DEFAULT_COVER, statusLabel, typeLabel } from "@/lib/books/labels";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import { formatAverage, seriesHref } from "@/lib/works/rules";
 import { getExploreWork } from "@/lib/works/workPage";
+import { formatCreators } from "@/lib/books/creators";
 
 export const metadata: Metadata = { title: "Obra — Explorar" };
 
@@ -64,7 +65,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <span className="text-xs uppercase tracking-[0.3em] text-contrast/70">
+          <span className="text-xs eyebrow text-contrast/70">
             {typeLabel[work.type]}
             {work.series && (
               <>
@@ -77,7 +78,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
             )}
           </span>
           <h1 className="title-shelf text-5xl text-contrast sm:text-7xl">{work.title}</h1>
-          {work.creator && <p className="text-base text-contrast/80">{work.creator}</p>}
+          {work.creator && <p className="text-base text-contrast/80">{formatCreators(work.creator)}</p>}
 
           {/* Os mesmos quadros dos números do perfil. */}
           <div className="mt-2">

@@ -69,7 +69,7 @@ export default function ReaderPreview() {
               </button>
 
               {isSettingsOpen && (
-                <div className="absolute right-0 top-full z-10 mt-2 w-56 border border-contrast/10 bg-primary p-3 shadow-[6px_6px_0_rgb(0_0_0/0.45)]">
+                <div className="absolute right-0 top-full z-10 mt-2 w-56 border border-contrast/10 bg-primary p-3 shadow-hard">
                   <fieldset className="space-y-1.5">
                     <legend className="pb-1.5 text-sm text-contrast/75">Tema</legend>
 

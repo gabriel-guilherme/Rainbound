@@ -6,6 +6,7 @@ import type {
 } from "@/generated/prisma/enums";
 import { chapterFromLocator, newChaptersCount, tracksChapters } from "@/lib/chapters/rules";
 import { getReadPages, type ReadPages } from "@/lib/reading/pages";
+import { firstCreator } from "./creators";
 
 /*
  * Aparência das lombadas na estante.
@@ -178,13 +179,15 @@ export function getSpineLookForBook(book: SpineBook) {
   );
 }
 
-/* Sobrenome para o pé da lombada ("Machado de Assis" → "Assis"). */
+/* Sobrenome do primeiro autor para o pé da lombada ("Machado de Assis" → "Assis"). */
 export function getLastName(creator: string | null) {
-  if (!creator) {
+  const first = firstCreator(creator);
+
+  if (!first) {
     return "";
   }
 
-  const parts = creator.trim().split(/\s+/);
+  const parts = first.split(/\s+/);
 
   return parts[parts.length - 1] ?? "";
 }

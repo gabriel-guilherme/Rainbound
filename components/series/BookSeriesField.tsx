@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Layers, X } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Layers } from "lucide-react";
+import { useEffect, useState, useTransition } from "react";
 
 import { listMySeriesSlots, setBookSeries } from "@/app/(main)/library/series/actions";
+import FormError from "@/components/common/FormError";
+import Modal, { ModalFooter } from "@/components/common/Modal";
 import { formatVolumeNumber, suggestSeriesSlot } from "@/lib/series/rules";
 import type { SeriesSlots } from "@/lib/series/server";
 
@@ -67,7 +69,6 @@ function SeriesDialog({
   creator,
   onClose,
 }: Omit<BookSeriesFieldProps, "initialOpen"> & { onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [series, setSeries] = useState<SeriesSlots[] | null>(null);
   const [value, setValue] = useState({
     seriesId: current?.id ?? null,
@@ -80,7 +81,6 @@ function SeriesDialog({
   const hasSeries = current !== null;
 
   useEffect(() => {
-    dialogRef.current?.showModal();
     listMySeriesSlots()
       .then((list) => {
         setSeries(list);
@@ -106,31 +106,12 @@ function SeriesDialog({
         return;
       }
 
-      dialogRef.current?.close();
+      onClose();
     });
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="book-series-title"
-      onClose={onClose}
-      className="m-auto w-[min(34rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80"
-    >
-      <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
-        <h2 id="book-series-title" className="title-shelf text-3xl">
-          Série e volume
-        </h2>
-        <button
-          type="button"
-          onClick={() => dialogRef.current?.close()}
-          aria-label="Fechar"
-          className="flex size-10 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-        >
-          <X size={18} />
-        </button>
-      </div>
-
+    <Modal title="Série e volume" onClose={onClose}>
       <div className="p-5 text-sm font-medium">
         {series === null ? (
           <p className="text-contrast/60">Carregando séries…</p>
@@ -159,12 +140,8 @@ function SeriesDialog({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-contrast/10 px-5 py-3.5">
-        {error && (
-          <p role="alert" className="w-full text-sm text-danger">
-            {error}
-          </p>
-        )}
+      <ModalFooter>
+        <FormError message={error} className="w-full" />
         {current && (
           <button
             type="button"
@@ -177,8 +154,8 @@ function SeriesDialog({
         )}
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
-          className="btn-shelf ml-auto text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+          onClick={onClose}
+          className="btn-shelf btn-outline ml-auto"
         >
           Cancelar
         </button>
@@ -190,7 +167,7 @@ function SeriesDialog({
         >
           {isPending ? "Salvando..." : "Salvar"}
         </button>
-      </div>
-    </dialog>
+      </ModalFooter>
+    </Modal>
   );
 }

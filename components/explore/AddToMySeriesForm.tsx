@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 
 import { addWorkToMySeries, type ShelfActionState } from "@/app/(main)/explorar/actions";
 import { listMySeriesSlots } from "@/app/(main)/library/series/actions";
+import FormError from "@/components/common/FormError";
 import { SubmitButton } from "@/components/common/SubmitButton";
 import SeriesSlotPicker from "@/components/series/SeriesSlotPicker";
 import type { ContentType } from "@/generated/prisma/enums";
@@ -71,11 +72,7 @@ export default function AddToMySeriesForm({
         </SubmitButton>
       )}
 
-      {state.error && (
-        <p role="alert" className="text-xs text-danger">
-          {state.error}
-        </p>
-      )}
+      <FormError message={state.error} size="xs" />
     </form>
   );
 }

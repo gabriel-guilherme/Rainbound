@@ -14,6 +14,7 @@ import CoverZoom from "./CoverZoom";
 import QuickViewDialog from "./QuickViewDialog";
 import StarRating from "./StarRating";
 import SessionToggle from "@/components/reading-session/SessionToggle";
+import { formatCreators } from "@/lib/books/creators";
 
 type BookQuickViewProps = {
   bookId: number;
@@ -97,7 +98,7 @@ function QuickViewContent({ book }: { book: BookQuickViewData }) {
           <div className="flex min-w-0 flex-col gap-3 pr-8">
             <div>
               <h2 className="title-shelf text-3xl break-words sm:text-4xl">{book.title}</h2>
-              {book.creator && <p className="mt-1 text-sm text-contrast/70">{book.creator}</p>}
+              {book.creator && <p className="mt-1 text-sm text-contrast/70">{formatCreators(book.creator)}</p>}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -202,7 +203,7 @@ function QuickViewActions({ book }: { book: BookQuickViewData }) {
               href={`/library/${book.id}?aba=leitura`}
               className={`btn-shelf max-sm:flex-1 ${
                 book.readUrl
-                  ? "text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+                  ? "btn-outline"
                   : "bg-danger text-primary hover:bg-contrast"
               }`}
             >
@@ -213,7 +214,7 @@ function QuickViewActions({ book }: { book: BookQuickViewData }) {
 
         <Link
           href={`/library/${book.id}`}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary max-sm:flex-1"
+          className="btn-shelf btn-outline max-sm:flex-1"
         >
           Ver página do livro
         </Link>

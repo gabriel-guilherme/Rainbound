@@ -24,7 +24,7 @@ export default function Collection({ books }: CollectionProps) {
       <div className="flex min-h-0 w-full flex-col gap-4">
         <ScrollReveal className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-danger">
+            <p className="text-sm eyebrow text-danger">
               Sua coleção
             </p>
 

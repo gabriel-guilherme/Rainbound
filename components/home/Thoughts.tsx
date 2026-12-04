@@ -39,9 +39,9 @@ export default function Thoughts({ books }: ThoughtsProps) {
 
   return (
     <section className="w-full">
-      <div className="grid grid-cols-1 items-start gap-8 border-b-[12px] border-primary bg-secondary px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-12 lg:gap-6">
+      <div className="grid grid-cols-1 items-start gap-8 border-b-[12px] border-plank bg-panel px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-12 lg:gap-6">
         <ScrollReveal className="flex flex-col gap-3 lg:col-start-1 lg:col-end-6">
-          <p className="text-sm uppercase tracking-[0.3em] text-danger">
+          <p className="text-sm eyebrow text-danger">
             Das suas leituras
           </p>
 

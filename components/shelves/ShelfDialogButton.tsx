@@ -1,8 +1,7 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 
 import {
   createShelf,
@@ -11,6 +10,8 @@ import {
 } from "@/app/(main)/library/shelves/actions";
 import BookSpine from "@/components/books/BookSpine";
 import { fieldClass, labelClass, toolbarFieldClass } from "@/components/common/fieldStyles";
+import FormError from "@/components/common/FormError";
+import Modal, { ModalFooter } from "@/components/common/Modal";
 import { ContentType } from "@/generated/prisma/enums";
 import { typePluralLabel } from "@/lib/books/labels";
 import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
@@ -60,7 +61,6 @@ function ShelfDialog({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [isPending, startTransition] = useTransition();
 
   const [books, setBooks] = useState<SpineBook[] | null>(null);
@@ -73,8 +73,6 @@ function ShelfDialog({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    dialogRef.current?.showModal();
-
     let active = true;
 
     listShelfPickerBooks()
@@ -134,37 +132,14 @@ function ShelfDialog({
   const title = shelf ? "Editar prateleira" : "Nova prateleira";
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-label={title}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      className="m-auto w-[min(50rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80 max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:max-w-none"
-    >
+    <Modal title={title} size="lg" fullOnMobile closeOnBackdrop onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
-        className="flex h-full max-h-[90dvh] flex-col max-sm:max-h-none"
+        className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-4 py-3 sm:px-5">
-          <h2 className="title-shelf text-2xl">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="flex size-10 shrink-0 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-5 sm:px-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col">
@@ -277,16 +252,12 @@ function ShelfDialog({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-contrast/10 px-4 py-3 sm:px-5">
+        <ModalFooter>
           <span className="text-sm text-contrast/70">
             {count === 1 ? "1 livro escolhido" : `${count} livros escolhidos`}
           </span>
 
-          {error && books !== null && (
-            <p role="alert" className="w-full text-sm text-danger sm:order-last">
-              {error}
-            </p>
-          )}
+          {books !== null && <FormError message={error} className="w-full sm:order-last" />}
 
           <button
             type="button"
@@ -302,8 +273,8 @@ function ShelfDialog({
           >
             {isPending ? "Salvando…" : shelf ? "Salvar" : "Criar"}
           </button>
-        </div>
+        </ModalFooter>
       </form>
-    </dialog>
+    </Modal>
   );
 }

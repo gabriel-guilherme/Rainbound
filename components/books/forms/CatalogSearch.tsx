@@ -8,6 +8,7 @@ import type { ContentType } from "@/generated/prisma/enums";
 import { SOURCE_LABEL, type CatalogMode, type CatalogResult } from "@/lib/search/rules";
 
 import { useCatalogSearch } from "./useCatalogSearch";
+import { formatCreators } from "@/lib/books/creators";
 
 type CatalogSearchProps = {
   onSelect: (result: CatalogResult) => void;
@@ -92,7 +93,7 @@ export default function CatalogSearch({ onSelect, type, mode = "work" }: Catalog
             <div
               role="listbox"
               aria-label="Resultados da busca"
-              className="absolute left-0 top-full z-20 mt-2 max-h-[60vh] w-full overflow-y-auto bg-contrast shadow-[6px_6px_0_rgb(0_0_0/0.45)]"
+              className="absolute left-0 top-full z-20 mt-2 max-h-[60vh] w-full overflow-y-auto bg-contrast shadow-hard"
             >
               {error ? (
                 <p className="px-3 py-2 text-sm text-primary/80">{error}</p>
@@ -113,7 +114,7 @@ export default function CatalogSearch({ onSelect, type, mode = "work" }: Catalog
 
                     <span className="block text-xs text-primary/70">
                       {[
-                        result.creator ?? "Autor desconhecido",
+                        formatCreators(result.creator) || "Autor desconhecido",
                         result.year,
                         result.totalVolumes && `${result.totalVolumes} volumes`,
                         SOURCE_LABEL[result.source],

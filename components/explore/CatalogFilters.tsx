@@ -92,7 +92,7 @@ export default function CatalogFilters({ params }: { params: ExploreParams }) {
         <span
           aria-hidden="true"
           className={`flex size-4 items-center justify-center ring-1 ring-inset ${
-            params.hideMine ? "bg-interaction text-darkest ring-interaction" : "ring-contrast/40"
+            params.hideMine ? "bg-interaction text-primary ring-interaction" : "ring-contrast/40"
           }`}
         >
           {params.hideMine && <Check size={12} strokeWidth={3} />}

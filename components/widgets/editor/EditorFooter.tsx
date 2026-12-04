@@ -1,5 +1,7 @@
 "use client";
 
+import FormError from "@/components/common/FormError";
+
 type EditorFooterProps = {
   error: string;
   /* Toda aba tem nome (parseDashboardLayout). */
@@ -31,11 +33,7 @@ export default function EditorFooter({
       </button>
 
       <div className="flex flex-wrap items-center gap-2">
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
+        <FormError message={error} />
         {!isValid && !error && (
           <p className="text-sm text-danger">Toda aba precisa de um nome.</p>
         )}
@@ -43,7 +41,7 @@ export default function EditorFooter({
         <button
           type="button"
           onClick={onCancel}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+          className="btn-shelf btn-outline"
         >
           Cancelar
         </button>

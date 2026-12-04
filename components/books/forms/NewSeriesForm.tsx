@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useState } from "react";
 
@@ -26,6 +25,7 @@ import type { SeriesPrefill } from "@/lib/works/prefill";
 import AddModeTabs from "./AddModeTabs";
 import BigNumberInput from "./BigNumberInput";
 import CatalogSearch from "./CatalogSearch";
+import FormActionBar from "./FormActionBar";
 import FormSection from "./FormSection";
 
 /*
@@ -256,7 +256,7 @@ export default function NewSeriesForm({
                       type="button"
                       onClick={searchCovers}
                       disabled={!info.name.trim() || volumes.length === 0 || tooMany || volumeCovers.status === "searching"}
-                      className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
+                      className="btn-shelf btn-outline disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {volumeCovers.status === "idle" ? "Buscar capas" : "Buscar de novo"}
                     </button>
@@ -310,30 +310,17 @@ export default function NewSeriesForm({
           />
         </div>
 
-        <div className="sticky bottom-0 z-10 -mx-4 mt-12 flex flex-wrap items-center justify-end gap-x-6 gap-y-2 bg-primary px-4 py-4 shadow-[0_-6px_0_rgb(0_0_0/0.25)] sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-          {submitError ? (
-            <p role="alert" className="mr-auto text-sm text-danger">
-              {submitError}
-            </p>
-          ) : (
-            <p className="mr-auto hidden text-xs text-contrast/60 sm:block">
-              Depois de adicionar, você completa cada volume (capa, páginas, arquivo) um por um, ou pula.
-            </p>
-          )}
-
-          <Link
-            href={series ? `/library/series/${series.id}` : "/library"}
-            className="text-sm text-contrast/70 transition-colors hover:text-contrast"
-          >
-            Cancelar
-          </Link>
-
+        <FormActionBar
+          error={submitError}
+          hint="Depois de adicionar, você completa cada volume (capa, páginas, arquivo) um por um, ou pula."
+          cancelHref={series ? `/library/series/${series.id}` : "/library"}
+        >
           <SubmitButton pendingLabel="Adicionando..." className="h-12 px-7">
             {volumes.length > 0 && !tooMany
               ? `Adicionar ${volumes.length} ${volumes.length === 1 ? "volume" : "volumes"}`
               : "Adicionar volumes"}
           </SubmitButton>
-        </div>
+        </FormActionBar>
       </form>
     </div>
   );

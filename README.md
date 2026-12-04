@@ -30,6 +30,7 @@ The project was built as a full-stack application, combining a responsive fronte
 
 - Responsive personal book library
 - Accounts with username or email login; open sign-up with manual approval
+- Forgot password by email, change email and password in Settings, download all your data (JSON) and delete the account (files and covers included)
   (each approved user has their own shelf)
 - Book cards with cover images
 - Spine view: every spine has a bookmark ribbon whose color (the same status
@@ -118,6 +119,7 @@ The project was built as a full-stack application, combining a responsive fronte
 - **Vercel** — production hosting and deployment
 - **Cloudinary** — book cover image storage and management
 - **Cloudflare R2** — book file storage (EPUB, PDF, CBZ)
+- **Brevo** — transactional email (password reset, email change, access approval)
 - **GitHub** — source control and CI/CD integration
 
 ## Architecture
@@ -198,7 +200,14 @@ Authentication uses **Better Auth** with the Prisma adapter, so users, sessions 
 - The account created with `ADMIN_EMAIL` is approved and made admin automatically, and receives the books created before authentication existed.
 - Every page, Server Action and API route checks the session and only touches the current user's books. `proxy.ts` only redirects visitors without a session cookie to `/login`.
 - Login and sign-up attempts are rate limited (stored in the database, so it works across serverless instances).
-- Password reset by email is not available yet; the admin resets it manually.
+- **Email** goes through the Brevo API (`lib/services/email.ts`, a plain `fetch`): password reset (`/esqueci-senha` → `/redefinir-senha`, link valid for 1 hour, signs out every device), email change confirmation (only changes after the link is clicked), access approved, and a new request warning to `ADMIN_EMAIL`. Emails are sent after the response (`after`). Without `BREVO_API_KEY`, they are printed to the terminal with the links.
+- **Settings → Seus dados**: download everything as JSON (`/api/conta/exportar`) and delete the account with the password; the database cascades from `User`, and the R2 files and Cloudinary covers are removed after (`lib/account/server.ts`). The admin account cannot be deleted there.
+
+### Brevo
+
+1. Create a free account at brevo.com (300 emails a day).
+2. **Senders, Domains & Dedicated IPs → Senders**: add the address emails come from and confirm it (a personal address works without a domain; with your own domain, authenticate it for better delivery).
+3. **SMTP & API → API Keys**: create a key and set `BREVO_API_KEY`; set `EMAIL_FROM` to the confirmed sender.
 
 ### Cloudflare R2
 
@@ -230,7 +239,10 @@ DIRECT_URL=
 
 BETTER_AUTH_SECRET=   # openssl rand -base64 32
 BETTER_AUTH_URL=      # http://localhost:3000 locally, the site URL in production
-ADMIN_EMAIL=          # account created with this email is approved as admin
+ADMIN_EMAIL=          # account created with this email is approved as admin; also gets new access request emails
+
+BREVO_API_KEY=        # optional locally: without it, emails are printed to the terminal
+EMAIL_FROM=           # sender address confirmed in Brevo
 
 R2_ACCOUNT_ID=
 R2_ACCESS_KEY_ID=
@@ -326,9 +338,9 @@ npm run start     # Start the production server
 
 ```text
 app/
-├── (auth)/             Login, sign-up (access request) and waiting screen
+├── (auth)/             Login, sign-up (access request), waiting screen, forgot password (esqueci-senha) and new password (redefinir-senha)
 ├── (main)/             Pages with Navbar and Footer; page.tsx is the home (signed in: rain window column, streak, widgets and sections; /dashboard redirects here) and actions.ts saves its per-device layout
-│   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username; e-mail and password later), profile privacy, reader and library preferences (?aba=conta|perfil|leitor|estante)
+│   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username, email and password), profile privacy, appearance (site theme), reader and library preferences, your data (download, delete account) (?aba=conta|perfil|aparencia|leitor|estante|dados)
 │   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios), streak tests (?aba=sequencia) and Explorar links (?aba=explorar: books linked to shared works, "reconnect" button)
 │   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, put existing books into it, edit a series, delete a series with or without its volumes)
 │   ├── explorar/       Explorar: everyone's works and series with readers and ratings, comparing like with like: Vitrine and Rankings come in two versions (?ver=series), works (series volumes included, compared with standalone works) or whole series; the Catálogo (?aba=catalogo) mixes them (?mostrar=obras|series splits) (anonymous, public books only). Obras: showcase (featured carousel, one slide per row, auto-advancing with arrows + rows: trending, top rated, new, most wanted; ?lista= opens the full grid, ?q= searches); Rankings (?aba=rankings): podium of the top rated, most read and trending, everyone or only who you follow (?quem=seguindo); type filter (?tipo=); community numbers on top (reading time this week, finished readings this month); "Por prateleira": shelf names used by 2+ people (?prateleira= opens the grid). Rows include "Quem você segue está lendo" (public profiles only); the showcase ends with a link to the Catálogo. Catálogo (?aba=catalogo): every work and series with works/series filter, sort (?ordem=az|lidas|notas|novas), minimum rating (?nota=3|4), "hide what I have" (?esconder=minhas), type, search and pagination. obra/[id]: work page; serie/[id]: series page (volumes, ratings, people you follow, "also read"); obra/[id] details (rating and status breakdown, reading now, time to finish, completion rate, shelf names, people you follow, "also read"); actions.ts: "Quero ler" (adds the work to your shelf)
@@ -336,6 +348,7 @@ app/
 │   ├── pessoas/        People: activity feed (you + who you follow, newest first, with likes and comments) and search (name or @username)
 │   └── u/[username]/   Public profile (avatar, bio, follow, numbers, widgets chosen by the owner; private profiles show only the header), plus seguidores/ and seguindo/ lists (open as a modal over the profile via @modal intercepted routes; full page when opened directly)
 ├── api/auth/[...all]/  Better Auth endpoints
+├── api/conta/exportar/ Downloads the account data as JSON
 ├── api/reading-progress/  Saves progress sent by sendBeacon when the reader tab closes
 ├── api/reading-time/   Receives reading time for the streak (fetch every minute, sendBeacon on close)
 ├── api/busca/          Catalog search for the add forms (Open Library, AniList, Metron; see lib/search); capas/: the cover of each volume of a series
@@ -349,7 +362,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── reading-streak/     Reading streak: time tracker, footer button, widgets (streak, year activity, week), goal picker, notice
 ├── notifications/      Notification bell (polls the unread count every minute), feed that loads more on scroll, list
 ├── profile/            Profile: avatar (color + letter; edited in settings), header, numbers and the bio editor
-├── settings/           Settings page pieces: section, row, segmented control, username form, privacy, reader and library preferences
+├── settings/           Settings page pieces: section, row, segmented control, username, email and password forms, privacy, reader and library preferences, delete account dialog
 ├── widgets/            Home and profile widgets (registry.tsx, types.ts: owner + visitor mode), carousel and section builder
 │   ├── editor/         Layout editor: home map, widget options panel, catalog with previews, layout edits
 │   └── parts/          Shared book pieces: card row, spine shelf, lying stack, featured book, list
@@ -364,14 +377,17 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 │   └── landing/        Visitor home: feature sections with sample previews (shelf, reader, streak, widgets, people)
 ├── rain-window/        Animated rain window (home hero)
 ├── layout/             Navbar and footer
-├── auth/               Login, sign-up and sign-out
+├── auth/               Login, sign-up, sign-out, forgot password and new password
 ├── admin/              Admin controls (storage limit picker)
-└── common/             Generic pieces: submit/back buttons, scroll reveal, NoSsr, field styles, useLoadMore (load more at the end of a list), page tabs (PageTabs: URL tabs of People, Explorar and the profile follow lists; tabStyles: the shared tab look, also used by the home carousel), BackLink (back link to a fixed page), StatTiles (big number tiles: profile, Explorar work and series pages), SegmentedLinks (two or three URL options in one frame), EmptyNote (empty list box)
+└── common/             Generic pieces: Modal (modal window frame, header, footer), FormError (form error message), submit/back buttons, scroll reveal, NoSsr, field styles, useLoadMore (load more at the end of a list), page tabs (PageTabs: URL tabs of People, Explorar and the profile follow lists; tabStyles: the shared tab look, also used by the home carousel), BackLink (back link to a fixed page), StatTiles (big number tiles: profile, Explorar work and series pages), SegmentedLinks (two or three URL options in one frame), EmptyNote (empty list box)
 
 lib/
 ├── auth/
-│   ├── server.ts         Better Auth configuration (username plugin, approval, rate limit)
-│   ├── client.ts         Browser auth client and translated error messages
+│   ├── server.ts         Better Auth configuration (username plugin, approval, rate limit, emails, change email, delete account)
+│   ├── client.ts         Browser auth client
+│   ├── errors.ts         Better Auth errors translated for the interface (forms and ?error= from links)
+│   ├── emails.ts         Account email texts (reset password, confirm email, access approved, new request)
+│   ├── rules.ts          Username and password limits (shared)
 │   └── session.ts        Current user helpers (requireApprovedUser, requireAdmin...)
 ├── books/
 │   ├── files.ts          Book file formats and size limits
@@ -443,8 +459,11 @@ lib/
 ├── preferences/
 │   ├── rules.ts          Account preferences (reader, library view and sort): shape and validation
 │   └── server.ts         Account preferences in the database (User.preferences)
+├── account/
+│   └── server.ts         Account data export (JSON) and storage cleanup when the account is deleted
 ├── services/
 │   ├── prisma.ts         Prisma client configuration
+│   ├── email.ts          Brevo email (sendEmail, sendEmailLater after the response)
 │   ├── r2.ts             Cloudflare R2 client (presigned URLs, book file storage)
 │   └── cloudinary.ts     Cloudinary configuration
 ├── dashboardLayout.ts    Home widget layout (tabs, widgets, cookie parsing)

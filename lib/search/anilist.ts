@@ -1,3 +1,5 @@
+import { joinCreators } from "@/lib/books/creators";
+
 import { CATALOG_LIMIT, type CatalogResult } from "./rules";
 
 /*
@@ -29,14 +31,16 @@ type Media = {
   staff: { edges: { role: string; node: { name: { full: string } } }[] };
 };
 
-/* Autor: quem faz a história (e/ou arte). */
+/*
+ * Autores: quem faz a história (ou criou a obra) e depois quem faz a arte,
+ * até 3, no formato do campo `creator`. Assistentes e afins ficam de fora.
+ */
 function mainCreator(media: Media) {
   const edges = media.staff.edges;
-  const author =
-    edges.find((edge) => /^(story|original creator)/i.test(edge.role)) ??
-    edges.find((edge) => /^art\b/i.test(edge.role));
+  const story = edges.filter((edge) => /^(story|original creator)/i.test(edge.role));
+  const art = edges.filter((edge) => /^art\b/i.test(edge.role));
 
-  return author?.node.name.full ?? null;
+  return joinCreators([...story, ...art].map((edge) => edge.node.name.full).slice(0, 3));
 }
 
 export async function searchAniList(query: string): Promise<CatalogResult[]> {

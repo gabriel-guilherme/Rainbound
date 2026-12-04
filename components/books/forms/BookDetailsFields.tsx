@@ -7,6 +7,7 @@ import ChoiceChips from "./ChoiceChips";
 import InputBookFile from "./InputBookFile";
 import RatingStars from "./RatingStars";
 import ReadUrlField from "./ReadUrlField";
+import FormError from "@/components/common/FormError";
 import { statusChoices, typeOptions } from "@/lib/books/labels";
 import { supportsChapters, TRACK_BY_OPTIONS } from "@/lib/chapters/rules";
 import { formatStorageSize } from "@/lib/books/files";
@@ -135,11 +136,7 @@ export default function BookDetailsFields({
           </div>
         )}
 
-        {removeFileError && (
-          <p role="alert" className="mt-2 text-xs font-normal text-danger">
-            {removeFileError}
-          </p>
-        )}
+        <FormError message={removeFileError} size="xs" className="mt-2 font-normal" />
       </div>
 
       {!book.filePath && <ReadUrlField defaultValue={book.readUrl} />}

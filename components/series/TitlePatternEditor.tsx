@@ -154,7 +154,7 @@ export default function TitlePatternEditor({ value, onChange, preview }: TitlePa
                 "flex h-10 touch-none select-none items-center gap-1 pl-1 pr-0.5 text-sm outline-none transition-[opacity,box-shadow] focus-visible:ring-2 focus-visible:ring-contrast focus-visible:ring-offset-2 focus-visible:ring-offset-darkest",
                 dragging === piece.id ? "cursor-grabbing opacity-50 outline-2 outline-dashed outline-contrast/60" : "cursor-grab",
                 piece.kind === "name"
-                  ? "bg-interaction font-semibold text-darkest"
+                  ? "bg-interaction font-semibold text-primary"
                   : piece.kind === "number"
                     ? "bg-contrast font-semibold text-primary"
                     : "border border-contrast/30 bg-secondary/60 text-contrast",

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ImagePlus } from "lucide-react";
 import { useState } from "react";
 
+import FormError from "@/components/common/FormError";
 import { ALLOWED_COVER_TYPES, MAX_COVER_FILE_SIZE } from "@/lib/books/files";
 
 type InputCoverProps = {
@@ -81,11 +82,7 @@ export default function InputBookCover({
         )}
       </label>
 
-      {error && (
-        <p role="alert" className="text-xs text-danger">
-          {error}
-        </p>
-      )}
+      <FormError message={error} size="xs" />
     </div>
   );
 }

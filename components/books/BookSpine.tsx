@@ -9,6 +9,7 @@ import { formatChapter, newChaptersLabel } from "@/lib/chapters/rules";
 
 import BookQuickLink from "./BookQuickLink";
 import SpineRibbon from "./SpineRibbon";
+import { formatCreators } from "@/lib/books/creators";
 
 type BookSpineProps = {
   book: {
@@ -63,7 +64,7 @@ export default function BookSpine({
     "--spine-p": `${progress}%`,
   } as CSSProperties;
 
-  const label = `${book.title}${book.creator ? `, ${book.creator}` : ""}, ${statusLabel[book.status]}${
+  const label = `${book.title}${book.creator ? `, ${formatCreators(book.creator)}` : ""}, ${statusLabel[book.status]}${
     book.newChapters ? `, ${newChaptersLabel(book.newChapters)}` : ""
   }`;
 

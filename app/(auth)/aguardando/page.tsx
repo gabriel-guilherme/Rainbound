@@ -35,7 +35,7 @@ export default async function WaitingPage() {
         <p className="font-reading text-xl italic leading-relaxed text-contrast/75">
           {isRejected
             ? "Seu pedido de acesso não foi aprovado desta vez."
-            : "Seu pedido chegou. Assim que for aprovado, sua estante abre aqui mesmo: é só voltar e entrar."}
+            : "Seu pedido chegou. Quando for aprovado, você recebe um e-mail e sua estante abre aqui mesmo."}
         </p>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-l-[6px] border-danger bg-primary px-4 py-3 text-sm">

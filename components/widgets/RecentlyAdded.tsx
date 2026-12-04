@@ -12,6 +12,7 @@ import BookQuickLink from "@/components/books/BookQuickLink";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
 import { visibleBooks } from "@/lib/books/privacy";
+import { formatCreators } from "@/lib/books/creators";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "numeric",
@@ -134,7 +135,7 @@ function CoverList({ books, isOwner }: ContentProps) {
                 {book.title}
               </span>
               <span className="block truncate text-xs text-contrast/55">
-                {book.creator ?? "Autor desconhecido"} · {typeLabel[book.type]}
+                {formatCreators(book.creator) || "Autor desconhecido"} · {typeLabel[book.type]}
               </span>
             </span>
 

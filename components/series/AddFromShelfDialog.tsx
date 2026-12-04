@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Plus, Search } from "lucide-react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { addBooksToSeries, listMySeriesCandidates, replaceBatchVolume } from "@/app/(main)/library/series/actions";
 import { fieldClass } from "@/components/common/fieldStyles";
+import FormError from "@/components/common/FormError";
+import Modal, { ModalFooter } from "@/components/common/Modal";
 import { formatVolumeNumber, normalizeForMatch } from "@/lib/series/rules";
 import type { SeriesCandidate } from "@/lib/series/server";
 
@@ -38,7 +40,6 @@ export default function AddFromShelfDialog({
   addHref,
   onClose,
 }: AddFromShelfDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [books, setBooks] = useState<SeriesCandidate[] | null>(null);
   const [query, setQuery] = useState("");
   const { chosen, toggle, setVolume, problemFor, hasProblem } = useShelfPicks(taken, slot);
@@ -46,7 +47,6 @@ export default function AddFromShelfDialog({
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
     listMySeriesCandidates(seriesId)
       .then(setBooks)
       .catch(() => setBooks([]));
@@ -78,7 +78,7 @@ export default function AddFromShelfDialog({
         return;
       }
 
-      dialogRef.current?.close();
+      onClose();
     });
   }
 
@@ -111,35 +111,18 @@ export default function AddFromShelfDialog({
   const title = slot !== undefined ? `Volume ${formatVolumeNumber(slot)}` : "Adicionar volumes";
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="add-from-shelf-title"
+    <Modal
+      title={title}
+      description={
+        replace
+          ? `Escolha um livro que você já tem para ficar no lugar deste volume de ${seriesName}.`
+          : slot !== undefined
+            ? `Escolha um livro que você já tem para este espaço de ${seriesName}.`
+            : `Marque os livros da estante que são de ${seriesName}, ou cadastre volumes novos.`
+      }
+      size="md"
       onClose={onClose}
-      className="m-auto flex max-h-[min(44rem,calc(100dvh-2rem))] w-[min(38rem,calc(100vw-2rem))] flex-col bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80 [&:not([open])]:hidden"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
-        <div className="min-w-0">
-          <h2 id="add-from-shelf-title" className="title-shelf text-3xl">
-            {title}
-          </h2>
-          <p className="truncate text-xs text-contrast/60">
-            {replace
-              ? `Escolha um livro que você já tem para ficar no lugar deste volume de ${seriesName}.`
-              : slot !== undefined
-                ? `Escolha um livro que você já tem para este espaço de ${seriesName}.`
-                : `Marque os livros da estante que são de ${seriesName}, ou cadastre volumes novos.`}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => dialogRef.current?.close()}
-          aria-label="Fechar"
-          className="flex size-10 shrink-0 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-        >
-          <X size={18} />
-        </button>
-      </div>
-
       <div className="flex flex-col gap-3 border-b border-contrast/10 px-5 py-3">
         <label className="relative block">
           <span className="sr-only">Buscar na estante</span>
@@ -157,7 +140,7 @@ export default function AddFromShelfDialog({
             <p className="text-xs text-contrast/60">Já tem na estante? Escolha abaixo.</p>
             <Link
               href={addHref}
-              className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary max-sm:w-full"
+              className="btn-shelf btn-outline max-sm:w-full"
             >
               <Plus size={16} aria-hidden="true" />
               {slot !== undefined ? "Cadastrar um volume novo" : "Cadastrar volumes novos"}
@@ -197,12 +180,8 @@ export default function AddFromShelfDialog({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-contrast/10 px-5 py-3.5">
-        {error && (
-          <p role="alert" className="w-full text-sm text-danger">
-            {error}
-          </p>
-        )}
+      <ModalFooter>
+        <FormError message={error} className="w-full" />
         <span className="mr-auto text-xs text-contrast/60">
           {count > 0 &&
             slot === undefined &&
@@ -210,8 +189,8 @@ export default function AddFromShelfDialog({
         </span>
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+          onClick={onClose}
+          className="btn-shelf btn-outline"
         >
           Cancelar
         </button>
@@ -229,7 +208,7 @@ export default function AddFromShelfDialog({
                 ? "Pôr neste espaço"
                 : "Pôr na série"}
         </button>
-      </div>
-    </dialog>
+      </ModalFooter>
+    </Modal>
   );
 }

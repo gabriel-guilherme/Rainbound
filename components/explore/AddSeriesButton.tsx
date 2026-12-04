@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { addSeriesToShelf, type ShelfActionState } from "@/app/(main)/explorar/actions";
+import FormError from "@/components/common/FormError";
 import { SubmitButton } from "@/components/common/SubmitButton";
 
 /*
@@ -18,11 +19,7 @@ export default function AddSeriesButton({ workSeriesId, className = "" }: { work
       <SubmitButton pendingLabel="Colocando..." className="w-full">
         + Série na estante
       </SubmitButton>
-      {state.error && (
-        <p role="alert" className="mt-1.5 text-xs text-danger">
-          {state.error}
-        </p>
-      )}
+      <FormError message={state.error} size="xs" className="mt-1.5" />
     </form>
   );
 }

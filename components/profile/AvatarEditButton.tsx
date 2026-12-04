@@ -28,7 +28,7 @@ export default function AvatarEditButton({ avatar, size }: AvatarEditButtonProps
         <Avatar avatar={avatar} size={size} />
         <span
           aria-hidden="true"
-          className="absolute -bottom-1.5 -right-1.5 flex size-8 items-center justify-center bg-contrast text-primary shadow-[3px_3px_0_rgb(0_0_0/0.5)] transition-transform group-hover:-translate-y-0.5"
+          className="absolute -bottom-1.5 -right-1.5 flex size-8 items-center justify-center bg-contrast text-primary shadow-[3px_3px_0_var(--color-shadow)] transition-transform group-hover:-translate-y-0.5"
         >
           <Pencil size={15} />
         </span>
