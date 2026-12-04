@@ -375,7 +375,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── series/             Volume cover for series grids (VolumeCover) and the paginated grid (SeriesVolumeGrid, library and Explorar), batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume); cover of each volume (search hook, cover grid for the batch form, "Buscar capas" dialog on the series page)
 ├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
 ├── home/               Home sections (visitor landing and the signed-in home)
-│   └── landing/        Visitor home: feature sections with sample previews (shelf, reader, streak, widgets, people)
+│   └── landing/        Visitor home: feature sections with sample previews (shelf, adding a book, reader, streak, widgets, Explore, people)
 ├── rain-window/        Animated rain window (home hero)
 ├── layout/             Navbar and footer
 ├── auth/               Login, sign-up, sign-out, forgot password and new password

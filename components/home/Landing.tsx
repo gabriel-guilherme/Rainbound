@@ -1,9 +1,12 @@
 import Link from "next/link";
 
 import ScrollReveal from "@/components/common/ScrollReveal";
+import { CBR_UPLOAD_ENABLED } from "@/lib/books/files";
 
 import HomeHero from "./HomeHero";
+import AddBookPreview from "./landing/AddBookPreview";
 import DashboardPreview from "./landing/DashboardPreview";
+import ExplorePreview from "./landing/ExplorePreview";
 import LandingFeature from "./landing/LandingFeature";
 import PeoplePreview from "./landing/PeoplePreview";
 import ReaderPreview from "./landing/ReaderPreview";
@@ -19,7 +22,9 @@ import StreakPreview from "./landing/StreakPreview";
 const FORMATS = [
   { label: "EPUB", short: "EPUB" },
   { label: "PDF", short: "PDF" },
-  { label: "Quadrinhos e mangás em CBZ", short: "CBZ" },
+  CBR_UPLOAD_ENABLED
+    ? { label: "Quadrinhos e mangás em CBZ e CBR", short: "CBZ · CBR" }
+    : { label: "Quadrinhos e mangás em CBZ", short: "CBZ" },
   { label: "Livros lidos fora do app", short: "Lidos fora do app" },
 ];
 
@@ -84,8 +89,9 @@ export default function Landing() {
           title="Lombadas, capas e fitas de status"
           text="Cada livro ganha lombada com a cor e a largura dele. A fita conta o status: quero ler, lendo, lido ou abandonado. Troque para capas quando quiser."
           items={[
-            "Filtros por status, tipo e busca",
-            "Livros lidos fora do app, com as páginas registradas à mão",
+            "Prateleiras suas, com nome e cor (um livro pode estar em várias)",
+            "Séries com volumes, e mangás e webtoons por capítulo, com aviso de capítulo novo",
+            "Livros lidos fora do app, com as páginas registradas à mão e o link de onde você lê",
             "Até 200 MB por arquivo, com o espaço da conta sempre à vista",
           ]}
           interactive
@@ -94,6 +100,19 @@ export default function Landing() {
 
         <LandingFeature
           reverse
+          interactive
+          label="Cadastro"
+          title="Busque, escolha, pronto"
+          text="Digite o título e escolha nos catálogos: Open Library para livros, AniList para mangás e Metron para quadrinhos. Título, autores, páginas e capa já vêm preenchidos, e você ajusta o que quiser."
+          items={[
+            "Junte o arquivo e, sem capa, a primeira página vira a capa",
+            "Vários autores por obra",
+            "Volumes de uma série cadastrados de uma vez",
+          ]}
+          preview={<AddBookPreview />}
+        />
+
+        <LandingFeature
           interactive
           label="Leitor"
           title="Abra e continue de onde parou"
@@ -119,17 +138,41 @@ export default function Landing() {
       <div className="flex flex-col gap-28 py-24 sm:gap-36 sm:py-32">
         <LandingFeature
           reverse
+          interactive
           label="Início"
           title="Um painel do seu jeito"
           text="Escolha os widgets, organize em abas e mude a ordem quando quiser: o que está lendo, a fila, o tempo de sessão, o ano em números."
-          items={["Widgets de livros em capa ou lombada", "Uma arrumação para cada aparelho"]}
+          items={[
+            "Widgets de livros em capa ou lombada",
+            "Uma arrumação para cada aparelho",
+            "Temas Escuro, Meia-noite, Claro ou Automático",
+          ]}
           preview={<DashboardPreview />}
         />
 
         <LandingFeature
+          interactive
+          label="Explorar"
+          title="O que todo mundo está lendo"
+          text="Os livros iguais de pessoas diferentes viram uma obra só. Veja as mais bem avaliadas, o que está em alta no mês e quem leu também leu, por obra ou por série inteira."
+          items={[
+            "Rankings de todo mundo ou só de quem você segue",
+            "Catálogo com filtros: obras ou séries, nota mínima e ordem",
+            "Quero ler em um toque, inclusive séries",
+          ]}
+          preview={<ExplorePreview />}
+        />
+
+        <LandingFeature
+          reverse
           label="Pessoas"
           title="Leia junto, sem pressa"
-          text="Seu perfil mostra a estante e os widgets que você escolher. Siga quem lê com você e veja o que essa pessoa começou e terminou. Prefere ficar na sua? Deixe o perfil privado."
+          text="Siga quem lê com você e acompanhe o que essa pessoa começou e terminou. Curta, comente e responda nas atividades: cada uma tem a própria página, com a conversa inteira, e as notificações levam direto a ela."
+          items={[
+            "Perfil com a estante e os widgets que você escolher",
+            "Perfil privado ou livros escondidos um a um",
+            "Seus dados para baixar quando quiser",
+          ]}
           preview={<PeoplePreview />}
         />
       </div>
