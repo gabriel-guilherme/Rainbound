@@ -7,13 +7,15 @@ import { buildExploreHref, catalogMode, type ExploreParams } from "@/lib/works/p
 import { listExploreWorks } from "@/lib/works/lists";
 
 import CatalogFilters from "./CatalogFilters";
+import CollapsibleFilters from "./CollapsibleFilters";
 import ExploreCardGrid from "./ExploreCardGrid";
 
 /*
  * Catálogo (?aba=catalogo): a exceção que mostra tudo junto. Em "Tudo",
  * obras soltas e séries numa grade só; "Obras" (volumes inclusive) e
  * "Séries" separam. Com ordem, nota mínima, "esconder as que já tenho"
- * (CatalogFilters), busca e paginação.
+ * (CatalogFilters, que dá para esconder: CollapsibleFilters), busca e
+ * paginação.
  */
 export default async function ExploreCatalog({ viewerId, params }: { viewerId: string; params: ExploreParams }) {
   const { items, total } = await listExploreWorks(viewerId, {
@@ -24,6 +26,7 @@ export default async function ExploreCatalog({ viewerId, params }: { viewerId: s
   const totalPages = Math.ceil(total / EXPLORE_PAGE_SIZE);
   const filtered =
     params.query !== "" || params.minRating !== null || params.hideMine || params.type !== null || params.kind !== null;
+  const activeFilters = [params.kind !== null, params.sort !== "az", params.minRating !== null, params.hideMine].filter(Boolean).length;
 
   return (
     <section aria-labelledby="catalogo" className="flex flex-col gap-5">
@@ -31,7 +34,9 @@ export default async function ExploreCatalog({ viewerId, params }: { viewerId: s
         {EXPLORE_LISTS.todas.title}
       </h2>
 
-      <CatalogFilters params={params} />
+      <CollapsibleFilters active={activeFilters}>
+        <CatalogFilters params={params} />
+      </CollapsibleFilters>
 
       <p aria-live="polite" className="text-sm text-contrast/70">
         {params.kind === "series"

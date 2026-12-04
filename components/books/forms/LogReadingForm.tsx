@@ -3,7 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 
-import { logReadingProgress } from "@/app/(main)/library/[id]/actions";
+import { logReadingProgress } from "@/app/(main)/library/[id]/progressActions";
 import { MAX_PAGE_COUNT } from "@/lib/books/labels";
 
 /*

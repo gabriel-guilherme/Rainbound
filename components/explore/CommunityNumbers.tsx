@@ -7,8 +7,8 @@ import type { CommunityNumbers as Numbers } from "@/lib/works/community";
  * semana (o mesmo da sequência), quantas pessoas leram, leituras
  * terminadas e páginas delas no mês (só livros públicos). Uma linha de
  * texto ao lado do título, sem caixas: número na fonte dos títulos e a
- * descrição ao lado (embaixo, no celular), em minúsculas, como os
- * números do perfil.
+ * descrição ao lado (embaixo e centralizados, no celular), em
+ * minúsculas, como os números do perfil.
  */
 export default function CommunityNumbers({ numbers }: { numbers: Numbers }) {
   const items = [
@@ -41,7 +41,7 @@ export default function CommunityNumbers({ numbers }: { numbers: Numbers }) {
           <div
             key={item.label}
             title={item.title}
-            className="flex flex-col-reverse sm:flex-row-reverse sm:items-baseline sm:justify-end sm:gap-1.5 sm:border-l sm:border-contrast/15 sm:pl-4 sm:first:border-l-0 sm:first:pl-0"
+            className="flex flex-col-reverse items-center text-center sm:flex-row-reverse sm:items-baseline sm:justify-end sm:gap-1.5 sm:border-l sm:border-contrast/15 sm:pl-4 sm:text-left sm:first:border-l-0 sm:first:pl-0"
           >
             <dt className="text-xs leading-tight text-contrast/65">{item.label}</dt>
             <dd className="title-shelf whitespace-nowrap text-2xl text-contrast">{item.value}</dd>

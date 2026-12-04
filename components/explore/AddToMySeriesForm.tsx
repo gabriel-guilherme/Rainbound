@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 
 import { addWorkToMySeries, type ShelfActionState } from "@/app/(main)/explorar/actions";
-import { listMySeriesSlots } from "@/app/(main)/library/series/actions";
+import { listMySeriesSlots } from "@/app/(main)/library/series/bookActions";
 import FormError from "@/components/common/FormError";
 import { SubmitButton } from "@/components/common/SubmitButton";
 import SeriesSlotPicker from "@/components/series/SeriesSlotPicker";

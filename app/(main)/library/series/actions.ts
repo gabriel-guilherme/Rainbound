@@ -9,21 +9,14 @@ import { getApprovedUserId } from "@/lib/auth/session";
 import { allowedCoverUrl } from "@/lib/books/covers";
 import { cleanupStorage, deleteBookCover, deleteBookFile } from "@/lib/books/upload";
 import { finishedProgress } from "@/lib/reading/progress";
-import {
-  checkSeriesSlot,
-  isTakenVolumeError,
-  listSeriesCandidates,
-  listSeriesSlots,
-  TAKEN_VOLUME_ERROR,
-} from "@/lib/series/server";
+import { isTakenVolumeError } from "@/lib/series/server";
 import {
   batchEditHref,
-  formatVolumeNumber,
   MAX_VOLUMES_PER_BATCH,
   parseSeriesName,
-  parseVolumeNumber,
   parseStatusBands,
   parseTotalVolumes,
+  parseVolumeNumber,
   statusForVolume,
   TITLE_PATTERN_MAX,
   volumeRange,
@@ -31,13 +24,36 @@ import {
 } from "@/lib/series/rules";
 import { prisma } from "@/lib/services/prisma";
 import { parseIds } from "@/lib/shelves/rules";
-import { linkSeriesToWorks, syncUserWorks } from "@/lib/works/link";
+import { linkBookToWork, linkSeriesToWorks, refreshWorks } from "@/lib/works/link";
 import { parseExploreId, parseSeriesSourceKey } from "@/lib/works/keys";
+import { revalidateLibrary } from "@/lib/series/revalidate";
 
-function revalidateLibrary(seriesId?: number) {
-  revalidatePath("/");
-  revalidatePath("/library");
-  if (seriesId) revalidatePath(`/library/series/${seriesId}`);
+/*
+ * Actions da série: cadastro em lote, editar e apagar. Livros entrando
+ * e saindo dela ficam em bookActions.ts; os volumes do lote (pular,
+ * trocar, capas), em batchActions.ts.
+ */
+
+/* Capas do catálogo por volume, vindas do cadastro em lote (JSON {"3": url}); só as de domínios aceitos. */
+function parseVolumeCovers(value: FormDataEntryValue | null) {
+  const covers = new Map<number, string>();
+
+  try {
+    const raw: unknown = JSON.parse(String(value ?? "{}"));
+
+    if (raw && typeof raw === "object") {
+      for (const [key, url] of Object.entries(raw).slice(0, MAX_VOLUMES_PER_BATCH)) {
+        const volume = parseVolumeNumber(key);
+        const cover = allowedCoverUrl(url);
+
+        if (volume !== null && cover) covers.set(volume, cover);
+      }
+    }
+  } catch {
+    /* JSON inválido: os volumes ficam com a capa da série. */
+  }
+
+  return covers;
 }
 
 /*
@@ -158,123 +174,6 @@ export async function createSeriesVolumes(formData: FormData) {
   redirect(batchEditHref(firstCreated.id, series.id, volumes[0], volumes[volumes.length - 1]));
 }
 
-export async function listMySeriesSlots() {
-  const userId = await getApprovedUserId();
-
-  return listSeriesSlots(userId);
-}
-
-export async function listMySeriesCandidates(seriesId: number) {
-  const userId = await getApprovedUserId();
-
-  return (await listSeriesCandidates(userId, seriesId)) ?? [];
-}
-
-/*
- * "Adicionar volumes" na página da série: põe de uma vez livros que a pessoa já
- * tem, cada um no volume escolhido. Só livros fora de série; os números
- * não podem repetir nem estar ocupados. Tudo ou nada.
- */
-export async function addBooksToSeries(seriesId: number, entries: { bookId: number; volume: unknown }[]) {
-  const userId = await getApprovedUserId();
-
-  const series = Number.isSafeInteger(seriesId)
-    ? await prisma.series.findFirst({
-        where: { id: seriesId, userId },
-        select: { id: true, type: true, books: { select: { volumeNumber: true } } },
-      })
-    : null;
-
-  if (!series) return { error: "Série não encontrada." };
-  if (entries.length === 0) return { error: "Escolha pelo menos um livro." };
-  if (entries.length > MAX_VOLUMES_PER_BATCH) {
-    return { error: `Dá para adicionar até ${MAX_VOLUMES_PER_BATCH} livros de uma vez.` };
-  }
-
-  const taken = new Set(series.books.map((book) => book.volumeNumber));
-  const parsed: { bookId: number; volumeNumber: number }[] = [];
-
-  for (const entry of entries) {
-    const volumeNumber = parseVolumeNumber(entry.volume);
-
-    if (volumeNumber === null) return { error: "Todo livro escolhido precisa de um número de volume." };
-    if (taken.has(volumeNumber)) return { error: `O volume ${formatVolumeNumber(volumeNumber)} já está ocupado.` };
-
-    taken.add(volumeNumber);
-    parsed.push({ bookId: Number(entry.bookId), volumeNumber });
-  }
-
-  const ownBooks = await prisma.book.count({
-    where: { id: { in: parsed.map((entry) => entry.bookId) }, userId, seriesId: null },
-  });
-
-  if (ownBooks !== new Set(parsed.map((entry) => entry.bookId)).size || ownBooks !== parsed.length) {
-    return { error: "Algum desses livros não está mais disponível. Abra a janela de novo." };
-  }
-
-  try {
-    await prisma.$transaction(
-      parsed.map((entry) =>
-        prisma.book.update({
-          where: { id: entry.bookId },
-          data: { seriesId: series.id, volumeNumber: entry.volumeNumber, type: series.type },
-        }),
-      ),
-    );
-  } catch (error) {
-    if (isTakenVolumeError(error)) return { error: TAKEN_VOLUME_ERROR };
-    throw error;
-  }
-
-  await syncUserWorks(userId);
-  revalidateLibrary(series.id);
-
-  return {};
-}
-
-/*
- * Põe o livro numa série, no volume escolhido (o livro passa a ter o tipo
- * da série), ou tira da série com `seriesId` null.
- */
-export async function setBookSeries(bookId: number, seriesId: number | null, volume: unknown) {
-  const userId = await getApprovedUserId();
-
-  const book = Number.isSafeInteger(bookId)
-    ? await prisma.book.findFirst({ where: { id: bookId, userId }, select: { id: true, seriesId: true } })
-    : null;
-
-  if (!book) return { error: "Livro não encontrado." };
-
-  if (seriesId === null) {
-    await prisma.book.update({ where: { id: book.id }, data: { seriesId: null, volumeNumber: null } });
-  } else {
-    const volumeNumber = parseVolumeNumber(volume);
-
-    if (volumeNumber === null) return { error: "Escolha o número do volume." };
-
-    const checked = await checkSeriesSlot(userId, seriesId, volumeNumber, book.id);
-
-    if ("error" in checked) return { error: checked.error };
-
-    try {
-      await prisma.book.update({
-        where: { id: book.id },
-        data: { seriesId, volumeNumber, type: checked.series.type },
-      });
-    } catch (error) {
-      if (isTakenVolumeError(error)) return { error: TAKEN_VOLUME_ERROR };
-      throw error;
-    }
-  }
-
-  await syncUserWorks(userId);
-  revalidateLibrary(seriesId ?? undefined);
-  if (book.seriesId && book.seriesId !== seriesId) revalidatePath(`/library/series/${book.seriesId}`);
-  revalidatePath(`/library/${book.id}`);
-
-  return {};
-}
-
 /*
  * Edita nome, autor, tipo e total da série. Os volumes acompanham: o tipo
  * muda em todos; o autor, nos que tinham o autor antigo; e, com
@@ -351,16 +250,20 @@ export async function deleteSeries(formData: FormData) {
 
   if (!Number.isSafeInteger(id)) redirect("/library");
 
+  /* A série compartilhada perde esta: o nome e o autor dela são recalculados no fim. */
+  const series = await prisma.series.findFirst({ where: { id, userId }, select: { workSeriesId: true } });
+
   if (withVolumes) {
     const books = await prisma.book.findMany({
       where: { seriesId: id, userId },
-      select: { filePath: true, coverPublicId: true },
+      select: { filePath: true, coverPublicId: true, workId: true },
     });
 
     await prisma.$transaction([
       prisma.book.deleteMany({ where: { seriesId: id, userId } }),
       prisma.series.deleteMany({ where: { id, userId } }),
     ]);
+    await refreshWorks(books.map((book) => book.workId), [series?.workSeriesId]);
 
     /* O banco já não aponta para eles; falha ao apagar só vai para o log. */
     await cleanupStorage(
@@ -370,168 +273,18 @@ export async function deleteSeries(formData: FormData) {
       ]),
     );
   } else {
+    const volumes = await prisma.book.findMany({ where: { seriesId: id, userId }, select: { id: true } });
+
     await prisma.$transaction([
       prisma.book.updateMany({ where: { seriesId: id, userId }, data: { volumeNumber: null } }),
       prisma.series.deleteMany({ where: { id, userId } }),
     ]);
 
-    /* Os volumes saem da série compartilhada e viram obras soltas. */
-    await syncUserWorks(userId);
+    /* Os volumes saem da série compartilhada e viram obras soltas (deixam de contar nela). */
+    for (const volume of volumes) await linkBookToWork(volume.id, { leftSeries: true });
+    await refreshWorks([], [series?.workSeriesId]);
   }
 
   revalidateLibrary();
   redirect("/library");
-}
-
-/*
- * "Pular" na edição em sequência do lote: tira o volume da estante (o
- * espaço dele na série fica vazio) e segue para o próximo do intervalo,
- * ou para a página da série se era o último.
- */
-export async function skipBatchVolume(formData: FormData) {
-  const userId = await getApprovedUserId();
-  const bookId = Number(formData.get("bookId"));
-  const seriesId = Number(formData.get("seriesId"));
-  const from = Number(formData.get("from"));
-  const to = Number(formData.get("to"));
-
-  if (!Number.isSafeInteger(bookId) || !Number.isSafeInteger(seriesId)) redirect("/library");
-
-  const book = await prisma.book.findFirst({
-    where: { id: bookId, userId, seriesId },
-    select: { id: true, volumeNumber: true, filePath: true, coverPublicId: true },
-  });
-
-  if (!book) redirect(`/library/series/${seriesId}`);
-
-  const next = Number.isFinite(from) && Number.isFinite(to) && book.volumeNumber != null
-    ? await prisma.book.findFirst({
-        where: { userId, seriesId, volumeNumber: { gt: book.volumeNumber, lte: to } },
-        orderBy: [{ volumeNumber: "asc" }, { createdAt: "asc" }],
-        select: { id: true },
-      })
-    : null;
-
-  await prisma.book.delete({ where: { id: book.id } });
-
-  /* O banco já não aponta para eles; falha ao apagar só vai para o log. */
-  await cleanupStorage([
-    ...(book.filePath ? [deleteBookFile(book.filePath)] : []),
-    ...(book.coverPublicId ? [deleteBookCover(book.coverPublicId)] : []),
-  ]);
-
-  revalidateLibrary(seriesId);
-  redirect(next ? batchEditHref(next.id, seriesId, from, to) : `/library/series/${seriesId}`);
-}
-
-/*
- * "Da estante" na edição em sequência do lote: um livro que a pessoa já
- * tem (fora de série) ocupa o espaço do volume criado pelo lote, que sai.
- * Depois segue para o próximo volume do intervalo, como o "Pular".
- */
-export async function replaceBatchVolume(
-  batch: { bookId: number; seriesId: number; from: number; to: number },
-  pickedId: number,
-) {
-  const userId = await getApprovedUserId();
-  const { seriesId, from, to } = batch;
-
-  const [placeholder, picked, series] = await Promise.all([
-    prisma.book.findFirst({
-      where: { id: batch.bookId, userId, seriesId },
-      select: { id: true, volumeNumber: true, filePath: true, coverPublicId: true },
-    }),
-    prisma.book.findFirst({ where: { id: pickedId, userId, seriesId: null }, select: { id: true } }),
-    prisma.series.findFirst({ where: { id: seriesId, userId }, select: { type: true } }),
-  ]);
-
-  if (!placeholder || placeholder.volumeNumber === null || !series) return { error: "Esse volume não está mais na série." };
-  if (!picked) return { error: "Esse livro não está mais disponível. Abra a janela de novo." };
-
-  const volumeNumber = placeholder.volumeNumber;
-
-  /* Na ordem: o volume do lote sai antes, para o número ficar livre. */
-  await prisma.$transaction([
-    prisma.book.delete({ where: { id: placeholder.id } }),
-    prisma.book.update({ where: { id: picked.id }, data: { seriesId, volumeNumber, type: series.type } }),
-  ]);
-
-  await cleanupStorage([
-    ...(placeholder.filePath ? [deleteBookFile(placeholder.filePath)] : []),
-    ...(placeholder.coverPublicId ? [deleteBookCover(placeholder.coverPublicId)] : []),
-  ]);
-  await syncUserWorks(userId);
-
-  const next = Number.isFinite(to)
-    ? await prisma.book.findFirst({
-        where: { userId, seriesId, volumeNumber: { gt: volumeNumber, lte: to } },
-        orderBy: [{ volumeNumber: "asc" }, { createdAt: "asc" }],
-        select: { id: true },
-      })
-    : null;
-
-  revalidateLibrary(seriesId);
-  redirect(next ? batchEditHref(next.id, seriesId, from, to) : `/library/series/${seriesId}`);
-}
-
-function parseVolumeCovers(value: FormDataEntryValue | null) {
-  const covers = new Map<number, string>();
-
-  try {
-    const raw: unknown = JSON.parse(String(value ?? "{}"));
-
-    if (raw && typeof raw === "object") {
-      for (const [key, url] of Object.entries(raw).slice(0, MAX_VOLUMES_PER_BATCH)) {
-        const volume = parseVolumeNumber(key);
-        const cover = allowedCoverUrl(url);
-
-        if (volume !== null && cover) covers.set(volume, cover);
-      }
-    }
-  } catch {
-    /* JSON inválido: os volumes ficam com a capa da série. */
-  }
-
-  return covers;
-}
-
-/*
- * "Buscar capas" da página da série: põe a capa achada em cada volume
- * escolhido. Só volumes da série sem capa enviada (essa é da pessoa e
- * mora no Cloudinary); tudo ou nada.
- */
-export async function setVolumeCovers(
-  seriesId: number,
-  entries: { bookId: number; coverUrl: string }[],
-): Promise<{ error?: string }> {
-  const userId = await getApprovedUserId();
-
-  if (!Number.isSafeInteger(seriesId)) return { error: "Série não encontrada." };
-  if (entries.length === 0) return { error: "Escolha pelo menos uma capa." };
-  if (entries.length > MAX_VOLUMES_PER_BATCH * 10) return { error: "Capas demais de uma vez." };
-
-  const parsed = entries.map((entry) => ({ bookId: Number(entry.bookId), coverUrl: allowedCoverUrl(entry.coverUrl) }));
-
-  if (parsed.some((entry) => !Number.isSafeInteger(entry.bookId) || !entry.coverUrl)) {
-    return { error: "Alguma capa não é válida." };
-  }
-
-  const ids = [...new Set(parsed.map((entry) => entry.bookId))];
-  const allowed = await prisma.book.count({
-    where: { id: { in: ids }, userId, seriesId, coverPublicId: null },
-  });
-
-  if (allowed !== ids.length || ids.length !== parsed.length) {
-    return { error: "Algum volume mudou. Abra a janela de novo." };
-  }
-
-  await prisma.$transaction(
-    parsed.map((entry) =>
-      prisma.book.update({ where: { id: entry.bookId }, data: { coverUrl: entry.coverUrl } }),
-    ),
-  );
-
-  revalidateLibrary(seriesId);
-
-  return {};
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Layers } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
-import { listMySeriesSlots, setBookSeries } from "@/app/(main)/library/series/actions";
+import { listMySeriesSlots, setBookSeries } from "@/app/(main)/library/series/bookActions";
 import FormError from "@/components/common/FormError";
 import Modal, { ModalFooter } from "@/components/common/Modal";
 import { formatVolumeNumber, suggestSeriesSlot } from "@/lib/series/rules";

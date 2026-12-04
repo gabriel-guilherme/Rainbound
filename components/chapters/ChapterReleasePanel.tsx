@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { updateChapterRelease } from "@/app/(main)/library/[id]/actions";
+import { updateChapterRelease } from "@/app/(main)/library/[id]/progressActions";
 import { labelClass } from "@/components/common/fieldStyles";
 import {
   formatChapter,

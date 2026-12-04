@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-import { skipBatchVolume } from "@/app/(main)/library/series/actions";
+import { skipBatchVolume } from "@/app/(main)/library/series/batchActions";
 import BatchPullButton from "@/components/books/BatchPullButton";
 import SkipVolumeButton from "@/components/books/SkipVolumeButton";
 import { formatVolumeNumber } from "@/lib/series/rules";

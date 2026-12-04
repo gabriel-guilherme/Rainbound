@@ -105,6 +105,14 @@
   }
 }
 
+/* Painel que sobe de baixo (livro escolhido na estante, BookcasePanel). */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
 /* Tábua dentro dos cartões (widgets, prévias): mais fina, sem sombra. */
 @utility card-plank {
   border-bottom: 10px solid var(--color-card-plank);

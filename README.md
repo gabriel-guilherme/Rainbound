@@ -1,518 +1,160 @@
-# Rainbound
+<h1 align="center">Rainbound</h1>
 
 <p align="center">
-  <strong>A personal space for your books and reading journey.</strong>
+  <strong>Your shelf, your reader and your reading days, in one calm place.</strong>
 </p>
 
 <p align="center">
-  A full-stack book management application built with Next.js, Prisma, PostgreSQL, and Cloudinary.
+  Organize books, comics and manga, read them right in the browser, keep a daily reading streak<br>
+  and see what everyone else is reading.
 </p>
 
 <p align="center">
-  <a href="https://rainbound.vercel.app">Live Demo</a>
-  &nbsp;&middot;&nbsp;
-  <a href="https://www.figma.com/design/kVktZSQ9hyPnLbTLgkpAA4/Rainbound?node-id=77-667&t=mSs14KiP1G4yguAA-1">Figma Prototype</a>
+  <a href="https://rainbound.vercel.app"><strong>Live app</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/TECHNICAL.md"><strong>Technical docs</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://www.figma.com/design/kVktZSQ9hyPnLbTLgkpAA4/Rainbound?node-id=77-667&t=mSs14KiP1G4yguAA-1"><strong>Figma prototype</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Tailwind_CSS_4-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Prisma_7-2D3748?style=flat-square&logo=prisma&logoColor=white" alt="Prisma 7">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
+</p>
+
+<p align="center">
+  <img src="docs/images/hero.png" alt="Rainbound home: the rain window, the reading streak and the widgets" width="100%">
+</p>
+
+## What is Rainbound?
+
+Rainbound is a full-stack reading app I designed and built from scratch. It started as a simple book list and grew into a place to **keep** your library, **read** it, **build a habit** around it and **share** it with the people you read with.
+
+It is invite-based: anyone can ask for access, and each account is approved by hand.
+
+---
+
+## Features
+
+### 📚 A shelf that looks like a shelf
+
+Every book gets a **spine** with its own color and width, and a ribbon that tells its status: want to read, reading, read or abandoned. Prefer covers? Switch with one tap.
+
+- Your own **shelves**, with name and color, and a book can be on several of them
+- **Series** with volumes, plus manga and webtoons tracked **by chapter**, with a heads-up when new chapters are out
+- Books you read elsewhere (paper, Kindle) with pages logged by hand, and a link to where you read them
+- Up to 200 MB per file, with your storage always in sight
+
+<p align="center"><img src="docs/images/shelf.png" alt="Library in spine view with status ribbons" width="100%"></p>
+
+### 🔎 Add a book in seconds
+
+Type the title and pick a result: **Open Library** for books, **AniList** for manga and **Metron** for comics. Title, authors, pages and cover are filled in for you.
+
+- Attach the file, and if there is no cover, **the first page becomes the cover** (PDF, EPUB, CBZ and CBR)
+- Several authors per book
+- A whole series of volumes added at once, then completed one by one
+
+<p align="center"><img src="docs/images/add-book.png" alt="Adding a book from the catalog search" width="100%"></p>
+
+### 📖 Read right in the browser
+
+EPUB, PDF and comics (CBZ and CBR) open in the browser, with nothing to install. Where you stopped follows you from the computer to the phone.
+
+- Night, Sepia and Light themes, and adjustable text size
+- Named bookmarks
+- Clock, stopwatch and timer in the footer
+- When a series volume ends, the next one is one tap away
+
+<p align="center"><img src="docs/images/reader.png" alt="The in-browser reader" width="100%"></p>
+
+### 💧 A little every day
+
+Pick a goal in minutes. Every day you reach it adds a drop to your **streak**, and the whole year is drawn day by day. Reading time comes from the reader or from a **reading session** timer, so books read on paper count too.
+
+<p align="center"><img src="docs/images/streak.png" alt="Reading streak with the week and the year" width="100%"></p>
+
+### 🧩 A home that is yours
+
+The home page is built from **widgets** you choose and arrange in tabs: what you are reading, your queue, the session timer, the year in numbers, almost-finished books and more. Book widgets can show covers or spines.
+
+- Different arrangements on each device
+- Site themes: Dark, Midnight, Light or Automatic
+
+<p align="center"><img src="docs/images/home.png" alt="Home widgets editor" width="100%"></p>
+
+### 🌍 Explore what everyone is reading
+
+The same book added by different people becomes **one shared work**. Explore shows the top rated, what is trending this month and "people who read this also read", for single works or whole series.
+
+- Rankings for everyone or only for the people you follow
+- A catalog with filters for works or series, minimum rating and order
+- "Want to read" in one tap, series included
+
+<p align="center"><img src="docs/images/explore.png" alt="Explore showcase and rankings" width="100%"></p>
+
+### 💬 Read together, at your own pace
+
+Follow the people you read with and see what they started and finished. **Like, comment and reply** on each activity: every one has its own page with the whole conversation, and notifications take you straight there.
+
+- A profile with the shelf and the widgets you choose
+- Private profile, or private books one by one
+- Download all your data whenever you want
+
+<p align="center"><img src="docs/images/social.png" alt="An activity page with likes, comments and replies" width="100%"></p>
+
+### 📱 Made for the phone too
+
+<p align="center">
+  <img src="docs/images/mobile-shelf.png" alt="Shelf on the phone" width="30%">
+  &nbsp;
+  <img src="docs/images/mobile-reader.png" alt="Reader on the phone" width="30%">
+  &nbsp;
+  <img src="docs/images/mobile-explore.png" alt="Explore on the phone" width="30%">
 </p>
 
 ---
 
-## About
-
-Rainbound is a personal book manager designed to make organizing and keeping track of a reading library simple and enjoyable.
-
-The application allows users to catalog their books, track reading progress, manage reading statuses, add personal notes, and rate completed or ongoing reads.
-
-A book can be used simply as a library entry or as an active reading space where its progress and information can be updated over time.
-
-The project was built as a full-stack application, combining a responsive frontend with server-side rendering, server actions, persistent PostgreSQL data, and cloud-based image storage.
-
-## Features
-
-- Responsive personal book library
-- Accounts with username or email login; open sign-up with manual approval
-- Forgot password by email, change email and password in Settings, download all your data (JSON) and delete the account (files and covers included)
-  (each approved user has their own shelf)
-- Book cards with cover images
-- Spine view: every spine has a bookmark ribbon whose color (the same status
-  colors as the cover view) and tip show the status (flat: want to read,
-  V: reading, round: read, torn: abandoned); spines avoid the status colors so
-  the ribbon always stands out, and the status filter buttons show the same
-  ribbons as a legend
-- Search by title or creator
-- Filter books by reading status
-- Reader bookmarks: forward-only "where I stopped" plus named bookmarks
-- Reading session: clock, stopwatch and timer (presets or a typed time) in the
-  reader footer and in a home widget, sharing the same session (stored in the
-  browser only); an on-screen notice when the timer ends; each part can be
-  hidden in the reader settings
-- Reading streak: consecutive days reading a daily goal (10 min by default,
-  adjustable). Counts the reader while in use and the session stopwatch/timer
-  (for books read outside the app); a calendar day without the goal resets it.
-  Shown in a home widget and in the reader footer, with a notice when the day
-  is secured. The admin has a "Sequência" tab to test it on their own account
-- Preferences that follow the account on any device: reader theme, EPUB text
-  size and footer items, and the library view and sort (PDF/CBZ zoom and the
-  home widget layout stay per device)
-- Signed-in home: the rain window, greeting and "Continue" in a left column
-  (after "Continue" on phones), the streak and the widgets on the right, and
-  full-width sections below (small thoughts, recently added) with their own
-  catalog and editor; saved per device
-- Customizable home widgets: two carousels with tabs; each widget has a wide
-  (top) and a side-by-side (bottom) version; layout saved per device. Widgets:
-  books by status, reading now, recently added, queue, session, streak, almost
-  there (over 70%), stalled (no progress for 30+ days, with resume/abandon),
-  year activity (one square per day), minutes this week and recent activity (started, finished, streak milestones). Book widgets
-  (reading now, recently added, queue, almost there, stalled) can show covers
-  or spines, chosen per tab in the editor; clicking a book opens a quick view
-  (cover, status, progress, dates; for the owner also shelves, notes and
-  shortcuts to the reader and the book page; visitors of a public profile see
-  it without them)
-- Add, edit, and delete books
-- Storage limit per user for book files (1 GB by default, adjustable per user
-  by the admin in "Users and storage": presets or a custom value, plus the
-  total used against the 10 GB free R2 tier); deleting a book, replacing its file or removing only the file
-  (the book stays on the shelf with its status and progress) frees the space in R2
-- Reading statuses:
-  - Want to read
-  - Reading
-  - Read
-  - Abandoned
-
-- Current page and total pages tracking
-- Books without a file (physical, Kindle, other apps): log the current page
-  (or a percentage) by hand on the book page; status moves to "Reading" on the
-  first entry and to "Read" on the last page
-- Status follows the in-app reader too: the first page turned moves the book to
-  "Reading" and reaching 100% moves it to "Read"
-- Reading progress indicator
-- Book ratings
-- Categories
-- Personal notes
-- Book cover uploads
-- Responsive forms for desktop and mobile
-- Persistent PostgreSQL database
-- Server-side operations with Next.js Server Actions
-
-## Tech Stack
-
-### Frontend & Backend
-
-- **Next.js 16** — App Router, SSR, and Server Actions
-- **React 19**
-- **TypeScript**
-- **Tailwind CSS 4**
-- **Lucide Icons**
-- **lucide-react-motion**
-- **Motion** — scroll animations (home)
-- **DOMPurify** — sanitizes EPUB chapters before rendering
-- **Better Auth** — authentication (users and sessions stored in PostgreSQL via Prisma)
-
-### Database
-
-- **PostgreSQL 16**
-- **Prisma 7**
-- **Supabase**
-
-### Infrastructure & Services
-
-- **Docker Compose** — local development environment
-- **Vercel** — production hosting and deployment
-- **Cloudinary** — book cover image storage and management
-- **Cloudflare R2** — book file storage (EPUB, PDF, CBZ)
-- **Brevo** — transactional email (password reset, email change, access approval)
-- **GitHub** — source control and CI/CD integration
-
-## Architecture
-
-Rainbound uses different infrastructure for local development and production.
-
-### Local Development
-
-```text
-Docker Compose
-      │
-      ├── Next.js
-      │
-      └── PostgreSQL
-```
-
-Docker provides an isolated development environment containing both the application and database.
-
-### Production
-
-```text
-                  GitHub
-                     │
-                     ▼
-                  Vercel
-                     │
-              Next.js Application
-                │           │
-                ▼           ▼            ▼
-           Supabase     Cloudinary   Cloudflare R2
-           PostgreSQL   Book Covers  Book Files
-```
-
-The application source code is hosted on GitHub and automatically deployed to Vercel.
-
-Next.js handles the application, server-side rendering, and server actions. Prisma provides database access, while Supabase hosts the production PostgreSQL database.
-
-Cloudinary is used to store and manage uploaded book covers instead of storing image files directly in the application or database.
-
-Book files (EPUB, PDF, CBZ) live in Cloudflare R2. They never pass through the Next.js server: the browser uploads and downloads them directly with short-lived presigned URLs generated by the server.
-
-## Production Deployment
-
-The production environment is hosted using **Vercel**, **Supabase**, **Cloudinary**, and **Cloudflare R2**.
-
-### Vercel
-
-Vercel hosts the Next.js application and handles production deployments directly from the GitHub repository.
-
-Every new commit pushed to the configured production branch can trigger a new deployment, making the deployment workflow simple and integrated with source control.
-
-Environment variables such as database credentials and Cloudinary API credentials are configured directly in the Vercel project rather than being committed to the repository.
-
-Serverless functions run in `gru1` (São Paulo), set in `vercel.json`, next to the Supabase database (`sa-east-1`, São Paulo). Every database query is a round trip from the function, so the two must stay in the same area; if the database ever moves, move the function region with it.
-
-### Supabase
-
-Supabase provides the production PostgreSQL database used by Rainbound.
-
-Prisma connects to Supabase PostgreSQL through its connection poolers, allowing the application to work with the database in a serverless production environment.
-
-The database schema and migrations are managed with Prisma.
-
-### Cloudinary
-
-Cloudinary handles book cover storage.
-
-When a book cover is uploaded, the image is sent to Cloudinary and the resulting URL and public identifier are stored with the book record in PostgreSQL.
-
-This keeps image files separate from the application server while allowing covers to be efficiently delivered through Cloudinary's infrastructure.
-
-### Authentication
-
-Authentication uses **Better Auth** with the Prisma adapter, so users, sessions and passwords live in the app's own database (local Docker Postgres in development, Supabase in production). No extra service or project is needed.
-
-- Sign in with **username or email** and password (username plugin).
-- Anyone can request access at `/cadastro`; the account starts as `PENDING` and only sees the waiting screen until the admin approves it at `/admin`.
-- The account created with `ADMIN_EMAIL` is approved and made admin automatically, and receives the books created before authentication existed.
-- Every page, Server Action and API route checks the session and only touches the current user's books. `proxy.ts` only redirects visitors without a session cookie to `/login`.
-- Login and sign-up attempts are rate limited (stored in the database, so it works across serverless instances).
-- **Email** goes through the Brevo API (`lib/services/email.ts`, a plain `fetch`): password reset (`/esqueci-senha` → `/redefinir-senha`, link valid for 1 hour, signs out every device), email change confirmation (only changes after the link is clicked), access approved, and a new request warning to `ADMIN_EMAIL`. Emails are sent after the response (`after`). Without `BREVO_API_KEY`, they are printed to the terminal with the links.
-- **Settings → Seus dados**: download everything as JSON (`/api/conta/exportar`) and delete the account with the password; the database cascades from `User`, and the R2 files and Cloudinary covers are removed after (`lib/account/server.ts`). The admin account cannot be deleted there.
-
-### Brevo
-
-1. Create a free account at brevo.com (300 emails a day).
-2. **Senders, Domains & Dedicated IPs → Senders**: add the address emails come from and confirm it (a personal address works without a domain; with your own domain, authenticate it for better delivery).
-3. **SMTP & API → API Keys**: create a key and set `BREVO_API_KEY`; set `EMAIL_FROM` to the confirmed sender.
-
-### Cloudflare R2
-
-R2 stores the book files (up to 200 MB each) under `books/<uuid>.<ext>`. Downloads from R2 have no egress fees.
-
-- Use one bucket for local development and another for production.
-- Create an API token with **Object Read & Write** limited to the bucket.
-- Configure the bucket CORS policy so the browser can upload and read files:
-
-```json
-[
-  {
-    "AllowedOrigins": ["http://localhost:3000", "https://your-production-domain"],
-    "AllowedMethods": ["GET", "PUT", "HEAD"],
-    "AllowedHeaders": ["Content-Type"],
-    "ExposeHeaders": ["Content-Length", "ETag"],
-    "MaxAgeSeconds": 3600
-  }
-]
-```
-
-## Environment Variables
-
-Create a local `.env` file with the required environment variables:
-
-```env
-DATABASE_URL=
-DIRECT_URL=
-
-BETTER_AUTH_SECRET=   # openssl rand -base64 32
-BETTER_AUTH_URL=      # http://localhost:3000 locally, the site URL in production
-ADMIN_EMAIL=          # account created with this email is approved as admin; also gets new access request emails
-
-BREVO_API_KEY=        # optional locally: without it, emails are printed to the terminal
-EMAIL_FROM=           # sender address confirmed in Brevo
-
-R2_ACCOUNT_ID=
-R2_ACCESS_KEY_ID=
-R2_SECRET_ACCESS_KEY=
-R2_BUCKET=
-
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-
-METRON_API_TOKEN=     # optional: API token from a free metron.cloud account (account page), for comic search
-```
-
-For production, these variables should be configured through the hosting platform rather than committed to the repository.
-
-A `.env.example` file is included as a reference without exposing credentials.
-
-## Running Locally
-
-### Requirements
-
-- Node.js
-- Docker Desktop
-- Docker Compose
-- Git
-
-### Start the development environment
-
-From the project root, create the `.env` from the example and fill it in (see [Environment Variables](#environment-variables)):
-
-```bash
-cp .env.example .env
-```
-
-Then start everything:
+## Under the hood
+
+A few decisions I am proud of (details in the [technical docs](docs/TECHNICAL.md)):
+
+- **Files never go through the server.** The browser uploads books straight to Cloudflare R2 with presigned URLs; server actions only verify them. Comics are compressed in the browser first, and CBR files are converted to CBZ with UnRAR in WebAssembly.
+- **One shared catalog from everyone's shelves.** Books are linked to shared works by catalog id, series volume or a normalized title + author key, so rankings compare like with like without anyone typing the same thing.
+- **Rankings computed in SQL**, with a Bayesian weighted rating so a single five-star review does not top the list.
+- **Privacy by default in every query**: private books and private profiles never leak into Explore, activity or anyone else's view.
+- **Streaks in your own time zone**, counted from real reading time in the reader or a session timer.
+- **Server Components and Server Actions** across the app, with authentication (Better Auth) and approval checks on every page and action.
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| App | Next.js 16 (App Router, Server Components, Server Actions), React 19, TypeScript |
+| Styling | Tailwind CSS 4, Motion, Lucide icons |
+| Data | PostgreSQL 16, Prisma 7 (Supabase in production) |
+| Auth | Better Auth, with manual account approval |
+| Files | Cloudflare R2 (books), Cloudinary (covers) |
+| Reading | react-pdf, epub-ts, fflate, node-unrar-js |
+| Email | Brevo |
+| Infra | Docker Compose (local), Vercel (production) |
+
+## Running locally
+
+You need Docker and a `.env` based on `.env.example`.
 
 ```bash
 docker compose up --build
 ```
 
-The application will be available at:
-
-```text
-http://localhost:3000
-```
-
-Docker Compose starts both the Next.js application and the PostgreSQL database. On every start the app container installs any new dependencies, generates the Prisma Client and applies pending migrations, so after a `git pull` a plain `docker compose up` is enough.
-
-Inside Docker, `DATABASE_URL` and `DIRECT_URL` always point to the container's PostgreSQL (set in `docker-compose.yml`); the values in `.env` are only used when running outside Docker.
-
-### Database Commands
-
-Create and apply a migration after changing `prisma/schema.prisma`:
-
-```bash
-docker compose exec app npx prisma migrate dev --name describe-your-change
-```
-
-Regenerate the Prisma Client:
-
-```bash
-docker compose exec app npx prisma generate
-```
-
-Check running services:
-
-```bash
-docker compose ps
-```
-
-Stop the development environment:
-
-```bash
-docker compose down
-```
-
-To also remove the PostgreSQL Docker volume:
-
-```bash
-docker compose down -v
-```
-
-## Available Scripts
-
-```bash
-npm run dev       # Start the development server
-npm run lint      # Run ESLint
-npm run build     # Generate Prisma Client and create a production build
-npm run start     # Start the production server
-```
-
-## Project Structure
-
-```text
-app/
-├── (auth)/             Login, sign-up (access request), waiting screen, forgot password (esqueci-senha) and new password (redefinir-senha)
-├── (main)/             Pages with Navbar and Footer; page.tsx is the home (signed in: rain window column, streak, widgets and sections; /dashboard redirects here) and actions.ts saves its per-device layout
-│   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username, email and password), profile privacy, appearance (site theme), reader and library preferences, your data (download, delete account) (?aba=conta|perfil|aparencia|leitor|estante|dados)
-│   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios), streak tests (?aba=sequencia) and Explorar links (?aba=explorar: books linked to shared works, "reconnect" button)
-│   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, put existing books into it, edit a series, delete a series with or without its volumes)
-│   ├── explorar/       Explorar: everyone's works and series with readers and ratings, comparing like with like: Vitrine and Rankings come in two versions (?ver=series), works (series volumes included, compared with standalone works) or whole series; the Catálogo (?aba=catalogo) mixes them (?mostrar=obras|series splits) (anonymous, public books only). Obras: showcase (featured carousel, one slide per row, auto-advancing with arrows + rows: trending, top rated, new, most wanted; ?lista= opens the full grid, ?q= searches); Rankings (?aba=rankings): podium of the top rated, most read and trending, everyone or only who you follow (?quem=seguindo); type filter (?tipo=); community numbers on top (reading time this week, finished readings this month); "Por prateleira": shelf names used by 2+ people (?prateleira= opens the grid). Rows include "Quem você segue está lendo" (public profiles only); the showcase ends with a link to the Catálogo. Catálogo (?aba=catalogo): every work and series with works/series filter, sort (?ordem=az|lidas|notas|novas), minimum rating (?nota=3|4), "hide what I have" (?esconder=minhas), type, search and pagination. obra/[id]: work page; serie/[id]: series page (volumes, ratings, people you follow, "also read"); obra/[id] details (rating and status breakdown, reading now, time to finish, completion rate, shelf names, people you follow, "also read"); actions.ts: "Quero ler" (adds the work to your shelf)
-│   ├── atividade/[key]/ One activity with its likes and the whole conversation (opened from notifications and by clicking an activity)
-│   ├── notificacoes/   All notifications by day (loads more on scroll)
-│   ├── pessoas/        People: activity feed (you + who you follow, newest first, with likes and comments) and search (name or @username)
-│   └── u/[username]/   Public profile (avatar, bio, follow, numbers, widgets chosen by the owner; private profiles show only the header), plus seguidores/ and seguindo/ lists (open as a modal over the profile via @modal intercepted routes; full page when opened directly)
-├── api/auth/[...all]/  Better Auth endpoints
-├── api/conta/exportar/ Downloads the account data as JSON
-├── api/reading-progress/  Saves progress sent by sendBeacon when the reader tab closes
-├── api/reading-time/   Receives reading time for the streak (fetch every minute, sendBeacon on close)
-├── api/busca/          Catalog search for the add forms (Open Library, AniList, Metron; see lib/search); capas/: the cover of each volume of a series
-├── read/[id]/          In-app reader
-├── read/actions.ts     Reading progress and bookmark server actions
-└── streak/actions.ts   Daily reading goal server action
-
-components/             Reusable UI components (folders in lowercase kebab-case)
-├── reader/             In-app reader (see components/reader/README.md): engines/ (webtoon CBZ in vertical scroll), panels/, hooks/
-├── reading-session/    Clock, stopwatch and timer shared by the reader and the home widget; SessionToggle opens it from books without a file and the streak card
-├── reading-streak/     Reading streak: time tracker, footer button, widgets (streak, year activity, week), goal picker, notice
-├── notifications/      Notification bell (polls the unread count every minute), feed that loads more on scroll, list
-├── profile/            Profile: avatar (color + letter; edited in settings), header, numbers and the bio editor
-├── settings/           Settings page pieces: section, row, segmented control, username, email and password forms, privacy, reader and library preferences, delete account dialog
-├── widgets/            Home and profile widgets (registry.tsx, types.ts: owner + visitor mode), carousel and section builder
-│   ├── editor/         Layout editor: home map, widget options panel, catalog with previews, layout edits
-│   └── parts/          Shared book pieces: card row, spine shelf, lying stack, featured book, list
-├── books/              Book display: poster, spine, bookcase, status ribbon, progress, actions menu, status badge on covers (StatusBadge), read-only stars (StarRating), quick view frame (QuickViewDialog, also used by the Explorar volume quick view)
-│   └── forms/          Book forms: new book (search-first entry, sectioned form, shelf preview), edit (header, tabs, details fields, auto-save hook), log reading, cover and file inputs, catalog search (Open Library, AniList, Metron), shared section and big number input
-├── library/            Library pieces: header, empty state, book page (spines or covers), filters, search, pagination, view toggle, storage meter; shelf sections (up/down and collapse arrows on each shelf, saved per account), the open shelf header and the "separate by shelves" switch
-├── chapters/           Chapter mode (manga/webtoon read week by week): chapter marker and the "Publicação" panel of the Reading tab
-├── explore/            Explorar page pieces: volume quick view (VolumeQuickLink + VolumeQuickView, same frame as the book quick view), the tabs (ExploreShowcase, ExploreListGrid for "Ver tudo"/search/shelf, ExploreCatalog, ExploreRankings), works/series switch (ExploreViewToggle), series volumes grid, card grid, work page panels (WorkPanel box + ratings, status, reading, followed, shelves, "also read"), community numbers, All works filters (sort, rating, hide mine), "Ir para" section shortcuts, featured carousel (ExploreHero with stacked ExploreHeroSlide slides, crossfaded), showcase row, shelf name chips, work card, readers and rating line, "Quero ler" button, ranking podium and side list, everyone / following switch, type filter and search
-├── series/             Volume cover for series grids (VolumeCover) and the paginated grid (SeriesVolumeGrid, library and Explorar), batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume); cover of each volume (search hook, cover grid for the batch form, "Buscar capas" dialog on the series page)
-├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
-├── home/               Home sections (visitor landing and the signed-in home)
-│   └── landing/        Visitor home: feature sections with sample previews (shelf, reader, streak, widgets, people)
-├── rain-window/        Animated rain window (home hero)
-├── layout/             Navbar and footer
-├── auth/               Login, sign-up, sign-out, forgot password and new password
-├── admin/              Admin controls (storage limit picker)
-└── common/             Generic pieces: Modal (modal window frame, header, footer), FormError (form error message), submit/back buttons, scroll reveal, NoSsr, field styles, useLoadMore (load more at the end of a list), page tabs (PageTabs: URL tabs of People, Explorar and the profile follow lists; tabStyles: the shared tab look, also used by the home carousel), BackLink (back link to a fixed page), StatTiles (big number tiles: profile, Explorar work and series pages), SegmentedLinks (two or three URL options in one frame), EmptyNote (empty list box)
-
-lib/
-├── auth/
-│   ├── server.ts         Better Auth configuration (username plugin, approval, rate limit, emails, change email, delete account)
-│   ├── client.ts         Browser auth client
-│   ├── errors.ts         Better Auth errors translated for the interface (forms and ?error= from links)
-│   ├── emails.ts         Account email texts (reset password, confirm email, access approved, new request)
-│   ├── rules.ts          Username and password limits (shared)
-│   └── session.ts        Current user helpers (requireApprovedUser, requireAdmin...)
-├── books/
-│   ├── files.ts          Book file formats and size limits
-│   ├── labels.ts         Status/type labels and colors, default cover, page count, book page tabs
-│   ├── readUrl.ts        Link to read a book without a file elsewhere (validation and button label; owner only)
-│   ├── library.ts        Library listing: sort, view, pagination and filter links
-│   ├── libraryServer.ts  Library queries: filters, all books (shelves view) or one page (title sort in JS)
-│   ├── upload.ts         Cover and book file uploads (server)
-│   ├── clientUpload.ts   Browser upload straight to R2 (presigned URL)
-│   ├── fileCover.ts      Cover from the chosen file in the browser (PDF first page, EPUB declared cover, CBZ first page; CBR from the converted CBZ on upload)
-│   ├── quota.ts          Per-user storage usage and limit checks
-│   ├── cache.ts          Browser cache of downloaded PDF/CBZ/EPUB files
-│   ├── comicFiles.ts     CBZ page rules (image types, ordering, unzip)
-│   ├── comicCompression.ts  Browser-side CBZ page compression before upload
-│   ├── comicRar.ts       CBR → CBZ in the browser before upload (switch: CBR_UPLOAD_ENABLED in files.ts)
-│   ├── comicRarWorker.ts Worker that opens the RAR with UnRAR in WebAssembly (node-unrar-js; .wasm in public/vendor/unrar/)
-│   ├── spine.ts          Bookshelf spine look (color, width, height)
-│   └── utils.ts          Book file read URL and id parsing
-├── reading/
-│   ├── progress.ts       Reading progress (forward-only), manual log and bookmark validation
-│   ├── pages.ts          Current/total pages from a progress locator ("pág. X de Y" on hover)
-│   ├── activity.ts       Recent activity (started, finished, series volumes grouped, streak milestones) from existing data, paged by date
-│   ├── activityAccess.ts Who can see an activity (and so like, comment and open its page)
-│   ├── activitySocial.ts Activity likes and the social summary of the items (counts, comment previews)
-│   ├── activityComments.ts Comments, replies and comment likes (with their notifications)
-│   ├── activityPage.ts   One activity by key and its books, for /atividade/[key]
-│   ├── commentThread.ts  Pure changes to a loaded conversation (add, remove, count)
-│   └── activityFormat.ts Activity types, keys for likes/comments and "há 3 dias" text (safe for the browser)
-├── streak/
-│   ├── rules.ts          Reading streak rules and dates (shared by server and browser)
-│   ├── server.ts         Reading streak in the database (summary, recording time, goal)
-│   └── admin.ts          Reading streak test helpers for the admin "Sequência" tab
-├── notifications/
-│   ├── server.ts         Notifications: follow notice (one per pair), unread count, mark read (+ 90-day cleanup), grouping by type and day (paged in SQL)
-│   └── format.ts         Notification texts ("há 12 min", "Marina, Caio e mais 2")
-├── chapters/
-│   └── rules.ts          Chapter mode shared by server and browser (which books, latest chapter estimate, "+N novos", progress by chapter)
-├── series/
-│   ├── rules.ts          Series rules shared by server and browser (volume numbers, title pattern, status bands, missing volumes, next volume)
-│   └── server.ts         Series page data (volumes in order, progress, next to read), the batch form data and the next volume after a book
-├── works/
-│   ├── keys.ts           Keys that say two people's books are the same work (text normalization, match keys, catalog ids); shared by server and browser
-│   ├── rules.ts          Explorar list rules shared by server and browser (lists and where they show, item modes, limits and periods, item links and labels)
-│   ├── params.ts         Explorar URL shared by server and browser (tabs, works/series view, Catálogo filters, parse and build links, section anchors)
-│   ├── link.ts           Links people's books and series to shared works (Work, WorkSeries): catalog id, series volume or title + author + type; admin reconnect
-│   ├── server.ts         Shared query pieces: the work item type, the "visible book" filter and the viewer's own copy
-│   ├── sql.ts            SQL pieces for the Explorar queries (item per mode, work/series details, filters, list and Catálogo orders, weighted rating)
-│   ├── lists.ts          One list query for showcase rows, grids, All works and rankings (item mode: every work, whole series, or both mixed for the Catálogo) (readers, average, weighted rating, trending, wanting, reading; everyone or followed; sort, rating and hide-mine filters), the showcase and the rankings
-│   ├── alsoRead.ts       "Quem leu também leu" for the work and series pages (works suggest works, series suggest series)
-│   ├── shelves.ts        People's shelf names grouped by Shelf.nameKey (2+ people): "Por prateleira" grouped in the database, the work page and an opened shelf
-│   ├── community.ts      Community numbers (reading time this week, finished readings this month)
-│   ├── workPage.ts       Work page data (ratings, statuses, reading now, time to finish, completion, shelves, people you follow, "also read"); series volumes count in their series
-│   ├── seriesPage.ts     Series page data (people count once per series, volumes with readers and ratings, people you follow, "also read")
-│   └── prefill.ts        "Colocar na estante" from the Explorar: work or series data to prefill the add forms (/library/new?explorar=), linked by workId/workSeriesId
-├── search/
-│   ├── rules.ts          Catalog search shared by server and browser (result shape with the id that links to the Explorar, sources, ISBN check, series name from a volume title)
-│   ├── server.ts         Picks the source: ISBN → Open Library edition, manga and webtoon → AniList, comic → Metron, else Open Library (falls back to it)
-│   ├── openLibrary.ts    Open Library: Portuguese editions first, exact ISBN lookup, Latin author names
-│   ├── anilist.ts        AniList (manga and webtoon series with total volumes; GraphQL, cached a day)
-│   ├── metron.ts         Metron (comic series and issues; needs METRON_API_TOKEN)
-│   └── volumeCovers.ts   Cover of each volume of a series (Metron issues for comics, Open Library by name and number)
-├── profile/
-│   ├── avatar.ts         Profile avatar: 12-color palette, letter, defaults from the account
-│   ├── rules.ts          Profile rules shared by server and browser (bio length, username)
-│   ├── server.ts         Profile by username and the header numbers
-│   ├── follow.ts         Follow / unfollow (free, no approval) and the followers / following lists
-│   ├── search.ts         People search by name or @username (paged; names that start with the text first)
-│   ├── feed.ts           Activity feed of you and who you follow (public profiles)
-│   └── layout.ts         Profile widgets layout (same shape as the home, stored in the database; no Session widget)
-├── shelves/
-│   ├── rules.ts          Shelf rules shared by server and browser (name, description, colors, layout keys and ordering)
-│   ├── groups.ts         Shelves view groups (type shelves + own shelves, preview books, "Ver tudo" link)
-│   └── server.ts         User shelves, one shelf, a book's shelves, a shelf's books
-├── preferences/
-│   ├── rules.ts          Account preferences (reader, library view and sort): shape and validation
-│   └── server.ts         Account preferences in the database (User.preferences)
-├── account/
-│   └── server.ts         Account data export (JSON) and storage cleanup when the account is deleted
-├── services/
-│   ├── prisma.ts         Prisma client configuration
-│   ├── email.ts          Brevo email (sendEmail, sendEmailLater after the response)
-│   ├── r2.ts             Cloudflare R2 client (presigned URLs, book file storage)
-│   └── cloudinary.ts     Cloudinary configuration
-├── dashboardLayout.ts    Home widget layout (tabs, widgets, cookie parsing)
-├── homeSections.ts       Home sections (full-width blocks under the widgets: catalog, order, cookie)
-├── swipe.ts              Touch swipe gesture (reader and widget carousel)
-└── useNow.ts             Current time hook, one shared 1 s tick (clocks and reading session)
-
-prisma/
-├── schema.prisma        Database schema
-└── migrations/          Database migrations
-
-proxy.ts                 Redirects to /login when there is no session cookie
-
-public/                  Static assets
-
-generated/
-└── prisma/              Generated Prisma Client
-```
-
-The Prisma Client inside `generated/prisma` is generated automatically during the build process and is not required to be committed to the repository.
-
-## Design & Prototyping
-
-The interface, layout, and navigation flows were designed and prototyped in Figma before implementation.
-
-Explore the complete prototype:
-
-<p align="center">
-  <a href="https://www.figma.com/design/kVktZSQ9hyPnLbTLgkpAA4/Rainbound?node-id=77-667&t=mSs14KiP1G4yguAA-1">
-    <img src="https://img.shields.io/badge/View%20Figma%20Prototype-F24E1E?style=for-the-badge&logo=figma&logoColor=white" alt="View Figma Prototype">
-  </a>
-</p>
-
-## Future Plans
-
-Some ideas planned for future versions include:
-
-- In-app book reading
-- Reading sessions and history
-- Statistics and reading insights
-- More advanced library filters
-- Custom shelves and collections
+The app runs at `http://localhost:3000`. Database commands, environment variables and deployment are covered in the [technical docs](docs/TECHNICAL.md#running-locally).
 
 ## License
 
-This project is intended for personal and portfolio use.
+Rainbound is licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). You can use, study, modify and share it; if you run a modified version as a service for other people, you must make its source code available to them under the same license.
+
+Third-party code keeps its own license, such as the UnRAR WebAssembly build used to open CBR files ([notice](public/vendor/unrar/NOTICE.md)).

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
-import { addBooksToSeries, listMySeriesCandidates, replaceBatchVolume } from "@/app/(main)/library/series/actions";
+import { replaceBatchVolume } from "@/app/(main)/library/series/batchActions";
+import { addBooksToSeries, listMySeriesCandidates } from "@/app/(main)/library/series/bookActions";
 import { fieldClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
 import Modal, { ModalFooter } from "@/components/common/Modal";

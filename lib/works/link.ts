@@ -3,6 +3,7 @@ import type { ContentType } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 
 import { seriesMatchKey, workMatchKey } from "./keys";
+import { refreshWorkDetails, refreshWorkSeriesDetails } from "./details";
 
 /*
  * Ligação dos livros e séries das pessoas às obras e séries
@@ -53,6 +54,11 @@ type LinkOptions = {
   workSeriesId?: number | null;
   /** Título, nome ou tipo mudou: procura de novo, salvo ligação pelo catálogo. */
   rematch?: boolean;
+  /**
+   * O livro acabou de sair de uma série: a ligação ao volume veio dela e
+   * cai (procura de novo pelo título), para ele não contar mais na série.
+   */
+  leftSeries?: boolean;
 };
 
 async function logFailure(task: Promise<unknown>) {
@@ -124,6 +130,12 @@ async function linkSeriesRecord(series: LinkSeries, options: LinkOptions) {
     });
   }
 
+  /* A série compartilhada nova ganhou esta (ou o nome dela mudou); a antiga, se trocou, perdeu. */
+  await refreshWorkSeriesDetails(workSeriesId);
+  if (series.workSeriesId !== null && series.workSeriesId !== workSeriesId) {
+    await refreshWorkSeriesDetails(series.workSeriesId);
+  }
+
   return workSeriesId;
 }
 
@@ -140,7 +152,7 @@ function workData(book: LinkBook, type: ContentType) {
   };
 }
 
-async function resolveWork(book: LinkBook, { sourceKey, rematch, workId }: LinkOptions) {
+async function resolveWork(book: LinkBook, { sourceKey, rematch, workId, leftSeries }: LinkOptions) {
   if (isSeriesVolume(book)) {
     const seriesId = book.series!.workSeriesId!;
     const volumeNumber = book.volumeNumber!;
@@ -176,15 +188,16 @@ async function resolveWork(book: LinkBook, { sourceKey, rematch, workId }: LinkO
   }
 
   /*
-   * Livro fora de série mantém a obra que tem (inclusive um volume, vindo
-   * do Explorar ou de quando estava numa série); com título novo, procura
-   * de novo, salvo ligação pelo catálogo ou a um volume.
+   * Livro fora de série mantém a obra que tem (inclusive um volume
+   * escolhido no Explorar); com título novo, procura de novo, salvo
+   * ligação pelo catálogo ou a um volume. Saindo de uma série, o volume
+   * dela não vale mais.
    */
   const current = book.work;
   const sameType = current !== null && current.type === book.type;
-  const keepChosen = sameType && (current.sourceKey !== null || current.seriesId !== null);
+  const keepChosen = sameType && (current.sourceKey !== null || (current.seriesId !== null && !leftSeries));
 
-  if (book.workId && sameType && (!rematch || keepChosen)) return book.workId;
+  if (book.workId && sameType && (!(rematch || leftSeries) || keepChosen)) return book.workId;
 
   const data = workData(book, book.type);
   const match = await prisma.work.findFirst({
@@ -206,6 +219,10 @@ async function linkBookRecord(book: LinkBook, options: LinkOptions) {
   if (book.coverUrl && !book.isPrivate) {
     await prisma.work.updateMany({ where: { id: workId, coverUrl: null }, data: { coverUrl: book.coverUrl } });
   }
+
+  /* A obra nova ganhou um livro (ou o dele mudou); a antiga, se trocou, perdeu um. */
+  await refreshWorkDetails(workId);
+  if (book.workId !== null && book.workId !== workId) await refreshWorkDetails(book.workId);
 }
 
 /* Série primeiro (os volumes dependem dela), depois o livro. */
@@ -282,9 +299,37 @@ export function syncUserWorks(userId: string) {
   return logFailure(syncUser(userId));
 }
 
+function uniqueIds(ids: (number | null | undefined)[]) {
+  return [...new Set(ids.filter((id): id is number => typeof id === "number"))];
+}
+
 /*
- * Reconexão do admin: liga os livros de todo mundo e apaga obras e
- * séries que ficaram sem ninguém.
+ * Depois de apagar livros ou séries, ou de trocar a privacidade de um
+ * livro: o título e o autor dessas obras, e o nome e o autor dessas
+ * séries compartilhadas, são recalculados com o que conta agora.
+ */
+export function refreshWorks(workIds: (number | null)[], workSeriesIds: (number | null | undefined)[] = []) {
+  return logFailure(
+    Promise.all([
+      ...uniqueIds(workIds).map(refreshWorkDetails),
+      ...uniqueIds(workSeriesIds).map(refreshWorkSeriesDetails),
+    ]),
+  );
+}
+
+/* A obra e a série compartilhada de um livro, depois de apagá-lo ou trocar a privacidade dele. */
+export async function refreshBookWorks(book: { workId: number | null; seriesId: number | null }) {
+  const series = book.seriesId
+    ? await prisma.series.findUnique({ where: { id: book.seriesId }, select: { workSeriesId: true } })
+    : null;
+
+  await refreshWorks([book.workId], [series?.workSeriesId]);
+}
+
+/*
+ * Reconexão do admin: liga os livros de todo mundo, apaga obras e séries
+ * que ficaram sem ninguém e recalcula título, nome e autor das obras e
+ * séries (as de antes de eles acompanharem as edições).
  */
 export async function relinkAllWorks() {
   const users = await prisma.user.findMany({
@@ -298,6 +343,14 @@ export async function relinkAllWorks() {
     prisma.work.deleteMany({ where: { books: { none: {} } } }),
     prisma.workSeries.deleteMany({ where: { works: { none: {} }, userSeries: { none: {} } } }),
   ]);
+
+  const [remainingWorks, remainingSeries] = await Promise.all([
+    prisma.work.findMany({ select: { id: true }, orderBy: { id: "asc" } }),
+    prisma.workSeries.findMany({ select: { id: true }, orderBy: { id: "asc" } }),
+  ]);
+
+  for (const work of remainingWorks) await refreshWorkDetails(work.id);
+  for (const item of remainingSeries) await refreshWorkSeriesDetails(item.id);
 
   const [linkedBooks, totalWorks, totalSeries] = await Promise.all([
     prisma.book.count({ where: { workId: { not: null } } }),

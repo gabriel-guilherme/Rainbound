@@ -41,6 +41,7 @@ export default async function ExplorePage({
   const viewer = await requireApprovedUser();
   const params = parseExploreParams(await searchParams);
   const showGrid = params.tab === "obras" && (params.list !== null || params.query !== "" || params.shelf !== null);
+  const isShowcase = params.tab === "obras" && !showGrid;
   const numbers = await getCommunityNumbers();
 
   return (
@@ -56,7 +57,7 @@ export default async function ExplorePage({
           <p className="mt-1 text-sm text-contrast/70">O que se lê no Rainbound e o que as pessoas acharam.</p>
         </div>
 
-        <div className="lg:pb-1">
+        <div className={`lg:pb-1 ${isShowcase ? "" : "max-sm:hidden"}`}>
           <CommunityNumbers numbers={numbers} />
         </div>
       </div>
