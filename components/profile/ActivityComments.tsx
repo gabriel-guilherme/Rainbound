@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 import EmptyNote from "@/components/common/EmptyNote";
 import FormError from "@/components/common/FormError";
-import type { ActivityCommentView } from "@/lib/reading/activityFormat";
+import { COMMENT_PREVIEW, type ActivityCommentView } from "@/lib/reading/activityFormat";
 
 import ActivityCommentRow from "./ActivityCommentRow";
 import CommentComposer from "./CommentComposer";
@@ -30,8 +30,10 @@ const loadMoreClass =
  * dela: os comentários do mais antigo ao mais novo, cada um com as
  * respostas recuadas embaixo, e o campo para escrever (que vira
  * "Respondendo a ..." pelo "Responder"). No feed vêm só os mais recentes,
- * sem as respostas; "Ver a conversa inteira" e "Ver respostas" carregam
- * tudo. O estado e as ações ficam em useCommentThread.
+ * com as respostas fechadas; "Ver a conversa inteira" e "Ver respostas"
+ * abrem (carregando o que faltar) e "Ocultar ..." fecha de novo, sem ir
+ * ao servidor. Na página, as respostas começam abertas. O estado e as
+ * ações ficam em useCommentThread.
  */
 export default function ActivityComments({
   activityKey,
@@ -48,6 +50,33 @@ export default function ActivityComments({
   const [replyTo, setReplyTo] = useState<ActivityCommentView | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const isPage = variant === "page";
+  const [expanded, setExpanded] = useState(false);
+  const [toggled, setToggled] = useState<Set<number>>(() => new Set());
+
+  function repliesOpen(id: number) {
+    return isPage !== toggled.has(id);
+  }
+
+  function setRepliesOpen(id: number, open: boolean) {
+    setToggled((current) => {
+      const next = new Set(current);
+
+      if (open === isPage) next.delete(id);
+      else next.add(id);
+
+      return next;
+    });
+  }
+
+  function handleShowAll() {
+    setExpanded(true);
+    if (thread.hidden > 0) thread.loadAll();
+  }
+
+  function handleShowReplies(comment: ActivityCommentView) {
+    setRepliesOpen(comment.id, true);
+    if (comment.replies.length < comment.replyCount) thread.loadAll();
+  }
 
   function handleReply(comment: ActivityCommentView) {
     setReplyTo(comment);
@@ -71,8 +100,8 @@ export default function ActivityComments({
     onDelete: handleDelete,
   };
 
-  const loadMore = (label: string) => (
-    <button type="button" onClick={thread.loadAll} disabled={thread.isLoadingAll} className={loadMoreClass}>
+  const toggleButton = (label: string, onClick: () => void) => (
+    <button type="button" onClick={onClick} disabled={thread.isLoadingAll} className={loadMoreClass}>
       {thread.isLoadingAll ? "Carregando…" : label}
     </button>
   );
@@ -86,6 +115,7 @@ export default function ActivityComments({
       onCancelReply={() => setReplyTo(null)}
       onSubmit={(body) =>
         thread.post(body, replyTo?.id ?? null, () => {
+          if (replyTo) setRepliesOpen(replyTo.parentId ?? replyTo.id, true);
           setDraft("");
           setReplyTo(null);
         })
@@ -97,6 +127,9 @@ export default function ActivityComments({
   );
 
   const { comments } = thread;
+  const visible = comments && !isPage && !expanded ? comments.slice(-COMMENT_PREVIEW) : comments;
+  const canShowAll = !isPage && !expanded && comments !== null && (thread.hidden > 0 || comments.length > COMMENT_PREVIEW);
+  const canHideAll = !isPage && expanded && comments !== null && comments.length > COMMENT_PREVIEW;
 
   return (
     <div className={isPage ? "flex flex-col gap-6" : "flex flex-col gap-3 bg-darkest/30 p-3"}>
@@ -113,25 +146,38 @@ export default function ActivityComments({
       ) : (
         comments.length > 0 && (
           <>
-            {thread.hidden > 0 && loadMore("Ver a conversa inteira")}
+            {canShowAll && toggleButton("Ver a conversa inteira", handleShowAll)}
+            {canHideAll && toggleButton("Ocultar comentários anteriores", () => setExpanded(false))}
             <ol className={isPage ? "flex flex-col divide-y divide-contrast/10" : "flex flex-col gap-3"}>
-              {comments.map((comment) => {
-                const missingReplies = comment.replyCount - comment.replies.length;
+              {visible!.map((comment) => {
+                const replyTotal = Math.max(comment.replyCount, comment.replies.length);
+                const open = repliesOpen(comment.id) && comment.replies.length > 0;
 
                 return (
                   <li key={comment.id} className={isPage ? "flex flex-col gap-4 py-5 first:pt-0" : "flex flex-col gap-2.5"}>
                     <ActivityCommentRow comment={comment} {...rowProps} />
 
-                    {(comment.replies.length > 0 || missingReplies > 0) && (
+                    {replyTotal > 0 && (
                       <div
                         className={`flex flex-col border-l border-contrast/10 ${isPage ? "ml-[3.25rem] gap-4 pl-4" : "ml-[2.1rem] gap-2.5 pl-3"}`}
                       >
-                        {comment.replies.map((reply) => (
-                          <ActivityCommentRow key={reply.id} comment={reply} {...rowProps} />
-                        ))}
+                        {open &&
+                          comment.replies.map((reply) => (
+                            <ActivityCommentRow key={reply.id} comment={reply} {...rowProps} />
+                          ))}
 
-                        {missingReplies > 0 &&
-                          loadMore(missingReplies === 1 ? "Ver 1 resposta" : `Ver ${missingReplies} respostas`)}
+                        {open && comment.replies.length < comment.replyCount &&
+                          toggleButton(
+                            `Ver as outras ${comment.replyCount - comment.replies.length}`,
+                            thread.loadAll,
+                          )}
+
+                        {open
+                          ? toggleButton("Ocultar respostas", () => setRepliesOpen(comment.id, false))
+                          : toggleButton(
+                              replyTotal === 1 ? "Ver 1 resposta" : `Ver ${replyTotal} respostas`,
+                              () => handleShowReplies(comment),
+                            )}
                       </div>
                     )}
                   </li>
