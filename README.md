@@ -342,7 +342,7 @@ app/
 ├── (main)/             Pages with Navbar and Footer; page.tsx is the home (signed in: rain window column, streak, widgets and sections; /dashboard redirects here) and actions.ts saves its per-device layout
 │   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username, email and password), profile privacy, appearance (site theme), reader and library preferences, your data (download, delete account) (?aba=conta|perfil|aparencia|leitor|estante|dados)
 │   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios), streak tests (?aba=sequencia) and Explorar links (?aba=explorar: books linked to shared works, "reconnect" button)
-│   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, put existing books into it, edit a series, delete a series with or without its volumes)
+│   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, edit a series, delete a series with or without its volumes; series/bookActions.ts: put existing books into a series or take them out; series/batchActions.ts: skip or replace a volume while editing a batch, volume covers; [id]/actions.ts: save, delete, privacy; [id]/progressActions.ts: manual reading and chapter log)
 │   ├── explorar/       Explorar: everyone's works and series with readers and ratings, comparing like with like: Vitrine and Rankings come in two versions (?ver=series), works (series volumes included, compared with standalone works) or whole series; the Catálogo (?aba=catalogo) mixes them (?mostrar=obras|series splits) (anonymous, public books only). Obras: showcase (featured carousel, one slide per row, auto-advancing with arrows + rows: trending, top rated, new, most wanted; ?lista= opens the full grid, ?q= searches); Rankings (?aba=rankings): podium of the top rated, most read and trending, everyone or only who you follow (?quem=seguindo); type filter (?tipo=); community numbers on top (reading time this week, finished readings this month); "Por prateleira": shelf names used by 2+ people (?prateleira= opens the grid). Rows include "Quem você segue está lendo" (public profiles only); the showcase ends with a link to the Catálogo. Catálogo (?aba=catalogo): every work and series with works/series filter, sort (?ordem=az|lidas|notas|novas), minimum rating (?nota=3|4), "hide what I have" (?esconder=minhas), type, search and pagination. obra/[id]: work page; serie/[id]: series page (volumes, ratings, people you follow, "also read"); obra/[id] details (rating and status breakdown, reading now, time to finish, completion rate, shelf names, people you follow, "also read"); actions.ts: "Quero ler" (adds the work to your shelf)
 │   ├── atividade/[key]/ One activity with its likes and the whole conversation (opened from notifications and by clicking an activity)
 │   ├── notificacoes/   All notifications by day (loads more on scroll)
@@ -397,6 +397,8 @@ lib/
 │   ├── library.ts        Library listing: sort, view, pagination and filter links
 │   ├── libraryServer.ts  Library queries: filters, all books (shelves view) or one page (title sort in JS)
 │   ├── upload.ts         Cover and book file uploads (server)
+│   ├── own.ts            The signed-in user's book (or an error) and the pages to revalidate, for the book actions
+│   ├── update.ts         Book page save in steps: read the form, attach the new cover/file, save and swap files
 │   ├── clientUpload.ts   Browser upload straight to R2 (presigned URL)
 │   ├── fileCover.ts      Cover from the chosen file in the browser (PDF first page, EPUB declared cover, CBZ first page; CBR from the converted CBZ on upload)
 │   ├── quota.ts          Per-user storage usage and limit checks
@@ -428,12 +430,14 @@ lib/
 │   └── rules.ts          Chapter mode shared by server and browser (which books, latest chapter estimate, "+N novos", progress by chapter)
 ├── series/
 │   ├── rules.ts          Series rules shared by server and browser (volume numbers, title pattern, status bands, missing volumes, next volume)
-│   └── server.ts         Series page data (volumes in order, progress, next to read), the batch form data and the next volume after a book
+│   ├── server.ts         Series page data (volumes in order, progress, next to read), the batch form data and the next volume after a book
+│   └── revalidate.ts     Pages to revalidate after a series change
 ├── works/
 │   ├── keys.ts           Keys that say two people's books are the same work (text normalization, match keys, catalog ids); shared by server and browser
 │   ├── rules.ts          Explorar list rules shared by server and browser (lists and where they show, item modes, limits and periods, item links and labels)
 │   ├── params.ts         Explorar URL shared by server and browser (tabs, works/series view, Catálogo filters, parse and build links, section anchors)
 │   ├── link.ts           Links people's books and series to shared works (Work, WorkSeries): catalog id, series volume or title + author + type; admin reconnect
+│   ├── details.ts        Title, name and author of shared works and series: the most used by the people who have them
 │   ├── server.ts         Shared query pieces: the work item type, the "visible book" filter and the viewer's own copy
 │   ├── sql.ts            SQL pieces for the Explorar queries (item per mode, work/series details, filters, list and Catálogo orders, weighted rating)
 │   ├── lists.ts          One list query for showcase rows, grids, All works and rankings (item mode: every work, whole series, or both mixed for the Catálogo) (readers, average, weighted rating, trending, wanting, reading; everyone or followed; sort, rating and hide-mine filters), the showcase and the rankings

@@ -3,7 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 
-import { logChapterProgress } from "@/app/(main)/library/[id]/actions";
+import { logChapterProgress } from "@/app/(main)/library/[id]/progressActions";
 import { formatChapter, MAX_CHAPTER, parseChapter } from "@/lib/chapters/rules";
 
 /*

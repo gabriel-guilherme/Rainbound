@@ -3,7 +3,7 @@
 import { ImageIcon } from "lucide-react";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
-import { setVolumeCovers } from "@/app/(main)/library/series/actions";
+import { setVolumeCovers } from "@/app/(main)/library/series/batchActions";
 import FormError from "@/components/common/FormError";
 import Modal, { ModalFooter } from "@/components/common/Modal";
 import type { ContentType } from "@/generated/prisma/enums";
