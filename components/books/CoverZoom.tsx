@@ -65,7 +65,7 @@ export default function CoverZoom({ src, title }: CoverZoomProps) {
           clearTimer();
           setMode((current) => (current === "hover" ? "closed" : current));
         }}
-        className="group relative block aspect-[7/10] w-full cursor-zoom-in shadow-[5px_5px_0_var(--color-shadow)]"
+        className="group relative block aspect-[7/10] w-full cursor-zoom-in shadow-hard"
       >
         <Image src={src} alt={`Capa de ${title}`} fill sizes="128px" className="object-cover" />
         <span

@@ -161,7 +161,7 @@ export default async function SettingsPage({
               {user.username && (
                 <Link
                   href={`/u/${user.username}`}
-                  className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+                  className="btn-shelf btn-outline"
                 >
                   Abrir perfil
                 </Link>
@@ -206,7 +206,7 @@ export default async function SettingsPage({
               <a
                 href="/api/conta/exportar"
                 download
-                className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+                className="btn-shelf btn-outline"
               >
                 Baixar JSON
               </a>

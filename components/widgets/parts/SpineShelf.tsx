@@ -28,7 +28,7 @@ export default function SpineShelf({ items, label, isOwner, muted = false }: Spi
      */
     <ul
       aria-label={label}
-      className="scrollbar-none flex items-end gap-[3px] overflow-x-auto border-b-[10px] border-card-plank pt-5 [zoom:0.65]"
+      className="scrollbar-none flex items-end gap-[3px] overflow-x-auto card-plank pt-5 [zoom:0.65]"
     >
       {items.map(({ book, caption }) => (
         <li

@@ -70,7 +70,7 @@ export default function PasswordForm() {
               setIsOpen(true);
               setMessage(null);
             }}
-            className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+            className="btn-shelf btn-outline"
           >
             Trocar senha
           </button>
@@ -129,7 +129,7 @@ export default function PasswordForm() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+              className="btn-shelf btn-outline"
             >
               Cancelar
             </button>

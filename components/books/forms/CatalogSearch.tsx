@@ -93,7 +93,7 @@ export default function CatalogSearch({ onSelect, type, mode = "work" }: Catalog
             <div
               role="listbox"
               aria-label="Resultados da busca"
-              className="absolute left-0 top-full z-20 mt-2 max-h-[60vh] w-full overflow-y-auto bg-contrast shadow-[6px_6px_0_var(--color-shadow)]"
+              className="absolute left-0 top-full z-20 mt-2 max-h-[60vh] w-full overflow-y-auto bg-contrast shadow-hard"
             >
               {error ? (
                 <p className="px-3 py-2 text-sm text-primary/80">{error}</p>

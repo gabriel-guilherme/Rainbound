@@ -1,13 +1,13 @@
 "use client";
 
-import { LayoutGrid, X } from "lucide-react";
+import { LayoutGrid } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 
+import { ModalCloseButton, modalClass } from "@/components/common/Modal";
 import type { DashboardLayout, WidgetId } from "@/lib/dashboardLayout";
 
 import EditorArea from "./EditorArea";
 import EditorFooter from "./EditorFooter";
-import { iconButtonClass } from "./editorStyles";
 import { AREAS } from "./layoutEdits";
 import { useLayoutDraft } from "./useLayoutDraft";
 import WidgetCatalog from "./WidgetCatalog";
@@ -94,7 +94,7 @@ export default function DashboardEditor({
             editor.clearSelection();
           }
         }}
-        className="m-auto w-[min(72rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none md:max-h-[90dvh]"
+        className={`${modalClass("xl")} max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none md:max-h-[90dvh]`}
       >
         <div className="flex h-full flex-col md:max-h-[90dvh]">
           <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
@@ -105,9 +105,7 @@ export default function DashboardEditor({
               <p className="text-xs text-contrast/70">{note}</p>
             </div>
 
-            <button type="button" onClick={close} aria-label="Fechar" className={iconButtonClass}>
-              <X size={18} />
-            </button>
+            <ModalCloseButton onClick={close} />
           </div>
 
           <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_20rem]">

@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { useActionState } from "react";
 
 import { addWorkToShelf, type ShelfActionState } from "@/app/(main)/explorar/actions";
+import FormError from "@/components/common/FormError";
 import { SubmitButton } from "@/components/common/SubmitButton";
 
 /*
@@ -46,11 +47,7 @@ export default function WantToReadButton({
       <SubmitButton pendingLabel="Colocando..." className="w-full">
         + Quero ler
       </SubmitButton>
-      {state.error && (
-        <p role="alert" className="mt-1.5 text-xs text-danger">
-          {state.error}
-        </p>
-      )}
+      <FormError message={state.error} size="xs" className="mt-1.5" />
     </form>
   );
 }

@@ -65,7 +65,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <span className="text-xs uppercase tracking-[0.3em] text-contrast/70">
+          <span className="text-xs eyebrow text-contrast/70">
             {typeLabel[work.type]}
             {work.series && (
               <>

@@ -140,7 +140,7 @@ export default async function Home() {
             <StreakCard variant="wide" initial={streak} />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs uppercase tracking-[0.3em] text-contrast/55">Seus widgets</p>
+              <p className="text-xs eyebrow text-contrast/55">Seus widgets</p>
 
               <DashboardEditor
                 layout={layout}
@@ -166,7 +166,7 @@ export default async function Home() {
 
         <div className="flex flex-col gap-14">
           <div className="flex items-center gap-4">
-            <h2 className="text-xs uppercase tracking-[0.3em] text-contrast/55">Suas seções</h2>
+            <h2 className="text-xs eyebrow text-contrast/55">Suas seções</h2>
             <span aria-hidden="true" className="h-px flex-1 bg-contrast/10" />
             <HomeSectionsEditor sections={sections} />
           </div>

@@ -73,7 +73,7 @@ export default function VolumeQuickView({
         <WantToReadButton workId={volume.id} mine={null} className="max-sm:flex-1" />
         <Link
           href={workHref(volume.id)}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary max-sm:flex-1"
+          className="btn-shelf btn-outline max-sm:flex-1"
         >
           Ver página do volume
         </Link>

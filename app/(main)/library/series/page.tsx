@@ -75,7 +75,7 @@ export default async function SeriesListPage() {
 
                   <div
                     aria-hidden="true"
-                    className="scrollbar-none flex min-w-0 flex-1 items-end gap-[3px] overflow-hidden border-b-[10px] border-card-plank pt-4 [zoom:0.6]"
+                    className="scrollbar-none flex min-w-0 flex-1 items-end gap-[3px] overflow-hidden card-plank pt-4 [zoom:0.6]"
                   >
                     {item.volumes.slice(0, SPINE_LIMIT).map((book) => (
                       <BookSpine key={book.id} book={book} look={getSpineLookForBook(book)} />

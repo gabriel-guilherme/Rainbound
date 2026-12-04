@@ -26,7 +26,7 @@ type BookStackProps = {
  */
 export default function BookStack({ items, isOwner, muted = false }: BookStackProps) {
   return (
-    <ul className="flex flex-col items-start gap-0.5 border-b-[10px] border-card-plank pt-2">
+    <ul className="flex flex-col items-start gap-0.5 card-plank pt-2">
       {items.map(({ book, detail, progress }) => {
         const look = getSpineLookForBook(book);
 

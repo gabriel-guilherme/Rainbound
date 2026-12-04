@@ -63,6 +63,17 @@
   --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
   --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
   --font-reading: var(--font-eb-garamond), Georgia, serif;
+
+  /*
+   * Sombra dura deslocada (shadow-hard-sm/shadow-hard/shadow-hard-lg).
+   * "inline" para seguir a cor do tema também dentro do leitor.
+   */
+  --shadow-hard-sm: 4px 4px 0 var(--color-shadow);
+  --shadow-hard: 6px 6px 0 var(--color-shadow);
+  --shadow-hard-lg: 8px 8px 0 var(--color-shadow);
+
+  /* Sombra macia sob as capas (pôster, estante, cartões). */
+  --shadow-cover: 0 14px 22px -12px rgb(0 0 0 / 0.8);
 }
 
 /* Títulos no estilo estante: condensada, caixa alta, entrelinha curta. */
@@ -80,7 +91,6 @@
   box-shadow: 0 6px 0 -1px var(--color-plank-shadow);
 }
 
-/* Base dos botões: cantos retos, condensada em caixa alta. Cor fica no uso. */
 /*
  * Linha do destaque do Explorar (components/explore/ExploreHero.tsx), sob
  * a categoria atual: enche no tempo de um slide; o fim passa para o próximo.
@@ -95,6 +105,18 @@
   }
 }
 
+/* Tábua dentro dos cartões (widgets, prévias): mais fina, sem sombra. */
+@utility card-plank {
+  border-bottom: 10px solid var(--color-card-plank);
+}
+
+/* Sobretítulo: caixa alta bem espaçada. Tamanho e cor ficam no uso. */
+@utility eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+}
+
+/* Base dos botões: cantos retos, condensada em caixa alta. Cor fica no uso. */
 @utility btn-shelf {
   display: inline-flex;
   align-items: center;
@@ -112,6 +134,16 @@
     background-color 150ms,
     color 150ms,
     box-shadow 150ms;
+}
+
+/* Botão secundário (Cancelar, Voltar...): contorno, enche ao passar. Junto do btn-shelf. */
+@utility btn-outline {
+  color: var(--color-contrast);
+  box-shadow: inset 0 0 0 2px var(--color-secondary);
+
+  @variant hover {
+    background-color: var(--color-secondary);
+  }
 }
 
 @utility scrollbar-none {

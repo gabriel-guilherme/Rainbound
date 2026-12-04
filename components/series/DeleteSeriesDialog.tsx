@@ -1,9 +1,9 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { deleteSeries } from "@/app/(main)/library/series/actions";
+import Modal, { ModalFooter } from "@/components/common/Modal";
 import { SubmitButton } from "@/components/common/SubmitButton";
 
 type DeleteSeriesDialogProps = {
@@ -50,40 +50,16 @@ function Dialog({
   fileCount,
   onClose,
 }: DeleteSeriesDialogProps & { onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [withVolumes, setWithVolumes] = useState(false);
-
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
 
   const volumes = `${volumeCount} ${volumeCount === 1 ? "volume" : "volumes"}`;
   const optionClass =
     "flex cursor-pointer items-start gap-3 border border-contrast/15 p-4 transition-colors hover:border-contrast/35 has-checked:border-interaction has-checked:bg-darkest/40";
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="delete-series-title"
-      onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim"
-    >
+    <Modal title={`Apagar ${name}`} onClose={onClose}>
       <form action={deleteSeries}>
         <input type="hidden" name="id" value={seriesId} />
-
-        <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
-          <h2 id="delete-series-title" className="title-shelf text-3xl">
-            Apagar {name}
-          </h2>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label="Fechar"
-            className="flex size-10 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-          >
-            <X size={18} />
-          </button>
-        </div>
 
         <fieldset className="flex flex-col gap-3 p-5">
           <legend className="sr-only">O que fazer com os volumes</legend>
@@ -123,19 +99,19 @@ function Dialog({
           </label>
         </fieldset>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-contrast/10 px-5 py-3.5">
+        <ModalFooter className="justify-end">
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
-            className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+            onClick={onClose}
+            className="btn-shelf btn-outline"
           >
             Cancelar
           </button>
           <SubmitButton pendingLabel="Apagando..." className="">
             {withVolumes ? `Apagar série e ${volumes}` : "Apagar só a série"}
           </SubmitButton>
-        </div>
+        </ModalFooter>
       </form>
-    </dialog>
+    </Modal>
   );
 }

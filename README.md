@@ -379,7 +379,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── layout/             Navbar and footer
 ├── auth/               Login, sign-up, sign-out, forgot password and new password
 ├── admin/              Admin controls (storage limit picker)
-└── common/             Generic pieces: submit/back buttons, scroll reveal, NoSsr, field styles, useLoadMore (load more at the end of a list), page tabs (PageTabs: URL tabs of People, Explorar and the profile follow lists; tabStyles: the shared tab look, also used by the home carousel), BackLink (back link to a fixed page), StatTiles (big number tiles: profile, Explorar work and series pages), SegmentedLinks (two or three URL options in one frame), EmptyNote (empty list box)
+└── common/             Generic pieces: Modal (modal window frame, header, footer), FormError (form error message), submit/back buttons, scroll reveal, NoSsr, field styles, useLoadMore (load more at the end of a list), page tabs (PageTabs: URL tabs of People, Explorar and the profile follow lists; tabStyles: the shared tab look, also used by the home carousel), BackLink (back link to a fixed page), StatTiles (big number tiles: profile, Explorar work and series pages), SegmentedLinks (two or three URL options in one frame), EmptyNote (empty list box)
 
 lib/
 ├── auth/

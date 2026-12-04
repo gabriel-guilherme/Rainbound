@@ -1,9 +1,11 @@
 "use client";
 
-import { ImageIcon, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { ImageIcon } from "lucide-react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { setVolumeCovers } from "@/app/(main)/library/series/actions";
+import FormError from "@/components/common/FormError";
+import Modal, { ModalFooter } from "@/components/common/Modal";
 import type { ContentType } from "@/generated/prisma/enums";
 
 import VolumeCoverGrid from "./VolumeCoverGrid";
@@ -30,7 +32,7 @@ export default function VolumeCoversButton({ targets, ...props }: VolumeCoversBu
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+        className="btn-shelf btn-outline"
       >
         <ImageIcon size={16} aria-hidden="true" />
         Buscar capas
@@ -47,7 +49,6 @@ function VolumeCoversDialog({
   targets,
   onClose,
 }: VolumeCoversButtonProps & { onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const volumes = useMemo(
     () => targets.map((target) => target.volumeNumber).sort((a, b) => a - b),
     [targets],
@@ -58,7 +59,6 @@ function VolumeCoversDialog({
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
     void search();
   }, [search]);
 
@@ -93,36 +93,17 @@ function VolumeCoversDialog({
         return;
       }
 
-      dialogRef.current?.close();
+      onClose();
     });
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="volume-covers-title"
+    <Modal
+      title="Capas dos volumes"
+      description={`A capa de cada volume de ${seriesName}, buscada pelo número. Capas que você enviou não mudam.`}
+      size="lg"
       onClose={onClose}
-      className="m-auto flex max-h-[min(44rem,calc(100dvh-2rem))] w-[min(44rem,calc(100vw-2rem))] flex-col bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim [&:not([open])]:hidden"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
-        <div className="min-w-0">
-          <h2 id="volume-covers-title" className="title-shelf text-3xl">
-            Capas dos volumes
-          </h2>
-          <p className="text-xs text-contrast/60">
-            A capa de cada volume de {seriesName}, buscada pelo número. Capas que você enviou não mudam.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => dialogRef.current?.close()}
-          aria-label="Fechar"
-          className="flex size-10 shrink-0 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-        >
-          <X size={18} />
-        </button>
-      </div>
-
       <div className="min-h-40 flex-1 overflow-y-auto px-5 py-4">
         <VolumeCoverGrid
           items={volumes.map((volume) => ({
@@ -137,12 +118,8 @@ function VolumeCoversDialog({
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-contrast/10 px-5 py-3.5">
-        {error && (
-          <p role="alert" className="w-full text-sm text-danger">
-            {error}
-          </p>
-        )}
+      <ModalFooter>
+        <FormError message={error} className="w-full" />
         <span className="mr-auto text-xs text-contrast/60">
           {changes.length > 0 && `${changes.length} ${changes.length === 1 ? "capa vai mudar" : "capas vão mudar"}`}
         </span>
@@ -150,15 +127,15 @@ function VolumeCoversDialog({
           <button
             type="button"
             onClick={() => void search()}
-            className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+            className="btn-shelf btn-outline"
           >
             Tentar de novo
           </button>
         )}
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
-          className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+          onClick={onClose}
+          className="btn-shelf btn-outline"
         >
           Cancelar
         </button>
@@ -170,7 +147,7 @@ function VolumeCoversDialog({
         >
           {isPending ? "Salvando..." : "Usar estas capas"}
         </button>
-      </div>
-    </dialog>
+      </ModalFooter>
+    </Modal>
   );
 }

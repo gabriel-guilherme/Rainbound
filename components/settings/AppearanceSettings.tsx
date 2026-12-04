@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { saveAppearance } from "@/app/preferences/actions";
+import FormError from "@/components/common/FormError";
 import { applyTheme } from "@/lib/preferences/applyTheme";
 import type { Appearance } from "@/lib/preferences/rules";
 
@@ -102,9 +103,7 @@ export default function AppearanceSettings({ initial }: { initial: Appearance })
       </div>
 
       {error ? (
-        <p role="alert" className="text-xs text-danger">
-          Não foi possível salvar o tema. Tente de novo.
-        </p>
+        <FormError message="Não foi possível salvar o tema. Tente de novo." size="xs" />
       ) : (
         <p className="text-xs text-contrast/70">
           O tema fica na conta e vale em qualquer aparelho. Automático segue o modo claro ou escuro de cada aparelho

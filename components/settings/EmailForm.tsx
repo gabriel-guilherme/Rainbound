@@ -69,7 +69,7 @@ export default function EmailForm({ email, isVerified }: EmailFormProps) {
               setIsOpen(true);
               setMessage(null);
             }}
-            className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+            className="btn-shelf btn-outline"
           >
             Trocar e-mail
           </button>
@@ -96,7 +96,7 @@ export default function EmailForm({ email, isVerified }: EmailFormProps) {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+              className="btn-shelf btn-outline"
             >
               Cancelar
             </button>

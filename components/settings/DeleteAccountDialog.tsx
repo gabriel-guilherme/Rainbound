@@ -1,10 +1,11 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
+import FormError from "@/components/common/FormError";
+import Modal, { ModalFooter } from "@/components/common/Modal";
 import { authClient, describeAuthError } from "@/lib/auth/client";
 
 type DeleteAccountDialogProps = {
@@ -37,13 +38,8 @@ export default function DeleteAccountDialog(props: DeleteAccountDialogProps) {
 
 function Dialog({ bookCount, fileCount, onClose }: DeleteAccountDialogProps & { onClose: () => void }) {
   const router = useRouter();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   const [isPending, setIsPending] = useState(false);
-
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,26 +77,8 @@ function Dialog({ bookCount, fileCount, onClose }: DeleteAccountDialogProps & { 
   const files = `${fileCount} ${fileCount === 1 ? "arquivo enviado" : "arquivos enviados"}`;
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="delete-account-title"
-      onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim"
-    >
+    <Modal title="Excluir sua conta" onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate>
-        <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
-          <h2 id="delete-account-title" className="title-shelf text-3xl">
-            Excluir sua conta
-          </h2>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label="Fechar"
-            className="flex size-10 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-          >
-            <X size={18} />
-          </button>
-        </div>
 
         <div className="flex flex-col gap-4 p-5">
           <p className="text-sm leading-relaxed text-contrast/80">
@@ -128,18 +106,14 @@ function Dialog({ bookCount, fileCount, onClose }: DeleteAccountDialogProps & { 
             />
           </div>
 
-          {error && (
-            <p role="alert" className="text-sm text-danger">
-              {error}
-            </p>
-          )}
+          <FormError message={error} />
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-contrast/10 px-5 py-3.5">
+        <ModalFooter className="justify-end">
           <button
             type="button"
-            onClick={() => dialogRef.current?.close()}
-            className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+            onClick={onClose}
+            className="btn-shelf btn-outline"
           >
             Cancelar
           </button>
@@ -150,8 +124,8 @@ function Dialog({ bookCount, fileCount, onClose }: DeleteAccountDialogProps & { 
           >
             {isPending ? "Excluindo..." : "Excluir minha conta"}
           </button>
-        </div>
+        </ModalFooter>
       </form>
-    </dialog>
+    </Modal>
   );
 }

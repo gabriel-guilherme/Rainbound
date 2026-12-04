@@ -3,6 +3,7 @@
 import { FileText, Upload } from "lucide-react";
 import { useState } from "react";
 
+import FormError from "@/components/common/FormError";
 import {
   BOOK_FILE_ACCEPT,
   CBR_UPLOAD_ENABLED,
@@ -85,9 +86,7 @@ export default function InputBookFile({
       </label>
 
       {error ? (
-        <p role="alert" className="text-xs text-danger">
-          {error}
-        </p>
+        <FormError message={error} size="xs" />
       ) : (
         !fileName && (
           <p className="text-xs text-contrast/40">

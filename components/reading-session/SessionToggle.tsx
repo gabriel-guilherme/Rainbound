@@ -18,7 +18,7 @@ export default function SessionToggle({
   hint,
   inRow = false,
   className = "",
-  buttonClassName = "btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary",
+  buttonClassName = "btn-shelf btn-outline",
 }: {
   /* Texto acima do botão (ex.: por que ligar o cronômetro). */
   hint?: string;

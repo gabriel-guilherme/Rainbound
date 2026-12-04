@@ -15,7 +15,7 @@ export default function StatTiles({ tiles, size = "large" }: { tiles: StatTile[]
       {tiles.map((tile) => (
         <div
           key={tile.label}
-          className="flex flex-col-reverse gap-1 bg-primary px-4 py-4 shadow-[8px_8px_0_var(--color-shadow)] sm:px-5"
+          className="flex flex-col-reverse gap-1 bg-primary px-4 py-4 shadow-hard-lg sm:px-5"
         >
           <dt className="text-sm text-contrast/75">{tile.label}</dt>
           <dd

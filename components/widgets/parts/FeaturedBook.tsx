@@ -36,7 +36,7 @@ export default function FeaturedBook({
           alt={`Capa do livro ${book.title}`}
           fill
           sizes="88px"
-          className={`object-cover shadow-[0_14px_22px_-12px_rgb(0_0_0/0.8)] ${muted ? "opacity-60" : ""}`}
+          className={`object-cover shadow-cover ${muted ? "opacity-60" : ""}`}
         />
       </BookQuickLink>
 

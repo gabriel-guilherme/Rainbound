@@ -89,7 +89,7 @@ function SuggestionActions({ book }: { book: QueueBook }) {
 
       <Link
         href={`/library/${book.id}`}
-        className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+        className="btn-shelf btn-outline"
       >
         Ver livro
       </Link>

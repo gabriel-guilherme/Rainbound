@@ -30,7 +30,7 @@ function AccessButtons({ full = false }: { full?: boolean }) {
     <>
       <Link
         href="/cadastro"
-        className={`btn-shelf h-13 bg-danger px-6 text-primary shadow-[6px_6px_0_var(--color-shadow)] hover:bg-contrast ${width}`}
+        className={`btn-shelf h-13 bg-danger px-6 text-primary shadow-hard hover:bg-contrast ${width}`}
       >
         Pedir acesso
       </Link>

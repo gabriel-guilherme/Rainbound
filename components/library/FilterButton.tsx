@@ -72,7 +72,7 @@ export function FilterButton({ sort }: { sort: SortOption }) {
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 flex w-44 flex-col overflow-hidden bg-contrast shadow-[6px_6px_0_var(--color-shadow)]"
+          className="absolute right-0 top-full z-50 mt-2 flex w-44 flex-col overflow-hidden bg-contrast shadow-hard"
         >
           {sortOptions.map((option) => (
             <button

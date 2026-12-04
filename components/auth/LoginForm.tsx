@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
+import FormError from "@/components/common/FormError";
 import { authClient, describeAuthError } from "@/lib/auth/client";
 
 /*
@@ -90,16 +91,12 @@ export default function LoginForm({ next, notice }: { next: string; notice?: str
           />
         </div>
 
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
+        <FormError message={error} />
 
         <button
           type="submit"
           disabled={isPending}
-          className="btn-shelf mt-1 h-13 bg-danger text-primary shadow-[6px_6px_0_var(--color-shadow)] hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
+          className="btn-shelf mt-1 h-13 bg-danger text-primary shadow-hard hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
         >
           {isPending ? "Entrando..." : "Entrar"}
         </button>

@@ -36,7 +36,7 @@ export default function StreakNotice({ initial, className = "" }: StreakNoticePr
     <div
       role="status"
       className={[
-        "grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-3.5 gap-y-1 border border-contrast/15 bg-primary px-4 py-3.5 shadow-[6px_6px_0_var(--color-shadow)]",
+        "grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-3.5 gap-y-1 border border-contrast/15 bg-primary px-4 py-3.5 shadow-hard",
         className,
       ].join(" ")}
     >

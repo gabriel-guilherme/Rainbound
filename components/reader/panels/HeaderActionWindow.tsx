@@ -77,7 +77,7 @@ export default function HeaderActionWindow({
           className={[
             "fixed inset-x-2 top-[calc(4rem+env(safe-area-inset-top)+0.5rem)] z-50 border border-contrast/10",
             "sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2",
-            "bg-primary p-2 shadow-[6px_6px_0_var(--color-shadow)]",
+            "bg-primary p-2 shadow-hard",
             panelClassName,
           ]
             .filter(Boolean)

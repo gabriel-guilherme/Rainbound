@@ -26,7 +26,7 @@ export default function BatchPullButton({ bookId, seriesId, seriesName, volume, 
         type="button"
         onClick={() => setIsOpen(true)}
         title="Usar um livro que você já tem no lugar deste volume"
-        className="btn-shelf cursor-pointer text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+        className="btn-shelf btn-outline"
       >
         Da estante
       </button>

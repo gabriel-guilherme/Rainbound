@@ -38,7 +38,7 @@ export default function ExploreCard({
           fill
           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 160px"
           loading={eager ? "eager" : "lazy"}
-          className="object-cover shadow-[0_14px_22px_-12px_rgb(0_0_0/0.8)] transition-transform duration-300 group-hover/cover:-translate-y-1.5"
+          className="object-cover shadow-cover transition-transform duration-300 group-hover/cover:-translate-y-1.5"
         />
 
         {/* O mesmo selo de status das capas da estante (BookPoster); na série, sem bolinha. */}

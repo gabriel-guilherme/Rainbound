@@ -57,7 +57,7 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <span className="text-xs uppercase tracking-[0.3em] text-contrast/70">
+          <span className="text-xs eyebrow text-contrast/70">
             Série · {typeLabel[series.type]}
             {series.totalVolumes ? ` · ${series.totalVolumes} volumes` : ""}
           </span>

@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition, type FormEvent } from "react";
 
 import { loadComments, postComment, removeComment } from "@/app/people/actions";
 import { fieldClass } from "@/components/common/fieldStyles";
+import FormError from "@/components/common/FormError";
 import {
   formatActivityWhen,
   MAX_COMMENT_LENGTH,
@@ -198,11 +199,7 @@ export default function ActivityComments({
         </form>
       )}
 
-      {error && (
-        <p role="alert" className="text-xs text-danger">
-          {error}
-        </p>
-      )}
+      <FormError message={error} size="xs" />
     </div>
   );
 }

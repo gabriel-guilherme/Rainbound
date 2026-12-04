@@ -90,7 +90,7 @@ export default function AccountMenu({
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-10 mt-2 w-60 bg-primary shadow-[6px_6px_0_var(--color-shadow)] ring-1 ring-contrast/10"
+          className="absolute right-0 top-full z-10 mt-2 w-60 bg-primary shadow-hard ring-1 ring-contrast/10"
         >
           <div className="flex items-center gap-3 border-b border-contrast/10 px-3 py-3">
             <Avatar avatar={avatar} size={40} />

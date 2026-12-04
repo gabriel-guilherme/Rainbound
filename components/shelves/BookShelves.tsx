@@ -140,7 +140,7 @@ export default function BookShelves({
         <div
           role="dialog"
           aria-label="Prateleiras do livro"
-          className="absolute left-0 top-full z-30 mt-2 flex w-72 flex-col bg-contrast pt-1 text-primary shadow-[6px_6px_0_var(--color-shadow)] max-sm:w-full"
+          className="absolute left-0 top-full z-30 mt-2 flex w-72 flex-col bg-contrast pt-1 text-primary shadow-hard max-sm:w-full"
         >
           <span className="px-4 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-widest text-primary/60">
             Suas prateleiras

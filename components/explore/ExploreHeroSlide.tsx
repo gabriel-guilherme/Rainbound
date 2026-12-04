@@ -60,7 +60,7 @@ export default function ExploreHeroSlide({
       </Link>
 
       <div className="flex min-w-0 flex-col gap-2 sm:justify-end sm:gap-3">
-        <span className="text-[0.65rem] uppercase tracking-[0.3em] text-status-read sm:text-xs">
+        <span className="text-[0.65rem] eyebrow text-status-read sm:text-xs">
           {EXPLORE_LISTS[list].title}
         </span>
         <h2 className="title-shelf line-clamp-3 text-3xl text-contrast sm:line-clamp-2 sm:text-[clamp(2.25rem,calc(var(--hero-h)*0.15),4.5rem)]">

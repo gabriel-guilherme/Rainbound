@@ -38,7 +38,7 @@ export default function BookSearchStart({ onSelect, onManual }: BookSearchStartP
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
       <div>
-        <p className="mb-3 text-xs uppercase tracking-[0.3em] text-danger sm:text-sm">Nova obra</p>
+        <p className="mb-3 text-xs eyebrow text-danger sm:text-sm">Nova obra</p>
 
         <h1 className="title-shelf text-[clamp(3.5rem,11vw,6rem)] text-contrast">Buscar</h1>
       </div>

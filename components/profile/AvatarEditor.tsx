@@ -1,9 +1,10 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import { updateAvatar } from "@/app/profile/actions";
+import FormError from "@/components/common/FormError";
+import Modal, { ModalFooter } from "@/components/common/Modal";
 import {
   AVATAR_COLORS,
   findAvatarColor,
@@ -24,15 +25,10 @@ type AvatarEditorProps = {
  * só enquanto está aberta (sempre começa do avatar salvo).
  */
 export default function AvatarEditor({ avatar, onClose }: AvatarEditorProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [colorId, setColorId] = useState(avatar.colorId);
   const [letterInput, setLetterInput] = useState(avatar.letter);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
 
   const color = findAvatarColor(colorId) ?? AVATAR_COLORS[0];
   const letter = parseAvatarLetter(letterInput);
@@ -53,31 +49,12 @@ export default function AvatarEditor({ avatar, onClose }: AvatarEditorProps) {
         return;
       }
 
-      dialogRef.current?.close();
+      onClose();
     });
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="avatar-editor-title"
-      onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim"
-    >
-      <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
-        <h2 id="avatar-editor-title" className="title-shelf text-3xl">
-          Seu avatar
-        </h2>
-        <button
-          type="button"
-          onClick={() => dialogRef.current?.close()}
-          aria-label="Fechar"
-          className="flex size-10 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-        >
-          <X size={18} />
-        </button>
-      </div>
-
+    <Modal title="Seu avatar" onClose={onClose}>
       <div className="flex flex-col gap-6 p-5">
         <div className="flex items-center gap-5">
           <Avatar avatar={preview} size={120} />
@@ -134,16 +111,12 @@ export default function AvatarEditor({ avatar, onClose }: AvatarEditorProps) {
         </fieldset>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-contrast/10 px-5 py-3.5">
-        {error && (
-          <p role="alert" className="mr-auto text-sm text-danger">
-            {error}
-          </p>
-        )}
+      <ModalFooter className="justify-end">
+        <FormError message={error} className="mr-auto" />
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+          onClick={onClose}
+          className="btn-shelf btn-outline"
         >
           Cancelar
         </button>
@@ -155,7 +128,7 @@ export default function AvatarEditor({ avatar, onClose }: AvatarEditorProps) {
         >
           {isPending ? "Salvando..." : "Salvar"}
         </button>
-      </div>
-    </dialog>
+      </ModalFooter>
+    </Modal>
   );
 }

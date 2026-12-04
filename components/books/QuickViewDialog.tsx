@@ -1,8 +1,9 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
+
+import { ModalCloseButton, modalClass, useShowModal } from "@/components/common/Modal";
 
 /*
  * Moldura das janelas rápidas (BookQuickView, a do livro; VolumeQuickView,
@@ -21,11 +22,7 @@ export default function QuickViewDialog({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
+  const dialogRef = useShowModal();
 
   return createPortal(
     <dialog
@@ -39,17 +36,10 @@ export default function QuickViewDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-auto w-[min(40rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim"
+      className={modalClass("md")}
     >
       <div className="relative flex max-h-[90dvh] flex-col">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar"
-          className="absolute right-2 top-2 z-10 flex size-10 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-contrast/10 hover:text-contrast"
-        >
-          <X size={18} />
-        </button>
+        <ModalCloseButton onClick={onClose} className="absolute right-2 top-2 z-10" />
 
         {children}
       </div>

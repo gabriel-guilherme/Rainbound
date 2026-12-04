@@ -81,7 +81,7 @@ export default function SessionButton() {
           className={[
             "fixed inset-x-2 bottom-[calc(2.5rem+env(safe-area-inset-bottom)+0.5rem)] z-50",
             "sm:absolute sm:inset-x-auto sm:bottom-full sm:right-0 sm:mb-2 sm:w-72",
-            "border border-contrast/10 bg-primary p-3.5 shadow-[6px_6px_0_var(--color-shadow)]",
+            "border border-contrast/10 bg-primary p-3.5 shadow-hard",
           ].join(" ")}
         >
           <p className="mb-3 text-[11px] uppercase tracking-widest text-contrast/50">

@@ -203,7 +203,7 @@ function QuickViewActions({ book }: { book: BookQuickViewData }) {
               href={`/library/${book.id}?aba=leitura`}
               className={`btn-shelf max-sm:flex-1 ${
                 book.readUrl
-                  ? "text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+                  ? "btn-outline"
                   : "bg-danger text-primary hover:bg-contrast"
               }`}
             >
@@ -214,7 +214,7 @@ function QuickViewActions({ book }: { book: BookQuickViewData }) {
 
         <Link
           href={`/library/${book.id}`}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary max-sm:flex-1"
+          className="btn-shelf btn-outline max-sm:flex-1"
         >
           Ver página do livro
         </Link>

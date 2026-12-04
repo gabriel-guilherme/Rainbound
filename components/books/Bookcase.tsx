@@ -150,7 +150,7 @@ function SelectedBook({
           alt={`Capa do livro ${book.title}`}
           fill
           sizes="120px"
-          className="object-cover shadow-[0_14px_22px_-12px_rgb(0_0_0/0.8)]"
+          className="object-cover shadow-cover"
         />
       </div>
 
@@ -279,7 +279,7 @@ function SelectedBook({
 
         <Link
           href={`/library/${book.id}`}
-          className="btn-shelf text-contrast ring-2 ring-inset ring-secondary hover:bg-secondary"
+          className="btn-shelf btn-outline"
         >
           Ver detalhes
         </Link>
