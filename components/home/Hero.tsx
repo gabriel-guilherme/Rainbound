@@ -104,7 +104,7 @@ export default function Hero({ continueReading, timeZone }: HeroProps) {
         ) : (
           <Link
             href="/library"
-            className="btn-shelf h-13 bg-danger px-6 text-primary shadow-[6px_6px_0_rgb(0_0_0/0.45)] hover:bg-contrast"
+            className="btn-shelf h-13 bg-danger px-6 text-primary shadow-[6px_6px_0_var(--color-shadow)] hover:bg-contrast"
           >
             Abrir a estante
           </Link>

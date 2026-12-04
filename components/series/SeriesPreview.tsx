@@ -33,7 +33,7 @@ export default function SeriesPreview({ name, creator, titlePattern, volumes, ba
 
       <ul
         aria-label="Lombadas da série"
-        className="scrollbar-none flex items-end gap-[3px] overflow-x-auto border-b-[10px] border-darkest pt-5 [zoom:0.7]"
+        className="scrollbar-none flex items-end gap-[3px] overflow-x-auto border-b-[10px] border-card-plank pt-5 [zoom:0.7]"
       >
         {volumes.slice(0, PREVIEW_LIMIT).map((volume) => (
           <li key={volume} className="shrink-0">

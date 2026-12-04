@@ -19,6 +19,8 @@
   --color-status-reading: #6e9987;
   --color-status-read: #a8c4a0;
   --color-status-abandoned: #d4a09a;
+  /* Texto sobre as cores de status, que não mudam com o tema. */
+  --color-on-status: #080c0d;
 
   /*
    * Cores extras das lombadas, no lugar das que coincidem com os status
@@ -27,6 +29,29 @@
   --color-spine-wine: #3e3034;
   --color-spine-umber: #5b4a3e;
   --color-spine-sand: #b9b3a0;
+
+  /*
+   * Tábuas das prateleiras, sombra dura (cartões e botões deslocados) e
+   * véu atrás das janelas (<dialog>). No tema claro mudam (abaixo).
+   */
+  --color-plank: #27191c;
+  /* Faixa escura embaixo da tábua: os dois tons fazem a prateleira. */
+  --color-plank-shadow: rgb(0 0 0 / 0.55);
+  /*
+   * Tábua das prateleiras pequenas dentro de cartões (bg-primary: widgets,
+   * séries). No Escuro a tábua normal é da cor do cartão e sumiria.
+   */
+  --color-card-plank: #080c0d;
+  --color-shadow: rgb(0 0 0 / 0.45);
+  --color-scrim: rgb(8 12 13 / 0.8);
+
+  /* Fundo das páginas (app/(main)/layout.tsx). */
+  --color-page: #2d3839;
+  /*
+   * Faixas largas que se destacam do fundo (Pequenos pensamentos, faixas
+   * da entrada), com a tábua (plank) embaixo fazendo o quadro.
+   */
+  --color-panel: #222b2c;
 }
 
 /*
@@ -51,8 +76,8 @@
 
 /* Tábua da prateleira: borda grossa embaixo + sombra dura. */
 @utility shelf-plank {
-  border-bottom: 12px solid var(--color-primary);
-  box-shadow: 0 6px 0 -1px rgb(0 0 0 / 0.5);
+  border-bottom: 12px solid var(--color-plank);
+  box-shadow: 0 6px 0 -1px var(--color-plank-shadow);
 }
 
 /* Base dos botões: cantos retos, condensada em caixa alta. Cor fica no uso. */
@@ -100,6 +125,73 @@
 @layer base {
   :root {
     color-scheme: dark;
+  }
+
+  /*
+   * Tema claro (Configurações → Aparência; atributo no <html>, vindo do
+   * cookie rainbound-theme em app/layout.tsx). Os mesmos papéis do
+   * escuro, invertidos: as superfícies (primary) ficam mais claras que o
+   * fundo (secondary), e contrast vira a tinta. "system" segue o aparelho.
+   * O leitor tem os temas dele ([data-reader-theme], mais abaixo).
+   */
+  /*
+   * Meia-noite: azul-ardósia bem fundo ("Tempestade"). O vinho sai das
+   * superfícies; o rosa e a sálvia ficam. Sem a diferença de cor entre
+   * vinho e ardósia do Escuro, as camadas se separam pela claridade:
+   * campos < fundo < faixa < cartões < hover < tábuas.
+   */
+  :root[data-theme="midnight"] {
+    --color-darkest: #070b0d;
+    --color-page: #0f171b;
+    --color-panel: #18252c;
+    --color-primary: #22333c;
+    --color-secondary: #30444f;
+    /*
+     * Tábua em azul-aço, mais clara que tudo. A faixa de baixo não pode ser
+     * preta (sumiria no fundo quase preto): um aço escuro, entre os dois.
+     */
+    --color-plank: #3a5262;
+    --color-plank-shadow: #1f2f39;
+    --color-card-plank: #3a5262;
+    --color-shadow: rgb(0 0 0 / 0.55);
+    --color-scrim: rgb(5 8 10 / 0.8);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --color-darkest: #d6d9cb;
+    --color-primary: #f4f5ec;
+    --color-secondary: #e4e6da;
+    --color-interaction-contrast: #c6dbd1;
+    --color-interaction: #45705f;
+    --color-contrast: #27191c;
+    --color-danger: #a4534b;
+    --color-plank: #5b4a3e;
+    --color-card-plank: #5b4a3e;
+    --color-shadow: rgb(39 25 28 / 0.85);
+    --color-scrim: rgb(39 25 28 / 0.45);
+    --color-page: #e4e6da;
+    --color-panel: #f4f5ec;
+  }
+
+  @media (prefers-color-scheme: light) {
+    /* Igual ao bloco de cima. */
+    :root[data-theme="system"] {
+      color-scheme: light;
+      --color-darkest: #d6d9cb;
+      --color-primary: #f4f5ec;
+      --color-secondary: #e4e6da;
+      --color-interaction-contrast: #c6dbd1;
+      --color-interaction: #45705f;
+      --color-contrast: #27191c;
+      --color-danger: #a4534b;
+      --color-plank: #5b4a3e;
+      --color-card-plank: #5b4a3e;
+      --color-shadow: rgb(39 25 28 / 0.85);
+      --color-scrim: rgb(39 25 28 / 0.45);
+      --color-page: #e4e6da;
+      --color-panel: #f4f5ec;
+    }
   }
 
   body {
@@ -349,9 +441,9 @@
     background-image: repeating-linear-gradient(
       to bottom,
       transparent 0 calc(var(--slot) + 18px),
-      var(--color-primary) calc(var(--slot) + 18px)
+      var(--color-plank) calc(var(--slot) + 18px)
         calc(var(--slot) + 18px + var(--plank)),
-      rgb(0 0 0 / 0.55) calc(var(--slot) + 18px + var(--plank))
+      var(--color-plank-shadow) calc(var(--slot) + 18px + var(--plank))
         calc(var(--slot) + 22px + var(--plank)),
       transparent calc(var(--slot) + 22px + var(--plank))
         calc(var(--slot) + var(--plank) + var(--row-gap))
@@ -376,10 +468,10 @@
     overflow-y: hidden;
     padding-top: 44px;
     background-image: none;
-    border-bottom: var(--plank) solid var(--color-primary);
-    box-shadow: 0 4px 0 rgb(0 0 0 / 0.55);
+    border-bottom: var(--plank) solid var(--color-plank);
+    box-shadow: 0 4px 0 var(--color-plank-shadow);
     scrollbar-width: thin;
-    scrollbar-color: rgb(224 228 206 / 0.2) transparent;
+    scrollbar-color: color-mix(in srgb, var(--color-contrast) 20%, transparent) transparent;
   }
 
   .bookcase-row .bookcase-slot {
@@ -467,6 +559,12 @@
    --color-interaction: #6e9987;
    --color-contrast: #e0e4ce;
    --color-danger: #d4a09a;
+   /* Também com o site no tema claro. */
+   --color-interaction-contrast: #114d4d;
+   --color-plank: #27191c;
+   --color-shadow: rgb(0 0 0 / 0.45);
+   --color-scrim: rgb(8 12 13 / 0.8);
+   color-scheme: dark;
 }
 
 [data-reader-theme="sepia"] {
@@ -489,6 +587,10 @@
 
 [data-reader-theme="sepia"],
 [data-reader-theme="light"] {
+   --color-interaction-contrast: #c6dbd1;
+   --color-shadow: rgb(39 25 28 / 0.35);
+   --color-scrim: rgb(39 25 28 / 0.45);
+   color-scheme: light;
    --reader-header-shadow: 0 2px 0 -1px rgb(0 0 0 / 0.08),
       0 10px 22px -10px rgb(0 0 0 / 0.25);
 }

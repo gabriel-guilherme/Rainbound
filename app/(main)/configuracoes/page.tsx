@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import AvatarEditButton from "@/components/profile/AvatarEditButton";
+import AppearanceSettings from "@/components/settings/AppearanceSettings";
 import DeleteAccountDialog from "@/components/settings/DeleteAccountDialog";
 import EmailForm from "@/components/settings/EmailForm";
 import LibrarySettings from "@/components/settings/LibrarySettings";
@@ -25,6 +26,7 @@ export const metadata: Metadata = { title: "Configurações" };
 const SETTINGS_TABS = [
   { id: "conta", label: "Conta" },
   { id: "perfil", label: "Perfil e privacidade" },
+  { id: "aparencia", label: "Aparência" },
   { id: "leitor", label: "Leitor" },
   { id: "estante", label: "Estante" },
   { id: "dados", label: "Seus dados" },
@@ -35,6 +37,7 @@ type SettingsTab = (typeof SETTINGS_TABS)[number]["id"];
 /*
  * Configurações da conta (/configuracoes), abertas pelo menu do avatar:
  * conta (avatar, nome de usuário, e-mail e senha), perfil e privacidade,
+ * aparência (tema claro ou escuro do site),
  * as preferências do leitor e da estante (as mesmas que se mudam no
  * próprio leitor e na barra da estante) e os dados da conta (baixar tudo,
  * excluir a conta).
@@ -164,6 +167,15 @@ export default async function SettingsPage({
                 </Link>
               )}
             </SettingsRow>
+          </SettingsSection>
+        )}
+
+        {tab === "aparencia" && (
+          <SettingsSection
+            title="Aparência"
+            description="O tema do site todo. O leitor continua com os temas dele (Noite, Sépia e Claro), na aba Leitor."
+          >
+            <AppearanceSettings initial={preferences.appearance} />
           </SettingsSection>
         )}
 

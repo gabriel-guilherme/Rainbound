@@ -566,7 +566,7 @@ async function StreakTab({ adminId }: { adminId: string }) {
                     aria-hidden="true"
                     className={[
                       "flex size-7 shrink-0 items-center justify-center",
-                      day.met ? "bg-interaction text-darkest" : "bg-contrast/10",
+                      day.met ? "bg-interaction text-primary" : "bg-contrast/10",
                     ].join(" ")}
                   >
                     {day.met && <Droplet size={14} fill="currentColor" strokeWidth={1.5} />}

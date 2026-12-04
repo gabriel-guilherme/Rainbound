@@ -1,7 +1,14 @@
 "use server";
 
+import { cookies } from "next/headers";
+
 import { getApprovedUserId } from "@/lib/auth/session";
-import { parseLibraryPatch, parseReaderPreferences } from "@/lib/preferences/rules";
+import {
+  THEME_COOKIE,
+  isAppearance,
+  parseLibraryPatch,
+  parseReaderPreferences,
+} from "@/lib/preferences/rules";
 import { updateUserPreferences } from "@/lib/preferences/server";
 
 /*
@@ -32,4 +39,21 @@ export async function saveLibraryPreferences(value: unknown) {
     ...current,
     library: { ...current.library, ...patch },
   }));
+}
+
+/*
+ * Grava o tema do site na conta e no cookie que o app/layout.tsx lê. O
+ * navegador já trocou o atributo do <html>; nada a revalidar.
+ */
+export async function saveAppearance(value: unknown) {
+  const userId = await getApprovedUserId();
+
+  if (!isAppearance(value)) return;
+
+  await updateUserPreferences(userId, (current) => ({ ...current, appearance: value }));
+  (await cookies()).set(THEME_COOKIE, value, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 400,
+    sameSite: "lax",
+  });
 }

@@ -61,7 +61,7 @@ export default function BookActionsMenu({
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1 flex w-52 flex-col overflow-hidden bg-contrast shadow-[6px_6px_0_rgb(0_0_0/0.45)]"
+          className="absolute right-0 top-full z-50 mt-1 flex w-52 flex-col overflow-hidden bg-contrast shadow-[6px_6px_0_var(--color-shadow)]"
         >
           <Link
             href={`/library/${bookId}`}

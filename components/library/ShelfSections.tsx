@@ -116,7 +116,7 @@ export default function ShelfSections({
           </div>
 
           {group.collapsed ? null : group.emptyShelf ? (
-            <div className="flex flex-wrap items-center gap-3 border-b-[12px] border-primary py-10 text-sm text-contrast/60">
+            <div className="flex flex-wrap items-center gap-3 border-b-[12px] border-plank py-10 text-sm text-contrast/60">
               Nenhum livro aqui ainda.
               <ShelfDialogButton
                 shelf={{ ...group.emptyShelf, bookIds: [] }}

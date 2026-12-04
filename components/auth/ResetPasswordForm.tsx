@@ -89,7 +89,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="btn-shelf mt-1 h-13 bg-danger text-primary shadow-[6px_6px_0_rgb(0_0_0/0.45)] hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
+        className="btn-shelf mt-1 h-13 bg-danger text-primary shadow-[6px_6px_0_var(--color-shadow)] hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
       >
         {isPending ? "Salvando..." : "Salvar nova senha"}
       </button>

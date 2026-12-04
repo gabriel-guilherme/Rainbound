@@ -80,7 +80,7 @@ function SectionsDialog({ initial, onClose }: { initial: HomeSectionId[]; onClos
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-auto w-[min(48rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80"
+      className="m-auto w-[min(48rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim"
     >
       <div className="flex max-h-[90dvh] flex-col">
         <div className="flex items-start justify-between gap-3 border-b border-contrast/10 px-4 py-3 sm:px-5">
@@ -168,7 +168,7 @@ function SectionsDialog({ initial, onClose }: { initial: HomeSectionId[]; onClos
                     </span>
 
                     {isOnPage ? (
-                      <span className="shrink-0 bg-interaction px-2 py-1 text-[11px] text-darkest">Na página</span>
+                      <span className="shrink-0 bg-interaction px-2 py-1 text-[11px] text-primary">Na página</span>
                     ) : (
                       <button
                         type="button"

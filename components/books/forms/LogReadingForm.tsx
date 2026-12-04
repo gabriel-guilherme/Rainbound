@@ -325,7 +325,7 @@ export default function LogReadingForm({
           type="button"
           onClick={() => save()}
           disabled={isPending}
-          className="btn-shelf bg-danger text-primary shadow-[4px_4px_0_rgb(0_0_0/0.45)] hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
+          className="btn-shelf bg-danger text-primary shadow-[4px_4px_0_var(--color-shadow)] hover:bg-contrast disabled:cursor-wait disabled:opacity-60"
         >
           {isPending ? "Salvando..." : "Salvar"}
         </button>

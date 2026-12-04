@@ -94,7 +94,7 @@ export default function DashboardEditor({
             editor.clearSelection();
           }
         }}
-        className="m-auto w-[min(72rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80 max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none md:max-h-[90dvh]"
+        className="m-auto w-[min(72rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none md:max-h-[90dvh]"
       >
         <div className="flex h-full flex-col md:max-h-[90dvh]">
           <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">

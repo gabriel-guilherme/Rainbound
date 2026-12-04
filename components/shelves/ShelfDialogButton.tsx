@@ -144,7 +144,7 @@ function ShelfDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-auto w-[min(50rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80 max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:max-w-none"
+      className="m-auto w-[min(50rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:max-w-none"
     >
       <form
         onSubmit={(event) => {

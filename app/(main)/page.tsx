@@ -125,7 +125,7 @@ export default async function Home() {
   };
 
   return (
-    <div className="w-full bg-darkest">
+    <div className="w-full">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-20 px-4 pb-24 pt-28 sm:px-6 sm:pt-32 lg:px-10">
         {/*
          * Duas colunas: a janela à esquerda (parada enquanto rola, quando a

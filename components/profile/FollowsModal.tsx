@@ -36,7 +36,7 @@ export default function FollowsModal({ title, tabs, children }: FollowsModalProp
       onClick={(event) => {
         if (event.target === event.currentTarget) router.back();
       }}
-      className="m-auto w-[min(36rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80 max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:max-w-none"
+      className="m-auto w-[min(36rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:max-w-none"
     >
       <div className="flex h-full max-h-[80dvh] flex-col max-sm:max-h-none">
         <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-4 py-3 sm:px-5">

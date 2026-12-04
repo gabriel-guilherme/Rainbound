@@ -25,6 +25,7 @@ export async function updateUserPreferences(
   const next = update(await getUserPreferences(userId));
 
   const stored = {
+    appearance: next.appearance,
     library: next.library,
     ...(next.reader ? { reader: next.reader } : {}),
   } satisfies Prisma.InputJsonObject;

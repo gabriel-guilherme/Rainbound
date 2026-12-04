@@ -21,7 +21,7 @@ export default function HomeHero({
   note?: string;
 }) {
   return (
-    <div className="w-full bg-darkest">
+    <div className="w-full">
       <section className="mx-auto flex max-w-7xl flex-col-reverse items-center gap-6 px-6 pb-8 pt-28 sm:pb-20 sm:pt-32 lg:flex-row lg:gap-10 lg:px-10">
         <div className="w-full min-w-0 lg:flex-1">
           <HomeRainWindow />

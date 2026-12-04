@@ -102,7 +102,7 @@ function VolumeCoversDialog({
       ref={dialogRef}
       aria-labelledby="volume-covers-title"
       onClose={onClose}
-      className="m-auto flex max-h-[min(44rem,calc(100dvh-2rem))] w-[min(44rem,calc(100vw-2rem))] flex-col bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80 [&:not([open])]:hidden"
+      className="m-auto flex max-h-[min(44rem,calc(100dvh-2rem))] w-[min(44rem,calc(100vw-2rem))] flex-col bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim [&:not([open])]:hidden"
     >
       <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
         <div className="min-w-0">

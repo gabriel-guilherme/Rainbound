@@ -66,7 +66,7 @@ function ProfileDialog({ bio, onClose }: ProfileEditorProps & { onClose: () => v
       ref={dialogRef}
       aria-labelledby="profile-editor-title"
       onClose={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_rgb(0_0_0/0.5)] backdrop:bg-darkest/80"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] bg-primary p-0 text-contrast shadow-[8px_8px_0_var(--color-shadow)] backdrop:bg-scrim"
     >
       <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-5 py-3.5">
         <h2 id="profile-editor-title" className="title-shelf text-3xl">

@@ -20,7 +20,7 @@ export default function StreakRing({ progress, met, size = 24 }: StreakRingProps
     return (
       <span
         aria-hidden="true"
-        className="flex shrink-0 items-center justify-center rounded-full bg-interaction text-darkest"
+        className="flex shrink-0 items-center justify-center rounded-full bg-interaction text-primary"
         style={{ width: size, height: size }}
       >
         <Droplet size={icon} fill="currentColor" strokeWidth={1.5} />

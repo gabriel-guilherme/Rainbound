@@ -30,7 +30,7 @@ function AccessButtons({ full = false }: { full?: boolean }) {
     <>
       <Link
         href="/cadastro"
-        className={`btn-shelf h-13 bg-danger px-6 text-primary shadow-[6px_6px_0_rgb(0_0_0/0.45)] hover:bg-contrast ${width}`}
+        className={`btn-shelf h-13 bg-danger px-6 text-primary shadow-[6px_6px_0_var(--color-shadow)] hover:bg-contrast ${width}`}
       >
         Pedir acesso
       </Link>
@@ -46,7 +46,7 @@ function AccessButtons({ full = false }: { full?: boolean }) {
 
 export default function Landing() {
   return (
-    <div className="w-full bg-darkest text-contrast">
+    <div className="w-full text-contrast">
       <HomeHero
         kicker="Um app de leitura, por convite"
         description={
@@ -63,7 +63,7 @@ export default function Landing() {
 
       <ul
         aria-label="Formatos"
-        className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 whitespace-nowrap bg-secondary px-4 py-5 font-display text-base font-extrabold uppercase tracking-wider sm:gap-x-10 sm:text-xl"
+        className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 whitespace-nowrap bg-panel px-4 py-5 font-display text-base font-extrabold uppercase tracking-wider sm:gap-x-10 sm:text-xl"
       >
         {FORMATS.map((format, index) => (
           <li key={format.label} className="flex items-center gap-3 sm:gap-10">
@@ -134,7 +134,7 @@ export default function Landing() {
         />
       </div>
 
-      <section className="bg-secondary px-4 py-20 sm:py-28">
+      <section className="bg-panel px-4 py-20 sm:py-28">
         <ScrollReveal exit={false} className="mx-auto flex max-w-3xl flex-col items-center gap-7 text-center">
           <p className="font-reading text-3xl italic leading-snug sm:text-4xl">
             Sua próxima página está esperando.

@@ -1,10 +1,12 @@
 import Navbar, { type NavbarAccount } from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import ThemeSync from "@/components/layout/ThemeSync";
 import ReadingTracker from "@/components/reading-streak/ReadingTracker";
 import { AccountStatus, Role } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 import { getCurrentUser, isApproved } from "@/lib/auth/session";
 import { countUnread } from "@/lib/notifications/server";
+import { parseUserPreferences, type Appearance } from "@/lib/preferences/rules";
 import { getAvatar } from "@/lib/profile/avatar";
 
 export default async function MainLayout({
@@ -15,6 +17,7 @@ export default async function MainLayout({
   const user = await getCurrentUser();
 
   let account: NavbarAccount | null = null;
+  let appearance: Appearance | null = null;
 
   if (isApproved(user)) {
     const isAdmin = user.role === Role.ADMIN;
@@ -22,12 +25,21 @@ export default async function MainLayout({
     const [profile, pendingRequests, unreadNotifications] = await Promise.all([
       prisma.user.findUnique({
         where: { id: user.id },
-        select: { id: true, name: true, username: true, avatarColor: true, avatarLetter: true },
+        select: {
+          id: true,
+          name: true,
+          username: true,
+          avatarColor: true,
+          avatarLetter: true,
+          preferences: true,
+        },
       }),
       /* Aviso de pedidos esperando, só para o admin. */
       isAdmin ? prisma.user.count({ where: { status: AccountStatus.PENDING } }) : 0,
       countUnread(user.id),
     ]);
+
+    appearance = parseUserPreferences(profile?.preferences).appearance;
 
     account = {
       username: user.username,
@@ -47,7 +59,7 @@ export default async function MainLayout({
      * arrastava o cabeçalho fixo para fora da tela). `clip`, e não
      * `hidden`, para não virar uma área de rolagem.
      */
-    <div className="flex flex-col overflow-x-clip bg-secondary">
+    <div className="flex flex-col overflow-x-clip bg-page">
       <Navbar account={account} />
 
       {/*
@@ -61,6 +73,7 @@ export default async function MainLayout({
       <Footer />
 
       {account && <ReadingTracker />}
+      {appearance && <ThemeSync appearance={appearance} />}
     </div>
   );
 }
