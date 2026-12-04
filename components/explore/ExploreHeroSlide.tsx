@@ -7,6 +7,7 @@ import type { ShowcaseSlide } from "@/lib/works/lists";
 
 import AddSeriesButton from "./AddSeriesButton";
 import WantToReadButton from "./WantToReadButton";
+import { formatCreators } from "@/lib/books/creators";
 
 /*
  * Um slide do destaque da vitrine (ExploreHero). Todos ficam montados e
@@ -68,7 +69,7 @@ export default function ExploreHeroSlide({
           </Link>
         </h2>
         <p className="truncate text-xs text-contrast/75 sm:text-sm">
-          {[item.creator, item.kind === "series" ? seriesLabel(item.totalVolumes) : typeLabel[item.type]]
+          {[formatCreators(item.creator), item.kind === "series" ? seriesLabel(item.totalVolumes) : typeLabel[item.type]]
             .filter(Boolean)
             .join(" · ")}
         </p>

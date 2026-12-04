@@ -7,6 +7,7 @@ import { itemHref, seriesLabel } from "@/lib/works/rules";
 import type { ExploreItem } from "@/lib/works/server";
 
 import ExploreStats from "./ExploreStats";
+import { formatCreators } from "@/lib/books/creators";
 
 /*
  * Obra ou série no Explorar: capa (abre a página dela), nome, autor e os
@@ -53,7 +54,7 @@ export default function ExploreCard({
           </Link>
         </h3>
         <p className="truncate text-xs text-contrast/65">
-          {[item.creator, item.kind === "series" ? seriesLabel(item.totalVolumes) : typeLabel[item.type]]
+          {[formatCreators(item.creator), item.kind === "series" ? seriesLabel(item.totalVolumes) : typeLabel[item.type]]
             .filter(Boolean)
             .join(" · ")}
         </p>

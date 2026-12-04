@@ -5,6 +5,7 @@ import { DEFAULT_COVER } from "@/lib/books/labels";
 import { EXPLORE_LISTS, listStat, itemHref } from "@/lib/works/rules";
 import { itemKey } from "@/lib/works/rules";
 import type { ExploreItem } from "@/lib/works/server";
+import { formatCreators } from "@/lib/books/creators";
 
 /*
  * Degraus do pódio: 2º à esquerda, 1º no meio (mais alto), 3º à direita.
@@ -86,7 +87,7 @@ export default function RankingPodium({ items, emptyText }: { items: ExploreItem
                   <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
                     <Link href={itemHref(item)} className="min-w-0 flex-1 truncate text-sm font-semibold text-contrast hover:underline">
                       {item.title}
-                      {item.creator && <span className="font-normal text-contrast/65"> · {item.creator}</span>}
+                      {item.creator && <span className="font-normal text-contrast/65"> · {formatCreators(item.creator)}</span>}
                     </Link>
                     <span className="shrink-0 text-xs text-contrast/80">{listStat("bem-avaliadas", item)}</span>
                   </div>

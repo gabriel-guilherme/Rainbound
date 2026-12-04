@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DEFAULT_COVER } from "@/lib/books/labels";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
+import { formatCreators } from "@/lib/books/creators";
 
 type FeaturedBookProps = {
   book: { id: number; title: string; creator: string | null; coverUrl: string | null };
@@ -43,7 +44,7 @@ export default function FeaturedBook({
         <p className="text-[11px] uppercase tracking-widest text-danger">{eyebrow}</p>
         <p className="title-shelf text-2xl leading-none">{book.title}</p>
         <p className="truncate text-sm text-contrast/55">
-          {book.creator ?? "Autor desconhecido"}
+          {formatCreators(book.creator) || "Autor desconhecido"}
         </p>
 
         {children}

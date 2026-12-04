@@ -18,6 +18,7 @@ import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import { formatChapter, newChaptersLabel } from "@/lib/chapters/rules";
 import type { ShelfSummary } from "@/lib/shelves/rules";
+import { formatCreators } from "@/lib/books/creators";
 
 type BookcaseProps = {
   books: SpineBook[];
@@ -159,7 +160,7 @@ function SelectedBook({
         </h2>
 
         <p className="mt-1 truncate text-contrast/60">
-          {book.creator ?? "Autor desconhecido"}
+          {formatCreators(book.creator) || "Autor desconhecido"}
         </p>
 
         {book.seriesId && (

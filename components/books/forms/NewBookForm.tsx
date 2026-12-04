@@ -34,6 +34,7 @@ import type { CatalogResult } from "@/lib/search/rules";
 import CatalogSearch from "./CatalogSearch";
 import FormSection from "./FormSection";
 import RatingStars from "./RatingStars";
+import CreatorsField from "./CreatorsField";
 import ShelfPreview from "./ShelfPreview";
 
 type BookForm = {
@@ -216,19 +217,12 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
                   />
                 </div>
 
-                <div className="flex flex-col">
-                  <label htmlFor="creator" className={labelClass}>Autor</label>
-
-                  <input
-                    type="text"
-                    id="creator"
-                    name="creator"
-                    required
-                    value={book.creator}
-                    onChange={(e) => updateField("creator", e.target.value)}
-                    className={fieldClass}
-                  />
-                </div>
+                <CreatorsField
+                  id="creator"
+                  required
+                  value={book.creator}
+                  onChange={(value) => updateField("creator", value)}
+                />
               </div>
 
               <div className="flex flex-wrap items-end gap-x-8 gap-y-4">

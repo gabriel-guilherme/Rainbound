@@ -1,4 +1,5 @@
 import { ReadingStatus } from "@/generated/prisma/enums";
+import { sharesCreator } from "@/lib/books/creators";
 import { toSpineBook } from "@/lib/books/spine";
 import { prisma } from "@/lib/services/prisma";
 
@@ -6,7 +7,6 @@ import {
   batchEditHref,
   guessVolumeFromTitle,
   missingVolumes,
-  normalizeForMatch,
   pickNextVolume,
   titleMatchesSeries,
 } from "./rules";
@@ -274,10 +274,9 @@ export async function listSeriesCandidates(userId: string, seriesId: number) {
     take: CANDIDATES_MAX,
   });
 
-  const creator = series.creator ? normalizeForMatch(series.creator) : null;
   const rank = (book: (typeof books)[number]) => {
     if (titleMatchesSeries(book.title, series.name)) return 0;
-    if (creator && book.creator && normalizeForMatch(book.creator) === creator) return 1;
+    if (sharesCreator(series.creator, book.creator)) return 1;
     return 2;
   };
 

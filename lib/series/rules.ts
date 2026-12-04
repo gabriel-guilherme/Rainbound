@@ -1,4 +1,5 @@
 import { ReadingStatus } from "@/generated/prisma/enums";
+import { sharesCreator } from "@/lib/books/creators";
 
 /*
  * Séries: regras compartilhadas entre o formulário (navegador) e as
@@ -216,8 +217,7 @@ export function suggestSeriesSlot(
   const byTitle = series
     .filter((item) => titleMatchesSeries(title, item.name))
     .sort((a, b) => b.name.length - a.name.length)[0];
-  const author = creator ? normalizeForMatch(creator) : "";
-  const byAuthor = author ? series.filter((item) => item.creator && normalizeForMatch(item.creator) === author) : [];
+  const byAuthor = creator ? series.filter((item) => sharesCreator(item.creator, creator)) : [];
   const match = byTitle ?? (byAuthor.length === 1 ? byAuthor[0] : undefined);
 
   if (!match) return null;

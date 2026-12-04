@@ -5,6 +5,7 @@ import { BookOpen, Star } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import InputBookCover from "@/components/books/forms/InputBookCover";
+import { formatCreators, joinCreators, parseCreatorsText } from "@/lib/books/creators";
 import { statusColor, statusLabel, typeLabel } from "@/lib/books/labels";
 import type { ContentType, ReadingStatus } from "@/generated/prisma/enums";
 
@@ -105,12 +106,13 @@ function TitleInput({ defaultValue }: { defaultValue: string }) {
 }
 
 /*
- * Campo do autor com a largura do próprio texto: um espelho invisível do
+ * Campo dos autores com a largura do próprio texto: um espelho invisível do
  * valor ocupa a mesma célula do grid e dita a largura (o `size` do input
- * media por letra e sobrava espaço depois do nome).
+ * media por letra e sobrava espaço depois do nome). Vários autores vão
+ * separados por vírgula; o campo escondido leva no formato do banco.
  */
-function CreatorInput({ defaultValue }: { defaultValue: string }) {
-  const [value, setValue] = useState(defaultValue);
+function CreatorInput({ defaultValue }: { defaultValue: string | null }) {
+  const [value, setValue] = useState(formatCreators(defaultValue));
 
   return (
     <span className="-mx-2 inline-grid max-w-full">
@@ -121,12 +123,14 @@ function CreatorInput({ defaultValue }: { defaultValue: string }) {
         {value || "Autor"}
       </span>
 
+      <input type="hidden" name="creator" value={joinCreators(parseCreatorsText(value)) ?? ""} />
+
       <input
         type="text"
-        name="creator"
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        aria-label="Autor"
+        aria-label="Autores (separe por vírgula)"
+        title="Vários autores: separe por vírgula"
         placeholder="Autor"
         required
         size={1}
@@ -174,7 +178,7 @@ export default function EditBookHeader({
         <TitleInput defaultValue={book.title} />
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:justify-center text-sm text-contrast/70 sm:text-[15px]">
-          <CreatorInput defaultValue={book.creator ?? ""} />
+          <CreatorInput defaultValue={book.creator} />
 
           <span aria-hidden="true">·</span>
           <span>{typeLabel[book.type]}</span>

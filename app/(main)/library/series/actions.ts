@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { joinCreators, parseCreators } from "@/lib/books/creators";
 import { ContentType, ReadingStatus } from "@/generated/prisma/enums";
 import { getApprovedUserId } from "@/lib/auth/session";
 import { allowedCoverUrl } from "@/lib/books/covers";
@@ -59,8 +60,7 @@ export async function createSeriesVolumes(formData: FormData) {
   if (formData.get("seriesId") && !existing) return { error: "Série não encontrada." };
 
   const name = existing?.name ?? parseSeriesName(formData.get("name"));
-  const creatorRaw = String(formData.get("creator") ?? "").trim();
-  const creator = existing ? existing.creator : creatorRaw || null;
+  const creator = existing ? existing.creator : joinCreators(parseCreators(String(formData.get("creator") ?? "")));
   const typeRaw = formData.get("type");
   const type = existing?.type
     ?? (Object.values(ContentType).includes(typeRaw as ContentType) ? (typeRaw as ContentType) : ContentType.BOOK);
@@ -301,7 +301,7 @@ export async function updateSeries(value: {
   if (!series) return { error: "Série não encontrada." };
 
   const name = parseSeriesName(value.name);
-  const creator = typeof value.creator === "string" ? value.creator.trim() : "";
+  const creator = typeof value.creator === "string" ? (joinCreators(parseCreators(value.creator)) ?? "") : "";
 
   if (!name) return { error: "Dê um nome para a série." };
   if (!creator) return { error: "Informe o autor." };

@@ -1,3 +1,5 @@
+import { joinCreators } from "@/lib/books/creators";
+
 import { CATALOG_LIMIT, seriesNameFromTitle, type CatalogMode, type CatalogResult } from "./rules";
 
 const BASE = "https://openlibrary.org";
@@ -37,6 +39,18 @@ function readableAuthor(doc: SearchDoc) {
   if (!first || /\p{Script=Latin}/u.test(first)) return first;
 
   return doc.author_alternative_name?.find((name) => /^[\p{Script=Latin}\s.,'-]+$/u.test(name)) ?? first;
+}
+
+/*
+ * Todos os autores (até 4), no formato do campo `creator`. Do segundo em
+ * diante, só os em letras latinas: os nomes alternativos não dizem de
+ * qual autor são.
+ */
+function readableAuthors(doc: SearchDoc) {
+  const others = (doc.author_name ?? []).slice(1).filter((name) => /\p{Script=Latin}/u.test(name));
+  const first = readableAuthor(doc);
+
+  return joinCreators([...(first ? [first] : []), ...others].slice(0, 4));
 }
 
 async function getJson<T>(url: string): Promise<T> {
@@ -84,7 +98,7 @@ export async function searchOpenLibrary(query: string, mode: CatalogMode): Promi
       id: `openlibrary:${edition?.key ?? doc.key}`,
       source: "openlibrary",
       title,
-      creator: readableAuthor(doc),
+      creator: readableAuthors(doc),
       year: doc.first_publish_year ?? null,
       coverUrl: cover ? openLibraryCoverUrl(cover) : null,
       /* Mediana das edições: só uma sugestão, editável. */
@@ -134,7 +148,7 @@ export async function lookupIsbn(isbn: string): Promise<CatalogResult[]> {
       id: `openlibrary:isbn:${isbn}`,
       source: "openlibrary",
       title: edition?.title ?? doc?.editions?.docs?.[0]?.title ?? doc?.title ?? isbn,
-      creator: doc ? readableAuthor(doc) : null,
+      creator: doc ? readableAuthors(doc) : null,
       year: year || doc?.first_publish_year || null,
       coverUrl: cover ? openLibraryCoverUrl(cover) : null,
       pageCount: edition?.number_of_pages ?? doc?.number_of_pages_median ?? null,

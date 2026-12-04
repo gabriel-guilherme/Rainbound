@@ -1,5 +1,6 @@
 "use server";
 
+import { joinCreators, parseCreators } from "@/lib/books/creators";
 import { ContentType, ReadingStatus, ReleaseStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 import {
@@ -49,7 +50,7 @@ export async function updateBook(formData: FormData) {
   const id = Number(formData.get("id"));
 
   const title = formData.get("title") as string;
-  const creator = formData.get("creator") as string;
+  const creator = joinCreators(parseCreators(formData.get("creator") as string | null));
 
   const typeRaw = formData.get("type");
   const statusRaw = formData.get("status");

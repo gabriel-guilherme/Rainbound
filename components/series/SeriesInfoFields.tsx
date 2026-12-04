@@ -2,6 +2,7 @@
 
 import BigNumberInput from "@/components/books/forms/BigNumberInput";
 import ChoiceChips from "@/components/books/forms/ChoiceChips";
+import CreatorsField from "@/components/books/forms/CreatorsField";
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import type { ContentType } from "@/generated/prisma/enums";
 import { typeOptions } from "@/lib/books/labels";
@@ -38,17 +39,12 @@ export default function SeriesInfoFields({
           />
         </div>
 
-        <div className="flex flex-col">
-          <label htmlFor="series-creator" className={labelClass}>Autor</label>
-          <input
-            id="series-creator"
-            name="creator"
-            required
-            value={value.creator}
-            onChange={(event) => onChange({ creator: event.target.value })}
-            className={fieldClass}
-          />
-        </div>
+        <CreatorsField
+          id="series-creator"
+          required
+          value={value.creator}
+          onChange={(creator) => onChange({ creator })}
+        />
       </div>
 
       <ChoiceChips
