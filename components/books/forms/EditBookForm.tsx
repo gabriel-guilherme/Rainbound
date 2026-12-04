@@ -88,10 +88,11 @@ export default function EditBookForm({
         /*
          * Campos de texto salvam ao perder o foco. Escolhas (radios),
          * nota e arquivos salvam no onChange. Campos sem `name` (registro
-         * de leitura) não fazem parte deste formulário.
+         * de leitura) não fazem parte deste formulário, salvo os marcados
+         * com `data-autosave` (o autor, que manda o valor num campo escondido).
          */
         if (
-          target.name &&
+          (target.name || target.dataset.autosave !== undefined) &&
           ((target.tagName === "INPUT" &&
             target.type !== "file" &&
             target.type !== "radio") ||
@@ -109,6 +110,9 @@ export default function EditBookForm({
         onCoverSelected={(input) => save(input.form)}
         shelvesSlot={shelvesSlot}
       />
+
+      {/* Detalhes e Notas mostram o estado embaixo; na Leitura, só ao salvar o cabeçalho. */}
+      {tab === "reading" && saveState !== "idle" && saveStatus}
 
       <BookTabList tab={tab} onChange={setTab} />
 

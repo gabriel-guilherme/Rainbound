@@ -109,7 +109,9 @@ function TitleInput({ defaultValue }: { defaultValue: string }) {
  * Campo dos autores com a largura do próprio texto: um espelho invisível do
  * valor ocupa a mesma célula do grid e dita a largura (o `size` do input
  * media por letra e sobrava espaço depois do nome). Vários autores vão
- * separados por vírgula; o campo escondido leva no formato do banco.
+ * separados por vírgula; o campo escondido leva no formato do banco. O
+ * visível não tem `name`, então `data-autosave` faz o formulário salvar
+ * ao sair dele; Enter também salva (o formulário não tem botão de envio).
  */
 function CreatorInput({ defaultValue }: { defaultValue: string | null }) {
   const [value, setValue] = useState(formatCreators(defaultValue));
@@ -129,6 +131,13 @@ function CreatorInput({ defaultValue }: { defaultValue: string | null }) {
         type="text"
         value={value}
         onChange={(event) => setValue(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
+        data-autosave
         aria-label="Autores (separe por vírgula)"
         title="Vários autores: separe por vírgula"
         placeholder="Autor"
