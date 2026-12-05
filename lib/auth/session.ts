@@ -16,6 +16,7 @@ export type CurrentUser = {
   id: string;
   username: string;
   email: string;
+  emailVerified: boolean;
   status: AccountStatus;
   role: Role;
 };
@@ -32,6 +33,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     id: user.id,
     username: user.displayUsername || user.username || user.name,
     email: user.email,
+    emailVerified: user.emailVerified,
     status: user.status as AccountStatus,
     role: user.role as Role,
   };

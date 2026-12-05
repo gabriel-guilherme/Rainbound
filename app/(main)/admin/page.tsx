@@ -64,6 +64,7 @@ const userSelect = {
   username: true,
   displayUsername: true,
   email: true,
+  emailVerified: true,
   status: true,
   createdAt: true,
   reviewedAt: true,
@@ -168,7 +169,12 @@ async function RequestsTab({ adminId }: { adminId: string }) {
                   <p className="truncate font-medium text-contrast">
                     {user.displayUsername || user.username}
                   </p>
-                  <p className="truncate text-sm text-contrast/60">{user.email}</p>
+                  <p className="truncate text-sm text-contrast/60">
+                    {user.email}
+                    <span className={`ml-2 text-xs ${user.emailVerified ? "text-contrast/50" : "text-danger"}`}>
+                      {user.emailVerified ? "confirmado" : "não confirmado"}
+                    </span>
+                  </p>
                   <p className="text-xs text-contrast/45">
                     Pediu em {dateFormatter.format(user.createdAt)}
                   </p>
@@ -184,9 +190,13 @@ async function RequestsTab({ adminId }: { adminId: string }) {
                     </button>
                   </form>
 
-                  <form action={approveRequest.bind(null, user.id)}>
-                    <SubmitButton pendingLabel="Aprovando...">Aprovar</SubmitButton>
-                  </form>
+                  {user.emailVerified ? (
+                    <form action={approveRequest.bind(null, user.id)}>
+                      <SubmitButton pendingLabel="Aprovando...">Aprovar</SubmitButton>
+                    </form>
+                  ) : (
+                    <span className="mt-2 self-center text-xs text-contrast/55">Aguardando o e-mail</span>
+                  )}
                 </div>
               </li>
             ))}

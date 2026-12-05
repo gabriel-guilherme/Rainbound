@@ -142,3 +142,13 @@ export function reportDecisionEmail(to: string, name: string, resolved: boolean)
         ],
   });
 }
+
+export function confirmAccountEmail(to: string, name: string, url: string) {
+  return buildEmail({
+    to,
+    subject: "Confirme seu e-mail no Rainbound",
+    paragraphs: [`Oi, ${name}.`, "Para terminar o cadastro no Rainbound, confirme que este e-mail é seu."],
+    action: { label: "Confirmar e-mail", url },
+    footnote: "O link vale por 1 hora; se vencer, peça outro no site. Se não foi você, ignore este e-mail.",
+  });
+}
