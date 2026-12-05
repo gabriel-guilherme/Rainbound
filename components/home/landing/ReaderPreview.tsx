@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowLeft,
   Bookmark,
@@ -16,6 +16,7 @@ import {
 import { READER_THEMES } from "@/components/reader/hooks/useReaderSettings";
 import type { ReaderTheme } from "@/components/reader/readerTypes";
 import StreakRing from "@/components/reading-streak/StreakRing";
+import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 
 const iconClass = "flex size-10 items-center justify-center text-contrast/80";
 
@@ -26,6 +27,9 @@ const iconClass = "flex size-10 items-center justify-center text-contrast/80";
 export default function ReaderPreview() {
   const [theme, setTheme] = useState<ReaderTheme>("sepia");
   const [isSettingsOpen, setIsSettingsOpen] = useState(true);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useKeepInViewport(panelRef, isSettingsOpen);
 
   return (
     <div className="relative pb-10 sm:pb-12">
@@ -69,7 +73,7 @@ export default function ReaderPreview() {
               </button>
 
               {isSettingsOpen && (
-                <div className="absolute right-0 top-full z-10 mt-2 w-56 border border-contrast/10 bg-primary p-3 shadow-hard">
+                <div ref={panelRef} className="absolute right-0 top-full z-10 mt-2 w-56 border border-contrast/10 bg-primary p-3 shadow-hard max-w-[calc(100vw-1rem)]">
                   <fieldset className="space-y-1.5">
                     <legend className="pb-1.5 text-sm text-contrast/75">Tema</legend>
 

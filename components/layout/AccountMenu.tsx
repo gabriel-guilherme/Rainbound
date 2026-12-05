@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 import Avatar from "@/components/profile/Avatar";
 import { authClient } from "@/lib/auth/client";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
@@ -31,8 +32,11 @@ export default function AccountMenu({
 }: AccountMenuProps) {
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+
+  useKeepInViewport(panelRef, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -90,7 +94,8 @@ export default function AccountMenu({
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-10 mt-2 w-60 bg-primary shadow-hard ring-1 ring-contrast/10"
+          ref={panelRef}
+          className="absolute right-0 top-full z-10 mt-2 w-60 bg-primary shadow-hard ring-1 ring-contrast/10 max-w-[calc(100vw-1rem)]"
         >
           <div className="flex items-center gap-3 border-b border-contrast/10 px-3 py-3">
             <Avatar avatar={avatar} size={40} />

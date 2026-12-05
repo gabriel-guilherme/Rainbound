@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { saveLibraryPreferences } from "@/app/preferences/actions";
 import { sortOptions, type SortOption } from "@/lib/books/library";
 import { toolbarFieldClass as stylePattern } from "@/components/common/fieldStyles";
+import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 
 
 /*
@@ -18,6 +19,9 @@ export function FilterButton({ sort }: { sort: SortOption }) {
 
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useKeepInViewport(panelRef, isOpen);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -72,7 +76,8 @@ export function FilterButton({ sort }: { sort: SortOption }) {
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 flex w-44 flex-col overflow-hidden bg-contrast shadow-hard"
+          ref={panelRef}
+          className="absolute right-0 top-full z-50 mt-2 flex w-44 flex-col overflow-hidden bg-contrast shadow-hard max-w-[calc(100vw-1rem)]"
         >
           {sortOptions.map((option) => (
             <button
