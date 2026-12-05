@@ -38,7 +38,7 @@ export async function getSeriesForOwner(userId: string, seriesId: number) {
 
   if (!series) return null;
 
-  const volumes = series.books.map(toSpineBook);
+  const volumes = series.books.map((book) => toSpineBook({ ...book, series }));
   const numbers = series.books.flatMap((book) => (book.volumeNumber === null ? [] : [book.volumeNumber]));
   const count = (status: ReadingStatus) => volumes.filter((book) => book.status === status).length;
 
@@ -54,6 +54,7 @@ export async function getSeriesForOwner(userId: string, seriesId: number) {
     creator: series.creator,
     type: series.type,
     totalVolumes: series.totalVolumes,
+    spineColor: series.spineColor,
     volumes,
     read: count(ReadingStatus.READ),
     reading: count(ReadingStatus.READING),
@@ -101,6 +102,7 @@ export async function getSeriesForBatch(userId: string, seriesId: number) {
     creator: series.creator,
     type: series.type,
     totalVolumes: series.totalVolumes,
+    spineColor: series.spineColor,
     nextVolume: highest + 1,
     sharedCoverUrl,
   };
@@ -173,7 +175,7 @@ export async function listUserSeries(userId: string) {
 
   return series
     .map((item) => {
-      const volumes = item.books.map(toSpineBook);
+      const volumes = item.books.map((book) => toSpineBook({ ...book, series: item }));
 
       return {
         id: item.id,

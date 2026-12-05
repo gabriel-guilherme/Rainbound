@@ -4,7 +4,7 @@ import ProgressLabel from "@/components/books/ProgressLabel";
 import type { WidgetLook, WidgetVariant } from "@/lib/dashboardLayout";
 import type { WidgetProps } from "./types";
 import { prisma } from "@/lib/services/prisma";
-import { toSpineBook, type SpineBook } from "@/lib/books/spine";
+import { spineBookInclude, toSpineBook, type SpineBook } from "@/lib/books/spine";
 
 import BookCardRow from "./parts/BookCardRow";
 import { clampProgress } from "./parts/bookItem";
@@ -35,7 +35,7 @@ export default async function Reading({ variant, look, owner, isOwner }: WidgetP
     where: { userId, ...visibleBooks(isOwner), status: "READING" },
     orderBy: { updatedAt: "desc" },
     take: variant === "wide" ? 8 : 5,
-    include: { progress: true },
+    include: spineBookInclude,
   });
 
   const currentlyReading = books.map(toSpineBook);

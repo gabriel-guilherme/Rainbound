@@ -30,6 +30,20 @@ export const WIDGET_IDS = [
   "week",
   "feed",
   "chapters",
+  "series",
+  "shelves",
+  "favorites",
+  "notes",
+  "year",
+  "records",
+  "authors",
+  "types",
+  "friends",
+  "suggestions",
+  "missing",
+  "agenda",
+  "reactions",
+  "onthisday",
 ] as const;
 
 export type WidgetId = (typeof WIDGET_IDS)[number];
@@ -69,6 +83,15 @@ export const WIDGETS_WITH_LOOKS: readonly WidgetId[] = [
   "queue",
   "nearly",
   "stalled",
+  "series",
+  "shelves",
+  "favorites",
+  "notes",
+  "year",
+  "friends",
+  "missing",
+  "agenda",
+  "onthisday",
 ];
 
 export function hasLooks(widget: WidgetId) {
@@ -140,6 +163,62 @@ export const WIDGET_INFO: Record<WidgetId, { label: string; description: string 
   week: {
     label: "Minutos da semana",
     description: "Minutos lidos em cada dia da semana, com a meta diária.",
+  },
+  series: {
+    label: "Séries em andamento",
+    description: "Séries que você ainda não terminou, com quantos volumes leu e o próximo.",
+  },
+  shelves: {
+    label: "Prateleiras",
+    description: "Suas prateleiras, com quantos livros cada uma tem e os últimos colocados.",
+  },
+  favorites: {
+    label: "Favoritos",
+    description: "Os livros com as notas mais altas e como as estrelas se dividem.",
+  },
+  notes: {
+    label: "Notas recentes",
+    description: "Suas últimas anotações, com o livro e a página. Só você vê.",
+  },
+  year: {
+    label: "Ano em leitura",
+    description: "Livros terminados neste ano, mês a mês, com páginas e o tempo médio para terminar.",
+  },
+  records: {
+    label: "Recordes",
+    description: "Horas lidas, o maior dia, a média por dia de leitura e o dia da semana em que você mais lê.",
+  },
+  authors: {
+    label: "Autores mais lidos",
+    description: "Os autores com mais livros lidos.",
+  },
+  types: {
+    label: "Estante por tipo",
+    description: "Quantos livros, quadrinhos, mangás e webtoons, e quantos de cada já foram lidos.",
+  },
+  friends: {
+    label: "Quem você segue lendo",
+    description: "O que as pessoas que você segue estão lendo agora (só perfis públicos).",
+  },
+  suggestions: {
+    label: "Para você",
+    description: "Sugestões do Explorar a partir dos livros que você avaliou melhor.",
+  },
+  missing: {
+    label: "Volumes que faltam",
+    description: "Os volumes que faltam em cada série, como uma lista de compras.",
+  },
+  agenda: {
+    label: "Agenda da semana",
+    description: "Os mangás e webtoons que lançam capítulo em cada dia da semana.",
+  },
+  reactions: {
+    label: "Repercussão",
+    description: "Curtidas e comentários que sua atividade recebeu nos últimos 30 dias.",
+  },
+  onthisday: {
+    label: "Neste dia",
+    description: "O que você começou ou terminou nesta data em anos anteriores.",
   },
 };
 

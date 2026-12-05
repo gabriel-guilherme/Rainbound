@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { ReadingStatus } from "@/generated/prisma/enums";
 import { getApprovedUserId } from "@/lib/auth/session";
 import { findOwnBook, revalidateBook } from "@/lib/books/own";
+import { findSpineColor } from "@/lib/books/spineColors";
 import { attachBookUploads, buildBookUpdate, saveBookUpdate } from "@/lib/books/update";
 import { cleanupStorage, deleteBookCover, deleteBookFile } from "@/lib/books/upload";
 import { deleteBookActivitySocial } from "@/lib/reading/activitySocial";
@@ -123,6 +124,28 @@ export async function setBookPrivacy(id: number, isPrivate: boolean) {
   revalidatePath("/pessoas");
   revalidatePath(`/library/${book.id}`);
   revalidatePath("/u/[username]", "page");
+}
+
+/*
+ * Cor da lombada do livro (id de SPINE_COLORS; null volta à automática).
+ * Volume de série usa a da série enquanto estiver nela.
+ */
+export async function setBookSpineColor(id: number, color: string | null) {
+  const userId = await getApprovedUserId();
+  const book = await findOwnBook(id, userId);
+  const spineColor = color === null ? null : findSpineColor(color)?.id;
+
+  if (spineColor === undefined) return { error: "Cor inválida." };
+
+  await prisma.book.update({
+    where: { id: book.id },
+    data: { spineColor },
+  });
+
+  revalidateBook(book.id);
+  revalidatePath("/u/[username]", "page");
+
+  return {};
 }
 
 /*

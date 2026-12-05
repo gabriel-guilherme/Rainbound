@@ -149,6 +149,28 @@ export function missingVolumes(owned: number[], total: number | null, known: num
   return missing;
 }
 
+/* Números inteiros em faixas, para listas curtas: [14, 15, 16, 22] → "14–16, 22". */
+export function formatVolumeRanges(volumes: number[]) {
+  const parts: string[] = [];
+  let start: number | null = null;
+  let previous: number | null = null;
+
+  for (const volume of [...volumes].sort((a, b) => a - b)) {
+    if (start !== null && previous !== null && volume === previous + 1) {
+      previous = volume;
+      continue;
+    }
+
+    if (start !== null && previous !== null) parts.push(start === previous ? `${start}` : `${start}–${previous}`);
+    start = volume;
+    previous = volume;
+  }
+
+  if (start !== null && previous !== null) parts.push(start === previous ? `${start}` : `${start}–${previous}`);
+
+  return parts.join(", ");
+}
+
 /*
  * Edição em sequência depois do cadastro em lote: a página do livro, na
  * aba Detalhes, com a barra que passa pelos volumes de `from` a `to`.

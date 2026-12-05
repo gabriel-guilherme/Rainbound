@@ -6,6 +6,7 @@ import { username } from "better-auth/plugins";
 import { after } from "next/server";
 
 import { deleteStoredFiles, getStoredFiles, type StoredFiles } from "@/lib/account/server";
+import { MAX_DISPLAY_NAME_LENGTH, parseDisplayName } from "@/lib/profile/rules";
 import { sendEmail, sendEmailLater } from "@/lib/services/email";
 import { prisma } from "@/lib/services/prisma";
 
@@ -143,11 +144,19 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        /*
+         * Nome de exibição: mesmas regras das Configurações; vazio ou
+         * inválido vira o nome de usuário. Conta do admin nasce aprovada.
+         */
         before: async (user) => {
-          if (!isAdminEmail(user.email)) return;
+          const handle = user as { displayUsername?: string | null; username?: string | null };
+          const fallback = handle.displayUsername || handle.username || user.name;
+          const name = parseDisplayName(user.name) || fallback.slice(0, MAX_DISPLAY_NAME_LENGTH);
 
           return {
-            data: { ...user, status: "APPROVED", role: "ADMIN" },
+            data: isAdminEmail(user.email)
+              ? { ...user, name, status: "APPROVED", role: "ADMIN" }
+              : { ...user, name },
           };
         },
         /*

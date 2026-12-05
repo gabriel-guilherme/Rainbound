@@ -17,6 +17,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { parsePageCount, parseRating } from "@/lib/books/labels";
+import { parseNoteInput } from "@/lib/books/notes";
 import { parseReadUrl } from "@/lib/books/readUrl";
 import { parseIds } from "@/lib/shelves/rules";
 import { getBookQuickViewData } from "@/lib/books/quickView";
@@ -83,7 +84,7 @@ export async function createBook(formData: FormData) {
   const statusRaw = formData.get("status");
 
   const ratingRaw = formData.get("rating") as string;
-  const notes = formData.get("notes") as string;
+  const firstNote = parseNoteInput({ text: formData.get("notes") ?? "", location: null });
 
   const coverUrlFromCatalog = allowedCoverUrl(formData.get("coverUrl"));
 
@@ -199,7 +200,8 @@ export async function createBook(formData: FormData) {
 
         rating: parseRating(ratingRaw),
 
-        notes: notes || null,
+        /* O campo Notas do cadastro vira a primeira nota (vazio: nenhuma). */
+        ...("error" in firstNote ? {} : { notes: { create: { text: firstNote.text } } }),
 
         filePath,
         fileSize,

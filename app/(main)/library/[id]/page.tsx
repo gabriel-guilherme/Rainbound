@@ -8,7 +8,9 @@ import ConfirmSubmitButton from "@/components/common/ConfirmSubmitButton";
 import ProgressBar from "@/components/books/ProgressBar";
 import { bookTabFromParam } from "@/lib/books/labels";
 import { readUrlLabel } from "@/lib/books/readUrl";
+import { getSpineLook } from "@/lib/books/spine";
 import EditBookForm from "@/components/books/forms/EditBookForm";
+import SpineColorPicker from "@/components/books/SpineColorPicker";
 import LogReadingForm from "@/components/books/forms/LogReadingForm";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { parseBookId } from "@/lib/books/utils";
@@ -52,7 +54,14 @@ export default async function BookDetailPage({
   const [book, shelves, bookShelfIds, batchNav] = await Promise.all([
     prisma.book.findFirst({
       where: { id, userId },
-      include: { progress: true, series: { select: { id: true, name: true } } },
+      include: {
+        progress: true,
+        series: { select: { id: true, name: true, spineColor: true } },
+        notes: {
+          select: { id: true, text: true, location: true, createdAt: true, updatedAt: true },
+          orderBy: { createdAt: "desc" },
+        },
+      },
     }),
     getUserShelves(userId),
     getBookShelfIds(userId, id),
@@ -207,6 +216,19 @@ export default async function BookDetailPage({
                 initialOpen={query.prateleiras === "abrir"}
               />
               <BookPrivacyToggle bookId={book.id} initialPrivate={book.isPrivate} />
+              {book.series ? (
+                <SpineColorPicker
+                  target={{ kind: "series", id: book.series.id }}
+                  initialColor={book.series.spineColor}
+                  autoBackground={getSpineLook(`series-${book.series.id}`, book.type, null).background}
+                />
+              ) : (
+                <SpineColorPicker
+                  target={{ kind: "book", id: book.id }}
+                  initialColor={book.spineColor}
+                  autoBackground={getSpineLook(`book-${book.id}`, book.type, null).background}
+                />
+              )}
             </>
           }
         />

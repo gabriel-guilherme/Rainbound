@@ -42,7 +42,6 @@ export function buildBookUpdate(formData: FormData, current: OwnBook) {
     status,
     type: current.seriesId ? current.type : (type ?? current.type),
     format: current.format,
-    notes: (formData.get("notes") as string) || null,
     rating: parseRating(formData.get("rating") as string),
   };
 

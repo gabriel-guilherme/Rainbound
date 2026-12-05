@@ -160,12 +160,19 @@ function QuickViewContent({ book }: { book: BookQuickViewData }) {
           </section>
         )}
 
-        {book.notes && (
+        {book.notes.length > 0 && (
           <section className="flex flex-col gap-1.5">
             <h3 className="text-xs font-medium uppercase tracking-widest text-contrast/55">Suas notas</h3>
-            <p className="line-clamp-4 whitespace-pre-line border-l-2 border-danger/60 pl-3 font-reading text-[15px] italic leading-relaxed text-contrast/80">
-              {book.notes}
-            </p>
+            <ul className="flex flex-col gap-2.5">
+              {book.notes.map((note) => (
+                <li key={note.id} className="border-l-2 border-danger/60 pl-3">
+                  {note.location && <p className="text-xs text-contrast/55">{note.location}</p>}
+                  <p className="line-clamp-3 whitespace-pre-line font-reading text-[15px] italic leading-relaxed text-contrast/80">
+                    {note.text}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </div>

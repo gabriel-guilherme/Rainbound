@@ -12,6 +12,7 @@ import {
   type DashboardLayout,
   type WidgetId,
 } from "@/lib/dashboardLayout";
+import { isNewWidget } from "@/lib/widgetNews";
 
 import { iconButtonClass, sectionLabelClass } from "./editorStyles";
 import { AREA_SHORT_LABEL, findTab, placesOf } from "./layoutEdits";
@@ -19,9 +20,13 @@ import WidgetThumb from "./WidgetThumb";
 
 /* Grupos do catálogo, na ordem em que aparecem. */
 const GROUPS: { title: string; widgets: WidgetId[] }[] = [
-  { title: "Livros", widgets: ["reading", "queue", "recent", "nearly", "stalled", "chapters"] },
-  { title: "Tempo e ritmo de leitura", widgets: ["session", "streak", "activity", "week", "feed"] },
-  { title: "Estante", widgets: ["status"] },
+  {
+    title: "Livros",
+    widgets: ["reading", "queue", "recent", "nearly", "stalled", "chapters", "agenda", "series", "favorites", "notes", "onthisday"],
+  },
+  { title: "Tempo e ritmo de leitura", widgets: ["session", "streak", "activity", "week", "feed", "year", "records"] },
+  { title: "Estante", widgets: ["status", "types", "shelves", "authors", "missing"] },
+  { title: "Pessoas e comunidade", widgets: ["friends", "reactions", "suggestions"] },
 ];
 
 /* Widget novo que não entrou em nenhum grupo vai para o fim. */
@@ -112,7 +117,14 @@ export default function WidgetCatalog({
                         />
                       </span>
                       <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-sm font-semibold">{WIDGET_INFO[widget].label}</span>
+                        <span className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
+                          {WIDGET_INFO[widget].label}
+                          {isNewWidget(widget) && (
+                            <span className="bg-danger px-1.5 py-px text-[10px] font-bold uppercase tracking-widest text-primary">
+                              Novo
+                            </span>
+                          )}
+                        </span>
                         <span className="text-xs text-contrast/75">{WIDGET_INFO[widget].description}</span>
                         <span className={`text-xs ${isInTab || elsewhere.length > 0 ? "text-contrast/70" : "text-danger"}`}>
                           {note}

@@ -148,7 +148,11 @@ export async function getExploreSeries(viewerId: string, id: number): Promise<Ex
     if (!book.user) continue;
 
     const entry = followed.get(book.user.id) ?? {
-      reader: { username: book.user.displayUsername ?? book.user.username!, avatar: getAvatar(book.user) },
+      reader: {
+        name: book.user.name,
+        username: book.user.displayUsername ?? book.user.username!,
+        avatar: getAvatar(book.user),
+      },
       read: 0,
       ratings: [],
     };

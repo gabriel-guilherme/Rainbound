@@ -138,12 +138,13 @@ export async function setVolumeCovers(
     return { error: "Algum volume mudou. Abra a janela de novo." };
   }
 
-  await prisma.$transaction(
+  const books = await prisma.$transaction(
     parsed.map((entry) =>
-      prisma.book.update({ where: { id: entry.bookId }, data: { coverUrl: entry.coverUrl } }),
+      prisma.book.update({ where: { id: entry.bookId }, data: { coverUrl: entry.coverUrl }, select: { workId: true } }),
     ),
   );
 
+  await refreshWorks(books.map((book) => book.workId));
   revalidateLibrary(seriesId);
 
   return {};

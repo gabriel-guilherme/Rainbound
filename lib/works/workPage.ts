@@ -9,6 +9,7 @@ import { getWorkShelfTags, type ShelfTag } from "./shelves";
 
 /* Página de uma obra no Explorar (/explorar/obra/[id]). */
 export type FollowedReader = {
+  name: string;
   username: string;
   avatar: Avatar;
   status: string;
@@ -193,6 +194,7 @@ export async function getExploreWork(viewerId: string, id: number): Promise<Expl
     if (!book.user || followed.has(book.user.id)) continue;
 
     followed.set(book.user.id, {
+      name: book.user.name,
       username: book.user.displayUsername ?? book.user.username!,
       avatar: getAvatar(book.user),
       status: statusLabel[book.status],

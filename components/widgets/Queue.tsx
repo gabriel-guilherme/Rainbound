@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { WidgetLook, WidgetVariant } from "@/lib/dashboardLayout";
 import type { WidgetProps } from "./types";
 import { prisma } from "@/lib/services/prisma";
-import { getLastName, toSpineBook, type SpineBook } from "@/lib/books/spine";
+import { getLastName, spineBookInclude, toSpineBook, type SpineBook } from "@/lib/books/spine";
 
 import BookCardRow from "./parts/BookCardRow";
 import BookLinkList from "./parts/BookLinkList";
@@ -45,7 +45,7 @@ export default async function Queue({ variant, look, owner, isOwner }: WidgetPro
       where: { userId, ...visibleBooks(isOwner), status: "WANT_TO_READ" },
       orderBy: { createdAt: "asc" },
       take: 16,
-      include: { progress: true },
+      include: spineBookInclude,
     }),
     prisma.book.count({ where: { userId, ...visibleBooks(isOwner), status: "WANT_TO_READ" } }),
   ]);

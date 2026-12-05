@@ -118,7 +118,7 @@ function ContinueCard({ book }: { book: ContinueReadingBook }) {
   return (
     <Link
       href={continueHref(book)}
-      className="group grid w-full max-w-md grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-4 border-l-[6px] border-danger bg-primary py-2.5 pl-2.5 pr-4 text-left transition-colors hover:bg-secondary"
+      className="group grid w-full max-w-md grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-4 border-l-[6px] border-danger bg-primary py-2.5 pl-2.5 pr-4 text-left transition-colors hover:bg-darkest"
     >
       <span className="relative aspect-[7/10] w-full">
         <Image src={book.coverUrl ?? DEFAULT_COVER} alt="" fill sizes="44px" className="object-cover" />

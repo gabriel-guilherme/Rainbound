@@ -8,7 +8,8 @@ import type {
   FileFormat,
   ReadingStatus,
 } from "@/generated/prisma/enums";
-import { fieldClass as stylePattern } from "@/components/common/fieldStyles";
+import BookNotes from "@/components/books/BookNotes";
+import type { BookNoteItem } from "@/lib/books/notes";
 import BookDetailsFields from "./BookDetailsFields";
 import BookTabList from "./BookTabList";
 import EditBookHeader from "./EditBookHeader";
@@ -17,7 +18,8 @@ import { useBookAutoSave } from "./useBookAutoSave";
 
 /*
  * Página do livro em abas: cabeçalho (capa, título, autor, resumo e
- * status) e as abas Leitura / Detalhes / Notas.
+ * status) e as abas Leitura / Detalhes / Notas (BookNotes, com as
+ * actions próprias).
  *
  * Tudo fica num único <form> com salvamento automático; as abas só
  * escondem os painéis (`hidden`), então todos os campos continuam no
@@ -37,7 +39,7 @@ type EditBookFormProps = {
     format: FileFormat | null;
     status: ReadingStatus;
     rating: number | null;
-    notes: string | null;
+    notes: BookNoteItem[];
     coverUrl: string | null;
     filePath: string | null;
     fileSize: number | null;
@@ -112,8 +114,7 @@ export default function EditBookForm({
         shelvesSlot={shelvesSlot}
       />
 
-      {/* Detalhes e Notas mostram o estado embaixo; na Leitura, só ao salvar o cabeçalho. */}
-      {tab === "reading" && saveState !== "idle" && saveStatus}
+      {tab !== "details" && saveState !== "idle" && saveStatus}
 
       <BookTabList tab={tab} onChange={setTab} />
 
@@ -146,21 +147,8 @@ export default function EditBookForm({
         hidden={tab !== "notes"}
         className="mx-auto w-full max-w-3xl"
       >
-        <div className="flex flex-col gap-3 text-sm font-medium text-contrast">
-          <label htmlFor="notes" className="sr-only">
-            Notas
-          </label>
-
-          <textarea
-            id="notes"
-            name="notes"
-            defaultValue={book.notes ?? ""}
-            rows={12}
-            placeholder="Impressões, trechos marcantes, lembretes..."
-            className={`${stylePattern} resize-y align-top font-reading text-lg italic`}
-          />
-
-          {saveStatus}
+        <div className="text-sm font-medium text-contrast">
+          <BookNotes bookId={book.id} initialNotes={book.notes} />
         </div>
       </div>
     </form>

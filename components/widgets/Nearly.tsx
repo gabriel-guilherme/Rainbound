@@ -4,7 +4,7 @@ import { ReadingStatus } from "@/generated/prisma/enums";
 import type { WidgetLook, WidgetVariant } from "@/lib/dashboardLayout";
 import type { WidgetProps } from "./types";
 import { prisma } from "@/lib/services/prisma";
-import { toSpineBook, type SpineBook } from "@/lib/books/spine";
+import { spineBookInclude, toSpineBook, type SpineBook } from "@/lib/books/spine";
 
 import BookCardRow from "./parts/BookCardRow";
 import BookLinkList from "./parts/BookLinkList";
@@ -39,7 +39,7 @@ export default async function Nearly({ variant, look, owner, isOwner }: WidgetPr
     },
     orderBy: { progress: { percentage: "desc" } },
     take: variant === "wide" ? 12 : 5,
-    include: { progress: true },
+    include: spineBookInclude,
   });
 
   const nearly = books.map(toSpineBook);

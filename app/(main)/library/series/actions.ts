@@ -7,6 +7,7 @@ import { joinCreators, parseCreators } from "@/lib/books/creators";
 import { ContentType, ReadingStatus } from "@/generated/prisma/enums";
 import { getApprovedUserId } from "@/lib/auth/session";
 import { allowedCoverUrl } from "@/lib/books/covers";
+import { findSpineColor } from "@/lib/books/spineColors";
 import { cleanupStorage, deleteBookCover, deleteBookFile } from "@/lib/books/upload";
 import { finishedProgress } from "@/lib/reading/progress";
 import { isTakenVolumeError } from "@/lib/series/server";
@@ -234,6 +235,30 @@ export async function updateSeries(value: {
   await linkSeriesToWorks(series.id, { rematch: name !== series.name || type !== series.type });
   revalidateLibrary(series.id);
   revalidatePath("/library/series");
+
+  return {};
+}
+
+/*
+ * Cor da lombada de todos os volumes da série (id de SPINE_COLORS; null
+ * volta à automática). A cor própria de cada volume fica guardada e volta
+ * se ele sair da série.
+ */
+export async function setSeriesSpineColor(id: number, color: string | null) {
+  const userId = await getApprovedUserId();
+  const spineColor = color === null ? null : findSpineColor(color)?.id;
+
+  if (spineColor === undefined) return { error: "Cor inválida." };
+
+  const { count } = await prisma.series.updateMany({
+    where: { id, userId },
+    data: { spineColor },
+  });
+
+  if (count === 0) return { error: "Série não encontrada." };
+
+  revalidateLibrary(id);
+  revalidatePath("/u/[username]", "page");
 
   return {};
 }

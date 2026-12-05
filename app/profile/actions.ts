@@ -11,8 +11,10 @@ import { notifyFollow } from "@/lib/notifications/server";
 import { parseProfileLayout } from "@/lib/profile/layout";
 import {
   MAX_BIO_LENGTH,
+  MAX_DISPLAY_NAME_LENGTH,
   normalizeUsername,
   parseBio,
+  parseDisplayName,
   parseUsername,
   USERNAME_RULE_MESSAGE,
 } from "@/lib/profile/rules";
@@ -59,6 +61,39 @@ export async function updateBio(value: unknown) {
   if (user.username) revalidatePath(`/u/${user.username}`);
 
   return {};
+}
+
+/*
+ * Troca o nome de exibição (o que aparece acima do @ no perfil, nas
+ * listas e na atividade). Vazio volta a ser o nome de usuário.
+ */
+export async function updateDisplayName(value: unknown) {
+  const userId = await getApprovedUserId();
+  const parsed = parseDisplayName(value);
+
+  if (parsed === undefined) {
+    return { error: `O nome pode ter até ${MAX_DISPLAY_NAME_LENGTH} caracteres.` };
+  }
+
+  const current = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { username: true, displayUsername: true },
+  });
+
+  if (!current) {
+    return { error: "Conta não encontrada." };
+  }
+
+  const name = parsed ?? current.displayUsername ?? current.username ?? "";
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { name },
+  });
+
+  revalidatePath("/", "layout");
+
+  return { name };
 }
 
 export async function updateProfileVisibility(isPublic: unknown) {

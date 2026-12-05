@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import BackLink from "@/components/common/BackLink";
 import BookQuickLink from "@/components/books/BookQuickLink";
+import SpineColorPicker from "@/components/books/SpineColorPicker";
 import AddVolumesButton from "@/components/series/AddVolumesButton";
 import DeleteSeriesDialog from "@/components/series/DeleteSeriesDialog";
 import MissingVolumeSlot from "@/components/series/MissingVolumeSlot";
@@ -13,6 +14,7 @@ import SeriesHeaderFields from "@/components/series/SeriesHeaderFields";
 import VolumeCoversButton from "@/components/series/VolumeCoversButton";
 import { ReadingStatus } from "@/generated/prisma/enums";
 import { statusLabel } from "@/lib/books/labels";
+import { getSpineLook } from "@/lib/books/spine";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import { getSeriesForOwner } from "@/lib/series/server";
@@ -59,15 +61,23 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
       <BackLink href="/library">Biblioteca</BackLink>
 
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <SeriesHeaderFields
-          series={{
-            id: series.id,
-            name: series.name,
-            creator: series.creator,
-            type: series.type,
-            totalVolumes: series.totalVolumes,
-          }}
-        />
+        <div className="flex min-w-0 flex-col gap-3">
+          <SeriesHeaderFields
+            series={{
+              id: series.id,
+              name: series.name,
+              creator: series.creator,
+              type: series.type,
+              totalVolumes: series.totalVolumes,
+            }}
+          />
+          {/* A cor vale para as lombadas de todos os volumes. */}
+          <SpineColorPicker
+            target={{ kind: "series", id: series.id }}
+            initialColor={series.spineColor}
+            autoBackground={getSpineLook(`series-${series.id}`, series.type, null).background}
+          />
+        </div>
 
         {/* Celular: o botão principal na largura toda e os outros dois lado a lado. */}
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">

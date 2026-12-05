@@ -52,7 +52,7 @@ export function firstCreator(value: string | null | undefined) {
   return parseCreators(value)[0] ?? null;
 }
 
-function normalizeName(name: string) {
+export function normalizeCreatorName(name: string) {
   return name
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -63,7 +63,7 @@ function normalizeName(name: string) {
 
 /* Têm algum autor em comum (sugestão de série, livros da série primeiro). */
 export function sharesCreator(a: string | null | undefined, b: string | null | undefined) {
-  const names = new Set(parseCreators(a).map(normalizeName));
+  const names = new Set(parseCreators(a).map(normalizeCreatorName));
 
-  return parseCreators(b).some((name) => names.has(normalizeName(name)));
+  return parseCreators(b).some((name) => names.has(normalizeCreatorName(name)));
 }

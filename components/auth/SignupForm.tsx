@@ -8,7 +8,12 @@ import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
 import { authClient, describeAuthError } from "@/lib/auth/client";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/rules";
-import { USERNAME_PATTERN, USERNAME_RULE_MESSAGE } from "@/lib/profile/rules";
+import {
+  MAX_DISPLAY_NAME_LENGTH,
+  parseDisplayName,
+  USERNAME_PATTERN,
+  USERNAME_RULE_MESSAGE,
+} from "@/lib/profile/rules";
 
 /*
  * Pedido de acesso: cria a conta (status PENDING) e leva para a tela de
@@ -25,11 +30,17 @@ export default function SignupForm() {
 
     const form = new FormData(event.currentTarget);
     const username = String(form.get("username") ?? "").trim();
+    const name = parseDisplayName(form.get("name") ?? "");
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
 
     if (!USERNAME_PATTERN.test(username)) {
       setError(USERNAME_RULE_MESSAGE);
+      return;
+    }
+
+    if (name === undefined) {
+      setError(`O nome pode ter até ${MAX_DISPLAY_NAME_LENGTH} caracteres.`);
       return;
     }
 
@@ -49,7 +60,8 @@ export default function SignupForm() {
     const { error: authError } = await authClient.signUp.email({
       email,
       password,
-      name: username,
+      /* Sem nome, o nome de usuário aparece no lugar. */
+      name: name ?? username,
       username,
     });
 
@@ -90,6 +102,24 @@ export default function SignupForm() {
           />
           <p id="signup-username-hint" className="mt-1.5 text-xs text-contrast/50">
             3 a 20 caracteres: letras sem acento, números e _.
+          </p>
+        </div>
+
+        <div className="flex flex-col">
+          <label htmlFor="signup-name" className={labelClass}>
+            Nome de exibição <span className="normal-case tracking-normal text-contrast/50">(opcional)</span>
+          </label>
+          <input
+            id="signup-name"
+            name="name"
+            type="text"
+            autoComplete="nickname"
+            maxLength={MAX_DISPLAY_NAME_LENGTH}
+            aria-describedby="signup-name-hint"
+            className={`${fieldClass} h-12 text-base`}
+          />
+          <p id="signup-name-hint" className="mt-1.5 text-xs text-contrast/50">
+            Como você aparece para os outros. Dá para mudar depois nas Configurações.
           </p>
         </div>
 

@@ -19,6 +19,23 @@ export function parseBio(value: unknown): string | null | undefined {
   return bio || null;
 }
 
+export const MAX_DISPLAY_NAME_LENGTH = 40;
+
+/*
+ * Nome de exibição (User.name): uma linha, sem espaços repetidos, até
+ * MAX_DISPLAY_NAME_LENGTH caracteres. Vazio vira null (quem chama usa o
+ * nome de usuário no lugar). Texto inválido: undefined.
+ */
+export function parseDisplayName(value: unknown): string | null | undefined {
+  if (typeof value !== "string") return undefined;
+
+  const name = value.replace(/\s+/g, " ").trim();
+
+  if (name.length > MAX_DISPLAY_NAME_LENGTH) return undefined;
+
+  return name || null;
+}
+
 /* Usuário do endereço (/u/<username>): o plugin guarda em minúsculas. */
 export function normalizeUsername(value: string) {
   return value.trim().toLowerCase();

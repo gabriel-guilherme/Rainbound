@@ -29,6 +29,11 @@
   --color-spine-wine: #3e3034;
   --color-spine-umber: #5b4a3e;
   --color-spine-sand: #b9b3a0;
+  /* Só na escolha da pessoa (lib/books/spineColors.ts → SPINE_COLORS). */
+  --color-spine-forest: #2f4a3a;
+  --color-spine-navy: #283a52;
+  --color-spine-plum: #4a3350;
+  --color-spine-ochre: #b08a4e;
 
   /*
    * Tábuas das prateleiras, sombra dura (cartões e botões deslocados) e
@@ -160,6 +165,12 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Barra fina e discreta: mostra que a lista rola (widgets com mais itens). */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-contrast) 20%, transparent) transparent;
 }
 
 @layer base {
