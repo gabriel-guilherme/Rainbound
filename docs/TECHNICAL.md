@@ -190,6 +190,8 @@ Authentication uses **Better Auth** with the Prisma adapter, so users, sessions 
 - Every page, Server Action and API route checks the session and only touches the current user's books. `proxy.ts` only redirects visitors without a session cookie to `/login`.
 - Login and sign-up attempts are rate limited (stored in the database, so it works across serverless instances).
 - **Email** goes through the Brevo API (`lib/services/email.ts`, a plain `fetch`): password reset (`/esqueci-senha` → `/redefinir-senha`, link valid for 1 hour, signs out every device), email change confirmation (only changes after the link is clicked), access approved, and a new request warning to `ADMIN_EMAIL`. Emails are sent after the response (`after`). Without `BREVO_API_KEY`, they are printed to the terminal with the links.
+- **Terms and privacy**: sign-up requires confirming age (18+) and accepting the Terms of Use and Privacy Policy (`termsVersion` is checked in the `user.create.before` hook; `termsAcceptedAt` is saved). Accounts without the current `LEGAL_VERSION` see a notice pinned to the bottom of the screen until they accept. Access logs (`AccessLog`: IP, user agent, email at the time; no foreign key, so they outlive account deletion) are written on each login (`session.create.after` hook) and, for signed-in use, on the first visit of each day and on every IP change: `AccessPing` (main layout and reader) calls `POST /api/acesso` at most every 30 min per tab, and the route answers without touching the session or database while the `rainbound-access` cookie (day + IP hash) matches. Rows older than 6 months are deleted on every write.
+- **Reports**: `/denunciar` (open to visitors, honeypot, 5 per IP per hour) stores a `Report` and emails `ADMIN_EMAIL`; the first time a report is saved as resolved or dismissed, the reporter gets one email with the decision (`reporterNotifiedAt`); the admin reviews them at `/admin?aba=denuncias` (status, note, responsible account; resolved reports count as strikes). Each report has "Remover conteúdo": delete the comment linked in the URL, remove a book file or cover of the responsible account (the cover also leaves Explorar works and series), reset name/bio/avatar, suspend the account; every action is appended to the report note. "Denunciar" links (`reportHref`) sit on other people's comments, visited profiles and Explorar work and series pages.
 - **Settings → Seus dados**: download everything as JSON (`/api/conta/exportar`) and delete the account with the password; the database cascades from `User`, and the R2 files and Cloudinary covers are removed after (`lib/account/server.ts`). The admin account cannot be deleted there.
 
 ### Brevo
@@ -330,7 +332,9 @@ app/
 ├── (auth)/             Login, sign-up (access request), waiting screen, forgot password (esqueci-senha) and new password (redefinir-senha)
 ├── (main)/             Pages with Navbar and Footer; page.tsx is the home (signed in: rain window column, streak, widgets and sections; /dashboard redirects here) and actions.ts saves its per-device layout
 │   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username, email and password), profile privacy, appearance (site theme), reader and library preferences, your data (download, delete account) (?aba=conta|perfil|aparencia|leitor|estante|dados)
-│   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios), streak tests (?aba=sequencia) and Explorar links (?aba=explorar: books linked to shared works, "reconnect" button)
+│   ├── termos/, privacidade/  Terms of Use and Privacy Policy (public; data from lib/legal/info.ts)
+│   ├── denunciar/      Report form (copyright, abuse; open to visitors) and its server action
+│   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios), reports (?aba=denuncias), streak tests (?aba=sequencia) and Explorar links (?aba=explorar: books linked to shared works, "reconnect" button)
 │   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, edit a series, delete a series with or without its volumes; series/bookActions.ts: put existing books into a series or take them out; series/batchActions.ts: skip or replace a volume while editing a batch, volume covers; [id]/actions.ts: save, delete, privacy; [id]/progressActions.ts: manual reading and chapter log)
 │   ├── explorar/       Explorar: everyone's works and series with readers and ratings, comparing like with like: Vitrine and Rankings come in two versions (?ver=series), works (series volumes included, compared with standalone works) or whole series; the Catálogo (?aba=catalogo) mixes them (?mostrar=obras|series splits) (anonymous, public books only). Obras: showcase (featured carousel, one slide per row, auto-advancing with arrows + rows: trending, top rated, new, most wanted; ?lista= opens the full grid, ?q= searches); Rankings (?aba=rankings): podium of the top rated, most read and trending, everyone or only who you follow (?quem=seguindo); type filter (?tipo=); community numbers on top (reading time this week, finished readings this month); "Por prateleira": shelf names used by 2+ people (?prateleira= opens the grid). Rows include "Quem você segue está lendo" (public profiles only); the showcase ends with a link to the Catálogo. Catálogo (?aba=catalogo): every work and series with works/series filter, sort (?ordem=az|lidas|notas|novas), minimum rating (?nota=3|4), "hide what I have" (?esconder=minhas), type, search and pagination. obra/[id]: work page; serie/[id]: series page (volumes, ratings, people you follow, "also read"); obra/[id] details (rating and status breakdown, reading now, time to finish, completion rate, shelf names, people you follow, "also read"); actions.ts: "Quero ler" (adds the work to your shelf)
 │   ├── atividade/[key]/ One activity with its likes and the whole conversation (opened from notifications and by clicking an activity)
@@ -338,6 +342,7 @@ app/
 │   ├── pessoas/        People: activity feed (you + who you follow, newest first, with likes and comments) and search (name or @username)
 │   └── u/[username]/   Public profile (avatar, bio, follow, numbers, widgets chosen by the owner; private profiles show only the header), plus seguidores/ and seguindo/ lists (open as a modal over the profile via @modal intercepted routes; full page when opened directly)
 ├── api/auth/[...all]/  Better Auth endpoints
+├── api/acesso/        Access log of signed-in use (first visit of the day, IP change), called by AccessPing
 ├── api/conta/exportar/ Downloads the account data as JSON
 ├── api/reading-progress/  Saves progress sent by sendBeacon when the reader tab closes
 ├── api/reading-time/   Receives reading time for the streak (fetch every minute, sendBeacon on close)
@@ -368,7 +373,9 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── rain-window/        Animated rain window (home hero)
 ├── layout/             Navbar and footer
 ├── auth/               Login, sign-up, sign-out, forgot password and new password
-├── admin/              Admin controls (storage limit picker)
+├── admin/              Admin controls (storage limit picker, reports tab, review form and the removal tools)
+├── legal/              Legal page frame, the terms notice for accounts that have not accepted the current version, and AccessPing (daily access log)
+├── reports/            Report form
 └── common/             Generic pieces: Modal (modal window frame, header, footer), FormError (form error message), submit/back buttons, scroll reveal, NoSsr, field styles, useLoadMore (load more at the end of a list), page tabs (PageTabs: URL tabs of People, Explorar and the profile follow lists; tabStyles: the shared tab look, also used by the home carousel), BackLink (back link to a fixed page), StatTiles (big number tiles: profile, Explorar work and series pages), SegmentedLinks (two or three URL options in one frame), EmptyNote (empty list box)
 
 lib/
@@ -460,6 +467,13 @@ lib/
 ├── preferences/
 │   ├── rules.ts          Account preferences (reader, library view and sort): shape and validation
 │   └── server.ts         Account preferences in the database (User.preferences)
+├── legal/
+│   ├── info.ts           Controller, contact email, terms version, minimum age (18), data sources credited in the footer (shared)
+│   └── accessLog.ts      Access logs (IP + time of each login, first visit of the day and IP change, kept 6 months: Marco Civil art. 15)
+├── reports/
+│   ├── rules.ts          Report kinds, statuses and limits (shared)
+│   ├── server.ts         Create a report (rate limited by IP, emails the admin), email the decision to the reporter and count strikes per account
+│   └── moderation.ts     Admin removals from a report (comment, book file, cover, profile reset, suspension)
 ├── account/
 │   └── server.ts         Account data export (JSON) and storage cleanup when the account is deleted
 ├── services/

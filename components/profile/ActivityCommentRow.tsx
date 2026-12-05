@@ -3,7 +3,8 @@
 import Link from "next/link";
 
 import { toggleCommentLikeAction } from "@/app/people/actions";
-import { formatActivityWhen, type ActivityCommentView } from "@/lib/reading/activityFormat";
+import { activityHref, formatActivityWhen, type ActivityCommentView } from "@/lib/reading/activityFormat";
+import { reportHref } from "@/lib/reports/rules";
 
 import Avatar from "./Avatar";
 import LikeButton from "./LikeButton";
@@ -14,6 +15,8 @@ type ActivityCommentRowProps = {
   canInteract: boolean;
   busy: boolean;
   large?: boolean;
+  /* Atividade da conversa: monta o endereço do comentário no "Denunciar". */
+  activityKey: string;
   onReply: (comment: ActivityCommentView) => void;
   onDelete: (comment: ActivityCommentView) => void;
 };
@@ -23,7 +26,7 @@ const actionClass =
 
 /*
  * Um comentário da conversa (ActivityComments): autor, quando, o texto e
- * as ações (curtir, responder, apagar).
+ * as ações (curtir, responder, apagar; denunciar o de outra pessoa).
  */
 export default function ActivityCommentRow({
   comment,
@@ -31,6 +34,7 @@ export default function ActivityCommentRow({
   canInteract,
   busy,
   large = false,
+  activityKey,
   onReply,
   onDelete,
 }: ActivityCommentRowProps) {
@@ -85,6 +89,15 @@ export default function ActivityCommentRow({
             >
               Apagar
             </button>
+          )}
+
+          {comment.canLike && (
+            <Link
+              href={reportHref(`${activityHref(activityKey)}#comentario-${comment.id}`)}
+              className={`${actionClass} ml-auto text-contrast/45 hover:text-danger hover:underline`}
+            >
+              Denunciar
+            </Link>
           )}
         </div>
       </div>

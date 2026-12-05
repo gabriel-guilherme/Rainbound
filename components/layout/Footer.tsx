@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { DATA_SOURCES, LEGAL_LINKS } from "@/lib/legal/info";
+
 export default function Footer() {
   return (
     <footer className="font-sans relative overflow-hidden bg-primary px-6 py-20 text-contrast sm:px-10 lg:px-16 xl:px-24">
@@ -59,11 +61,37 @@ export default function Footer() {
           </Link>
         </nav>
 
-        {/* Rodapé */}
-        <div className="mt-16 flex flex-col items-center gap-2 text-xs text-contrast/30">
-          <span>Feito com calma, em dias de chuva.</span>
+        {/* Rodapé: páginas legais e créditos das fontes da busca */}
+        <div className="mt-16 flex flex-col items-center gap-2 text-xs text-contrast/40">
+          <nav aria-label="Páginas legais" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+            {LEGAL_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="transition-colors hover:text-contrast">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
 
-          <span>© {new Date().getFullYear()} Rainbound</span>
+          <p className="mt-2">
+            Dados e capas:{" "}
+            {DATA_SOURCES.map((source, index) => (
+              <span key={source.name}>
+                {index > 0 && (index === DATA_SOURCES.length - 1 ? " e " : ", ")}
+                <a
+                  href={source.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="underline-offset-4 transition-colors hover:text-contrast hover:underline"
+                >
+                  {source.name}
+                </a>
+              </span>
+            ))}
+            .
+          </p>
+
+          <span className="mt-2 text-contrast/30">Feito com calma, em dias de chuva.</span>
+
+          <span className="text-contrast/30">© {new Date().getFullYear()} Rainbound</span>
         </div>
       </div>
     </footer>

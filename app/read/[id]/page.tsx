@@ -1,3 +1,4 @@
+import AccessPing from "@/components/legal/AccessPing";
 import Reader from "@/components/reader/Reader";
 import { prisma } from "@/lib/services/prisma";
 import { notFound } from "next/navigation";
@@ -73,6 +74,7 @@ export default async function Read({
         preferences={preferences.reader}
         nextVolume={nextVolume}
       />
+      <AccessPing />
     </div>
   );
 }
