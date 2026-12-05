@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import Link from "next/link";
 
 import type { Profile } from "@/lib/profile/server";
+import { reportHref } from "@/lib/reports/rules";
 
 import FollowButton from "./FollowButton";
 import ProfileEditor from "./ProfileEditor";
@@ -78,7 +79,12 @@ export default function ProfileHeader({ profile, isOwner, viewerFollows }: Profi
               )}
             </>
           ) : (
-            <FollowButton userId={profile.id} name={profile.name} following={viewerFollows} onColor />
+            <>
+              <FollowButton userId={profile.id} name={profile.name} following={viewerFollows} onColor />
+              <Link href={reportHref(base)} className="text-xs opacity-70 underline-offset-4 hover:underline hover:opacity-100">
+                Denunciar perfil
+              </Link>
+            </>
           )}
         </div>
       </div>

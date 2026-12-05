@@ -15,6 +15,7 @@ import { DEFAULT_COVER, typeLabel } from "@/lib/books/labels";
 import { formatAverage } from "@/lib/works/rules";
 import { getExploreSeries } from "@/lib/works/seriesPage";
 import { formatCreators } from "@/lib/books/creators";
+import { reportHref } from "@/lib/reports/rules";
 
 export const metadata: Metadata = { title: "Série — Explorar" };
 
@@ -106,6 +107,13 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
       </div>
 
       <WorkAlsoRead items={series.alsoRead} />
+
+      <p className="text-xs text-contrast/45">
+        Capa ou informação errada, ou que viola direitos?{" "}
+        <Link href={reportHref(`/explorar/serie/${series.id}`)} className="underline-offset-4 hover:text-danger hover:underline">
+          Denunciar
+        </Link>
+      </p>
     </div>
   );
 }

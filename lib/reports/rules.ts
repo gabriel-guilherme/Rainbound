@@ -49,3 +49,7 @@ export function isReportKind(value: unknown): value is ReportKind {
 export function isReportStatus(value: unknown): value is ReportStatus {
   return Object.values(ReportStatus).includes(value as ReportStatus);
 }
+
+export function reportHref(path: string) {
+  return `/denunciar?url=${encodeURIComponent(path)}`;
+}
