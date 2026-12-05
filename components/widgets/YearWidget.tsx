@@ -5,6 +5,7 @@ import BookQuickLink from "@/components/books/BookQuickLink";
 
 import CoverThumb from "./parts/CoverThumb";
 import SpineShelf from "./parts/SpineShelf";
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
@@ -24,7 +25,7 @@ const numberFormatter = new Intl.NumberFormat("pt-BR");
 export default async function YearWidget({ variant, look, owner, isOwner }: WidgetProps) {
   const year = await getYearInReading(owner.id, owner.timeZone, isOwner);
   const total = year.books.length;
-  const books = year.books.slice(0, variant === "wide" ? 14 : 8);
+  const books = year.books.slice(0, 60);
 
   return (
     <WidgetCard title={`${year.year} em leitura`}>
@@ -37,7 +38,7 @@ export default async function YearWidget({ variant, look, owner, isOwner }: Widg
         ) : (
           <ul
             aria-label={`Livros terminados em ${year.year}`}
-            className={variant === "wide" ? "scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" : "grid grid-cols-6 gap-1.5"}
+            className={variant === "wide" ? `${HORIZONTAL_SCROLL} gap-2` : `${VERTICAL_SCROLL} grid max-h-48 grid-cols-6 gap-1.5`}
           >
             {books.map((book) => (
               <li key={book.id} className={variant === "wide" ? "shrink-0" : ""}>

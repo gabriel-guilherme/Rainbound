@@ -4,6 +4,7 @@ import { getSpineLookForBook, spineBookInclude, toSpineBook } from "@/lib/books/
 import { prisma } from "@/lib/services/prisma";
 
 import CoverThumb from "./parts/CoverThumb";
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
@@ -22,7 +23,7 @@ export default async function RecentNotes({ variant, look, owner, isOwner }: Wid
   const rows = await prisma.bookNote.findMany({
     where: { book: { userId: owner.id } },
     orderBy: { createdAt: "desc" },
-    take: variant === "wide" ? 6 : 4,
+    take: 20,
     select: {
       id: true,
       text: true,
@@ -42,8 +43,8 @@ export default async function RecentNotes({ variant, look, owner, isOwner }: Wid
         <ul
           className={
             variant === "wide"
-              ? "scrollbar-none -mx-1 flex gap-3 overflow-x-auto px-1 pb-1"
-              : "flex flex-col gap-2"
+              ? `${HORIZONTAL_SCROLL} gap-3`
+              : `${VERTICAL_SCROLL} flex flex-col gap-2`
           }
         >
           {notes.map((note) => {

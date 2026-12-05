@@ -9,11 +9,14 @@ import { activitySeriesHref } from "@/lib/reading/activityFormat";
 
 import CoverThumb from "./parts/CoverThumb";
 import SpineGroups from "./parts/SpineGroups";
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
+/* Séries carregadas (o resto aparece rolando). */
+const MAX_SERIES = 24;
 /* Lombadas por série na versão lombada (as primeiras em ordem). */
-const SPINES_PER_SERIES = 10;
+const SPINES_PER_SERIES = 16;
 
 type SeriesItem = {
   id: number;
@@ -81,7 +84,7 @@ export default async function SeriesWidget({ variant, look, owner, isOwner }: Wi
       return [{ item, touchedAt }];
     })
     .sort((a, b) => b.touchedAt - a.touchedAt)
-    .slice(0, variant === "wide" ? 6 : 3)
+    .slice(0, MAX_SERIES)
     .map(({ item }) => item);
 
   return (
@@ -107,8 +110,8 @@ export default async function SeriesWidget({ variant, look, owner, isOwner }: Wi
         <ul
           className={
             variant === "wide"
-              ? "scrollbar-none -mx-1 flex gap-3 overflow-x-auto px-1 pb-1"
-              : "flex flex-col gap-2"
+              ? `${HORIZONTAL_SCROLL} gap-3`
+              : `${VERTICAL_SCROLL} flex flex-col gap-2`
           }
         >
           {series.map((item) => (

@@ -7,6 +7,7 @@ import { prisma } from "@/lib/services/prisma";
 
 import Avatar from "@/components/profile/Avatar";
 
+import { VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
@@ -43,10 +44,10 @@ export default async function Reactions({ variant, owner, isOwner }: WidgetProps
 
   const top = [...scores]
     .sort((a, b) => b[1].likes + b[1].comments - (a[1].likes + a[1].comments))
-    .slice(0, variant === "wide" ? 3 : 2);
+    .slice(0, 10);
   const labels = await activityLabels(top.map(([key]) => key));
   const people = new Set([...likes.map((like) => like.userId), ...comments.map((comment) => comment.userId)]).size;
-  const latest = comments.slice(0, variant === "wide" ? 3 : 2);
+  const latest = comments.slice(0, 10);
 
   const numbers = [
     { label: likes.length === 1 ? "curtida" : "curtidas", value: likes.length },
@@ -74,7 +75,7 @@ export default async function Reactions({ variant, owner, isOwner }: WidgetProps
         <div className={variant === "wide" ? "grid gap-4 sm:grid-cols-2" : "flex flex-col gap-4"}>
           <div>
             <p className="text-[11px] uppercase tracking-widest text-contrast/40">Mais repercutiram</p>
-            <ol className="mt-1.5 flex flex-col">
+            <ol className={`${VERTICAL_SCROLL} mt-1.5 flex max-h-48 flex-col`}>
               {top.map(([key, score]) => (
                 <li key={key} className="border-t border-contrast/10 first:border-t-0">
                   <Link href={activityHref(key)} className="flex items-baseline justify-between gap-3 py-2 hover:text-danger">
@@ -96,7 +97,7 @@ export default async function Reactions({ variant, owner, isOwner }: WidgetProps
           {latest.length > 0 && (
             <div>
               <p className="text-[11px] uppercase tracking-widest text-contrast/40">Últimos comentários</p>
-              <ul className="mt-1.5 flex flex-col gap-2">
+              <ul className={`${VERTICAL_SCROLL} mt-1.5 flex max-h-48 flex-col gap-2`}>
                 {latest.map((comment) => (
                   <li key={comment.id}>
                     <Link

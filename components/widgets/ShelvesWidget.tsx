@@ -10,11 +10,14 @@ import BookQuickLink from "@/components/books/BookQuickLink";
 
 import CoverThumb from "./parts/CoverThumb";
 import SpineGroups from "./parts/SpineGroups";
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
+/* Prateleiras carregadas (o resto aparece rolando). */
+const MAX_SHELVES = 24;
 /* Livros de cada prateleira que aparecem (os colocados por último). */
-const BOOKS_PER_SHELF = 8;
+const BOOKS_PER_SHELF = 12;
 const COVERS_PER_SHELF = 4;
 
 type ShelfItem = {
@@ -55,7 +58,7 @@ export default async function ShelvesWidget({ variant, look, owner, isOwner }: W
 
   const shelves: ShelfItem[] = rows
     .filter((row) => row._count.books > 0)
-    .slice(0, variant === "wide" ? 8 : 3)
+    .slice(0, MAX_SHELVES)
     .map((row) => ({
       id: row.id,
       name: row.name,
@@ -89,8 +92,8 @@ export default async function ShelvesWidget({ variant, look, owner, isOwner }: W
         <ul
           className={
             variant === "wide"
-              ? "scrollbar-none -mx-1 flex gap-3 overflow-x-auto px-1 pb-1"
-              : "flex flex-col gap-2"
+              ? `${HORIZONTAL_SCROLL} gap-3`
+              : `${VERTICAL_SCROLL} flex flex-col gap-2`
           }
         >
           {shelves.map((shelf) => (

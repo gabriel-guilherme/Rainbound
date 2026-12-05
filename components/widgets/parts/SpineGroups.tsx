@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import BookSpine from "@/components/books/BookSpine";
 import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
 
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./scrollClasses";
+
 export type SpineGroup = {
   key: string;
   /* Nome do grupo (série, prateleira) embaixo das lombadas. */
@@ -19,7 +21,7 @@ export type SpineGroup = {
 type SpineGroupsProps = {
   groups: SpineGroup[];
   isOwner: boolean;
-  /* wide: grupos lado a lado, rolando para o lado; tall: um embaixo do outro. */
+  /* wide: grupos lado a lado, rolando para o lado; tall: um embaixo do outro, rolando para baixo. */
   layout: "row" | "stack";
 };
 
@@ -30,11 +32,7 @@ type SpineGroupsProps = {
 export default function SpineGroups({ groups, isOwner, layout }: SpineGroupsProps) {
   return (
     <ul
-      className={
-        layout === "row"
-          ? "scrollbar-none -mx-1 flex items-end gap-6 overflow-x-auto px-1 pb-1"
-          : "flex flex-col gap-5"
-      }
+      className={layout === "row" ? `${HORIZONTAL_SCROLL} items-end gap-6` : `${VERTICAL_SCROLL} flex flex-col gap-5`}
     >
       {groups.map((group) => (
         <li key={group.key} className={layout === "row" ? "shrink-0" : "min-w-0"}>

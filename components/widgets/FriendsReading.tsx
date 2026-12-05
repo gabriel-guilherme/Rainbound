@@ -10,9 +10,12 @@ import Avatar from "@/components/profile/Avatar";
 
 import CoverThumb from "./parts/CoverThumb";
 import SpineGroups from "./parts/SpineGroups";
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
+/* Pessoas carregadas (o resto aparece rolando). */
+const MAX_PEOPLE = 24;
 /* Livros em leitura de cada pessoa que aparecem. */
 const BOOKS_PER_PERSON = 4;
 
@@ -46,7 +49,7 @@ export default async function FriendsReading({ variant, look, owner, isOwner }: 
       },
     },
     orderBy: { updatedAt: "desc" },
-    take: 60,
+    take: 120,
     include: {
       ...spineBookInclude,
       user: { select: { id: true, name: true, username: true, avatarColor: true, avatarLetter: true } },
@@ -70,7 +73,7 @@ export default async function FriendsReading({ variant, look, owner, isOwner }: 
     readers.set(book.user.id, reader);
   }
 
-  const people = [...readers.values()].slice(0, variant === "wide" ? 8 : 4);
+  const people = [...readers.values()].slice(0, MAX_PEOPLE);
 
   return (
     <WidgetCard title="Quem você segue lendo" action={{ href: "/pessoas", label: "Pessoas" }}>
@@ -92,8 +95,8 @@ export default async function FriendsReading({ variant, look, owner, isOwner }: 
         <ul
           className={
             variant === "wide"
-              ? "scrollbar-none -mx-1 flex gap-3 overflow-x-auto px-1 pb-1"
-              : "flex flex-col gap-2"
+              ? `${HORIZONTAL_SCROLL} gap-3`
+              : `${VERTICAL_SCROLL} flex flex-col gap-2`
           }
         >
           {people.map((person) => (

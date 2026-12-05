@@ -6,6 +6,7 @@ import { buildLibraryHref } from "@/lib/books/library";
 import { visibleBooks } from "@/lib/books/privacy";
 import { prisma } from "@/lib/services/prisma";
 
+import { VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
@@ -40,7 +41,7 @@ export default async function TopAuthors({ variant, owner, isOwner }: WidgetProp
       count: entry.count,
     }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "pt-BR"))
-    .slice(0, variant === "wide" ? 8 : 5);
+    .slice(0, 20);
 
   const max = top[0]?.count ?? 1;
 
@@ -49,7 +50,7 @@ export default async function TopAuthors({ variant, owner, isOwner }: WidgetProp
       {top.length === 0 ? (
         <p className="text-sm text-contrast/60">Nenhum livro lido ainda.</p>
       ) : (
-        <ol className={variant === "wide" ? "grid gap-x-8 gap-y-3 sm:grid-cols-2" : "flex flex-col gap-3"}>
+        <ol className={`${VERTICAL_SCROLL} ${variant === "wide" ? "grid gap-x-8 gap-y-3 sm:grid-cols-2" : "flex flex-col gap-3"}`}>
           {top.map((author, index) => (
             <li key={author.name} className="flex flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-3">

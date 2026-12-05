@@ -6,11 +6,12 @@ import { formatVolumeRanges, missingVolumes } from "@/lib/series/rules";
 import { prisma } from "@/lib/services/prisma";
 
 import CoverThumb from "./parts/CoverThumb";
+import { VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
 /* Posições mostradas por série na versão lombada (volumes e buracos). */
-const SLOTS_PER_SERIES = 14;
+const SLOTS_PER_SERIES = 40;
 
 type MissingItem = {
   id: number;
@@ -69,7 +70,7 @@ export default async function MissingVolumes({ variant, look, owner, isOwner }: 
         },
       ];
     })
-    .slice(0, variant === "wide" ? 6 : 4);
+    .slice(0, 24);
 
   return (
     <WidgetCard title="Volumes que faltam">
@@ -77,11 +78,7 @@ export default async function MissingVolumes({ variant, look, owner, isOwner }: 
         <p className="text-sm text-contrast/60">Nenhum volume faltando nas suas séries.</p>
       ) : (
         <ul
-          className={
-            variant === "wide" && look === "cover"
-              ? "grid gap-2 sm:grid-cols-2"
-              : "flex flex-col gap-3"
-          }
+          className={`${VERTICAL_SCROLL} ${variant === "wide" && look === "cover" ? "grid gap-2 sm:grid-cols-2" : "flex flex-col gap-3"}`}
         >
           {series.map((item) => (
             <li key={item.id}>

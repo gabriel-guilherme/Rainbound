@@ -10,6 +10,7 @@ import BookQuickLink from "@/components/books/BookQuickLink";
 
 import CoverThumb from "./parts/CoverThumb";
 import SpineGroups from "./parts/SpineGroups";
+import { VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
@@ -82,7 +83,7 @@ export default async function ReleaseAgenda({ variant, look, owner, isOwner }: W
               {day.books.length === 0 ? (
                 <span className="text-xs text-contrast/30">—</span>
               ) : (
-                <ul className="flex flex-col gap-1.5">
+                <ul className={`${VERTICAL_SCROLL} flex max-h-60 flex-col gap-1.5`}>
                   {day.books.map((book) => (
                     <li key={book.id}>
                       <AgendaBook book={book} isOwner={isOwner} />
@@ -94,7 +95,7 @@ export default async function ReleaseAgenda({ variant, look, owner, isOwner }: W
           ))}
         </ol>
       ) : (
-        <ol className="flex flex-col">
+        <ol className={`${VERTICAL_SCROLL} flex flex-col`}>
           {withBooks.map((day) => (
             <li key={day.weekday} className="flex flex-col gap-1.5 border-t border-contrast/10 py-2.5 first:border-t-0">
               <span className={`text-xs uppercase tracking-widest ${day.isToday ? "text-danger" : "text-contrast/55"}`}>

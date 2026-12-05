@@ -7,6 +7,7 @@ import { getAlsoRead, type AlsoReadItem } from "@/lib/works/alsoRead";
 import { itemHref, itemKey } from "@/lib/works/rules";
 
 import CoverThumb from "./parts/CoverThumb";
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
@@ -63,7 +64,7 @@ export default async function Suggestions({ variant, owner, isOwner }: WidgetPro
 
   const items = [...merged.values()]
     .sort((a, b) => b.shared - a.shared || a.title.localeCompare(b.title, "pt-BR"))
-    .slice(0, variant === "wide" ? 10 : 5);
+    .slice(0, variant === "wide" ? 24 : 16);
 
   return (
     <WidgetCard title="Para você" action={{ href: "/explorar", label: "Explorar" }}>
@@ -74,7 +75,7 @@ export default async function Suggestions({ variant, owner, isOwner }: WidgetPro
             : "Ainda sem sugestões: poucas pessoas leram o mesmo que você."}
         </p>
       ) : variant === "wide" ? (
-        <ul className="scrollbar-none -mx-1 flex gap-4 overflow-x-auto px-1 pb-1">
+        <ul className={`${HORIZONTAL_SCROLL} gap-4`}>
           {items.map((item) => (
             <li key={itemKey(item)} className="w-24 shrink-0">
               <Link href={itemHref(item)} className="group block">
@@ -90,7 +91,7 @@ export default async function Suggestions({ variant, owner, isOwner }: WidgetPro
           ))}
         </ul>
       ) : (
-        <ul className="flex flex-col">
+        <ul className={`${VERTICAL_SCROLL} flex flex-col`}>
           {items.map((item) => (
             <li key={itemKey(item)} className="border-t border-contrast/10 first:border-t-0">
               <Link href={itemHref(item)} className="group grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3 py-2.5">

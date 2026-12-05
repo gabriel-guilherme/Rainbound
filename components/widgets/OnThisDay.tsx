@@ -12,6 +12,7 @@ import BookQuickLink from "@/components/books/BookQuickLink";
 import BookStack from "./parts/BookStack";
 import CoverThumb from "./parts/CoverThumb";
 import SpineShelf from "./parts/SpineShelf";
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
@@ -66,7 +67,7 @@ export default async function OnThisDay({ variant, look, owner, isOwner }: Widge
   );
   const shown = (exact.length > 0 ? exact : nearby)
     .sort((a, b) => a.yearsAgo - b.yearsAgo || (a.verb === "finished" ? -1 : 1))
-    .slice(0, variant === "wide" ? 10 : 5);
+    .slice(0, 30);
 
   return (
     <WidgetCard title={exact.length > 0 || shown.length === 0 ? "Neste dia" : "Nesta semana"}>
@@ -100,7 +101,7 @@ function memoryKey(memory: Memory) {
 
 function CoverRow({ memories, isOwner }: ContentProps) {
   return (
-    <ul className="scrollbar-none -mx-1 flex gap-4 overflow-x-auto px-1 pb-1">
+    <ul className={`${HORIZONTAL_SCROLL} gap-4`}>
       {memories.map((memory) => (
         <li key={memoryKey(memory)} className="w-24 shrink-0">
           <BookQuickLink bookId={memory.book.id} isOwner={isOwner} className="group block">
@@ -122,7 +123,7 @@ function CoverRow({ memories, isOwner }: ContentProps) {
 
 function CoverList({ memories, isOwner }: ContentProps) {
   return (
-    <ul className="flex flex-col">
+    <ul className={`${VERTICAL_SCROLL} flex flex-col`}>
       {memories.map((memory) => (
         <li key={memoryKey(memory)} className="border-t border-contrast/10 first:border-t-0">
           <BookQuickLink
@@ -163,12 +164,14 @@ function SpineStack({ memories, isOwner }: ContentProps) {
   const unique = memories.filter((memory, index) => memories.findIndex((item) => item.book.id === memory.book.id) === index);
 
   return (
-    <BookStack
-      isOwner={isOwner}
-      items={unique.map((memory) => ({
-        book: memory.book,
-        detail: `${verbLabel(memory)} ${yearsLabel(memory.yearsAgo)}`,
-      }))}
-    />
+    <div className={VERTICAL_SCROLL}>
+      <BookStack
+        isOwner={isOwner}
+        items={unique.map((memory) => ({
+          book: memory.book,
+          detail: `${verbLabel(memory)} ${yearsLabel(memory.yearsAgo)}`,
+        }))}
+      />
+    </div>
   );
 }

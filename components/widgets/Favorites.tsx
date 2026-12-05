@@ -13,6 +13,7 @@ import StarRating from "@/components/books/StarRating";
 import BookStack from "./parts/BookStack";
 import CoverThumb from "./parts/CoverThumb";
 import SpineShelf from "./parts/SpineShelf";
+import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
 import type { WidgetProps } from "./types";
 
@@ -31,7 +32,7 @@ export default async function Favorites({ variant, look, owner, isOwner }: Widge
     prisma.book.findMany({
       where,
       orderBy: [{ rating: "desc" }, { finishedAt: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }],
-      take: variant === "wide" ? 10 : 5,
+      take: variant === "wide" ? 30 : 20,
       include: spineBookInclude,
     }),
     prisma.book.groupBy({ by: ["rating"], where, _count: { _all: true } }),
@@ -71,7 +72,7 @@ function starsLabel(rating: number) {
 
 function CoverRow({ books, isOwner }: ContentProps) {
   return (
-    <ul className="scrollbar-none -mx-1 flex gap-4 overflow-x-auto px-1 pb-1">
+    <ul className={`${HORIZONTAL_SCROLL} gap-4`}>
       {books.map((book) => (
         <li key={book.id} className="w-24 shrink-0">
           <BookQuickLink bookId={book.id} isOwner={isOwner} className="group block">
@@ -91,7 +92,7 @@ function CoverRow({ books, isOwner }: ContentProps) {
 
 function CoverList({ books, isOwner }: ContentProps) {
   return (
-    <ul className="flex flex-col">
+    <ul className={`${VERTICAL_SCROLL} flex flex-col`}>
       {books.map((book) => (
         <li key={book.id} className="border-t border-contrast/10 first:border-t-0">
           <BookQuickLink
@@ -126,13 +127,15 @@ function SpineRow({ books, isOwner }: ContentProps) {
 
 function SpineStack({ books, isOwner }: ContentProps) {
   return (
-    <BookStack
-      isOwner={isOwner}
-      items={books.map((book) => ({
-        book,
-        detail: <span aria-label={starsLabel(book.rating)}>{"★".repeat(book.rating)}</span>,
-      }))}
-    />
+    <div className={VERTICAL_SCROLL}>
+      <BookStack
+        isOwner={isOwner}
+        items={books.map((book) => ({
+          book,
+          detail: <span aria-label={starsLabel(book.rating)}>{"★".repeat(book.rating)}</span>,
+        }))}
+      />
+    </div>
   );
 }
 
