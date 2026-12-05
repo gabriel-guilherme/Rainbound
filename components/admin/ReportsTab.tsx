@@ -3,6 +3,7 @@ import { prisma } from "@/lib/services/prisma";
 import { countStrikes } from "@/lib/reports/server";
 import { REPORT_KIND_LABEL, REPORT_STATUS_LABEL } from "@/lib/reports/rules";
 
+import ReportModeration from "./ReportModeration";
 import ReportReviewForm from "./ReportReviewForm";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
@@ -109,7 +110,11 @@ export default async function ReportsTab() {
                         </p>
                       )}
 
+                      <ReportModeration reportId={report.id} url={report.url} target={report.targetUser} />
+
+                      {/* key: remonta quando uma remoção acrescenta linhas à anotação. */}
                       <ReportReviewForm
+                        key={report.adminNote ?? ""}
                         reportId={report.id}
                         notified={report.reporterNotifiedAt !== null}
                         status={report.status}
