@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ContentType, ReleaseStatus } from "@/generated/prisma/enums";
 import { DEFAULT_COVER } from "@/lib/books/labels";
 import { visibleBooks } from "@/lib/books/privacy";
-import { toSpineBook, type SpineBook } from "@/lib/books/spine";
+import { spineBookInclude, toSpineBook, type SpineBook } from "@/lib/books/spine";
 import { formatChapter, newChaptersLabel, WEEKDAY_LABELS } from "@/lib/chapters/rules";
 import { prisma } from "@/lib/services/prisma";
 
@@ -33,7 +33,7 @@ export default async function NewChapters({ variant, owner, isOwner }: WidgetPro
     },
     orderBy: { updatedAt: "desc" },
     take: MAX_BOOKS,
-    include: { progress: true },
+    include: spineBookInclude,
   });
 
   const behind = books

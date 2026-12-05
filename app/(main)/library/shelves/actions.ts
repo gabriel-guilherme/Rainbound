@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getApprovedUserId } from "@/lib/auth/session";
-import { toSpineBook } from "@/lib/books/spine";
+import { spineBookInclude, toSpineBook } from "@/lib/books/spine";
 import { prisma } from "@/lib/services/prisma";
 import { parseIds, parseShelfInput } from "@/lib/shelves/rules";
 import { getUserShelves } from "@/lib/shelves/server";
@@ -149,7 +149,7 @@ export async function listShelfPickerBooks() {
   const books = await prisma.book.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
-    include: { progress: true },
+    include: spineBookInclude,
   });
 
   return books.map(toSpineBook);

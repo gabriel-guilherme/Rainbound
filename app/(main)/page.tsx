@@ -16,7 +16,7 @@ import { buildWidgetSections } from "@/components/widgets/buildWidgetSections";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/services/prisma";
 import { getCurrentUser, isApproved } from "@/lib/auth/session";
-import { toSpineBook } from "@/lib/books/spine";
+import { spineBookInclude, toSpineBook } from "@/lib/books/spine";
 import { DASHBOARD_LAYOUT_COOKIE, readDashboardLayout } from "@/lib/dashboardLayout";
 import { HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@/lib/homeSections";
 import { getStreakSummary, getTimeZone } from "@/lib/streak/server";
@@ -104,7 +104,7 @@ export default async function Home() {
           where: { userId },
           orderBy: { createdAt: "desc" },
           take: 9,
-          include: { progress: true },
+          include: spineBookInclude,
         })
       : [],
 

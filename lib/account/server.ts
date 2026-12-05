@@ -73,6 +73,7 @@ export async function buildAccountExport(userId: string) {
           finishedAt: true,
           isPrivate: true,
           coverUrl: true,
+          spineColor: true,
           readUrl: true,
           fileSize: true,
           seriesId: true,
@@ -95,7 +96,7 @@ export async function buildAccountExport(userId: string) {
       }),
       prisma.series.findMany({
         where: { userId },
-        select: { id: true, name: true, creator: true, type: true, totalVolumes: true },
+        select: { id: true, name: true, creator: true, type: true, totalVolumes: true, spineColor: true },
       }),
       prisma.readingDay.findMany({
         where: { userId },

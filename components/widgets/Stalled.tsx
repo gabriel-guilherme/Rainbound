@@ -5,7 +5,7 @@ import { ReadingStatus } from "@/generated/prisma/enums";
 import type { WidgetLook, WidgetVariant } from "@/lib/dashboardLayout";
 import type { WidgetProps } from "./types";
 import { prisma } from "@/lib/services/prisma";
-import { toSpineBook, type SpineBook } from "@/lib/books/spine";
+import { spineBookInclude, toSpineBook, type SpineBook } from "@/lib/books/spine";
 
 import AbandonButton from "./parts/AbandonButton";
 import BookCardRow from "./parts/BookCardRow";
@@ -48,7 +48,7 @@ async function getStalledBooks(userId: string, isOwner: boolean) {
         { progress: { is: null }, updatedAt: { lt: cutoff } },
       ],
     },
-    include: { progress: true },
+    include: spineBookInclude,
   });
 
   return books

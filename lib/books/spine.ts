@@ -7,12 +7,14 @@ import type {
 import { chapterFromLocator, newChaptersCount, tracksChapters } from "@/lib/chapters/rules";
 import { getReadPages, type ReadPages } from "@/lib/reading/pages";
 import { firstCreator } from "./creators";
+import { AUTO_SPINE_COLORS, findSpineColor } from "./spineColors";
 
 /*
  * Aparência das lombadas na estante.
  *
- * Não há campo no banco para a cor: ela sai de um hash estável (o mesmo
- * livro tem sempre a mesma cor). A largura vem do número de páginas
+ * A cor é a escolhida pela pessoa (`Book.spineColor`; volume de série usa
+ * a da série, `Series.spineColor`) ou, sem escolha, sai de um hash estável
+ * (o mesmo livro tem sempre a mesma cor). A largura vem do número de páginas
  * informado (`pageCount`) ou, sem ele, do total de posições salvo pelo
  * leitor. Sem nenhum dos dois, a largura também sai do hash.
  */
@@ -39,6 +41,8 @@ export type SpineBook = {
   /* Modo capítulo: o capítulo lido (vai no pé) e quantos saíram depois (o "+N"). */
   chapter: number | null;
   newChapters: number;
+  /* Cor escolhida (id de SPINE_COLORS, em spineColors.ts): a da série, para volumes. Null: automática. */
+  spineColor: string | null;
 };
 
 export type SpineLook = {
@@ -50,24 +54,6 @@ export type SpineLook = {
   fontSize: number;
   pages: number | null;
 };
-
-/*
- * Cores das lombadas (sem `darkest`, que some no fundo). Não usam as cores
- * dos status (interaction, danger, contrast): a fita de status de cada
- * lombada (SpineRibbon) precisa se destacar do livro. `accent` é a cor da
- * linha de progresso.
- */
-const SPINE_COLORS = [
-  { background: "var(--color-secondary)", foreground: "var(--color-contrast)" },
-  { background: "var(--color-primary)", foreground: "var(--color-contrast)" },
-  { background: "var(--color-spine-sand)", foreground: "var(--color-primary)" },
-  {
-    background: "var(--color-interaction-contrast)",
-    foreground: "var(--color-contrast)",
-  },
-  { background: "var(--color-spine-wine)", foreground: "var(--color-contrast)" },
-  { background: "var(--color-spine-umber)", foreground: "var(--color-contrast)" },
-] as const;
 
 /*
  * Posições do EPUB (locations do epub-ts) são trechos menores que uma
@@ -149,11 +135,13 @@ export function getSpineLook(
   seed: string,
   type: ContentType,
   pages: number | null,
+  colorId: string | null = null,
 ): SpineLook {
   const hash = hashString(seed);
   const mixed = mixHash(hash);
-  /* A cor usa o hash puro para os livros não mudarem de cor. */
-  const color = SPINE_COLORS[hash % SPINE_COLORS.length];
+  /* Sem escolha, a cor usa o hash puro para os livros não mudarem de cor. */
+  const { background, foreground } =
+    findSpineColor(colorId) ?? AUTO_SPINE_COLORS[hash % AUTO_SPINE_COLORS.length];
   const fallbackPages = 180 + ((mixed >>> 8) % 280);
   const width = clamp(Math.round(20 + (pages ?? fallbackPages) / 13), 28, 66);
 
@@ -161,7 +149,8 @@ export function getSpineLook(
   const height = base + (mixed % 5) * step;
 
   return {
-    ...color,
+    background,
+    foreground,
     accent: "var(--color-danger)",
     width,
     height,
@@ -176,8 +165,18 @@ export function getSpineLookForBook(book: SpineBook) {
     book.seriesId ? `series-${book.seriesId}` : `book-${book.id}`,
     book.type,
     estimatePages(book.format, book.totalPositions, book.pageCount),
+    book.spineColor,
   );
 }
+
+/*
+ * O que as consultas incluem para montar a lombada (toSpineBook): o
+ * progresso e, da série, o nome e a cor.
+ */
+export const spineBookInclude = {
+  progress: true,
+  series: { select: { name: true, spineColor: true } },
+} as const;
 
 /* Sobrenome do primeiro autor para o pé da lombada ("Machado de Assis" → "Assis"). */
 export function getLastName(creator: string | null) {
@@ -205,7 +204,8 @@ export function toSpineBook(book: {
   pageCount: number | null;
   seriesId?: number | null;
   volumeNumber?: number | null;
-  series?: { name: string } | null;
+  spineColor?: string | null;
+  series?: { name: string; spineColor?: string | null } | null;
   byChapters?: boolean;
   releaseStatus?: ReleaseStatus | null;
   releaseWeekday?: number | null;
@@ -245,6 +245,8 @@ export function toSpineBook(book: {
     seriesId: book.seriesId ?? null,
     seriesName: book.series?.name ?? null,
     volumeNumber: book.volumeNumber ?? null,
+    /* Volume segue a série; a cor própria do livro volta se ele sair dela. */
+    spineColor: book.seriesId ? (book.series?.spineColor ?? null) : (book.spineColor ?? null),
     chapter: byChapters ? (chapterFromLocator(book.progress?.locator) ?? 0) : null,
     newChapters: byChapters
       ? newChaptersCount(

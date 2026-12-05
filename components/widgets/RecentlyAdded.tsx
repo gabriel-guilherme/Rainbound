@@ -5,7 +5,7 @@ import { DEFAULT_COVER, typeLabel } from "@/lib/books/labels";
 import type { WidgetLook, WidgetVariant } from "@/lib/dashboardLayout";
 import type { WidgetProps } from "./types";
 import { prisma } from "@/lib/services/prisma";
-import { toSpineBook, type SpineBook } from "@/lib/books/spine";
+import { spineBookInclude, toSpineBook, type SpineBook } from "@/lib/books/spine";
 
 import BookStack from "./parts/BookStack";
 import BookQuickLink from "@/components/books/BookQuickLink";
@@ -42,7 +42,7 @@ export default async function RecentlyAdded({ variant, look, owner, isOwner }: W
     where: { userId, ...visibleBooks(isOwner) },
     orderBy: { createdAt: "desc" },
     take: variant === "wide" ? 10 : 5,
-    include: { progress: true },
+    include: spineBookInclude,
   });
 
   const recentlyAdded: RecentBook[] = books.map((book) => ({

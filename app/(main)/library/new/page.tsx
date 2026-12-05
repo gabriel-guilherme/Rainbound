@@ -4,7 +4,7 @@ import AddChooser from "@/components/books/forms/AddChooser";
 import NewBookForm from "@/components/books/forms/NewBookForm";
 import NewSeriesForm from "@/components/books/forms/NewSeriesForm";
 import { requireApprovedUser } from "@/lib/auth/session";
-import { toSpineBook } from "@/lib/books/spine";
+import { spineBookInclude, toSpineBook } from "@/lib/books/spine";
 import { getSeriesForBatch } from "@/lib/series/server";
 import { prisma } from "@/lib/services/prisma";
 import { getSeriesPrefill, getWorkPrefill } from "@/lib/works/prefill";
@@ -53,7 +53,7 @@ export default async function NewBookPage({
       where: { userId: user.id },
       orderBy: { createdAt: "desc" },
       take: NEIGHBOR_COUNT,
-      include: { progress: true },
+      include: spineBookInclude,
     }),
     exploreId !== null ? getWorkPrefill(user.id, exploreId) : null,
   ]);

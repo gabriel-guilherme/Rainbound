@@ -270,6 +270,12 @@ model Book {
   coverUrl      String?
   coverPublicId String?
 
+  /**
+   * Cor da lombada escolhida pela pessoa (id de SPINE_COLORS em
+   * lib/books/spineColors.ts). Vazio: automática. Volume de série usa a da série.
+   */
+  spineColor String?
+
   status     ReadingStatus @default(WANT_TO_READ)
   startedAt  DateTime?
   finishedAt DateTime?
@@ -608,6 +614,12 @@ model Series {
    * na página da série quando os volumes são pulados ou apagados.
    */
   knownVolumes Int?
+
+  /**
+   * Cor da lombada de todos os volumes (id de SPINE_COLORS em
+   * lib/books/spineColors.ts). Vazio: automática.
+   */
+  spineColor String?
 
   /** Série compartilhada que esta representa (Explorar, lib/works). */
   workSeriesId Int?

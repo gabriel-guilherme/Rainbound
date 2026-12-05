@@ -118,7 +118,12 @@ export default function NewSeriesForm({
   }
 
   /* Mesma semente da estante (getSpineLookForBook) quando a série já existe. */
-  const look = getSpineLook(series ? `series-${series.id}` : `series-draft-${displayName}`, info.type, null);
+  const look = getSpineLook(
+    series ? `series-${series.id}` : `series-draft-${displayName}`,
+    info.type,
+    null,
+    series?.spineColor ?? null,
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-32 sm:px-6 lg:px-10">

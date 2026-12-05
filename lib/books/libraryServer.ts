@@ -12,7 +12,7 @@ import { LIBRARY_PAGE_SIZE, orderByOptions, type SortOption } from "./library";
 const bookInclude = {
   progress: true,
   shelves: { select: { shelfId: true } },
-  series: { select: { name: true } },
+  series: { select: { name: true, spineColor: true } },
 } satisfies Prisma.BookInclude;
 
 export type LibraryBook = Prisma.BookGetPayload<{ include: typeof bookInclude }>;

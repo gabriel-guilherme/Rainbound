@@ -16,6 +16,10 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
   V: reading, round: read, torn: abandoned); spines avoid the status colors so
   the ribbon always stands out, and the status filter buttons show the same
   ribbons as a legend
+- Spine color: automatic (stable hash) or picked by the owner (`SpineColorPicker`
+  on the book page; `Book.spineColor`). Series volumes use the series color
+  (`Series.spineColor`, picked on the series page or on any volume's page);
+  palette in `SPINE_COLORS` (`lib/books/spineColors.ts`)
 - Search by title or creator
 - Filter books by reading status
 - Reader bookmarks: forward-only "where I stopped" plus named bookmarks
@@ -385,7 +389,8 @@ lib/
 │   ├── comicCompression.ts  Browser-side CBZ page compression before upload
 │   ├── comicRar.ts       CBR → CBZ in the browser before upload (switch: CBR_UPLOAD_ENABLED in files.ts)
 │   ├── comicRarWorker.ts Worker that opens the RAR with UnRAR in WebAssembly (node-unrar-js; .wasm in public/vendor/unrar/)
-│   ├── spine.ts          Bookshelf spine look (color, width, height)
+│   ├── spine.ts          Bookshelf spine look (color: picked or automatic, width, height)
+│   ├── spineColors.ts    Spine palette (picked colors and the automatic ones)
 │   └── utils.ts          Book file read URL and id parsing
 ├── reading/
 │   ├── progress.ts       Reading progress (forward-only), manual log and bookmark validation
