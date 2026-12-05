@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import BackLink from "@/components/common/BackLink";
+import BackButton from "@/components/common/BackButton";
 import StatTiles from "@/components/common/StatTiles";
 import WantToReadButton from "@/components/explore/WantToReadButton";
 import WorkAlsoRead from "@/components/explore/WorkAlsoRead";
@@ -49,7 +49,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-10 pt-32 sm:px-6 lg:px-10">
-      <BackLink href="/explorar">Explorar</BackLink>
+      <BackButton fallbackHref="/explorar" className="" />
 
       <section className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12">
         <div className="relative aspect-[7/10] w-48 shrink-0 self-center sm:w-64 sm:self-auto">
