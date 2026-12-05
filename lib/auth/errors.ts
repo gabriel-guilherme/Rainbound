@@ -21,6 +21,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   CREDENTIAL_ACCOUNT_NOT_FOUND: "Esta conta não tem senha cadastrada.",
   SESSION_EXPIRED: "Sua sessão é antiga. Entre de novo e tente outra vez.",
   ADMIN_CANNOT_DELETE: "A conta do administrador não pode ser excluída por aqui.",
+  TERMS_NOT_ACCEPTED: "Para criar a conta, confirme a idade e aceite os Termos e a Política de Privacidade.",
 };
 
 /* Erros que vêm sem código, só com a mensagem em inglês. */

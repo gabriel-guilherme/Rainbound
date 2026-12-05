@@ -6,6 +6,7 @@ import { username } from "better-auth/plugins";
 import { after } from "next/server";
 
 import { deleteStoredFiles, getStoredFiles, type StoredFiles } from "@/lib/account/server";
+import { LEGAL_VERSION } from "@/lib/legal/info";
 import { MAX_DISPLAY_NAME_LENGTH, parseDisplayName } from "@/lib/profile/rules";
 import { sendEmail, sendEmailLater } from "@/lib/services/email";
 import { prisma } from "@/lib/services/prisma";
@@ -82,6 +83,12 @@ export const auth = betterAuth({
     additionalFields: {
       status: { type: "string", input: false, defaultValue: "PENDING" },
       role: { type: "string", input: false, defaultValue: "USER" },
+      /*
+       * Termos aceitos no cadastro: o formulário manda a versão que a
+       * pessoa viu; o hook abaixo recusa outra e anota a data.
+       */
+      termsVersion: { type: "string", input: true, required: false },
+      termsAcceptedAt: { type: "date", input: false, required: false },
     },
 
     /*
@@ -146,17 +153,25 @@ export const auth = betterAuth({
       create: {
         /*
          * Nome de exibição: mesmas regras das Configurações; vazio ou
-         * inválido vira o nome de usuário. Conta do admin nasce aprovada.
+         * inválido vira o nome de usuário. Sem aceitar os Termos (versão
+         * atual), não cria. Conta do admin nasce aprovada.
          */
         before: async (user) => {
+          if ((user as { termsVersion?: string | null }).termsVersion !== LEGAL_VERSION) {
+            throw new APIError("BAD_REQUEST", {
+              message: "Para criar a conta, confirme a idade e aceite os Termos e a Política de Privacidade.",
+              code: "TERMS_NOT_ACCEPTED",
+            });
+          }
+
           const handle = user as { displayUsername?: string | null; username?: string | null };
           const fallback = handle.displayUsername || handle.username || user.name;
           const name = parseDisplayName(user.name) || fallback.slice(0, MAX_DISPLAY_NAME_LENGTH);
 
           return {
             data: isAdminEmail(user.email)
-              ? { ...user, name, status: "APPROVED", role: "ADMIN" }
-              : { ...user, name },
+              ? { ...user, name, termsAcceptedAt: new Date(), status: "APPROVED", role: "ADMIN" }
+              : { ...user, name, termsAcceptedAt: new Date() },
           };
         },
         /*

@@ -1,10 +1,12 @@
 import Navbar, { type NavbarAccount } from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ThemeSync from "@/components/layout/ThemeSync";
+import TermsNotice from "@/components/legal/TermsNotice";
 import ReadingTracker from "@/components/reading-streak/ReadingTracker";
 import { AccountStatus, Role } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 import { getCurrentUser, isApproved } from "@/lib/auth/session";
+import { LEGAL_VERSION } from "@/lib/legal/info";
 import { countUnread } from "@/lib/notifications/server";
 import { parseUserPreferences, type Appearance } from "@/lib/preferences/rules";
 import { getAvatar } from "@/lib/profile/avatar";
@@ -18,6 +20,7 @@ export default async function MainLayout({
 
   let account: NavbarAccount | null = null;
   let appearance: Appearance | null = null;
+  let termsVersion: string | null | undefined;
 
   if (isApproved(user)) {
     const isAdmin = user.role === Role.ADMIN;
@@ -32,6 +35,7 @@ export default async function MainLayout({
           avatarColor: true,
           avatarLetter: true,
           preferences: true,
+          termsVersion: true,
         },
       }),
       /* Aviso de pedidos esperando, só para o admin. */
@@ -40,6 +44,7 @@ export default async function MainLayout({
     ]);
 
     appearance = parseUserPreferences(profile?.preferences).appearance;
+    termsVersion = profile?.termsVersion ?? null;
 
     account = {
       username: user.username,
@@ -75,6 +80,9 @@ export default async function MainLayout({
 
       {account && <ReadingTracker />}
       {appearance && <ThemeSync appearance={appearance} />}
+      {termsVersion !== undefined && termsVersion !== LEGAL_VERSION && (
+        <TermsNotice isUpdate={termsVersion !== null} />
+      )}
     </div>
   );
 }

@@ -52,6 +52,8 @@ export async function buildAccountExport(userId: string) {
           preferences: true,
           profileLayout: true,
           storageLimitMb: true,
+          termsVersion: true,
+          termsAcceptedAt: true,
           createdAt: true,
         },
       }),
