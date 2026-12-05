@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { AccountStatus } from "@/generated/prisma/enums";
+import { AccountStatus, ReportStatus } from "@/generated/prisma/enums";
 import { MAX_STORAGE_LIMIT_MB, MIN_STORAGE_LIMIT_MB } from "@/lib/books/files";
 import { prisma } from "@/lib/services/prisma";
 import { getGoalMinutes, getTimeZone, todayIn } from "@/lib/streak/server";
@@ -15,6 +15,8 @@ import {
 import { accessApprovedEmail } from "@/lib/auth/emails";
 import { getAdminUserId } from "@/lib/auth/session";
 import { sendEmailLater } from "@/lib/services/email";
+import { isReportStatus, MAX_ADMIN_NOTE } from "@/lib/reports/rules";
+import { notifyReporter } from "@/lib/reports/server";
 import { addDays, isDateKey } from "@/lib/streak/rules";
 import { relinkAllWorks } from "@/lib/works/link";
 
@@ -191,4 +193,51 @@ export async function relinkWorks() {
 
   revalidatePath("/admin");
   revalidatePath("/explorar");
+}
+
+export type ReportReviewState = { error?: string; saved?: boolean };
+
+/*
+ * Decidir uma denúncia: status, anotação e a conta responsável (pelo nome
+ * de usuário; resolvida, conta como reincidência dela). Ao sair de
+ * "Aberta" pela primeira vez, quem denunciou recebe a decisão por e-mail. A remoção do
+ * conteúdo em si é feita à parte (livro, comentário, conta).
+ */
+export async function reviewReport(
+  reportId: number,
+  _state: ReportReviewState,
+  form: FormData,
+): Promise<ReportReviewState> {
+  await getAdminUserId();
+
+  const status = form.get("status");
+  const adminNote = String(form.get("adminNote") ?? "").trim().slice(0, MAX_ADMIN_NOTE) || null;
+  const handle = String(form.get("target") ?? "").trim().replace(/^@/, "").toLowerCase();
+
+  if (!Number.isInteger(reportId) || !isReportStatus(status)) return { error: "Denúncia inválida." };
+
+  let targetUserId: string | null = null;
+
+  if (handle) {
+    const target = await prisma.user.findUnique({ where: { username: handle }, select: { id: true } });
+
+    if (!target) return { error: `Não há usuário @${handle}.` };
+    targetUserId = target.id;
+  }
+
+  await prisma.report.update({
+    where: { id: reportId },
+    data: {
+      status,
+      adminNote,
+      targetUserId,
+      resolvedAt: status === ReportStatus.OPEN ? null : new Date(),
+    },
+  });
+
+  if (status !== ReportStatus.OPEN) await notifyReporter(reportId);
+
+  revalidatePath("/admin");
+
+  return { saved: true };
 }

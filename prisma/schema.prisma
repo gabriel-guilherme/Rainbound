@@ -778,6 +778,8 @@ model Report {
   targetUser   User?     @relation("ReportTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
   adminNote    String?
   resolvedAt   DateTime?
+  /** Quando quem denunciou recebeu o e-mail com a decisão (uma vez só). */
+  reporterNotifiedAt DateTime?
 
   createdAt DateTime @default(now())
 
