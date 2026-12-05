@@ -6,6 +6,7 @@ import { username } from "better-auth/plugins";
 import { after } from "next/server";
 
 import { deleteStoredFiles, getStoredFiles, type StoredFiles } from "@/lib/account/server";
+import { recordAccess } from "@/lib/legal/accessLog";
 import { LEGAL_VERSION } from "@/lib/legal/info";
 import { MAX_DISPLAY_NAME_LENGTH, parseDisplayName } from "@/lib/profile/rules";
 import { sendEmail, sendEmailLater } from "@/lib/services/email";
@@ -191,6 +192,18 @@ export const auth = betterAuth({
             where: { userId: null },
             data: { userId: user.id },
           });
+        },
+      },
+    },
+    /* Cada login vira um registro de acesso (Marco Civil, lib/legal/accessLog.ts). */
+    session: {
+      create: {
+        after: async (session) => {
+          after(() =>
+            recordAccess(session).catch((error) => {
+              console.error("[acesso] Falha ao registrar:", error);
+            }),
+          );
         },
       },
     },

@@ -45,8 +45,9 @@ export default function PrivacyPage() {
         <li><strong>Social:</strong> quem você segue, curtidas, comentários e notificações.</li>
         <li><strong>Preferências:</strong> tema do site e configurações do leitor e da estante.</li>
         <li>
-          <strong>Dados técnicos:</strong> endereço IP e navegador de cada sessão e de cada login (registros de
-          acesso) e tentativas de login, para o limite de tentativas.
+          <strong>Dados técnicos:</strong> endereço IP e navegador de cada sessão e dos registros de acesso (cada
+          login, o primeiro acesso de cada dia e cada troca de endereço IP), e tentativas de login, para o limite
+          de tentativas.
         </li>
         <li>
           <strong>Denúncias:</strong> nome, e-mail, endereço IP e o conteúdo de quem envia uma denúncia.
@@ -129,6 +130,7 @@ export default function PrivacyPage() {
         <li><strong>Sessão</strong> (Better Auth): mantém você conectado.</li>
         <li><strong>rainbound-tz</strong>: fuso horário do aparelho, para a sequência de leitura.</li>
         <li><strong>rainbound-theme</strong>: tema do site, para abrir sem piscar.</li>
+        <li><strong>rainbound-access</strong>: o dia e um resumo do endereço IP já registrados, para não repetir o registro de acesso.</li>
         <li><strong>rainbound-dashboard</strong> e <strong>rainbound-home-sections</strong>: arrumação da página inicial neste aparelho.</li>
         <li>
           <strong>Armazenamento local:</strong> tempo de leitura ainda não enviado, sessão de leitura (cronômetro),

@@ -32,7 +32,7 @@ export async function deleteStoredFiles({ filePaths, coverIds }: StoredFiles) {
  * dados internos (ids de armazenamento, hashes de senha).
  */
 export async function buildAccountExport(userId: string) {
-  const [user, books, shelves, series, readingDays, following, followers, comments, likes, sessions] =
+  const [user, books, shelves, series, readingDays, following, followers, comments, likes, sessions, accessLogs] =
     await Promise.all([
       prisma.user.findUniqueOrThrow({
         where: { id: userId },
@@ -126,6 +126,11 @@ export async function buildAccountExport(userId: string) {
         where: { userId },
         select: { createdAt: true, expiresAt: true, ipAddress: true, userAgent: true },
       }),
+      prisma.accessLog.findMany({
+        where: { userId },
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true, ipAddress: true, userAgent: true },
+      }),
     ]);
 
   return {
@@ -149,5 +154,6 @@ export async function buildAccountExport(userId: string) {
     })),
     likes: likes.map((item) => ({ onActivityOf: item.owner.username, activityKey: item.activityKey, createdAt: item.createdAt })),
     activeSessions: sessions,
+    accessLogs,
   };
 }

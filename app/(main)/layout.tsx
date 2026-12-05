@@ -1,6 +1,7 @@
 import Navbar, { type NavbarAccount } from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ThemeSync from "@/components/layout/ThemeSync";
+import AccessPing from "@/components/legal/AccessPing";
 import TermsNotice from "@/components/legal/TermsNotice";
 import ReadingTracker from "@/components/reading-streak/ReadingTracker";
 import { AccountStatus, Role } from "@/generated/prisma/enums";
@@ -79,6 +80,7 @@ export default async function MainLayout({
       <Footer />
 
       {account && <ReadingTracker />}
+      {account && <AccessPing />}
       {appearance && <ThemeSync appearance={appearance} />}
       {termsVersion !== undefined && termsVersion !== LEGAL_VERSION && (
         <TermsNotice isUpdate={termsVersion !== null} />
