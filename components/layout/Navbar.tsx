@@ -138,6 +138,22 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
 
           {account && (
             <Link
+              href="/library/new"
+              aria-label="Adicionar livro"
+              title="Adicionar livro"
+              aria-current={isNewBookRoute ? "page" : undefined}
+              className={`flex h-10 w-10 items-center justify-center text-xl transition ${
+                isNewBookRoute
+                  ? "bg-danger text-primary"
+                  : "text-danger hover:text-contrast"
+              }`}
+            >
+              <Plus />
+            </Link>
+          )}
+
+          {account && (
+            <Link
               href="/pessoas"
               aria-label="Pessoas"
               title="Pessoas"
@@ -154,21 +170,6 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
 
           {account && <NotificationBell initialUnread={account.unreadNotifications} />}
 
-          {account && (
-            <Link
-              href="/library/new"
-              aria-label="Adicionar livro"
-              title="Adicionar livro"
-              aria-current={isNewBookRoute ? "page" : undefined}
-              className={`flex h-10 w-10 items-center justify-center text-xl transition ${
-                isNewBookRoute
-                  ? "bg-contrast text-primary"
-                  : "bg-danger text-primary hover:bg-contrast"
-              }`}
-            >
-              <Plus />
-            </Link>
-          )}
 
           {account && (
             <AccountMenu
