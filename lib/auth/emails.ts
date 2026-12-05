@@ -111,3 +111,34 @@ export function newAccessRequestEmail(to: string, username: string, email: strin
     action: { label: "Ver pedidos", url: siteUrl("/admin") },
   });
 }
+
+export function newReportEmail(to: string, kind: string, reporter: string, url: string | null, description: string) {
+  return buildEmail({
+    to,
+    subject: `Nova denúncia: ${kind}`,
+    paragraphs: [
+      `${reporter} enviou uma denúncia (${kind}).`,
+      ...(url ? [`Endereço: ${url}`] : []),
+      description.length > 600 ? `${description.slice(0, 600)}…` : description,
+    ],
+    action: { label: "Ver denúncias", url: siteUrl("/admin?aba=denuncias") },
+  });
+}
+
+/*
+ * Resposta a quem denunciou, quando o admin decide (uma vez por denúncia).
+ * Não diz o que foi removido nem quem era o responsável.
+ */
+export function reportDecisionEmail(to: string, name: string, resolved: boolean) {
+  return buildEmail({
+    to,
+    subject: "Sua denúncia no Rainbound foi analisada",
+    paragraphs: resolved
+      ? [`Oi, ${name}.`, "Analisamos a denúncia que você enviou e tomamos as medidas cabíveis. Obrigado por avisar."]
+      : [
+          `Oi, ${name}.`,
+          "Analisamos a denúncia que você enviou e não encontramos violação dos Termos de Uso.",
+          "Se tiver mais informações, responda este e-mail.",
+        ],
+  });
+}

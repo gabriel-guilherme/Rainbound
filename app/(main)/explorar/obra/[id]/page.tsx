@@ -18,6 +18,7 @@ import { formatVolumeNumber } from "@/lib/series/rules";
 import { formatAverage, seriesHref } from "@/lib/works/rules";
 import { getExploreWork } from "@/lib/works/workPage";
 import { formatCreators } from "@/lib/books/creators";
+import { reportHref } from "@/lib/reports/rules";
 
 export const metadata: Metadata = { title: "Obra — Explorar" };
 
@@ -126,6 +127,13 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
       </div>
 
       <WorkAlsoRead items={work.alsoRead} />
+
+      <p className="text-xs text-contrast/45">
+        Capa ou informação errada, ou que viola direitos?{" "}
+        <Link href={reportHref(`/explorar/obra/${work.id}`)} className="underline-offset-4 hover:text-danger hover:underline">
+          Denunciar
+        </Link>
+      </p>
     </div>
   );
 }

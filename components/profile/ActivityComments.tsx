@@ -98,6 +98,7 @@ export default function ActivityComments({
     large: isPage,
     onReply: handleReply,
     onDelete: handleDelete,
+    activityKey,
   };
 
   const toggleButton = (label: string, onClick: () => void) => (

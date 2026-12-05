@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Droplet } from "lucide-react";
 
+import ReportsTab from "@/components/admin/ReportsTab";
 import StorageLimitSelect from "@/components/admin/StorageLimitSelect";
 import { SubmitButton } from "@/components/common/SubmitButton";
-import { AccountStatus } from "@/generated/prisma/enums";
+import { AccountStatus, ReportStatus } from "@/generated/prisma/enums";
 import {
   BYTES_PER_MB,
   DEFAULT_STORAGE_LIMIT_MB,
@@ -44,10 +45,11 @@ const statusLabel: Record<AccountStatus, string> = {
   REJECTED: "Recusado",
 };
 
-/* Abas da página (`?aba=`): pedidos de acesso, usuários e espaço, testes da sequência. */
+/* Abas da página (`?aba=`): pedidos de acesso, usuários e espaço, denúncias, testes da sequência. */
 const ADMIN_TABS = [
   { id: "pedidos", label: "Pedidos" },
   { id: "usuarios", label: "Usuários e espaço" },
+  { id: "denuncias", label: "Denúncias" },
   { id: "sequencia", label: "Sequência" },
   { id: "explorar", label: "Explorar" },
 ] as const;
@@ -78,9 +80,11 @@ export default async function AdminPage({
   const tab: AdminTab =
     ADMIN_TABS.find((item) => item.id === aba)?.id ?? "pedidos";
 
-  const pendingCount = await prisma.user.count({
-    where: { status: AccountStatus.PENDING },
-  });
+  const [pendingCount, openReports] = await Promise.all([
+    prisma.user.count({ where: { status: AccountStatus.PENDING } }),
+    prisma.report.count({ where: { status: ReportStatus.OPEN } }),
+  ]);
+  const badges: Partial<Record<AdminTab, number>> = { pedidos: pendingCount, denuncias: openReports };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 pt-32">
@@ -90,7 +94,7 @@ export default async function AdminPage({
 
       <nav
         aria-label="Seções do admin"
-        className="mt-8 grid grid-cols-3 bg-darkest p-[3px] sm:inline-grid sm:grid-cols-[auto_auto_auto]"
+        className="mt-8 grid grid-cols-3 bg-darkest p-[3px] sm:inline-grid sm:grid-cols-[repeat(5,auto)]"
       >
         {ADMIN_TABS.map((item) => {
           const isCurrent = item.id === tab;
@@ -108,9 +112,9 @@ export default async function AdminPage({
               ].join(" ")}
             >
               {item.label}
-              {item.id === "pedidos" && pendingCount > 0 && (
+              {(badges[item.id] ?? 0) > 0 && (
                 <span className="bg-danger px-1.5 text-[11px] font-semibold tabular-nums text-primary">
-                  {pendingCount}
+                  {badges[item.id]}
                 </span>
               )}
             </Link>
@@ -120,6 +124,7 @@ export default async function AdminPage({
 
       {tab === "pedidos" && <RequestsTab adminId={admin.id} />}
       {tab === "usuarios" && <UsersTab adminId={admin.id} />}
+      {tab === "denuncias" && <ReportsTab />}
       {tab === "sequencia" && <StreakTab adminId={admin.id} />}
       {tab === "explorar" && <ExploreTab />}
     </div>

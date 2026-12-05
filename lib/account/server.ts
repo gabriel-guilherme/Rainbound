@@ -32,7 +32,7 @@ export async function deleteStoredFiles({ filePaths, coverIds }: StoredFiles) {
  * dados internos (ids de armazenamento, hashes de senha).
  */
 export async function buildAccountExport(userId: string) {
-  const [user, books, shelves, series, readingDays, following, followers, comments, likes, sessions] =
+  const [user, books, shelves, series, readingDays, following, followers, comments, likes, sessions, accessLogs, reports] =
     await Promise.all([
       prisma.user.findUniqueOrThrow({
         where: { id: userId },
@@ -52,6 +52,8 @@ export async function buildAccountExport(userId: string) {
           preferences: true,
           profileLayout: true,
           storageLimitMb: true,
+          termsVersion: true,
+          termsAcceptedAt: true,
           createdAt: true,
         },
       }),
@@ -124,6 +126,16 @@ export async function buildAccountExport(userId: string) {
         where: { userId },
         select: { createdAt: true, expiresAt: true, ipAddress: true, userAgent: true },
       }),
+      prisma.accessLog.findMany({
+        where: { userId },
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true, ipAddress: true, userAgent: true },
+      }),
+      prisma.report.findMany({
+        where: { reporterId: userId },
+        orderBy: { createdAt: "asc" },
+        select: { kind: true, url: true, description: true, status: true, createdAt: true },
+      }),
     ]);
 
   return {
@@ -147,5 +159,7 @@ export async function buildAccountExport(userId: string) {
     })),
     likes: likes.map((item) => ({ onActivityOf: item.owner.username, activityKey: item.activityKey, createdAt: item.createdAt })),
     activeSessions: sessions,
+    accessLogs,
+    reportsSent: reports,
   };
 }

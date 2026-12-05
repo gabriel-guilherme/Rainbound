@@ -131,6 +131,14 @@ model User {
    */
   timeZone String?
 
+  /**
+   * Termos de Uso e Política de Privacidade aceitos: a versão
+   * (LEGAL_VERSION em lib/legal/info.ts) e quando. Vazio: conta de antes
+   * dos termos; o aviso no topo pede o aceite.
+   */
+  termsVersion    String?
+  termsAcceptedAt DateTime?
+
   sessions    Session[]
   accounts    Account[]
   books       Book[]
@@ -149,6 +157,10 @@ model User {
   activityComments         ActivityComment[] @relation("ActivityCommentAuthor")
   activityCommentsReceived ActivityComment[] @relation("ActivityCommentOwner")
   commentLikes             ActivityCommentLike[] @relation("CommentLiker")
+
+  /* Denúncias feitas por esta pessoa e as que o admin ligou a ela. */
+  reportsMade     Report[] @relation("ReportReporter")
+  reportsReceived Report[] @relation("ReportTarget")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -700,4 +712,78 @@ model WorkSeries {
 
   @@index([matchKey])
   @@index([type])
+}
+
+/**
+ * Registro de acesso (Marco Civil da Internet, art. 15): IP e data/hora de
+ * cada login, guardados por 6 meses e apagados depois
+ * (lib/legal/accessLog.ts). Sem chave estrangeira de propósito: continua
+ * depois que a conta é excluída (obrigação legal), com o e-mail da época.
+ */
+model AccessLog {
+  id Int @id @default(autoincrement())
+
+  userId    String
+  email     String
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+enum ReportKind {
+  COPYRIGHT
+  ABUSE
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+/**
+ * Denúncia (/denunciar): direitos autorais, conteúdo ofensivo ou ilegal.
+ * Qualquer pessoa denuncia, com ou sem conta; o admin decide em
+ * /admin?aba=denuncias. `targetUserId` é quem o admin achou responsável:
+ * as resolvidas contam como reincidência dessa conta.
+ */
+model Report {
+  id Int @id @default(autoincrement())
+
+  kind   ReportKind
+  status ReportStatus @default(OPEN)
+
+  url         String?
+  description String
+
+  reporterId     String?
+  reporter       User?   @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  reporterName   String
+  reporterEmail  String
+  /**
+   * Direitos autorais: declarou ser o titular ou representá-lo.
+   */
+  isRightsHolder Boolean @default(false)
+  /**
+   * Para limitar envios repetidos do mesmo endereço.
+   */
+  ipAddress      String?
+
+  targetUserId String?
+  targetUser   User?     @relation("ReportTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+  adminNote    String?
+  resolvedAt   DateTime?
+  /** Quando quem denunciou recebeu o e-mail com a decisão (uma vez só). */
+  reporterNotifiedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([targetUserId])
+  @@index([ipAddress, createdAt])
 }

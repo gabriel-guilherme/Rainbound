@@ -8,6 +8,7 @@ import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
 import { authClient, describeAuthError } from "@/lib/auth/client";
 import { PASSWORD_MIN_LENGTH } from "@/lib/auth/rules";
+import { LEGAL_VERSION, MINIMUM_AGE } from "@/lib/legal/info";
 import {
   MAX_DISPLAY_NAME_LENGTH,
   parseDisplayName,
@@ -33,6 +34,7 @@ export default function SignupForm() {
     const name = parseDisplayName(form.get("name") ?? "");
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
+    const acceptedTerms = form.get("terms") === "on";
 
     if (!USERNAME_PATTERN.test(username)) {
       setError(USERNAME_RULE_MESSAGE);
@@ -54,6 +56,11 @@ export default function SignupForm() {
       return;
     }
 
+    if (!acceptedTerms) {
+      setError("Para criar a conta, confirme a idade e aceite os Termos e a Política de Privacidade.");
+      return;
+    }
+
     setError("");
     setIsPending(true);
 
@@ -63,6 +70,7 @@ export default function SignupForm() {
       /* Sem nome, o nome de usuário aparece no lugar. */
       name: name ?? username,
       username,
+      termsVersion: LEGAL_VERSION,
     });
 
     if (authError) {
@@ -155,6 +163,26 @@ export default function SignupForm() {
             Pelo menos {PASSWORD_MIN_LENGTH} caracteres.
           </p>
         </div>
+
+        <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-contrast/75">
+          <input
+            name="terms"
+            type="checkbox"
+            required
+            className="mt-1 size-4 shrink-0 accent-danger"
+          />
+          <span>
+            Tenho {MINIMUM_AGE} anos ou mais e aceito os{" "}
+            <Link href="/termos" target="_blank" className="text-danger underline-offset-4 hover:underline">
+              Termos de Uso
+            </Link>{" "}
+            e a{" "}
+            <Link href="/privacidade" target="_blank" className="text-danger underline-offset-4 hover:underline">
+              Política de Privacidade
+            </Link>
+            .
+          </span>
+        </label>
 
         <FormError message={error} />
 
