@@ -3,7 +3,7 @@ import { prisma } from "@/lib/services/prisma";
 import { seriesMatchKey, workMatchKey } from "./keys";
 
 /*
- * Título, nome e autor das obras e séries compartilhadas do Explorar: os
+ * Título, nome, autor e capa das obras e séries compartilhadas do Explorar: os
  * mais usados pelas pessoas que têm aquilo (link.ts recalcula a cada
  * ligação; refreshWorks, depois de apagar ou trocar a privacidade). Com
  * uma pessoa só, a edição dela vale; com várias, o erro de uma não muda o
@@ -57,28 +57,38 @@ export async function refreshWorkSeriesDetails(workSeriesId: number) {
 }
 
 /*
- * Título e autor de uma obra: os mais usados entre os livros não privados
- * ligados a ela (empate: o do livro mais antigo). Com uma pessoa só, a
- * edição dela vale (corrigir o próprio título ou autor muda o Explorar);
- * com várias, o erro de uma não muda o nome para todo mundo. A chave de
- * busca (`matchKey`) acompanha. Sem livro público, fica como está.
+ * Título, autor e capa de uma obra: os mais usados entre os livros não
+ * privados ligados a ela (empate: o do livro mais antigo; a capa, entre os
+ * que têm uma). Com uma pessoa só, a edição dela vale (corrigir o próprio
+ * título ou trocar a capa muda o Explorar); com várias, o erro de uma não
+ * muda para todo mundo. A chave de busca (`matchKey`) acompanha. Sem livro
+ * público (ou sem capa nenhuma), fica como está.
  */
 export async function refreshWorkDetails(workId: number) {
   const [work, books] = await Promise.all([
-    prisma.work.findUnique({ where: { id: workId }, select: { title: true, creator: true, type: true } }),
+    prisma.work.findUnique({ where: { id: workId }, select: { title: true, creator: true, type: true, coverUrl: true } }),
     prisma.book.findMany({
       where: { workId, isPrivate: false },
-      select: { title: true, creator: true },
+      select: { title: true, creator: true, coverUrl: true },
       orderBy: { id: "asc" },
     }),
   ]);
 
+  if (!work) return;
+
   const best = mostUsed(books.map((book) => ({ name: book.title, creator: book.creator })));
+  const cover = mostUsed(books.flatMap((book) => (book.coverUrl ? [{ name: book.coverUrl, creator: null }] : [])));
+  const data: { title?: string; creator?: string | null; matchKey?: string; coverUrl?: string } = {};
 
-  if (!work || !best || (best.name === work.title && best.creator === work.creator)) return;
+  if (best && (best.name !== work.title || best.creator !== work.creator)) {
+    data.title = best.name;
+    data.creator = best.creator;
+    data.matchKey = workMatchKey(best.name, best.creator, work.type);
+  }
 
-  await prisma.work.update({
-    where: { id: workId },
-    data: { title: best.name, creator: best.creator, matchKey: workMatchKey(best.name, best.creator, work.type) },
-  });
+  if (cover && cover.name !== work.coverUrl) data.coverUrl = cover.name;
+
+  if (Object.keys(data).length === 0) return;
+
+  await prisma.work.update({ where: { id: workId }, data });
 }

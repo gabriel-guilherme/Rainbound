@@ -216,11 +216,7 @@ async function linkBookRecord(book: LinkBook, options: LinkOptions) {
     await prisma.book.update({ where: { id: book.id }, data: { workId } });
   }
 
-  if (book.coverUrl && !book.isPrivate) {
-    await prisma.work.updateMany({ where: { id: workId, coverUrl: null }, data: { coverUrl: book.coverUrl } });
-  }
-
-  /* A obra nova ganhou um livro (ou o dele mudou); a antiga, se trocou, perdeu um. */
+  /* A obra nova ganhou um livro (ou o dele mudou, inclusive a capa); a antiga, se trocou, perdeu um. */
   await refreshWorkDetails(workId);
   if (book.workId !== null && book.workId !== workId) await refreshWorkDetails(book.workId);
 }
