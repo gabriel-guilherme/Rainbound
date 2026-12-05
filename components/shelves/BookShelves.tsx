@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { createShelf, setBookShelves } from "@/app/(main)/library/shelves/actions";
+import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 import type { ContentType } from "@/generated/prisma/enums";
 import { typePluralLabel } from "@/lib/books/labels";
 import { DEFAULT_SHELF_COLOR, SHELF_NAME_MAX, type ShelfSummary } from "@/lib/shelves/rules";
@@ -36,6 +37,9 @@ export default function BookShelves({
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useKeepInViewport(panelRef, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -138,9 +142,10 @@ export default function BookShelves({
 
       {isOpen && (
         <div
+          ref={panelRef}
           role="dialog"
           aria-label="Prateleiras do livro"
-          className="absolute left-0 top-full z-30 mt-2 flex w-72 flex-col bg-contrast pt-1 text-primary shadow-hard max-sm:w-full"
+          className="absolute left-0 top-full z-30 mt-2 flex w-72 flex-col bg-contrast pt-1 text-primary shadow-hard max-sm:w-full max-w-[calc(100vw-1rem)]"
         >
           <span className="px-4 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-widest text-primary/60">
             Suas prateleiras

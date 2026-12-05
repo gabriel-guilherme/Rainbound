@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Ellipsis, Layers, Library, Pencil, Trash2 } from "lucide-react";
 import { deleteBook } from "@/app/(main)/library/[id]/actions";
+import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 
 type BookActionsMenuProps = {
   bookId: number;
@@ -16,6 +17,9 @@ export default function BookActionsMenu({
 }: BookActionsMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useKeepInViewport(panelRef, isOpen);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -61,7 +65,8 @@ export default function BookActionsMenu({
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1 flex w-52 flex-col overflow-hidden bg-contrast shadow-hard"
+          ref={panelRef}
+          className="absolute right-0 top-full z-50 mt-1 flex w-52 flex-col overflow-hidden bg-contrast shadow-hard max-w-[calc(100vw-1rem)]"
         >
           <Link
             href={`/library/${bookId}`}

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { setBookSpineColor } from "@/app/(main)/library/[id]/actions";
 import { setSeriesSpineColor } from "@/app/(main)/library/series/actions";
 import { findSpineColor, SPINE_COLORS } from "@/lib/books/spineColors";
+import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 
 type SpineColorPickerProps = {
   target: { kind: "book" | "series"; id: number };
@@ -23,6 +24,9 @@ export default function SpineColorPicker({ target, initialColor, autoBackground 
   const [error, setError] = useState(false);
   const [isPending, startTransition] = useTransition();
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useKeepInViewport(panelRef, isOpen);
 
   /* Fecha ao clicar fora ou com Esc. */
   useEffect(() => {
@@ -93,9 +97,10 @@ export default function SpineColorPicker({ target, initialColor, autoBackground 
 
       {isOpen && (
         <div
+          ref={panelRef}
           role="radiogroup"
           aria-label={target.kind === "series" ? "Cor da lombada dos volumes" : "Cor da lombada"}
-          className="absolute left-0 top-full z-20 mt-2 flex w-64 flex-col gap-2 bg-primary p-3 shadow-hard ring-1 ring-contrast/10"
+          className="absolute left-0 top-full z-20 mt-2 flex w-64 flex-col gap-2 bg-primary p-3 shadow-hard ring-1 ring-contrast/10 max-w-[calc(100vw-1rem)]"
         >
           {target.kind === "series" && (
             <p className="text-xs text-contrast/65">Vale para todos os volumes da série.</p>
