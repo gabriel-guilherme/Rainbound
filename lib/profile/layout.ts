@@ -10,7 +10,19 @@ import {
  * vê. Funções puras (servidor e editor).
  */
 
-export const PROFILE_HIDDEN_WIDGETS: readonly WidgetId[] = ["session"];
+/*
+ * Sessão é do aparelho; notas, sugestões, volumes que faltam e
+ * repercussão são só do dono; "Quem você segue lendo" fala de outras
+ * pessoas.
+ */
+export const PROFILE_HIDDEN_WIDGETS: readonly WidgetId[] = [
+  "session",
+  "notes",
+  "suggestions",
+  "missing",
+  "reactions",
+  "friends",
+];
 
 export const DEFAULT_PROFILE_LAYOUT: DashboardLayout = {
   top: [

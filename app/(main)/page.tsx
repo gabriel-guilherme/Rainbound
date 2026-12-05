@@ -11,6 +11,7 @@ import HomeSectionsEditor from "@/components/home/HomeSectionsEditor";
 import Thoughts from "@/components/home/Thoughts";
 import StreakCard from "@/components/reading-streak/StreakCard";
 import DashboardEditor from "@/components/widgets/editor/DashboardEditor";
+import WidgetNewsNotice from "@/components/widgets/WidgetNewsNotice";
 import WidgetSection from "@/components/widgets/WidgetSection";
 import { buildWidgetSections } from "@/components/widgets/buildWidgetSections";
 import type { Prisma } from "@/generated/prisma/client";
@@ -19,7 +20,9 @@ import { getCurrentUser, isApproved } from "@/lib/auth/session";
 import { spineBookInclude, toSpineBook } from "@/lib/books/spine";
 import { DASHBOARD_LAYOUT_COOKIE, readDashboardLayout } from "@/lib/dashboardLayout";
 import { HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@/lib/homeSections";
+import { getUserPreferences } from "@/lib/preferences/server";
 import { getStreakSummary, getTimeZone } from "@/lib/streak/server";
+import { WIDGET_NEWS } from "@/lib/widgetNews";
 
 /* Campos do cartão "Continuar" no Hero. */
 const continueReadingSelect = {
@@ -87,7 +90,7 @@ export default async function Home() {
   const sections = readHomeSections(cookieStore.get(HOME_SECTIONS_COOKIE)?.value);
 
   /* Só busca o que as seções escolhidas mostram. */
-  const [thoughts, books, continueReading, streak] = await Promise.all([
+  const [thoughts, books, continueReading, streak, preferences] = await Promise.all([
     sections.includes("thoughts")
       ? prisma.$queryRaw<{ title: string; note: string }[]>`
           SELECT b.title, n.text AS note
@@ -111,6 +114,8 @@ export default async function Home() {
     findContinueReading(userId),
 
     getStreakSummary(userId, timeZone),
+
+    getUserPreferences(userId),
   ]);
 
   /* Os widgets mostram os dados de quem está logado, no fuso do aparelho. */
@@ -148,6 +153,8 @@ export default async function Home() {
                 note="Vale só para este aparelho"
               />
             </div>
+
+            {preferences.seenWidgetNews !== WIDGET_NEWS.id && <WidgetNewsNotice />}
 
             {topSections.length > 0 && <WidgetSection label="Widgets de cima" sections={topSections} />}
 

@@ -43,8 +43,15 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
   (top) and a side-by-side (bottom) version; layout saved per device. Widgets:
   books by status, reading now, recently added, queue, session, streak, almost
   there (over 70%), stalled (no progress for 30+ days, with resume/abandon),
-  year activity (one square per day), minutes this week and recent activity (started, finished, streak milestones). Book widgets
-  (reading now, recently added, queue, almost there, stalled) can show covers
+  year activity (one square per day), minutes this week, recent activity (started, finished, streak milestones),
+  new chapters, series in progress, shelves, favorites (top ratings and the star split), recent notes (owner only,
+  never on the profile), the year in reading (finished per month, pages, average days to finish), records
+  (hours, best day, average, favorite weekday, best streak), most read authors, the shelf by type, the week's
+  release agenda (chapters by weekday), on this day (started/finished on this date in past years) and, owner only
+  (never on the profile): what the people you follow are reading (public profiles), suggestions from "who read
+  also read" based on your top ratings, missing volumes per series and the reactions your activity got (30 days).
+  Book widgets (reading now, recently added, queue, almost there, stalled, series, shelves, favorites, notes, year,
+  following, missing volumes, agenda, on this day) can show covers
   or spines, chosen per tab in the editor; clicking a book opens a quick view
   (cover, status, progress, dates; for the owner also shelves, notes and
   shortcuts to the reader and the book page; visitors of a public profile see
@@ -395,6 +402,7 @@ lib/
 ├── reading/
 │   ├── progress.ts       Reading progress (forward-only), manual log and bookmark validation
 │   ├── pages.ts          Current/total pages from a progress locator ("pág. X de Y" on hover)
+│   ├── stats.ts          Numbers for the "year in reading" and "records" widgets (owner's time zone)
 │   ├── activity.ts       Recent activity (started, finished, series volumes grouped, streak milestones) from existing data, paged by date
 │   ├── activityAccess.ts Who can see an activity (and so like, comment and open its page)
 │   ├── activitySocial.ts Activity likes and the social summary of the items (counts, comment previews)
@@ -460,6 +468,7 @@ lib/
 │   ├── r2.ts             Cloudflare R2 client (presigned URLs, book file storage)
 │   └── cloudinary.ts     Cloudinary configuration
 ├── dashboardLayout.ts    Home widget layout (tabs, widgets, cookie parsing)
+├── widgetNews.ts        Widgets of the latest update: the home notice (until dismissed, saved in User.preferences) and the "Novo" badge in the catalog
 ├── homeSections.ts       Home sections (full-width blocks under the widgets: catalog, order, cookie)
 ├── swipe.ts              Touch swipe gesture (reader and widget carousel)
 └── useNow.ts             Current time hook, one shared 1 s tick (clocks and reading session)

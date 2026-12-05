@@ -6,8 +6,8 @@ import {
 } from "../books/library";
 
 /*
- * Preferências que seguem a conta (User.preferences, JSON): leitor e
- * estante. Funções puras, usadas no servidor (lib/preferences/server.ts)
+ * Preferências que seguem a conta (User.preferences, JSON): leitor,
+ * estante e o aviso de widgets novos já visto. Funções puras, usadas no servidor (lib/preferences/server.ts)
  * e no navegador. Tudo que vem do banco ou do navegador passa por aqui:
  * valor inválido vira o padrão.
  *
@@ -78,6 +78,8 @@ export type UserPreferences = {
   /* null: nunca salvou (o leitor usa o que estiver no navegador). */
   reader: ReaderPreferences | null;
   library: LibraryPreferences;
+  /* Aviso de widgets novos já dispensado (o `id` de WIDGET_NEWS, lib/widgetNews.ts). */
+  seenWidgetNews: string | null;
 };
 
 export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
@@ -182,5 +184,6 @@ export function parseUserPreferences(value: unknown): UserPreferences {
     appearance: parseAppearance(object.appearance),
     reader: parseReaderPreferences(object.reader),
     library: { ...DEFAULT_LIBRARY_PREFERENCES, ...parseLibraryPatch(object.library) },
+    seenWidgetNews: typeof object.seenWidgetNews === "string" ? object.seenWidgetNews.slice(0, 40) : null,
   };
 }

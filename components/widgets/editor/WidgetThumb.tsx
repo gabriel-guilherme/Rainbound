@@ -122,6 +122,60 @@ export default function WidgetThumb({ widget, look, size = "md" }: WidgetThumbPr
     );
   }
 
+  if (widget === "suggestions") {
+    return (
+      <span aria-hidden="true" className="flex items-end gap-1.5">
+        {["bg-spine-umber", "bg-interaction-contrast", "bg-spine-wine"].map((color) => (
+          <span key={color} className={color} style={{ width: px(18), height: px(26) }} />
+        ))}
+        <span className="font-display text-lg font-bold leading-none text-danger/70">+</span>
+      </span>
+    );
+  }
+
+  if (widget === "reactions") {
+    return (
+      <span aria-hidden="true" className="flex items-end gap-2 font-display text-xl font-bold leading-none text-contrast/45">
+        <span>♥ 12</span>
+        <span className="text-danger/70">3</span>
+      </span>
+    );
+  }
+
+  if (widget === "records") {
+    return (
+      <span aria-hidden="true" className="flex items-end gap-1.5">
+        {["12h", "48d"].map((value) => (
+          <span key={value} className="font-display text-xl font-bold leading-none text-contrast/45">
+            {value}
+          </span>
+        ))}
+      </span>
+    );
+  }
+
+  if (widget === "authors") {
+    return (
+      <span aria-hidden="true" className="flex flex-col gap-1">
+        {[64, 44, 28].map((width) => (
+          <span key={width} className="block h-1.5 bg-interaction" style={{ width: px(width) }} />
+        ))}
+      </span>
+    );
+  }
+
+  if (widget === "types") {
+    return (
+      <span aria-hidden="true" className="flex items-end gap-1.5">
+        {[26, 14, 20, 8].map((height, index) => (
+          <span key={index} className="flex flex-col justify-end bg-contrast/12" style={{ width: px(14), height: px(28) }}>
+            <span className="block bg-status-read" style={{ height: px(height) }} />
+          </span>
+        ))}
+      </span>
+    );
+  }
+
   /* Sessão: o relógio. */
   return (
     <span aria-hidden="true" className="flex items-end">

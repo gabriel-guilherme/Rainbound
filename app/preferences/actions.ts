@@ -10,6 +10,7 @@ import {
   parseReaderPreferences,
 } from "@/lib/preferences/rules";
 import { updateUserPreferences } from "@/lib/preferences/server";
+import { WIDGET_NEWS } from "@/lib/widgetNews";
 
 /*
  * Grava as preferências do leitor na conta (tema, tamanho do texto do
@@ -39,6 +40,15 @@ export async function saveLibraryPreferences(value: unknown) {
     ...current,
     library: { ...current.library, ...patch },
   }));
+}
+
+/* Dispensa o aviso de widgets novos da atualização atual (só vale o id dela). */
+export async function dismissWidgetNews(id: unknown) {
+  const userId = await getApprovedUserId();
+
+  if (id !== WIDGET_NEWS.id) return;
+
+  await updateUserPreferences(userId, (current) => ({ ...current, seenWidgetNews: WIDGET_NEWS.id }));
 }
 
 /*
