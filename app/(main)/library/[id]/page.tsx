@@ -52,7 +52,14 @@ export default async function BookDetailPage({
   const [book, shelves, bookShelfIds, batchNav] = await Promise.all([
     prisma.book.findFirst({
       where: { id, userId },
-      include: { progress: true, series: { select: { id: true, name: true } } },
+      include: {
+        progress: true,
+        series: { select: { id: true, name: true } },
+        notes: {
+          select: { id: true, text: true, location: true, createdAt: true, updatedAt: true },
+          orderBy: { createdAt: "desc" },
+        },
+      },
     }),
     getUserShelves(userId),
     getBookShelfIds(userId, id),

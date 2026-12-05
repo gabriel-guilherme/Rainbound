@@ -68,7 +68,7 @@ export async function buildAccountExport(userId: string) {
           pageCount: true,
           status: true,
           rating: true,
-          notes: true,
+          notes: { select: { text: true, location: true, createdAt: true, updatedAt: true }, orderBy: { createdAt: "asc" } },
           startedAt: true,
           finishedAt: true,
           isPrivate: true,

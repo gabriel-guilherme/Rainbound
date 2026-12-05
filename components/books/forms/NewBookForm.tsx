@@ -15,6 +15,7 @@ import {
   statusChoices,
   typeOptions,
 } from "@/lib/books/labels";
+import { MAX_NOTE_LENGTH } from "@/lib/books/notes";
 import type { SpineBook } from "@/lib/books/spine";
 import type { WorkPrefill } from "@/lib/works/prefill";
 import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
@@ -276,6 +277,7 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
                 aria-label="Notas"
                 rows={5}
                 value={book.notes}
+                maxLength={MAX_NOTE_LENGTH}
                 onChange={(e) => updateField("notes", e.target.value)}
                 placeholder="Impressões, trechos marcantes, lembretes..."
                 className={`${fieldClass} resize-y align-top font-reading text-lg font-normal italic`}

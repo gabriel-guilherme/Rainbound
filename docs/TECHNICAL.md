@@ -65,7 +65,7 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
 - Reading progress indicator
 - Book ratings
 - Categories
-- Personal notes
+- Personal notes: several per book, each with an optional page or chapter (BookNote; rules in `lib/books/notes.ts`, actions in `app/(main)/library/[id]/noteActions.ts`, tab in `components/books/BookNotes.tsx`)
 - Book cover uploads
 - Responsive forms for desktop and mobile
 - Persistent PostgreSQL database

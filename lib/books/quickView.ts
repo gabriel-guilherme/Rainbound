@@ -20,7 +20,7 @@ export type BookQuickViewData = {
   readUrl: string | null;
   pageCount: number | null;
   rating: number | null;
-  notes: string | null;
+  notes: { id: number; text: string; location: string | null }[];
   percentage: number;
   readPages: ReadPages | null;
   startedAt: Date | null;
@@ -42,6 +42,11 @@ export async function getBookQuickViewData(
     include: {
       user: { select: { status: true, isProfilePublic: true } },
       progress: true,
+      notes: {
+        select: { id: true, text: true, location: true },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+      },
       shelves: {
         select: { shelf: { select: { id: true, name: true, color: true } } },
         orderBy: { shelf: { position: "asc" } },
@@ -74,7 +79,7 @@ export async function getBookQuickViewData(
     readUrl: isOwner && !book.filePath ? book.readUrl : null,
     pageCount: book.pageCount,
     rating: book.rating,
-    notes: isOwner ? book.notes : null,
+    notes: isOwner ? book.notes : [],
     percentage: book.status === "READ" ? 100 : (book.progress?.percentage ?? 0),
     readPages: getReadPages(book.progress),
     startedAt: book.startedAt,

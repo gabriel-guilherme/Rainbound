@@ -90,11 +90,10 @@ export default async function Home() {
   const [thoughts, books, continueReading, streak] = await Promise.all([
     sections.includes("thoughts")
       ? prisma.$queryRaw<{ title: string; note: string }[]>`
-          SELECT title, notes AS note
-          FROM "Book"
-          WHERE "userId" = ${userId}
-            AND notes IS NOT NULL
-            AND TRIM(notes) <> ''
+          SELECT b.title, n.text AS note
+          FROM "BookNote" n
+          JOIN "Book" b ON b.id = n."bookId"
+          WHERE b."userId" = ${userId}
           ORDER BY RANDOM()
           LIMIT 4
         `

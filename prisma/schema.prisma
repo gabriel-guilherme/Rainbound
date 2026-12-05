@@ -251,7 +251,6 @@ model Book {
   pageCount Int?
 
   rating Int?
-  notes  String?
 
   filePath String?
 
@@ -314,6 +313,7 @@ model Book {
 
   progress  ReadingProgress?
   bookmarks Bookmark[]
+  notes     BookNote[]
   shelves   ShelfBook[]
 
   createdAt DateTime @default(now())
@@ -398,6 +398,29 @@ model ShelfBook {
  * Marcadores com nome criados no leitor. O marcador padrão ("Onde parei")
  * é o ReadingProgress; estes são os extras.
  */
+/**
+ * Notas da pessoa sobre o livro (aba Notas), várias por livro. Só o dono
+ * vê. Regras em lib/books/notes.ts.
+ */
+model BookNote {
+  id Int @id @default(autoincrement())
+
+  bookId Int
+  book   Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  text String
+
+  /**
+   * Página ou capítulo, como a pessoa escreveu ("p. 42", "cap. 3").
+   */
+  location String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([bookId, createdAt])
+}
+
 model Bookmark {
   id Int @id @default(autoincrement())
 
