@@ -143,8 +143,8 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
               aria-current={isNewBookRoute ? "page" : undefined}
               className={`flex h-10 w-10 items-center justify-center text-xl transition ${
                 isNewBookRoute
-                  ? "bg-contrast text-primary"
-                  : "bg-danger text-primary hover:bg-contrast"
+                  ? "bg-danger text-primary"
+                  : "text-danger hover:text-contrast"
               }`}
             >
               <Plus />
