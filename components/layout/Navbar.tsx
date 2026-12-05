@@ -16,6 +16,7 @@ import AccountMenu from "./AccountMenu";
 /* Usuário aprovado logado (null: visitante, vê só a marca e "Entrar"). */
 export type NavbarAccount = {
   username: string;
+  name: string;
   profileUsername: string | null;
   avatar: Avatar;
   isAdmin: boolean;
@@ -171,7 +172,7 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
 
           {account && (
             <AccountMenu
-              displayName={account.username}
+              displayName={account.name}
               profileUsername={account.profileUsername}
               avatar={account.avatar}
               pendingRequests={account.isAdmin ? account.pendingRequests : null}

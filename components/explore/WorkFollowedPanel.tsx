@@ -22,8 +22,9 @@ export default function WorkFollowedPanel({
           {work.followed.map((person) => (
             <li key={person.username} className="flex items-center gap-3">
               <Avatar avatar={person.avatar} size={36} />
-              <Link href={`/u/${person.username}`} className="min-w-0 flex-1 truncate text-sm text-contrast hover:underline">
-                @{person.username}
+              <Link href={`/u/${person.username}`} className="group min-w-0 flex-1 text-sm">
+                <span className="block truncate text-contrast group-hover:underline">{person.name}</span>
+                <span className="block truncate text-xs text-contrast/65">@{person.username}</span>
               </Link>
               <span className="shrink-0 text-xs text-contrast/80">
                 {person.status}

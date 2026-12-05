@@ -43,6 +43,7 @@ export default async function MainLayout({
 
     account = {
       username: user.username,
+      name: profile?.name || user.username,
       profileUsername: profile?.username ?? null,
       avatar: getAvatar(
         profile ?? { id: user.id, name: user.username, avatarColor: null, avatarLetter: null },
