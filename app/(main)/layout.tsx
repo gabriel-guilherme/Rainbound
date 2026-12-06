@@ -57,6 +57,7 @@ export default async function MainLayout({
       isAdmin,
       pendingRequests,
       unreadNotifications,
+      needsEmail: !user.emailVerified,
     };
   }
 

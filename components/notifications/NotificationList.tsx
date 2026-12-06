@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import NotificationBadge from "@/components/common/NotificationBadge";
 import Avatar from "@/components/profile/Avatar";
 import FollowButton from "@/components/profile/FollowButton";
 import { formatActorNames, formatNotificationWhen } from "@/lib/notifications/format";
@@ -107,7 +108,7 @@ export default function NotificationList({ groups, now, onNavigate }: Notificati
             )}
 
             {group.unread && (
-              <span aria-label="Não lida" className="size-2 shrink-0 bg-danger" />
+              <NotificationBadge label="Não lida" />
             )}
           </li>
         );
