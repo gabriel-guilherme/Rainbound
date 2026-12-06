@@ -80,6 +80,9 @@ export default function EmailForm({ email, isVerified }: EmailFormProps) {
                 callbackURL="/configuracoes?aba=conta&email=verificado"
                 label="Verificar e-mail"
                 className="btn-shelf bg-danger text-primary hover:bg-contrast"
+                onSent={() =>
+                  setMessage({ text: `Mandamos um link de confirmação para ${email}. Confira também o spam.`, error: false })
+                }
               />
             )}
             <button
