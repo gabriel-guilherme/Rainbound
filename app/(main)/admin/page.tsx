@@ -5,7 +5,7 @@ import { Droplet } from "lucide-react";
 import ReportsTab from "@/components/admin/ReportsTab";
 import StorageLimitSelect from "@/components/admin/StorageLimitSelect";
 import { SubmitButton } from "@/components/common/SubmitButton";
-import { AccountStatus, ReportStatus } from "@/generated/prisma/enums";
+import { AccountStatus } from "@/generated/prisma/enums";
 import {
   BYTES_PER_MB,
   DEFAULT_STORAGE_LIMIT_MB,
@@ -13,6 +13,7 @@ import {
   R2_FREE_STORAGE_MB,
 } from "@/lib/books/files";
 import { prisma } from "@/lib/services/prisma";
+import { countPendingReports } from "@/lib/reports/server";
 import { getStreakSummary, getTimeZone, todayIn } from "@/lib/streak/server";
 import { listReadingDays } from "@/lib/streak/admin";
 import { requireAdmin } from "@/lib/auth/session";
@@ -49,7 +50,7 @@ const statusLabel: Record<AccountStatus, string> = {
 const ADMIN_TABS = [
   { id: "pedidos", label: "Pedidos" },
   { id: "usuarios", label: "Usuários e espaço" },
-  { id: "denuncias", label: "Denúncias" },
+  { id: "denuncias", label: "Denúncias e bugs" },
   { id: "sequencia", label: "Sequência" },
   { id: "explorar", label: "Explorar" },
 ] as const;
@@ -83,7 +84,7 @@ export default async function AdminPage({
 
   const [pendingCount, openReports] = await Promise.all([
     prisma.user.count({ where: { status: AccountStatus.PENDING } }),
-    prisma.report.count({ where: { status: ReportStatus.OPEN } }),
+    countPendingReports(),
   ]);
   const badges: Partial<Record<AdminTab, number>> = { pedidos: pendingCount, denuncias: openReports };
 

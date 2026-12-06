@@ -738,6 +738,10 @@ enum ReportKind {
   COPYRIGHT
   ABUSE
   OTHER
+  /**
+   * Relato de bug (/relatar-bug, menu da conta): não é denúncia.
+   */
+  BUG
 }
 
 enum ReportStatus {
@@ -780,6 +784,11 @@ model Report {
   resolvedAt   DateTime?
   /** Quando quem denunciou recebeu o e-mail com a decisão (uma vez só). */
   reporterNotifiedAt DateTime?
+  /**
+   * Bug: quando o admin abriu a aba pela primeira vez com ele. Aberto e
+   * vazio = "Não visto" (conta no aviso do avatar); aberto e preenchido = "Visto".
+   */
+  seenAt             DateTime?
 
   createdAt DateTime @default(now())
 

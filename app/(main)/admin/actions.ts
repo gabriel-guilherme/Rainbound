@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { AccountStatus, ReportStatus } from "@/generated/prisma/enums";
+import { AccountStatus, ReportKind, ReportStatus } from "@/generated/prisma/enums";
 import { MAX_STORAGE_LIMIT_MB, MIN_STORAGE_LIMIT_MB } from "@/lib/books/files";
 import { prisma } from "@/lib/services/prisma";
 import { getGoalMinutes, getTimeZone, todayIn } from "@/lib/streak/server";
@@ -205,6 +205,44 @@ export async function relinkWorks() {
 }
 
 export type ReportReviewState = { error?: string; saved?: boolean };
+
+/*
+ * Bug: anotação e "Resolvido" (o botão manda `status`; "Reabrir" volta a
+ * aberto, como visto). Resolvido pela primeira vez, quem relatou recebe
+ * um e-mail. Bug não tem conta responsável.
+ */
+export async function reviewBugReport(
+  reportId: number,
+  _state: ReportReviewState,
+  form: FormData,
+): Promise<ReportReviewState> {
+  await getAdminUserId();
+
+  const status = form.get("status");
+  const adminNote = String(form.get("adminNote") ?? "").trim().slice(0, MAX_ADMIN_NOTE) || null;
+
+  if (!Number.isInteger(reportId)) return { error: "Relato inválido." };
+
+  const resolved = status === ReportStatus.RESOLVED;
+  const reopened = status === ReportStatus.OPEN;
+
+  const updated = await prisma.report.updateMany({
+    where: { id: reportId, kind: ReportKind.BUG },
+    data: {
+      adminNote,
+      ...(resolved ? { status: ReportStatus.RESOLVED, resolvedAt: new Date() } : {}),
+      ...(reopened ? { status: ReportStatus.OPEN, resolvedAt: null } : {}),
+    },
+  });
+
+  if (updated.count === 0) return { error: "Relato inválido." };
+
+  if (resolved) await notifyReporter(reportId);
+
+  revalidatePath("/admin");
+
+  return { saved: true };
+}
 
 /*
  * Decidir uma denúncia: status, anotação e a conta responsável (pelo nome

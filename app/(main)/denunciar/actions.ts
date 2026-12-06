@@ -3,7 +3,7 @@
 import { ReportKind } from "@/generated/prisma/enums";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
-  isReportKind,
+  isComplaintKind,
   MAX_REPORT_DESCRIPTION,
   MAX_REPORT_NAME,
   MAX_REPORT_URL,
@@ -25,7 +25,7 @@ export async function submitReport(_state: ReportFormState, form: FormData): Pro
   const description = String(form.get("description") ?? "").trim();
   const isRightsHolder = form.get("rightsHolder") === "on";
 
-  if (!isReportKind(kind)) return { error: "Escolha o tipo da denúncia." };
+  if (!isComplaintKind(kind)) return { error: "Escolha o tipo da denúncia." };
 
   if (description.length < 10) return { error: "Conte o que aconteceu (pelo menos 10 caracteres)." };
 

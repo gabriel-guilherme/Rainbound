@@ -125,6 +125,27 @@ export function newReportEmail(to: string, kind: string, reporter: string, url: 
   });
 }
 
+export function newBugReportEmail(to: string, reporter: string, url: string | null, description: string) {
+  return buildEmail({
+    to,
+    subject: "Novo relato de bug",
+    paragraphs: [
+      `${reporter} relatou um bug.`,
+      ...(url ? [`Página: ${url}`] : []),
+      description.length > 600 ? `${description.slice(0, 600)}…` : description,
+    ],
+    action: { label: "Ver relatos", url: siteUrl("/admin?aba=denuncias") },
+  });
+}
+
+export function bugFixedEmail(to: string, name: string) {
+  return buildEmail({
+    to,
+    subject: "O bug que você relatou no Rainbound foi resolvido",
+    paragraphs: [`Oi, ${name}.`, "O problema que você relatou foi resolvido. Obrigado por avisar!"],
+  });
+}
+
 /*
  * Resposta a quem denunciou, quando o admin decide (uma vez por denúncia).
  * Não diz o que foi removido nem quem era o responsável.
