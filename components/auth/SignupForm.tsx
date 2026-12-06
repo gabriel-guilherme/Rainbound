@@ -71,6 +71,7 @@ export default function SignupForm() {
       name: name ?? username,
       username,
       termsVersion: LEGAL_VERSION,
+      callbackURL: "/aguardando",
     });
 
     if (authError) {
@@ -86,8 +87,8 @@ export default function SignupForm() {
   return (
     <div className="flex flex-col gap-6">
       <p className="font-reading text-lg italic text-contrast/70">
-        Cada pessoa tem a própria estante. Seu pedido fica em análise até ser
-        aprovado.
+        Cada pessoa tem a própria estante. Depois de confirmar o e-mail, seu
+        pedido fica em análise até ser aprovado.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>

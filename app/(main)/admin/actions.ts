@@ -32,6 +32,15 @@ async function reviewRequest(userId: string, status: AccountStatus) {
     throw new Error("Pedido inválido.");
   }
 
+  /* Pedido novo só é aprovado com o e-mail confirmado (reaprovar uma conta recusada não exige). */
+  if (status === AccountStatus.APPROVED) {
+    const request = await prisma.user.findUnique({ where: { id: userId }, select: { status: true, emailVerified: true } });
+
+    if (request?.status === AccountStatus.PENDING && !request.emailVerified) {
+      throw new Error("O e-mail deste pedido ainda não foi confirmado.");
+    }
+  }
+
   const user = await prisma.user.update({
     where: { id: userId },
     data: { status, reviewedAt: new Date() },

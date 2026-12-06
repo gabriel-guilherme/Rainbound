@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
+import NotificationBadge from "@/components/common/NotificationBadge";
 import { loadNotifications, markNotificationsRead } from "@/app/notifications/actions";
 import type { NotificationPage } from "@/lib/notifications/server";
 
@@ -117,14 +118,7 @@ export default function NotificationBell({ initialUnread }: { initialUnread: num
         }`}
       >
         <Bell size={19} aria-hidden="true" />
-        {unread > 0 && (
-          <span
-            aria-hidden="true"
-            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center bg-danger px-1 text-[11px] font-semibold tabular-nums text-primary ring-2 ring-primary"
-          >
-            {unread > 99 ? "99+" : unread}
-          </span>
-        )}
+        {unread > 0 && <NotificationBadge count={unread} corner />}
       </button>
 
       {isOpen && (

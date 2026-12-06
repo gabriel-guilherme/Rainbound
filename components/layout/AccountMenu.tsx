@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import NotificationBadge from "@/components/common/NotificationBadge";
 import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 import Avatar from "@/components/profile/Avatar";
 import { authClient } from "@/lib/auth/client";
@@ -15,6 +16,7 @@ type AccountMenuProps = {
   profileUsername: string | null;
   avatar: AvatarData;
   pendingRequests: number | null;
+  needsEmail: boolean;
 };
 
 const itemClass =
@@ -29,6 +31,7 @@ export default function AccountMenu({
   profileUsername,
   avatar,
   pendingRequests,
+  needsEmail,
 }: AccountMenuProps) {
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -72,22 +75,21 @@ export default function AccountMenu({
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        aria-label={
-          pendingRequests
-            ? `Conta de ${displayName} (${pendingRequests} pedidos de acesso esperando)`
-            : `Conta de ${displayName}`
-        }
+        aria-label={[
+          `Conta de ${displayName}`,
+          pendingRequests ? `(${pendingRequests} pedidos de acesso esperando)` : "",
+          needsEmail ? "(um aviso nas Configurações)" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         title={displayName}
         className="relative flex size-10 cursor-pointer items-center justify-center transition-opacity hover:opacity-85"
       >
         <Avatar avatar={avatar} size={34} />
         {pendingRequests ? (
-          <span
-            aria-hidden="true"
-            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center bg-danger px-1 text-[11px] font-semibold tabular-nums text-primary ring-2 ring-primary"
-          >
-            {pendingRequests}
-          </span>
+          <NotificationBadge count={pendingRequests} corner />
+        ) : needsEmail ? (
+          <NotificationBadge corner />
         ) : null}
       </button>
 
@@ -126,6 +128,7 @@ export default function AccountMenu({
               >
                 <Settings size={16} aria-hidden="true" />
                 Configurações
+                {needsEmail && <NotificationBadge label="Tem um aviso" className="ml-auto" />}
               </Link>
             </div>
           )}

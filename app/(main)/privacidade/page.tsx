@@ -58,7 +58,7 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Prestar o serviço</strong> (execução do contrato, art. 7º, V): conta, estante, leitor,
-          sequência de leitura, perfil, recursos sociais e e-mails da conta (redefinir senha,
+          sequência de leitura, perfil, recursos sociais e e-mails da conta (confirmar o e-mail, redefinir senha,
           trocar e-mail, aviso de aprovação).
         </li>
         <li>
