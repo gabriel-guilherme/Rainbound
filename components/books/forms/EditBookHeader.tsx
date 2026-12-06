@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BookOpen, Star } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
+import { removeBookCover } from "@/app/(main)/library/[id]/actions";
 import InputBookCover from "@/components/books/forms/InputBookCover";
 import { formatCreators, joinCreators, parseCreatorsText } from "@/lib/books/creators";
 import { statusColor, statusLabel, typeLabel } from "@/lib/books/labels";
@@ -180,6 +181,7 @@ export default function EditBookHeader({
           src={book.coverUrl ?? ""}
           alt={`Capa de ${book.title}`}
           onFileSelected={onCoverSelected}
+          onRemove={() => removeBookCover(book.id)}
         />
       </div>
 

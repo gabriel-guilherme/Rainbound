@@ -20,8 +20,10 @@ export type NavbarAccount = {
   profileUsername: string | null;
   avatar: Avatar;
   isAdmin: boolean;
-  pendingRequests: number;
+  adminPending: number;
   unreadNotifications: number;
+  /* E-mail sem confirmar: bolinha no avatar e nas Configurações. */
+  needsEmail: boolean;
 };
 
 export default function Navbar({ account }: { account: NavbarAccount | null }) {
@@ -176,7 +178,8 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
               displayName={account.name}
               profileUsername={account.profileUsername}
               avatar={account.avatar}
-              pendingRequests={account.isAdmin ? account.pendingRequests : null}
+              adminPending={account.isAdmin ? account.adminPending : null}
+              needsEmail={account.needsEmail}
             />
           )}
         </div>

@@ -14,6 +14,7 @@ import { prisma } from "@/lib/services/prisma";
 
 import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "./rules";
 import {
+  confirmAccountEmail,
   confirmEmailChangeEmail,
   newAccessRequestEmail,
   resetPasswordEmail,
@@ -29,8 +30,9 @@ import {
  * estante depois que o admin aprova (/admin). A conta com o
  * e-mail de ADMIN_EMAIL já nasce aprovada e como admin.
  *
- * E-mails (lib/services/email.ts): redefinir a senha, confirmar a troca de
- * e-mail e avisar o admin de um pedido novo. Saem depois da resposta
+ * E-mails (lib/services/email.ts): confirmar o e-mail do cadastro,
+ * redefinir a senha, confirmar a troca de e-mail e avisar o admin de um
+ * pedido novo (depois da confirmação). Saem depois da resposta
  * (`backgroundTasks`), para não atrasar nem revelar se a conta existe.
  */
 
@@ -68,11 +70,34 @@ export const auth = betterAuth({
     },
   },
 
-  /* Usado na troca de e-mail: o link vai para o endereço novo. */
+  /*
+   * Confirmar o e-mail: no cadastro (o admin só aprova pedido confirmado),
+   * pelo aviso de quem tem conta sem confirmar e na troca de e-mail (o
+   * link vai para o endereço novo). O texto muda conforme a rota que pediu.
+   */
   emailVerification: {
     expiresIn: EMAIL_LINK_SECONDS,
-    sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail(verifyNewEmailEmail(user.email, user.name, url));
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }, request) => {
+      const path = request ? new URL(request.url).pathname : "";
+      const isEmailChange = path.endsWith("/change-email") || path.endsWith("/verify-email");
+
+      await sendEmail(
+        isEmailChange
+          ? verifyNewEmailEmail(user.email, user.name, url)
+          : confirmAccountEmail(user.email, user.name, url),
+      );
+    },
+    /* Pedido novo só chega ao admin depois de o e-mail ser confirmado. */
+    afterEmailVerification: async (user) => {
+      const account = user as { status?: string; username?: string | null };
+
+      if (account.status !== "PENDING" || isAdminEmail(user.email)) return;
+
+      const adminEmail = process.env.ADMIN_EMAIL?.trim();
+
+      if (adminEmail) sendEmailLater(newAccessRequestEmail(adminEmail, account.username ?? user.name, user.email));
     },
   },
 
@@ -139,6 +164,7 @@ export const auth = betterAuth({
       "/sign-up/email": { window: 60 * 10, max: 3 },
       "/request-password-reset": { window: 60 * 10, max: 3 },
       "/change-email": { window: 60 * 10, max: 3 },
+      "/send-verification-email": { window: 60 * 10, max: 3 },
       "/change-password": { window: 60, max: 5 },
       "/delete-user": { window: 60, max: 5 },
     },
@@ -176,17 +202,12 @@ export const auth = betterAuth({
           };
         },
         /*
-         * Pedido novo: avisa o admin por e-mail. Conta do admin: os livros
-         * de antes da autenticação (sem dono) passam para ele.
+         * Conta do admin: os livros de antes da autenticação (sem dono)
+         * passam para ele. O aviso de pedido novo sai depois da confirmação
+         * do e-mail (emailVerification.afterEmailVerification).
          */
         after: async (user) => {
-          if (!isAdminEmail(user.email)) {
-            const adminEmail = process.env.ADMIN_EMAIL?.trim();
-            const name = (user as { username?: string | null }).username ?? user.name;
-
-            if (adminEmail) sendEmailLater(newAccessRequestEmail(adminEmail, name, user.email));
-            return;
-          }
+          if (!isAdminEmail(user.email)) return;
 
           await prisma.book.updateMany({
             where: { userId: null },

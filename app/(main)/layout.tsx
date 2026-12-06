@@ -11,6 +11,7 @@ import { LEGAL_VERSION } from "@/lib/legal/info";
 import { countUnread } from "@/lib/notifications/server";
 import { parseUserPreferences, type Appearance } from "@/lib/preferences/rules";
 import { getAvatar } from "@/lib/profile/avatar";
+import { countPendingReports } from "@/lib/reports/server";
 
 export default async function MainLayout({
   children,
@@ -26,7 +27,7 @@ export default async function MainLayout({
   if (isApproved(user)) {
     const isAdmin = user.role === Role.ADMIN;
 
-    const [profile, pendingRequests, unreadNotifications] = await Promise.all([
+    const [profile, pendingRequests, openReports, unreadNotifications] = await Promise.all([
       prisma.user.findUnique({
         where: { id: user.id },
         select: {
@@ -39,8 +40,9 @@ export default async function MainLayout({
           termsVersion: true,
         },
       }),
-      /* Aviso de pedidos esperando, só para o admin. */
+      /* Aviso do que espera na administração (pedidos, denúncias abertas e bugs não vistos), só para o admin. */
       isAdmin ? prisma.user.count({ where: { status: AccountStatus.PENDING } }) : 0,
+      isAdmin ? countPendingReports() : 0,
       countUnread(user.id),
     ]);
 
@@ -55,8 +57,9 @@ export default async function MainLayout({
         profile ?? { id: user.id, name: user.username, avatarColor: null, avatarLetter: null },
       ),
       isAdmin,
-      pendingRequests,
+      adminPending: pendingRequests + openReports,
       unreadNotifications,
+      needsEmail: !user.emailVerified,
     };
   }
 

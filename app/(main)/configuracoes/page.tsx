@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import NotificationBadge from "@/components/common/NotificationBadge";
 import AvatarEditButton from "@/components/profile/AvatarEditButton";
 import AppearanceSettings from "@/components/settings/AppearanceSettings";
 import DeleteAccountDialog from "@/components/settings/DeleteAccountDialog";
@@ -73,13 +74,15 @@ export default async function SettingsPage({
   const username = user.displayUsername ?? user.username ?? "";
   const preferences = parseUserPreferences(user.preferences);
 
-  /* Volta do link de troca de e-mail (?email=confirmado, ou ?error= se não valeu). */
+  /* Volta do link de troca de e-mail (?email=confirmado), da confirmação (?email=verificado) ou ?error= se não valeu. */
   const emailNotice =
     tab !== "conta" || (!emailLink && !linkError)
       ? null
       : linkError
         ? { text: describeLinkError(linkError), error: true }
-        : {
+        : emailLink === "verificado"
+          ? { text: "E-mail confirmado.", error: false }
+          : {
             text: "Link confirmado. Se a troca terminou, o e-mail novo já aparece abaixo; se você autorizou pelo endereço antigo, falta clicar no link que chegou no novo.",
             error: false,
           };
@@ -119,6 +122,9 @@ export default async function SettingsPage({
                 ].join(" ")}
               >
                 {item.label}
+                {item.id === "conta" && !user.emailVerified && (
+                  <NotificationBadge label="Tem um aviso" className="ml-2 align-middle" />
+                )}
               </Link>
             );
           })}

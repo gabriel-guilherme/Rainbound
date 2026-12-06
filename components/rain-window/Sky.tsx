@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Clock, X } from "lucide-react";
 
 type RGB = [number, number, number];
 
@@ -57,6 +58,7 @@ function formatHour(hour: number) {
 export default function Sky() {
   const [hour, setHour] = useState(12);
   const [isTesting, setIsTesting] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const color = getSkyColor(hour);
 
@@ -97,12 +99,12 @@ export default function Sky() {
 
       {/* Controle de teste */}
       {isTesting ? (
-        <div className="absolute bottom-4 left-1/2 z-50 flex w-72 -translate-x-1/2 flex-col gap-2 rounded-xl bg-black/40 p-4 text-white backdrop-blur-md">
-          <div className="flex items-center justify-between">
-            <span className="text-sm">Horário</span>
-
-            <span className="font-mono text-sm">{formatHour(hour)}</span>
-          </div>
+        <div
+          className={`absolute bottom-6 left-1/2 z-10 flex h-9 w-[min(17rem,calc(100%-3rem))] -translate-x-1/2 items-center gap-2.5 bg-primary pl-3 text-contrast shadow-hard-sm transition-opacity duration-200 ${
+            isDragging ? "opacity-25" : "opacity-100"
+          }`}
+        >
+          <span className="font-display text-base font-extrabold tabular-nums">{formatHour(hour)}</span>
 
           <input
             type="range"
@@ -111,21 +113,34 @@ export default function Sky() {
             step={0.05}
             value={hour}
             onChange={(e) => setHour(Number(e.target.value))}
-            className="w-full"
+            onPointerDown={() => setIsDragging(true)}
+            onPointerUp={() => setIsDragging(false)}
+            onPointerCancel={() => setIsDragging(false)}
+            onBlur={() => setIsDragging(false)}
+            aria-label="Horário do céu"
+            className="min-w-0 flex-1 cursor-pointer accent-danger"
           />
 
           <button
-            onClick={() => setIsTesting(false)}
-            className="text-xs opacity-70 hover:opacity-100"
+            type="button"
+            onClick={() => {
+              setIsTesting(false);
+              setIsDragging(false);
+            }}
+            title="Usar horário real"
+            aria-label="Usar horário real"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center text-contrast/70 transition-colors hover:bg-darkest hover:text-contrast"
           >
-            Usar horário real
+            <X size={16} />
           </button>
         </div>
       ) : (
         <button
+          type="button"
           onClick={() => setIsTesting(true)}
-          className="absolute bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-black/40 px-4 py-2 text-xs text-white backdrop-blur-md"
+          className="btn-shelf absolute bottom-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap bg-primary px-3 py-1.5 text-sm text-contrast shadow-hard-sm hover:bg-darkest"
         >
+          <Clock size={15} aria-hidden="true" />
           Testar horário
         </button>
       )}

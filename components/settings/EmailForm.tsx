@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 
+import ResendVerificationButton from "@/components/auth/ResendVerificationButton";
+import NotificationBadge from "@/components/common/NotificationBadge";
 import { fieldClass } from "@/components/common/fieldStyles";
 import { authClient, describeAuthError } from "@/lib/auth/client";
 
@@ -59,20 +61,41 @@ export default function EmailForm({ email, isVerified }: EmailFormProps) {
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <p className="text-contrast">E-mail</p>
-          <p className="mt-0.5 truncate text-xs text-contrast/70">{email}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-contrast/70">
+            <span className="truncate">{email}</span>
+            {!isVerified && (
+              <span className="inline-flex items-center gap-1.5 font-semibold text-danger">
+                <NotificationBadge />
+                E-mail não verificado
+              </span>
+            )}
+          </p>
         </div>
 
         {!isOpen && (
-          <button
-            type="button"
-            onClick={() => {
-              setIsOpen(true);
-              setMessage(null);
-            }}
-            className="btn-shelf btn-outline"
-          >
-            Trocar e-mail
-          </button>
+          <div className="flex flex-wrap items-start gap-2">
+            {!isVerified && (
+              <ResendVerificationButton
+                email={email}
+                callbackURL="/configuracoes?aba=conta&email=verificado"
+                label="Verificar e-mail"
+                className="btn-shelf bg-danger text-primary hover:bg-contrast"
+                onSent={() =>
+                  setMessage({ text: `Mandamos um link de confirmação para ${email}. Confira também o spam.`, error: false })
+                }
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(true);
+                setMessage(null);
+              }}
+              className="btn-shelf btn-outline"
+            >
+              Trocar e-mail
+            </button>
+          </div>
         )}
       </div>
 

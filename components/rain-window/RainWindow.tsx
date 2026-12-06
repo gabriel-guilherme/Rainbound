@@ -25,9 +25,11 @@ export default function RainWindow({ isPaused, setIsPaused, fill = false }: Rain
         * Fundo na cor da moldura, e céu e chuva começando por dentro dela
         * (inset-3, sob a moldura de 20px): com o tamanho fracionado do
         * celular, a borda arredondada não deixa o céu aparecer por fora.
+        * "isolate" prende as camadas (z-10) dos controles aqui dentro, para
+        * não passarem por cima do navbar.
         */}
       <div
-        className={`group relative aspect-square overflow-hidden bg-primary ${fill ? "w-full" : "w-[min(75vh,90vw)] max-w-xl"}`}
+        className={`group relative isolate aspect-square overflow-hidden bg-primary ${fill ? "w-full" : "w-[min(75vh,90vw)] max-w-xl"}`}
       >
         {/* Céu */}
         <Sky />
@@ -39,11 +41,11 @@ export default function RainWindow({ isPaused, setIsPaused, fill = false }: Rain
         <WindowFrame isPaused={isPaused} />
 
         {/* Controles */}
-        <div className="absolute right-4 top-4 z-50 flex items-center gap-2 transition-opacity duration-300">
+        <div className="absolute right-6 top-6 z-10 flex items-center gap-2">
           <button
             type="button"
             onClick={() => setIsMuted((prev) => !prev)}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-darkest/50 text-contrast shadow-lg backdrop-blur-md transition-colors hover:bg-darkest/70"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center bg-primary text-contrast shadow-hard-sm transition-colors hover:bg-darkest"
             title={isMuted ? "Ligar som da chuva" : "Silenciar chuva"}
             aria-label={isMuted ? "Ligar som da chuva" : "Silenciar chuva"}
             aria-pressed={!isMuted}
@@ -54,7 +56,7 @@ export default function RainWindow({ isPaused, setIsPaused, fill = false }: Rain
           <button
             type="button"
             onClick={() => setIsPaused((prev) => !prev)}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-darkest/50 text-contrast shadow-lg backdrop-blur-md transition-colors hover:bg-darkest/70"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center bg-primary text-contrast shadow-hard-sm transition-colors hover:bg-darkest"
             title={isPaused ? "Retomar chuva" : "Pausar chuva"}
             aria-label={isPaused ? "Retomar chuva" : "Pausar chuva"}
             aria-pressed={isPaused}

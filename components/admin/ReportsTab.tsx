@@ -1,8 +1,11 @@
-import { ReportStatus } from "@/generated/prisma/enums";
-import { prisma } from "@/lib/services/prisma";
-import { countStrikes } from "@/lib/reports/server";
-import { REPORT_KIND_LABEL, REPORT_STATUS_LABEL } from "@/lib/reports/rules";
+import { after } from "next/server";
 
+import { ReportKind, ReportStatus } from "@/generated/prisma/enums";
+import { prisma } from "@/lib/services/prisma";
+import { countStrikes, markBugsSeen } from "@/lib/reports/server";
+import { bugStatusLabel, REPORT_KIND_LABEL, REPORT_STATUS_LABEL } from "@/lib/reports/rules";
+
+import BugReviewForm from "./BugReviewForm";
 import ReportModeration from "./ReportModeration";
 import ReportReviewForm from "./ReportReviewForm";
 
@@ -14,7 +17,11 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   minute: "2-digit",
 });
 
-/* Aba "Denúncias" do admin: abertas primeiro, depois as últimas decididas. */
+/*
+ * Aba "Denúncias e bugs" do admin: abertas primeiro, depois as últimas
+ * decididas. Bugs têm só anotação e "resolvido" (sem conta responsável) e
+ * passam de "Não visto" a "Visto" depois de aparecerem aqui uma vez.
+ */
 export default async function ReportsTab() {
   const select = {
     id: true,
@@ -29,6 +36,7 @@ export default async function ReportsTab() {
     createdAt: true,
     resolvedAt: true,
     reporterNotifiedAt: true,
+    seenAt: true,
     reporter: { select: { username: true } },
     targetUser: { select: { id: true, username: true } },
   } as const;
@@ -45,6 +53,10 @@ export default async function ReportsTab() {
 
   const targets = [...open, ...decided].flatMap((report) => (report.targetUser ? [report.targetUser.id] : []));
   const strikes = await countStrikes([...new Set(targets)]);
+
+  /* Depois da resposta: nesta visita eles ainda aparecem como "Não visto". */
+  const unseenBugs = open.filter((report) => report.kind === ReportKind.BUG && !report.seenAt).map((report) => report.id);
+  after(() => markBugsSeen(unseenBugs));
 
   const sections = [
     { id: "open", title: `Abertas (${open.length})`, reports: open, empty: "Nenhuma denúncia aberta." },
@@ -69,11 +81,19 @@ export default async function ReportsTab() {
               <ul className="mt-4 flex flex-col gap-4">
                 {section.reports.map((report) => {
                   const strikeCount = report.targetUser ? strikes.get(report.targetUser.id) ?? 0 : 0;
+                  const isBug = report.kind === ReportKind.BUG;
+                  const isNewBug = isBug && report.status === ReportStatus.OPEN && !report.seenAt;
 
                   return (
                     <li
                       key={report.id}
-                      className={`border-l-[6px] bg-primary px-4 py-4 ${report.status === ReportStatus.OPEN ? "border-danger" : "border-contrast/20"}`}
+                      className={`border-l-[6px] bg-primary px-4 py-4 ${
+                        report.status !== ReportStatus.OPEN
+                          ? "border-contrast/20"
+                          : isBug && !isNewBug
+                            ? "border-interaction"
+                            : "border-danger"
+                      }`}
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                         <p className="font-medium text-contrast">
@@ -84,7 +104,9 @@ export default async function ReportsTab() {
                         </p>
                         <p className="text-xs text-contrast/50">
                           {dateFormatter.format(report.createdAt)}
-                          {report.status !== ReportStatus.OPEN && ` · ${REPORT_STATUS_LABEL[report.status]}`}
+                          {isBug
+                            ? ` · ${bugStatusLabel(report)}`
+                            : report.status !== ReportStatus.OPEN && ` · ${REPORT_STATUS_LABEL[report.status]}`}
                         </p>
                       </div>
 
@@ -110,17 +132,29 @@ export default async function ReportsTab() {
                         </p>
                       )}
 
-                      <ReportModeration reportId={report.id} url={report.url} target={report.targetUser} />
+                      {isBug ? (
+                        <BugReviewForm
+                          key={`${report.status}:${report.adminNote ?? ""}`}
+                          reportId={report.id}
+                          notified={report.reporterNotifiedAt !== null}
+                          status={report.status}
+                          adminNote={report.adminNote}
+                        />
+                      ) : (
+                        <>
+                          <ReportModeration reportId={report.id} url={report.url} target={report.targetUser} />
 
-                      {/* key: remonta quando uma remoção acrescenta linhas à anotação. */}
-                      <ReportReviewForm
-                        key={report.adminNote ?? ""}
-                        reportId={report.id}
-                        notified={report.reporterNotifiedAt !== null}
-                        status={report.status}
-                        target={report.targetUser?.username ?? null}
-                        adminNote={report.adminNote}
-                      />
+                          {/* key: remonta quando uma remoção acrescenta linhas à anotação. */}
+                          <ReportReviewForm
+                            key={report.adminNote ?? ""}
+                            reportId={report.id}
+                            notified={report.reporterNotifiedAt !== null}
+                            status={report.status}
+                            target={report.targetUser?.username ?? null}
+                            adminNote={report.adminNote}
+                          />
+                        </>
+                      )}
                     </li>
                   );
                 })}

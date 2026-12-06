@@ -1,7 +1,9 @@
 import { ReportKind, ReportStatus } from "@/generated/prisma/enums";
 
 /*
- * Denúncias: tipos, limites e textos. Arquivo puro (cliente e servidor).
+ * Denúncias e relatos de bug: tipos, limites e textos. Arquivo puro
+ * (cliente e servidor). Bug usa o mesmo modelo (`ReportKind.BUG`), mas tem
+ * formulário próprio (/relatar-bug) e não aparece entre os tipos de denúncia.
  */
 
 export const REPORT_KIND_OPTIONS = [
@@ -26,6 +28,7 @@ export const REPORT_KIND_LABEL: Record<ReportKind, string> = {
   COPYRIGHT: "Direitos autorais",
   ABUSE: "Ofensivo ou ilegal",
   OTHER: "Outro",
+  BUG: "Bug",
 };
 
 export const REPORT_STATUS_LABEL: Record<ReportStatus, string> = {
@@ -33,6 +36,13 @@ export const REPORT_STATUS_LABEL: Record<ReportStatus, string> = {
   RESOLVED: "Resolvida",
   DISMISSED: "Descartada",
 };
+
+/* Bug: não visto, visto (o admin abriu a aba) e resolvido. */
+export function bugStatusLabel(report: { status: ReportStatus; seenAt: Date | null }) {
+  if (report.status !== ReportStatus.OPEN) return "Resolvido";
+
+  return report.seenAt ? "Visto" : "Não visto";
+}
 
 export const MAX_REPORT_DESCRIPTION = 4000;
 export const MAX_REPORT_NAME = 120;
@@ -42,9 +52,13 @@ export const MAX_ADMIN_NOTE = 1000;
 /* Envios por endereço IP numa hora (o formulário é aberto a visitantes). */
 export const REPORTS_PER_HOUR = 5;
 
-export function isReportKind(value: unknown): value is ReportKind {
-  return Object.values(ReportKind).includes(value as ReportKind);
+/* Tipos aceitos no formulário de denúncia (sem o de bug). */
+export function isComplaintKind(value: unknown): value is ReportKind {
+  return REPORT_KIND_OPTIONS.some((option) => option.value === value);
 }
+
+/* Navegador e tela de quem relatou um bug, gravados junto da descrição. */
+export const MAX_BUG_DEVICE = 300;
 
 export function isReportStatus(value: unknown): value is ReportStatus {
   return Object.values(ReportStatus).includes(value as ReportStatus);
@@ -52,4 +66,8 @@ export function isReportStatus(value: unknown): value is ReportStatus {
 
 export function reportHref(path: string) {
   return `/denunciar?url=${encodeURIComponent(path)}`;
+}
+
+export function bugReportHref(path: string) {
+  return `/relatar-bug?url=${encodeURIComponent(path)}`;
 }

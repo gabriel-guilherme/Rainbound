@@ -1,20 +1,23 @@
 "use client";
 
-import { Inbox, LogOut, Settings, UserRound } from "lucide-react";
+import { Bug, Inbox, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import NotificationBadge from "@/components/common/NotificationBadge";
 import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 import Avatar from "@/components/profile/Avatar";
 import { authClient } from "@/lib/auth/client";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
+import { bugReportHref } from "@/lib/reports/rules";
 
 type AccountMenuProps = {
   displayName: string;
   profileUsername: string | null;
   avatar: AvatarData;
-  pendingRequests: number | null;
+  adminPending: number | null;
+  needsEmail: boolean;
 };
 
 const itemClass =
@@ -22,15 +25,18 @@ const itemClass =
 
 /*
  * Avatar no canto da barra do topo. Abre um menu com o perfil, as
- * Configurações e "Sair" (o avatar se troca nas Configurações).
+ * Configurações, "Relatar um bug" (levando a página atual) e "Sair" (o
+ * avatar se troca nas Configurações).
  */
 export default function AccountMenu({
   displayName,
   profileUsername,
   avatar,
-  pendingRequests,
+  adminPending,
+  needsEmail,
 }: AccountMenuProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const menuRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -72,22 +78,21 @@ export default function AccountMenu({
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        aria-label={
-          pendingRequests
-            ? `Conta de ${displayName} (${pendingRequests} pedidos de acesso esperando)`
-            : `Conta de ${displayName}`
-        }
+        aria-label={[
+          `Conta de ${displayName}`,
+          adminPending ? `(${adminPending} ${adminPending === 1 ? "item esperando" : "itens esperando"} na administração)` : "",
+          needsEmail ? "(um aviso nas Configurações)" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         title={displayName}
         className="relative flex size-10 cursor-pointer items-center justify-center transition-opacity hover:opacity-85"
       >
         <Avatar avatar={avatar} size={34} />
-        {pendingRequests ? (
-          <span
-            aria-hidden="true"
-            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center bg-danger px-1 text-[11px] font-semibold tabular-nums text-primary ring-2 ring-primary"
-          >
-            {pendingRequests}
-          </span>
+        {adminPending ? (
+          <NotificationBadge count={adminPending} corner />
+        ) : needsEmail ? (
+          <NotificationBadge corner />
         ) : null}
       </button>
 
@@ -126,18 +131,33 @@ export default function AccountMenu({
               >
                 <Settings size={16} aria-hidden="true" />
                 Configurações
+                {needsEmail && <NotificationBadge label="Tem um aviso" className="ml-auto" />}
               </Link>
             </div>
           )}
 
-          {pendingRequests !== null && (
+          {profileUsername && (
+            <div className="border-t border-contrast/10 py-1">
+              <Link
+                role="menuitem"
+                href={bugReportHref(pathname)}
+                onClick={() => setIsOpen(false)}
+                className={itemClass}
+              >
+                <Bug size={16} aria-hidden="true" />
+                Relatar um bug
+              </Link>
+            </div>
+          )}
+
+          {adminPending !== null && (
             <div className="border-t border-contrast/10 py-1">
               <Link role="menuitem" href="/admin" onClick={() => setIsOpen(false)} className={itemClass}>
                 <Inbox size={16} aria-hidden="true" />
                 Administração
-                {pendingRequests > 0 && (
+                {adminPending > 0 && (
                   <span className="ml-auto bg-danger px-1.5 text-[11px] font-semibold tabular-nums text-primary">
-                    {pendingRequests}
+                    {adminPending}
                   </span>
                 )}
               </Link>

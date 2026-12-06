@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { ImagePlus } from "lucide-react";
-import { useState } from "react";
+import { ImagePlus, Trash2 } from "lucide-react";
+import { useState, useTransition } from "react";
 
 import FormError from "@/components/common/FormError";
 import { ALLOWED_COVER_TYPES, MAX_COVER_FILE_SIZE } from "@/lib/books/files";
@@ -12,6 +12,7 @@ type InputCoverProps = {
   alt?: string;
   name?: string;
   onFileSelected?: (input: HTMLInputElement) => void;
+  onRemove?: () => Promise<void>;
 };
 
 export default function InputBookCover({
@@ -19,10 +20,29 @@ export default function InputBookCover({
   alt = "Capa do livro",
   name = "cover",
   onFileSelected,
+  onRemove,
 }: InputCoverProps) {
   const [selectedPreview, setSelectedPreview] = useState<string>();
   const [error, setError] = useState("");
+  const [isRemoving, startRemoving] = useTransition();
   const preview = selectedPreview ?? src;
+
+  function handleRemove() {
+    if (!onRemove || !confirm("Remover a capa deste livro? Ele volta a usar a capa padrão.")) {
+      return;
+    }
+
+    setError("");
+
+    startRemoving(async () => {
+      try {
+        await onRemove();
+        setSelectedPreview(undefined);
+      } catch {
+        setError("Não foi possível remover a capa. Tente de novo.");
+      }
+    });
+  }
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -47,7 +67,7 @@ export default function InputBookCover({
   }
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col gap-2">
+    <div className="relative flex min-h-0 w-full flex-1 flex-col gap-2">
       <label className="group relative block h-full w-full cursor-pointer overflow-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-interaction">
         <input
           type="file"
@@ -81,6 +101,19 @@ export default function InputBookCover({
           </span>
         )}
       </label>
+
+      {preview && onRemove && (
+        <button
+          type="button"
+          onClick={handleRemove}
+          disabled={isRemoving}
+          title="Remover capa"
+          aria-label="Remover capa"
+          className="absolute right-1.5 top-1.5 flex h-8 w-8 cursor-pointer items-center justify-center bg-primary text-contrast/80 shadow-hard-sm transition-colors hover:bg-danger hover:text-primary disabled:cursor-wait disabled:opacity-60"
+        >
+          <Trash2 size={15} />
+        </button>
+      )}
 
       <FormError message={error} size="xs" />
     </div>
