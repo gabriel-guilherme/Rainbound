@@ -53,7 +53,7 @@ export default function ExploreCard({
             {item.title}
           </Link>
         </h3>
-        <p className="truncate text-xs text-contrast/65">
+        <p data-scroll-anchor className="truncate text-xs text-contrast/65">
           {[formatCreators(item.creator), item.kind === "series" ? seriesLabel(item.totalVolumes) : typeLabel[item.type]]
             .filter(Boolean)
             .join(" · ")}
