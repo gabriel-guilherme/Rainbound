@@ -16,7 +16,7 @@ import { linkBookToWork, refreshBookWorks } from "@/lib/works/link";
 
 /*
  * Actions da página do livro: salvar (automático), apagar, tirar o
- * arquivo, privacidade e "Abandonado". O registro de leitura e de
+ * arquivo ou a capa, privacidade e "Abandonado". O registro de leitura e de
  * capítulos fica em progressActions.ts.
  */
 
@@ -88,6 +88,32 @@ export async function removeBookFile(id: number) {
   await cleanupStorage([deleteBookFile(book.filePath)]);
 
   revalidateBook(book.id);
+}
+
+/*
+ * Tira a capa do livro (volta à capa padrão). A obra e a série do Explorar
+ * recalculam a capa sem ela; a enviada sai do Cloudinary.
+ */
+export async function removeBookCover(id: number) {
+  const userId = await getApprovedUserId();
+  const book = await findOwnBook(id, userId);
+
+  if (!book.coverUrl) {
+    return;
+  }
+
+  await prisma.book.update({
+    where: { id: book.id },
+    data: { coverUrl: null, coverPublicId: null },
+  });
+
+  await refreshBookWorks(book);
+
+
+  if (book.coverPublicId) await cleanupStorage([deleteBookCover(book.coverPublicId)]);
+
+  revalidateBook(book.id);
+  revalidatePath("/u/[username]", "page");
 }
 
 /*
