@@ -25,11 +25,12 @@ export default function RainWindow({ isPaused, setIsPaused, fill = false }: Rain
         * Fundo na cor da moldura, e céu e chuva começando por dentro dela
         * (inset-3, sob a moldura de 20px): com o tamanho fracionado do
         * celular, a borda arredondada não deixa o céu aparecer por fora.
-        * "isolate" prende as camadas (z-10) dos controles aqui dentro, para
-        * não passarem por cima do navbar.
+        * Os controles ficam em z-10, abaixo do navbar (z-50). Sem "isolate"
+        * aqui: no Safari do iPhone (e no PWA) ele congelava o desfoque do
+        * vidro sobre a chuva, que só voltava a andar ao rolar a página.
         */}
       <div
-        className={`group relative isolate aspect-square overflow-hidden bg-primary ${fill ? "w-full" : "w-[min(75vh,90vw)] max-w-xl"}`}
+        className={`group relative aspect-square overflow-hidden bg-primary ${fill ? "w-full" : "w-[min(75vh,90vw)] max-w-xl"}`}
       >
         {/* Céu */}
         <Sky />
