@@ -1,3 +1,4 @@
+import OverlayScroller from "@/components/common/OverlayScroller";
 import type { AlsoReadItem } from "@/lib/works/alsoRead";
 import { itemKey } from "@/lib/works/rules";
 
@@ -16,7 +17,7 @@ export default function WorkAlsoRead({ items }: { items: AlsoReadItem[] }) {
         <p className="text-xs text-contrast/65">O que mais aparece na estante de quem tem esta.</p>
       </div>
 
-      <ul className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-2 pt-2 max-sm:scrollbar-none">
+      <OverlayScroller className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-2 pt-2">
         {items.map((item) => (
           <li key={itemKey(item)} className="w-36 shrink-0 sm:w-40">
             <ExploreCard
@@ -25,7 +26,7 @@ export default function WorkAlsoRead({ items }: { items: AlsoReadItem[] }) {
             />
           </li>
         ))}
-      </ul>
+      </OverlayScroller>
     </section>
   );
 }
