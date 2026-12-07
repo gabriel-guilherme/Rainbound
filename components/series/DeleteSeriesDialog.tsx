@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { deleteSeries } from "@/app/(main)/library/series/actions";
-import Modal, { ModalFooter } from "@/components/common/Modal";
+import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import { SubmitButton } from "@/components/common/SubmitButton";
 
 type DeleteSeriesDialogProps = {
@@ -100,13 +100,7 @@ function Dialog({
         </fieldset>
 
         <ModalFooter className="justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-shelf btn-outline"
-          >
-            Cancelar
-          </button>
+          <ModalCancelButton />
           <SubmitButton pendingLabel="Apagando..." className="">
             {withVolumes ? `Apagar série e ${volumes}` : "Apagar só a série"}
           </SubmitButton>

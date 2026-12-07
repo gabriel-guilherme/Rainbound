@@ -11,7 +11,7 @@ import {
 import BookSpine from "@/components/books/BookSpine";
 import { fieldClass, labelClass, toolbarFieldClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
-import Modal, { ModalFooter } from "@/components/common/Modal";
+import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import { ContentType } from "@/generated/prisma/enums";
 import { typePluralLabel } from "@/lib/books/labels";
 import { getSpineLookForBook, type SpineBook } from "@/lib/books/spine";
@@ -259,13 +259,7 @@ function ShelfDialog({
 
           {books !== null && <FormError message={error} className="w-full sm:order-last" />}
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-shelf ml-auto text-contrast ring-1 ring-inset ring-contrast/30 hover:bg-contrast/10 max-sm:hidden"
-          >
-            Cancelar
-          </button>
+          <ModalCancelButton className="btn-shelf ml-auto text-contrast ring-1 ring-inset ring-contrast/30 hover:bg-contrast/10 max-sm:hidden" />
           <button
             type="submit"
             disabled={isPending}

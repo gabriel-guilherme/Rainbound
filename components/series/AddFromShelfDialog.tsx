@@ -8,7 +8,7 @@ import { replaceBatchVolume } from "@/app/(main)/library/series/batchActions";
 import { addBooksToSeries, listMySeriesCandidates } from "@/app/(main)/library/series/bookActions";
 import { fieldClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
-import Modal, { ModalFooter } from "@/components/common/Modal";
+import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import { formatVolumeNumber, normalizeForMatch } from "@/lib/series/rules";
 import type { SeriesCandidate } from "@/lib/series/server";
 
@@ -188,13 +188,7 @@ export default function AddFromShelfDialog({
             slot === undefined &&
             `${count} ${count === 1 ? "livro escolhido" : "livros escolhidos"} · o tipo passa a ser o da série`}
         </span>
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn-shelf btn-outline"
-        >
-          Cancelar
-        </button>
+        <ModalCancelButton />
         <button
           type="button"
           onClick={save}

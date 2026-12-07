@@ -9,6 +9,7 @@ import { useState } from "react";
 
 import type { Avatar } from "@/lib/profile/avatar";
 
+import TabMark from "@/components/common/TabMark";
 import NotificationBell from "@/components/notifications/NotificationBell";
 
 import AccountMenu from "./AccountMenu";
@@ -99,12 +100,13 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
               aria-label="Biblioteca"
               title="Biblioteca"
               aria-current={isBookRoute && !isNewBookRoute ? "page" : undefined}
-              className={`flex h-10 items-center px-2 text-sm font-medium uppercase tracking-widest text-contrast transition sm:h-auto sm:px-1 sm:py-1 sm:text-base ${
-                isBookRoute && !isNewBookRoute
-                  ? "shadow-[inset_0_-2px_0_var(--color-danger)]"
-                  : "opacity-60 hover:opacity-100"
+              className={`relative flex h-10 items-center px-2 text-sm font-medium uppercase tracking-widest text-contrast transition sm:h-auto sm:px-1 sm:py-1 sm:text-base ${
+                isBookRoute && !isNewBookRoute ? "" : "opacity-60 hover:opacity-100"
               }`}
             >
+              {isBookRoute && !isNewBookRoute && (
+                <TabMark group="navbar-tabs" className="inset-x-0 bottom-0 h-0.5 bg-danger" />
+              )}
               <Library size={20} aria-hidden="true" className="sm:hidden" />
               <span className="hidden sm:inline">Biblioteca</span>
             </Link>
@@ -116,12 +118,11 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
             aria-label="Explorar"
             title="Explorar"
             aria-current={isExploreRoute ? "page" : undefined}
-            className={`flex h-10 items-center px-2 text-sm font-medium uppercase tracking-widest text-contrast transition sm:h-auto sm:px-1 sm:py-1 sm:text-base ${
-              isExploreRoute
-                ? "shadow-[inset_0_-2px_0_var(--color-danger)]"
-                : "opacity-60 hover:opacity-100"
+            className={`relative flex h-10 items-center px-2 text-sm font-medium uppercase tracking-widest text-contrast transition sm:h-auto sm:px-1 sm:py-1 sm:text-base ${
+              isExploreRoute ? "" : "opacity-60 hover:opacity-100"
             }`}
           >
+            {isExploreRoute && <TabMark group="navbar-tabs" className="inset-x-0 bottom-0 h-0.5 bg-danger" />}
             <Compass size={20} aria-hidden="true" className="sm:hidden" />
             <span className="hidden sm:inline">Explorar</span>
           </Link>

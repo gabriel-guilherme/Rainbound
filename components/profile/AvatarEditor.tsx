@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import { updateAvatar } from "@/app/profile/actions";
 import FormError from "@/components/common/FormError";
-import Modal, { ModalFooter } from "@/components/common/Modal";
+import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import {
   AVATAR_COLORS,
   findAvatarColor,
@@ -113,13 +113,7 @@ export default function AvatarEditor({ avatar, onClose }: AvatarEditorProps) {
 
       <ModalFooter className="justify-end">
         <FormError message={error} className="mr-auto" />
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn-shelf btn-outline"
-        >
-          Cancelar
-        </button>
+        <ModalCancelButton />
         <button
           type="button"
           onClick={save}

@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
-import Modal, { ModalFooter } from "@/components/common/Modal";
+import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import { authClient, describeAuthError } from "@/lib/auth/client";
 
 type DeleteAccountDialogProps = {
@@ -110,13 +110,7 @@ function Dialog({ bookCount, fileCount, onClose }: DeleteAccountDialogProps & { 
         </div>
 
         <ModalFooter className="justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-shelf btn-outline"
-          >
-            Cancelar
-          </button>
+          <ModalCancelButton />
           <button
             type="submit"
             disabled={isPending}

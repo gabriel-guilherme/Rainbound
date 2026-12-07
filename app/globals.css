@@ -176,6 +176,34 @@
   }
 }
 
+/* Janela abrindo (modalClass): sobe um pouco enquanto aparece; o véu escurece junto. */
+@keyframes modal-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+/* Janela fechando (useModalExit): desce de leve e some; o véu clareia junto. */
+@keyframes modal-out {
+  to {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* Tábua dentro dos cartões (widgets, prévias): mais fina, sem sombra. */
 @utility card-plank {
   border-bottom: 10px solid var(--color-card-plank);
@@ -599,6 +627,26 @@
   .bar-grow {
     transform-origin: left;
     animation: bar-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms backwards;
+  }
+
+  /*
+   * Moldura das janelas (modalClass): entra subindo ao abrir e, marcada
+   * com data-closing (useModalExit), sai descendo; o véu acompanha.
+   */
+  .modal-frame {
+    animation: modal-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .modal-frame::backdrop {
+    animation: fade-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .modal-frame[data-closing] {
+    animation: modal-out 160ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .modal-frame[data-closing]::backdrop {
+    animation: fade-out 160ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   }
 
   /*

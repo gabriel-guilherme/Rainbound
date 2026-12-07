@@ -1,9 +1,9 @@
 "use client";
 
 import { LayoutGrid } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 
-import { ModalCloseButton, modalClass } from "@/components/common/Modal";
+import { ModalCloseButton, modalClass, useModalExit } from "@/components/common/Modal";
 import type { DashboardLayout, WidgetId } from "@/lib/dashboardLayout";
 
 import EditorArea from "./EditorArea";
@@ -52,9 +52,16 @@ export default function DashboardEditor({
     dialogRef.current?.showModal();
   }
 
-  function close() {
-    dialogRef.current?.close();
-  }
+  /* Sai animando (useModalExit) e então fecha o <dialog>, que continua montado para a próxima vez. */
+  const close = useModalExit(
+    dialogRef,
+    useCallback(() => {
+      const dialog = dialogRef.current;
+
+      dialog?.close();
+      if (dialog) delete dialog.dataset.closing;
+    }, []),
+  );
 
   function run(action: () => Promise<void>, message: string) {
     setError("");
@@ -92,6 +99,9 @@ export default function DashboardEditor({
           } else if (selection) {
             event.preventDefault();
             editor.clearSelection();
+          } else {
+            event.preventDefault();
+            close();
           }
         }}
         className={`${modalClass("xl")} max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none md:max-h-[90dvh]`}
