@@ -2,8 +2,18 @@ import type { ExploreWorkPage } from "@/lib/works/workPage";
 
 import WorkPanel from "./WorkPanel";
 
-/* Páginas da obra e da série: quantas pessoas deram cada nota (5 a 1), sem nomes. */
-export default function WorkRatingsPanel({ work }: { work: Pick<ExploreWorkPage, "ratings" | "raters"> }) {
+/*
+ * Páginas da obra e da série: quantas pessoas deram cada nota (5 a 1), sem
+ * nomes. Na série, cada pessoa entra na estrela mais próxima da média dos
+ * volumes que avaliou (4,75 conta em 5), e o rodapé explica (`series`).
+ */
+export default function WorkRatingsPanel({
+  work,
+  series = false,
+}: {
+  work: Pick<ExploreWorkPage, "ratings" | "raters">;
+  series?: boolean;
+}) {
   const most = Math.max(1, ...work.ratings.map((item) => item.count));
 
   return (
@@ -25,6 +35,7 @@ export default function WorkRatingsPanel({ work }: { work: Pick<ExploreWorkPage,
           </ul>
           <p className="text-xs text-contrast/65">
             {work.raters} {work.raters === 1 ? "pessoa deu nota" : "pessoas deram nota"}. Ninguém aparece pelo nome.
+            {series && " Na série, a nota de cada pessoa é a média dos volumes que ela avaliou, na estrela mais próxima."}
           </p>
         </>
       )}

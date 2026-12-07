@@ -1,11 +1,16 @@
 import Link from "next/link";
 
 import Avatar from "@/components/profile/Avatar";
+import { formatAverage } from "@/lib/works/rules";
 import type { ExploreWorkPage } from "@/lib/works/workPage";
 
 import WorkPanel from "./WorkPanel";
 
-/* Páginas da obra e da série: quem você segue (perfis públicos) que a tem, com o status e a nota. */
+/*
+ * Páginas da obra e da série: quem você segue (perfis públicos) que a tem,
+ * com o status e a nota, com uma casa como a nota média (na série, a média
+ * dos volumes que a pessoa avaliou: 5, 5, 5 e 4 dão 4,8, não 5).
+ */
 export default function WorkFollowedPanel({
   work,
   emptyText = "Ninguém que você segue tem esta obra na estante.",
@@ -28,7 +33,7 @@ export default function WorkFollowedPanel({
               </Link>
               <span className="shrink-0 text-xs text-contrast/80">
                 {person.status}
-                {person.rating ? ` · ★ ${person.rating}` : ""}
+                {person.rating ? ` · ★ ${formatAverage(person.rating)}` : ""}
               </span>
             </li>
           ))}
