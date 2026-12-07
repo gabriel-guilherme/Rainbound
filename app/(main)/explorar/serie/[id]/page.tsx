@@ -106,7 +106,7 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <WorkRatingsPanel work={series} />
+        <WorkRatingsPanel work={series} series />
         {viewerId && (
           <WorkFollowedPanel work={series} emptyText="Ninguém que você segue tem esta série na estante." />
         )}

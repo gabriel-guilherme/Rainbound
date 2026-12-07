@@ -203,7 +203,7 @@ export async function getExploreSeries(viewerId: string | null, id: number): Pro
       return {
         ...reader,
         status: read > 0 ? plural(read, "volume lido", "volumes lidos") : "Na estante",
-        rating: average === null ? null : Math.round(average),
+        rating: average,
       };
     }),
     alsoRead,
