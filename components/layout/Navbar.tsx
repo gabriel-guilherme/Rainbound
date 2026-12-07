@@ -13,7 +13,7 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 
 import AccountMenu from "./AccountMenu";
 
-/* Usuário aprovado logado (null: visitante, vê só a marca e "Entrar"). */
+/* Usuário aprovado logado (null: visitante, vê só a marca, o Explorar e "Entrar"). */
 export type NavbarAccount = {
   username: string;
   name: string;
@@ -110,22 +110,21 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
             </Link>
           )}
 
-          {account && (
-            <Link
-              href="/explorar"
-              aria-label="Explorar"
-              title="Explorar"
-              aria-current={isExploreRoute ? "page" : undefined}
-              className={`flex h-10 items-center px-2 text-sm font-medium uppercase tracking-widest text-contrast transition sm:h-auto sm:px-1 sm:py-1 sm:text-base ${
-                isExploreRoute
-                  ? "shadow-[inset_0_-2px_0_var(--color-danger)]"
-                  : "opacity-60 hover:opacity-100"
-              }`}
-            >
-              <Compass size={20} aria-hidden="true" className="sm:hidden" />
-              <span className="hidden sm:inline">Explorar</span>
-            </Link>
-          )}
+          {/* O Explorar é aberto a visitantes. */}
+          <Link
+            href="/explorar"
+            aria-label="Explorar"
+            title="Explorar"
+            aria-current={isExploreRoute ? "page" : undefined}
+            className={`flex h-10 items-center px-2 text-sm font-medium uppercase tracking-widest text-contrast transition sm:h-auto sm:px-1 sm:py-1 sm:text-base ${
+              isExploreRoute
+                ? "shadow-[inset_0_-2px_0_var(--color-danger)]"
+                : "opacity-60 hover:opacity-100"
+            }`}
+          >
+            <Compass size={20} aria-hidden="true" className="sm:hidden" />
+            <span className="hidden sm:inline">Explorar</span>
+          </Link>
         </div>
 
         <div className="mr-1 flex items-center justify-end gap-1 sm:mr-4 sm:gap-2">

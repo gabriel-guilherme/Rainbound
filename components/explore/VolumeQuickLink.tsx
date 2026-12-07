@@ -15,12 +15,14 @@ export default function VolumeQuickLink({
   volume,
   series,
   myTypeSeries,
+  guest,
   className,
   children,
 }: {
   volume: ExploreSeriesVolume;
   series: { name: string; type: ContentType };
   myTypeSeries: { id: number; name: string; linked: boolean }[];
+  guest: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -43,6 +45,7 @@ export default function VolumeQuickLink({
           volume={volume}
           series={series}
           myTypeSeries={myTypeSeries}
+          guest={guest}
           onClose={() => setIsOpen(false)}
         />
       )}

@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma/client";
 import type { ContentType } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 
@@ -29,6 +30,7 @@ import {
   COMPLETED,
   SERIES_TARGET,
   hideMineFilter,
+  ITEM_COLUMNS,
   ITEM_DETAILS,
   ITEM_JOINS,
   itemId,
@@ -39,7 +41,11 @@ import {
   queryFilter,
   scopeFilter,
   shelfFilter,
+  statsModeFilter,
+  statsScore,
+  statsTypeFilter,
   typeFilter,
+  WEIGHTED,
 } from "./sql";
 
 /*
@@ -57,54 +63,71 @@ import {
  * (pessoa e item, depois item), conta com FILTER, ordena pela média
  * ponderada e pagina com o total junto (COUNT OVER). No client, isso
  * traria todos os livros públicos para o servidor a cada página.
+ *
+ * As listas de todo mundo leem os números já calculados (view
+ * explore_item_stats, atualizada por stats.ts): agregar todos os livros a
+ * cada visita crescia com o site. As de quem você segue e as de uma
+ * prateleira contam só parte dos livros, então agregam na hora.
  */
 
 type ItemRow = Omit<ExploreItem, "mine"> & { total: number };
 
-/*
- * Uma lista (fileira da vitrine, "Ver tudo", busca, prateleira, Catálogo ou
- * ranking), no modo \`mode\`. \`scope\` "seguindo" conta só os livros de quem
- * a pessoa segue (as listas de FOLLOWING_LISTS sempre); \`shelfIds\`, só os
- * livros dessas prateleiras. Na lista "todas" (Catálogo), \`sort\` escolhe a
- * ordem, \`minRating\` corta pela nota média e \`hideMine\` tira o que quem
- * vê já tem.
- */
-export async function listExploreWorks(
-  viewerId: string,
-  {
-    list,
-    type,
-    mode = "obras",
-    query = "",
-    scope = "todos",
-    shelfIds,
-    sort,
-    minRating,
-    hideMine,
-    page = 1,
-    pageSize = EXPLORE_PAGE_SIZE,
-  }: {
-    list: ExploreList;
-    type: ContentType | null;
-    mode?: ItemMode;
-    query?: string;
-    scope?: ExploreScope;
-    shelfIds?: number[];
-    sort?: CatalogSort;
-    minRating?: CatalogMinRating | null;
-    hideMine?: boolean;
-    page?: number;
-    pageSize?: number;
-  },
-): Promise<ExplorePage> {
-  if (shelfIds && shelfIds.length === 0) return { items: [], total: 0 };
+type ListOptions = {
+  list: ExploreList;
+  type: ContentType | null;
+  mode?: ItemMode;
+  query?: string;
+  scope?: ExploreScope;
+  shelfIds?: number[];
+  sort?: CatalogSort;
+  minRating?: CatalogMinRating | null;
+  hideMine?: boolean;
+  page?: number;
+  pageSize?: number;
+  /* O total para a paginação (contar obriga a ler todos os itens que passam). */
+  withTotal?: boolean;
+};
 
+type RowOptions = {
+  type: ContentType | null;
+  mode: ItemMode;
+  query: string;
+  minRating: CatalogMinRating | null;
+  hideMine: boolean;
+  page: number;
+  pageSize: number;
+  withTotal: boolean;
+  where: Prisma.Sql;
+  order: Prisma.Sql;
+};
+
+function totalColumn(withTotal: boolean) {
+  return withTotal ? Prisma.sql`COUNT(*) OVER ()::int` : Prisma.sql`0`;
+}
+
+/* Os números de todo mundo, da view: o filtro e a ordem usam os índices dela. */
+function statsRows(viewerId: string | null, options: RowOptions) {
+  const { type, mode, query, minRating, hideMine, page, pageSize, withTotal, where, order } = options;
+
+  return prisma.$queryRaw<ItemRow[]>`
+    SELECT ${ITEM_COLUMNS}, ${totalColumn(withTotal)} AS total
+    FROM (SELECT v.*, ${statsScore(mode, type)} AS score FROM "explore_item_stats" v) s
+    WHERE ${statsModeFilter(mode)} ${statsTypeFilter(type)}
+      ${queryFilter(query)} ${where} ${minRatingFilter(minRating)} ${hideMineFilter(hideMine, viewerId, mode)}
+    ORDER BY ${order}
+    LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
+  `;
+}
+
+/* Agregado na hora: só os livros de quem a pessoa segue (`scope`) ou de umas prateleiras. */
+function liveRows(
+  viewerId: string | null,
+  options: RowOptions & { scope: ExploreScope; shelfIds: number[] | undefined },
+) {
+  const { type, mode, query, scope, shelfIds, minRating, hideMine, page, pageSize, withTotal, where, order } = options;
   const since = new Date(Date.now() - TRENDING_DAYS * DAY_MS);
-  const { where, order: listOrder } = LIST_SQL[list];
-  const order = list === "todas" && sort ? CATALOG_ORDER[sort] : listOrder;
-  const effectiveScope = FOLLOWING_LISTS.includes(list) ? "seguindo" : scope;
 
-  const rows = await prisma.$queryRaw<ItemRow[]>`
+  return prisma.$queryRaw<ItemRow[]>`
     WITH per_user AS (
       SELECT ${itemKind(mode, "w")} AS kind, ${itemId(mode, "w")} AS id, b."userId",
         AVG(b.rating) AS rating,
@@ -119,7 +142,7 @@ export async function listExploreWorks(
       JOIN "Work" w ON w.id = b."workId"
       JOIN "User" u ON u.id = b."userId"
       WHERE ${VISIBLE} ${typeFilter(type)} ${modeFilter(mode)}
-        ${scopeFilter(effectiveScope, viewerId)} ${shelfFilter(shelfIds)}
+        ${scopeFilter(scope, viewerId)} ${shelfFilter(shelfIds)}
       GROUP BY 1, 2, 3
     ),
     ${SERIES_TARGET},
@@ -139,17 +162,60 @@ export async function listExploreWorks(
     ),
     overall AS (
       SELECT COALESCE(SUM(average * raters) / NULLIF(SUM(raters), 0), 0)::float AS mean FROM stats
+    ),
+    items AS (
+      SELECT s.kind, s.id, ${ITEM_DETAILS}, COALESCE(wk."matchKey", ws."matchKey") AS "matchKey",
+        s.readers, s.average, s.raters, s.trending, s.wanting, s.reading, s.reading_at, s.arrived,
+        ${WEIGHTED} AS score
+      FROM stats s
+      ${ITEM_JOINS}
+      CROSS JOIN overall o
     )
-    SELECT s.kind, s.id, ${ITEM_DETAILS},
-      s.readers, s.average, s.raters, s.trending, s.wanting, s.reading,
-      COUNT(*) OVER ()::int AS total
-    FROM stats s
-    ${ITEM_JOINS}
-    CROSS JOIN overall o
+    SELECT ${ITEM_COLUMNS}, ${totalColumn(withTotal)} AS total
+    FROM items s
     WHERE true ${queryFilter(query)} ${where} ${minRatingFilter(minRating)} ${hideMineFilter(hideMine, viewerId, mode)}
     ORDER BY ${order}
     LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
   `;
+}
+
+/*
+ * Uma lista (fileira da vitrine, "Ver tudo", busca, prateleira, Catálogo ou
+ * ranking), no modo \`mode\`. \`scope\` "seguindo" conta só os livros de quem
+ * a pessoa segue (as listas de FOLLOWING_LISTS sempre); \`shelfIds\`, só os
+ * livros dessas prateleiras. Na lista "todas" (Catálogo), \`sort\` escolhe a
+ * ordem, \`minRating\` corta pela nota média e \`hideMine\` tira o que quem
+ * vê já tem. Visitante (\`viewerId\` null): sem selos nem listas de quem segue.
+ * Sem \`withTotal\` (fileiras e rankings), \`total\` vem 0.
+ */
+export async function listExploreWorks(
+  viewerId: string | null,
+  {
+    list,
+    type,
+    mode = "obras",
+    query = "",
+    scope = "todos",
+    shelfIds,
+    sort,
+    minRating = null,
+    hideMine = false,
+    page = 1,
+    pageSize = EXPLORE_PAGE_SIZE,
+    withTotal = true,
+  }: ListOptions,
+): Promise<ExplorePage> {
+  if (shelfIds && shelfIds.length === 0) return { items: [], total: 0 };
+
+  const { where, order: listOrder } = LIST_SQL[list];
+  const order = list === "todas" && sort ? CATALOG_ORDER[sort] : listOrder;
+  const effectiveScope = FOLLOWING_LISTS.includes(list) ? "seguindo" : scope;
+  const options = { type, mode, query, minRating, hideMine, page, pageSize, withTotal, where, order };
+
+  const rows =
+    effectiveScope === "seguindo" || shelfIds
+      ? await liveRows(viewerId, { ...options, scope: effectiveScope, shelfIds })
+      : await statsRows(viewerId, options);
 
   const idsOf = (kind: ExploreItemKind) => rows.filter((row) => row.kind === kind).map((row) => row.id);
   const [myWorks, mySeries] = await Promise.all([
@@ -186,12 +252,15 @@ export type ShowcaseSlide = { list: ExploreList; item: ExploreItem };
  * fileira de HERO_LISTS com o item que a lidera (sem repetir item entre os
  * slides quando a fileira tem outro).
  */
-export async function getExploreShowcase(viewerId: string, type: ContentType | null, mode: ItemMode) {
+export async function getExploreShowcase(viewerId: string | null, type: ContentType | null, mode: ItemMode) {
+  /* Visitante não segue ninguém: sem as fileiras de quem você segue. */
+  const lists = viewerId ? SHOWCASE_LISTS : SHOWCASE_LISTS.filter((list) => !FOLLOWING_LISTS.includes(list));
   const rows = (
     await Promise.all(
-      SHOWCASE_LISTS.map(async (list) => ({
+      lists.map(async (list) => ({
         list,
-        items: (await listExploreWorks(viewerId, { list, type, mode, pageSize: SHOWCASE_ROW_SIZE })).items,
+        items: (await listExploreWorks(viewerId, { list, type, mode, pageSize: SHOWCASE_ROW_SIZE, withTotal: false }))
+          .items,
       })),
     )
   ).filter((row) => row.items.length > 0);
@@ -210,15 +279,15 @@ export async function getExploreShowcase(viewerId: string, type: ContentType | n
 }
 
 export async function getExploreRankings(
-  viewerId: string,
+  viewerId: string | null,
   type: ContentType | null,
   scope: ExploreScope,
   mode: ItemMode,
 ) {
   const [topRated, mostRead, trending] = await Promise.all([
-    listExploreWorks(viewerId, { list: "bem-avaliadas", type, scope, mode, pageSize: RANKING_SIZE }),
-    listExploreWorks(viewerId, { list: "mais-lidas", type, scope, mode, pageSize: RANKING_SIDE_SIZE }),
-    listExploreWorks(viewerId, { list: "em-alta", type, scope, mode, pageSize: RANKING_SIDE_SIZE }),
+    listExploreWorks(viewerId, { list: "bem-avaliadas", type, scope, mode, pageSize: RANKING_SIZE, withTotal: false }),
+    listExploreWorks(viewerId, { list: "mais-lidas", type, scope, mode, pageSize: RANKING_SIDE_SIZE, withTotal: false }),
+    listExploreWorks(viewerId, { list: "em-alta", type, scope, mode, pageSize: RANKING_SIDE_SIZE, withTotal: false }),
   ]);
 
   return { topRated: topRated.items, mostRead: mostRead.items, trending: trending.items };

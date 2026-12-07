@@ -13,6 +13,8 @@ type LandingFeatureProps = {
   reverse?: boolean;
   /* A prévia tem controles: fica visível para leitores de tela. */
   interactive?: boolean;
+  /* Botão ou link depois da lista (ex.: abrir o Explorar). */
+  action?: ReactNode;
   className?: string;
 };
 
@@ -25,6 +27,7 @@ export default function LandingFeature({
   preview,
   reverse = false,
   interactive = false,
+  action,
   className = "",
 }: LandingFeatureProps) {
   return (
@@ -54,6 +57,8 @@ export default function LandingFeature({
               ))}
             </ul>
           )}
+
+          {action && <div className="mt-3">{action}</div>}
         </ScrollReveal>
 
         <ScrollReveal

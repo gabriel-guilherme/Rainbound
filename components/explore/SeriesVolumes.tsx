@@ -13,18 +13,21 @@ import VolumeQuickLink from "./VolumeQuickLink";
  * paginada e com a mesma capa da série na estante (SeriesVolumeGrid,
  * VolumeCover), com leitores e nota de cada um. Clicar abre a janela
  * rápida: a do livro de quem vê, se ele tem o volume (com a bolinha do
- * status), ou a do volume, com "Quero ler" e "Adicionar a uma série sua".
+ * status), ou a do volume, com "Quero ler" e "Adicionar a uma série sua"
+ * (para o visitante, "Quero ler" leva ao login).
  */
 export default function SeriesVolumes({
   seriesId,
   volumes,
   series,
   myTypeSeries,
+  guest = false,
 }: {
   seriesId: number;
   volumes: ExploreSeriesVolume[];
   series: { name: string; type: ContentType };
   myTypeSeries: { id: number; name: string; linked: boolean }[];
+  guest?: boolean;
 }) {
   if (volumes.length === 0) return null;
 
@@ -73,6 +76,7 @@ export default function SeriesVolumes({
                   volume={volume}
                   series={series}
                   myTypeSeries={myTypeSeries}
+                  guest={guest}
                   className="group flex w-full flex-col gap-1.5"
                 >
                   {content}

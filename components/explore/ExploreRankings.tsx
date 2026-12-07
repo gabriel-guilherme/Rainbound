@@ -11,7 +11,7 @@ import RankingPodium from "./RankingPodium";
  * alta; de todo mundo ou só de quem você segue (?quem=seguindo, perfis
  * públicos).
  */
-export default async function ExploreRankings({ viewerId, params }: { viewerId: string; params: ExploreParams }) {
+export default async function ExploreRankings({ viewerId, params }: { viewerId: string | null; params: ExploreParams }) {
   const rankings = await getExploreRankings(viewerId, params.type, params.scope, params.view);
   const following = params.scope === "seguindo";
 

@@ -16,11 +16,11 @@ const CHIP_IDLE = "text-contrast/70 ring-1 ring-inset ring-contrast/15 hover:bg-
 /*
  * Filtros da aba "Todas as obras" (além do tipo e da busca): obras ou
  * séries, ordem, nota mínima (uma opção por estrela) e esconder as que a
- * pessoa já tem. Tudo por link (a página é do
+ * pessoa já tem (só com conta). Tudo por link (a página é do
  * servidor); trocar um filtro volta para a página 1. No celular, cada
  * grupo rola de lado numa linha.
  */
-export default function CatalogFilters({ params }: { params: ExploreParams }) {
+export default function CatalogFilters({ params, guest = false }: { params: ExploreParams; guest?: boolean }) {
   const href = (patch: Partial<ExploreParams>) => buildExploreHref({ ...params, ...patch, page: 1 });
 
   return (
@@ -82,23 +82,25 @@ export default function CatalogFilters({ params }: { params: ExploreParams }) {
         })}
       </nav>
 
-      <Link
-        href={href({ hideMine: !params.hideMine })}
-        scroll={false}
-        role="checkbox"
-        aria-checked={params.hideMine}
-        className="inline-flex min-h-9 items-center gap-2 self-start text-sm text-contrast/80 transition-colors hover:text-contrast lg:self-auto"
-      >
-        <span
-          aria-hidden="true"
-          className={`flex size-4 items-center justify-center ring-1 ring-inset ${
-            params.hideMine ? "bg-interaction text-primary ring-interaction" : "ring-contrast/40"
-          }`}
+      {!guest && (
+        <Link
+          href={href({ hideMine: !params.hideMine })}
+          scroll={false}
+          role="checkbox"
+          aria-checked={params.hideMine}
+          className="inline-flex min-h-9 items-center gap-2 self-start text-sm text-contrast/80 transition-colors hover:text-contrast lg:self-auto"
         >
-          {params.hideMine && <Check size={12} strokeWidth={3} />}
-        </span>
-        Esconder as que já tenho
-      </Link>
+          <span
+            aria-hidden="true"
+            className={`flex size-4 items-center justify-center ring-1 ring-inset ${
+              params.hideMine ? "bg-interaction text-primary ring-interaction" : "ring-contrast/40"
+            }`}
+          >
+            {params.hideMine && <Check size={12} strokeWidth={3} />}
+          </span>
+          Esconder as que já tenho
+        </Link>
+      )}
     </div>
   );
 }

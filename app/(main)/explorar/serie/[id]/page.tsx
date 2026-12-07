@@ -10,7 +10,7 @@ import SeriesVolumes from "@/components/explore/SeriesVolumes";
 import WorkAlsoRead from "@/components/explore/WorkAlsoRead";
 import WorkFollowedPanel from "@/components/explore/WorkFollowedPanel";
 import WorkRatingsPanel from "@/components/explore/WorkRatingsPanel";
-import { requireApprovedUser } from "@/lib/auth/session";
+import { getViewerId } from "@/lib/auth/session";
 import { DEFAULT_COVER, typeLabel } from "@/lib/books/labels";
 import { formatAverage } from "@/lib/works/rules";
 import { getExploreSeries } from "@/lib/works/seriesPage";
@@ -23,12 +23,13 @@ export const metadata: Metadata = { title: "Série — Explorar" };
  * Página de uma série no Explorar (/explorar/serie/[id]): os números de
  * todo mundo (anônimos; uma pessoa conta uma vez, com a média dos volumes
  * que avaliou), os volumes, as notas, quem você segue e "Quem leu também
- * leu". Quem tem a série vai para a dela na estante.
+ * leu". Quem tem a série vai para a dela na estante. Aberta a visitantes:
+ * sem a série e quem você segue; "+ Série na estante" leva ao login.
  */
 export default async function ExploreSeriesPage({ params }: { params: Promise<{ id: string }> }) {
-  const viewer = await requireApprovedUser();
+  const viewerId = await getViewerId();
   const { id } = await params;
-  const series = await getExploreSeries(viewer.id, Number(id));
+  const series = await getExploreSeries(viewerId, Number(id));
 
   if (!series) notFound();
 
@@ -81,13 +82,15 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
             ) : (
               /* Direto: a série na estante, sem volumes; "Ajustar antes" abre o cadastro em lote preenchido. */
               <>
-                <AddSeriesButton workSeriesId={series.id} />
-                <Link
-                  href={`/library/new?modo=serie&explorar=${series.id}`}
-                  className="inline-flex min-h-11 items-center text-sm text-interaction underline-offset-4 hover:underline"
-                >
-                  Ajustar antes
-                </Link>
+                <AddSeriesButton workSeriesId={series.id} guest={!viewerId} />
+                {viewerId && (
+                  <Link
+                    href={`/library/new?modo=serie&explorar=${series.id}`}
+                    className="inline-flex min-h-11 items-center text-sm text-interaction underline-offset-4 hover:underline"
+                  >
+                    Ajustar antes
+                  </Link>
+                )}
               </>
             )}
           </div>
@@ -99,11 +102,14 @@ export default async function ExploreSeriesPage({ params }: { params: Promise<{ 
         volumes={series.volumes}
         series={{ name: series.name, type: series.type }}
         myTypeSeries={series.myTypeSeries}
+        guest={!viewerId}
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <WorkRatingsPanel work={series} />
-        <WorkFollowedPanel work={series} emptyText="Ninguém que você segue tem esta série na estante." />
+        {viewerId && (
+          <WorkFollowedPanel work={series} emptyText="Ninguém que você segue tem esta série na estante." />
+        )}
       </div>
 
       <WorkAlsoRead items={series.alsoRead} />

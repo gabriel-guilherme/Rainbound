@@ -7,23 +7,36 @@ import { useActionState } from "react";
 import { addWorkToShelf, type ShelfActionState } from "@/app/(main)/explorar/actions";
 import FormError from "@/components/common/FormError";
 import { SubmitButton } from "@/components/common/SubmitButton";
+import { loginHref } from "@/lib/auth/links";
+import { workHref } from "@/lib/works/rules";
 
 /*
  * "Quero ler" do Explorar: põe a obra na estante (um volume, na série da
  * pessoa). Se a pessoa já tem, vira um link para o exemplar dela, com o
- * status. Um aviso (volume ocupado) aparece embaixo do botão.
+ * status. Um aviso (volume ocupado) aparece embaixo do botão. Para o
+ * visitante, leva ao login, que volta para a página da obra.
  */
 export default function WantToReadButton({
   workId,
   mine,
+  guest = false,
   className = "",
 }: {
   workId: number;
   mine: { href: string; label: string } | null;
+  guest?: boolean;
   /* Largura (ex.: "w-full sm:w-auto" no destaque do celular). */
   className?: string;
 }) {
   const [state, action] = useActionState<ShelfActionState, FormData>(addWorkToShelf, {});
+
+  if (guest) {
+    return (
+      <Link href={loginHref(workHref(workId))} className={`btn-shelf bg-danger text-primary hover:bg-contrast ${className}`}>
+        + Quero ler
+      </Link>
+    );
+  }
 
   if (mine) {
     return (

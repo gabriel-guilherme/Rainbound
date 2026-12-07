@@ -14,7 +14,7 @@ import ExploreCardGrid from "./ExploreCardGrid";
  * uma prateleira (?prateleira=). Busca e prateleira na ordem de "Mais
  * lidas"; na prateleira, conta quem pôs a obra nela.
  */
-export default async function ExploreListGrid({ viewerId, params }: { viewerId: string; params: ExploreParams }) {
+export default async function ExploreListGrid({ viewerId, params }: { viewerId: string | null; params: ExploreParams }) {
   const list = params.list ?? "mais-lidas";
   const shelf = params.shelf ? await findShelfTag(params.shelf) : null;
   const { items, total } = await listExploreWorks(viewerId, {

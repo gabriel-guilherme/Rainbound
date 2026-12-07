@@ -161,6 +161,14 @@ export default function Landing() {
             "Quero ler em um toque, inclusive séries",
           ]}
           preview={<ExplorePreview />}
+          action={
+            <Link
+              href="/explorar"
+              className="btn-shelf h-13 border-2 border-contrast/35 px-6 text-contrast hover:border-contrast"
+            >
+              Explorar sem conta
+            </Link>
+          }
         />
 
         <LandingFeature
