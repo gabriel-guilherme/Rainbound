@@ -188,6 +188,7 @@ Authentication uses **Better Auth** with the Prisma adapter, so users, sessions 
 - Anyone can request access at `/cadastro`; the account starts as `PENDING` and only sees the waiting screen until the admin approves it at `/admin`.
 - The account created with `ADMIN_EMAIL` is approved and made admin automatically, and receives the books created before authentication existed.
 - Every page, Server Action and API route checks the session and only touches the current user's books. `proxy.ts` only redirects visitors without a session cookie to `/login`.
+- The Explorar (`/explorar`, work and series pages included) is open to visitors (no account or a request not yet approved): pages use `getViewerId()` (approved user id or null) and the `lib/works` functions take `viewerId: string | null`. Visitors see everything except what belongs to the viewer (shelf badges, people you follow, "hide what I have", "Ajustar antes"); "Quero ler" and "+ Série na estante" link to the login (`loginHref` in `lib/auth/links.ts`), which returns to the work or series page. The actions still require an approved user.
 - Login and sign-up attempts are rate limited (stored in the database, so it works across serverless instances).
 - **Email** goes through the Brevo API (`lib/services/email.ts`, a plain `fetch`): password reset (`/esqueci-senha` → `/redefinir-senha`, link valid for 1 hour, signs out every device), email change confirmation (only changes after the link is clicked), access approved, and a new request warning to `ADMIN_EMAIL`. Emails are sent after the response (`after`). Without `BREVO_API_KEY`, they are printed to the terminal with the links.
 - **Email confirmation**: sign-up sends a confirmation link (back to `/aguardando`); the admin can only approve confirmed requests, and the new request email to `ADMIN_EMAIL` goes out after confirmation (`afterEmailVerification`). Accounts with an unconfirmed email get a red dot on the navbar avatar, on the Settings menu item and on the Account tab, and Settings shows "E-mail não verificado" next to the email with a "Verificar e-mail" button. Signing in does not require a confirmed email.
@@ -388,7 +389,8 @@ lib/
 │   ├── errors.ts         Better Auth errors translated for the interface (forms and ?error= from links)
 │   ├── emails.ts         Account email texts (reset password, confirm email, access approved, new request)
 │   ├── rules.ts          Username and password limits (shared)
-│   └── session.ts        Current user helpers (requireApprovedUser, requireAdmin...)
+│   ├── links.ts          Login link that returns to a page (shared)
+│   └── session.ts        Current user helpers (requireApprovedUser, requireAdmin, getViewerId...)
 ├── books/
 │   ├── files.ts          Book file formats and size limits
 │   ├── labels.ts         Status/type labels and colors, default cover, page count, book page tabs

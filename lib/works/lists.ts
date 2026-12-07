@@ -67,10 +67,10 @@ type ItemRow = Omit<ExploreItem, "mine"> & { total: number };
  * a pessoa segue (as listas de FOLLOWING_LISTS sempre); \`shelfIds\`, só os
  * livros dessas prateleiras. Na lista "todas" (Catálogo), \`sort\` escolhe a
  * ordem, \`minRating\` corta pela nota média e \`hideMine\` tira o que quem
- * vê já tem.
+ * vê já tem. Visitante (\`viewerId\` null): sem selos nem listas de quem segue.
  */
 export async function listExploreWorks(
-  viewerId: string,
+  viewerId: string | null,
   {
     list,
     type,
@@ -186,10 +186,12 @@ export type ShowcaseSlide = { list: ExploreList; item: ExploreItem };
  * fileira de HERO_LISTS com o item que a lidera (sem repetir item entre os
  * slides quando a fileira tem outro).
  */
-export async function getExploreShowcase(viewerId: string, type: ContentType | null, mode: ItemMode) {
+export async function getExploreShowcase(viewerId: string | null, type: ContentType | null, mode: ItemMode) {
+  /* Visitante não segue ninguém: sem as fileiras de quem você segue. */
+  const lists = viewerId ? SHOWCASE_LISTS : SHOWCASE_LISTS.filter((list) => !FOLLOWING_LISTS.includes(list));
   const rows = (
     await Promise.all(
-      SHOWCASE_LISTS.map(async (list) => ({
+      lists.map(async (list) => ({
         list,
         items: (await listExploreWorks(viewerId, { list, type, mode, pageSize: SHOWCASE_ROW_SIZE })).items,
       })),
@@ -210,7 +212,7 @@ export async function getExploreShowcase(viewerId: string, type: ContentType | n
 }
 
 export async function getExploreRankings(
-  viewerId: string,
+  viewerId: string | null,
   type: ContentType | null,
   scope: ExploreScope,
   mode: ItemMode,

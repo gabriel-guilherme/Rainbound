@@ -55,9 +55,10 @@ function mean(values: number[]) {
  * Série compartilhada com os números de todo mundo (anônimos, só livros
  * públicos de contas aprovadas), os volumes, quem você segue que tem
  * algum (perfis públicos) e o "quem leu também leu". Null se não existe
- * ou ninguém (nem você) tem algum volume.
+ * ou ninguém (nem você) tem algum volume. Visitante (`viewerId` null): sem
+ * os volumes e a série dele nem quem ele segue.
  */
-export async function getExploreSeries(viewerId: string, id: number): Promise<ExploreSeriesPage | null> {
+export async function getExploreSeries(viewerId: string | null, id: number): Promise<ExploreSeriesPage | null> {
   if (!Number.isSafeInteger(id) || id <= 0) return null;
 
   const series = await prisma.workSeries.findUnique({
@@ -79,38 +80,46 @@ export async function getExploreSeries(viewerId: string, id: number): Promise<Ex
         books: { where: VISIBLE_BOOK, select: { userId: true, rating: true, status: true } },
       },
     }),
-    prisma.book.findMany({
-      where: { userId: viewerId, work: { is: { seriesId: id } } },
-      select: { id: true, workId: true, status: true },
-      orderBy: { updatedAt: "desc" },
-    }),
-    prisma.series.findFirst({ where: { userId: viewerId, workSeriesId: id }, select: { id: true } }),
-    prisma.book.findMany({
-      where: {
-        ...VISIBLE_BOOK,
-        work: { is: { seriesId: id } },
-        userId: { not: viewerId },
-        user: {
-          status: AccountStatus.APPROVED,
-          isProfilePublic: true,
-          username: { not: null },
-          followers: { some: { followerId: viewerId } },
-        },
-      },
-      select: {
-        status: true,
-        rating: true,
-        user: {
-          select: { id: true, name: true, username: true, displayUsername: true, avatarColor: true, avatarLetter: true },
-        },
-      },
-    }),
+    viewerId
+      ? prisma.book.findMany({
+          where: { userId: viewerId, work: { is: { seriesId: id } } },
+          select: { id: true, workId: true, status: true },
+          orderBy: { updatedAt: "desc" },
+        })
+      : [],
+    viewerId
+      ? prisma.series.findFirst({ where: { userId: viewerId, workSeriesId: id }, select: { id: true } })
+      : null,
+    viewerId
+      ? prisma.book.findMany({
+          where: {
+            ...VISIBLE_BOOK,
+            work: { is: { seriesId: id } },
+            userId: { not: viewerId },
+            user: {
+              status: AccountStatus.APPROVED,
+              isProfilePublic: true,
+              username: { not: null },
+              followers: { some: { followerId: viewerId } },
+            },
+          },
+          select: {
+            status: true,
+            rating: true,
+            user: {
+              select: { id: true, name: true, username: true, displayUsername: true, avatarColor: true, avatarLetter: true },
+            },
+          },
+        })
+      : [],
     getAlsoRead({ kind: "series", id }),
-    prisma.series.findMany({
-      where: { userId: viewerId, type: series.type },
-      select: { id: true, name: true, workSeriesId: true },
-      orderBy: { name: "asc" },
-    }),
+    viewerId
+      ? prisma.series.findMany({
+          where: { userId: viewerId, type: series.type },
+          select: { id: true, name: true, workSeriesId: true },
+          orderBy: { name: "asc" },
+        })
+      : [],
   ]);
 
   const allBooks = volumes.flatMap((volume) => volume.books);

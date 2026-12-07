@@ -65,16 +65,17 @@ export function queryFilter(query: string) {
 
 /*
  * Só quem a pessoa segue, e só perfis públicos: com um perfil privado,
- * a lista entregaria o que essa pessoa lê.
+ * a lista entregaria o que essa pessoa lê. Visitante (null) não segue ninguém.
  */
-export function scopeFilter(scope: ExploreScope, viewerId: string) {
-  return scope === "seguindo"
-    ? Prisma.sql`AND b."userId" IN (
-        SELECT f."followedId" FROM "Follow" f
-        JOIN "User" fu ON fu.id = f."followedId"
-        WHERE f."followerId" = ${viewerId} AND fu."isProfilePublic"
-      )`
-    : Prisma.empty;
+export function scopeFilter(scope: ExploreScope, viewerId: string | null) {
+  if (scope !== "seguindo") return Prisma.empty;
+  if (!viewerId) return Prisma.sql`AND false`;
+
+  return Prisma.sql`AND b."userId" IN (
+    SELECT f."followedId" FROM "Follow" f
+    JOIN "User" fu ON fu.id = f."followedId"
+    WHERE f."followerId" = ${viewerId} AND fu."isProfilePublic"
+  )`;
 }
 
 export function shelfFilter(shelfIds: number[] | undefined) {
@@ -133,8 +134,8 @@ export function minRatingFilter(minRating: CatalogMinRating | null | undefined) 
 }
 
 /* Itens que quem vê já tem: algum exemplar dele (inclusive privado), no mesmo modo. */
-export function hideMineFilter(hideMine: boolean | undefined, viewerId: string, mode: ItemMode) {
-  return hideMine
+export function hideMineFilter(hideMine: boolean | undefined, viewerId: string | null, mode: ItemMode) {
+  return hideMine && viewerId
     ? Prisma.sql`AND NOT EXISTS (
         SELECT 1 FROM "Book" mb JOIN "Work" mw ON mw.id = mb."workId"
         WHERE mb."userId" = ${viewerId}

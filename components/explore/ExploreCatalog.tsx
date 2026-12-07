@@ -17,7 +17,7 @@ import ExploreCardGrid from "./ExploreCardGrid";
  * (CatalogFilters, que dá para esconder: CollapsibleFilters), busca e
  * paginação.
  */
-export default async function ExploreCatalog({ viewerId, params }: { viewerId: string; params: ExploreParams }) {
+export default async function ExploreCatalog({ viewerId, params }: { viewerId: string | null; params: ExploreParams }) {
   const { items, total } = await listExploreWorks(viewerId, {
     ...params,
     list: "todas",
@@ -35,7 +35,7 @@ export default async function ExploreCatalog({ viewerId, params }: { viewerId: s
       </h2>
 
       <CollapsibleFilters active={activeFilters}>
-        <CatalogFilters params={params} />
+        <CatalogFilters params={params} guest={!viewerId} />
       </CollapsibleFilters>
 
       <p aria-live="polite" className="text-sm text-contrast/70">

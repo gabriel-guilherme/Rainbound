@@ -69,9 +69,10 @@ type Person = {
  * pessoas a leem (lendo agora, tempo até terminar, quem termina), as
  * prateleiras em que ela aparece, quem você segue que a tem (só perfis
  * públicos) e as obras que mais aparecem na estante de quem a tem. Null
- * se não existe ou ninguém (nem você) a tem.
+ * se não existe ou ninguém (nem você) a tem. Visitante (`viewerId` null):
+ * sem o exemplar dele nem quem ele segue.
  */
-export async function getExploreWork(viewerId: string, id: number): Promise<ExploreWorkPage | null> {
+export async function getExploreWork(viewerId: string | null, id: number): Promise<ExploreWorkPage | null> {
   if (!Number.isSafeInteger(id) || id <= 0) return null;
 
   const found = await prisma.work.findUnique({
@@ -106,32 +107,36 @@ export async function getExploreWork(viewerId: string, id: number): Promise<Expl
       },
       orderBy: { updatedAt: "desc" },
     }),
-    prisma.book.findFirst({
-      where: { workId: id, userId: viewerId },
-      select: { id: true, status: true },
-      orderBy: { updatedAt: "desc" },
-    }),
-    prisma.book.findMany({
-      where: {
-        ...visible,
-        userId: { not: viewerId },
-        user: {
-          status: AccountStatus.APPROVED,
-          isProfilePublic: true,
-          username: { not: null },
-          followers: { some: { followerId: viewerId } },
-        },
-      },
-      select: {
-        status: true,
-        rating: true,
-        user: {
-          select: { id: true, name: true, username: true, displayUsername: true, avatarColor: true, avatarLetter: true },
-        },
-      },
-      orderBy: { updatedAt: "desc" },
-      take: 24,
-    }),
+    viewerId
+      ? prisma.book.findFirst({
+          where: { workId: id, userId: viewerId },
+          select: { id: true, status: true },
+          orderBy: { updatedAt: "desc" },
+        })
+      : null,
+    viewerId
+      ? prisma.book.findMany({
+          where: {
+            ...visible,
+            userId: { not: viewerId },
+            user: {
+              status: AccountStatus.APPROVED,
+              isProfilePublic: true,
+              username: { not: null },
+              followers: { some: { followerId: viewerId } },
+            },
+          },
+          select: {
+            status: true,
+            rating: true,
+            user: {
+              select: { id: true, name: true, username: true, displayUsername: true, avatarColor: true, avatarLetter: true },
+            },
+          },
+          orderBy: { updatedAt: "desc" },
+          take: 24,
+        })
+      : [],
     getAlsoRead({ kind: "work", id }),
     getWorkShelfTags(id),
   ]);

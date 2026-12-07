@@ -17,7 +17,7 @@ import ShelfTags from "./ShelfTags";
  * por lista, os nomes de prateleira mais usados e, no fim, o convite para
  * o Catálogo.
  */
-export default async function ExploreShowcase({ viewerId, params }: { viewerId: string; params: ExploreParams }) {
+export default async function ExploreShowcase({ viewerId, params }: { viewerId: string | null; params: ExploreParams }) {
   const [{ slides, rows }, shelfTags, all] = await Promise.all([
     getExploreShowcase(viewerId, params.type, params.view),
     getShelfTags(params.type),
@@ -38,7 +38,7 @@ export default async function ExploreShowcase({ viewerId, params }: { viewerId: 
     <div className="flex flex-col gap-12">
       <div className="flex flex-col gap-2">
         {sections.length > 1 && <SectionJumpNav sections={sections} />}
-        <ExploreHero slides={slides} />
+        <ExploreHero slides={slides} guest={!viewerId} />
       </div>
 
       {rows.map((row) => (

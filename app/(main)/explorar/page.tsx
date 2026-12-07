@@ -8,7 +8,7 @@ import ExploreFilters from "@/components/explore/ExploreFilters";
 import ExploreListGrid from "@/components/explore/ExploreListGrid";
 import ExploreRankings from "@/components/explore/ExploreRankings";
 import ExploreShowcase from "@/components/explore/ExploreShowcase";
-import { requireApprovedUser } from "@/lib/auth/session";
+import { getViewerId } from "@/lib/auth/session";
 import { getCommunityNumbers } from "@/lib/works/community";
 import {
   buildExploreHref,
@@ -32,14 +32,19 @@ export const metadata: Metadata = { title: "Explorar" };
  * Vitrine e rankings comparam igual com igual, em duas versões
  * (?ver=series): obras (volumes inclusive) ou séries.
  * Filtro por tipo (?tipo=) em todas.
+ * Aberto a visitantes (sem conta ou com pedido não aprovado): veem tudo
+ * menos o que é de quem vê (selos da estante, quem você segue, "esconder
+ * as que já tenho"), e os botões de pôr na estante levam ao login.
  */
 export default async function ExplorePage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const viewer = await requireApprovedUser();
-  const params = parseExploreParams(await searchParams);
+  const viewerId = await getViewerId();
+  const parsed = parseExploreParams(await searchParams);
+  /* Visitante não segue ninguém nem tem estante. */
+  const params = viewerId ? parsed : { ...parsed, scope: "todos" as const, hideMine: false };
   const showGrid = params.tab === "obras" && (params.list !== null || params.query !== "" || params.shelf !== null);
   const isShowcase = params.tab === "obras" && !showGrid;
   const numbers = await getCommunityNumbers();
@@ -88,7 +93,7 @@ export default async function ExplorePage({
           <div className="min-w-0 sm:flex-1">
             <ExploreFilters params={params} withSearch={params.tab !== "rankings"} />
           </div>
-          {params.tab === "rankings" && (
+          {params.tab === "rankings" && viewerId && (
             <SegmentedLinks
               label="De quem contar"
               options={EXPLORE_SCOPES.map((scope) => ({
@@ -103,13 +108,13 @@ export default async function ExplorePage({
       </div>
 
       {params.tab === "rankings" ? (
-        <ExploreRankings viewerId={viewer.id} params={params} />
+        <ExploreRankings viewerId={viewerId} params={params} />
       ) : params.tab === "catalogo" ? (
-        <ExploreCatalog viewerId={viewer.id} params={params} />
+        <ExploreCatalog viewerId={viewerId} params={params} />
       ) : showGrid ? (
-        <ExploreListGrid viewerId={viewer.id} params={params} />
+        <ExploreListGrid viewerId={viewerId} params={params} />
       ) : (
-        <ExploreShowcase viewerId={viewer.id} params={params} />
+        <ExploreShowcase viewerId={viewerId} params={params} />
       )}
     </div>
   );
