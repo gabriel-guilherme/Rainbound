@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /*
@@ -10,7 +11,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * outra lombada troca o livro). No celular ocupa a largura toda, colado
  * embaixo; do sm para cima, flutua centralizado. Fecha pelo X ou pelo
  * Esc. Um espaço com a altura do painel fica no fim da estante, para ele
- * não cobrir a última prateleira.
+ * não cobrir a última prateleira. Sobe ao abrir e desce ao fechar (a
+ * Bookcase o põe num AnimatePresence).
  */
 export default function BookcasePanel({
   label,
@@ -54,11 +56,15 @@ export default function BookcasePanel({
     <>
       <div aria-hidden="true" style={{ height }} />
 
-      <div
+      <motion.div
         ref={panelRef}
         role="region"
         aria-label={label}
-        className="fixed inset-x-0 bottom-0 z-40 motion-safe:animate-[sheet-up_220ms_ease-out] sm:px-6 sm:pb-6"
+        initial={{ y: "100%", opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: "100%", opacity: 0 }}
+        transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+        className="fixed inset-x-0 bottom-0 z-40 sm:px-6 sm:pb-6"
       >
         <div className="mx-auto flex max-h-[70dvh] max-w-4xl flex-col border-t border-contrast/15 bg-primary pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_0_rgb(0_0_0/0.35)] sm:max-h-[65dvh] sm:border-t-0 sm:pb-0 sm:shadow-hard-lg sm:ring-1 sm:ring-contrast/10">
           <div className="flex shrink-0 items-center justify-between gap-3 border-b border-contrast/10 py-1.5 pl-4 pr-1.5 sm:pl-5">
@@ -73,9 +79,9 @@ export default function BookcasePanel({
             </button>
           </div>
 
-          <div className="min-h-0 overflow-y-auto">{children}</div>
+          <div className="min-h-0 overflow-y-auto overflow-x-hidden">{children}</div>
         </div>
-      </div>
+      </motion.div>
     </>
   );
 }

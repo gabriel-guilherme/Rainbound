@@ -8,7 +8,7 @@ import { formatVolumeNumber } from "@/lib/series/rules";
 import { formatChapter, newChaptersLabel } from "@/lib/chapters/rules";
 
 import BookQuickLink from "./BookQuickLink";
-import SpineRibbon from "./SpineRibbon";
+import SpineRibbonSwap from "./SpineRibbonSwap";
 import { formatCreators } from "@/lib/books/creators";
 
 type BookSpineProps = {
@@ -71,7 +71,7 @@ export default function BookSpine({
   const content = (
     <>
       <span aria-hidden="true" className="spine-bands" />
-      <SpineRibbon status={book.status} />
+      <SpineRibbonSwap status={book.status} />
       <span aria-hidden="true" className="spine-title">
         {book.title}
       </span>

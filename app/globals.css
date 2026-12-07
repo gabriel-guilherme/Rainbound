@@ -110,11 +110,31 @@
   }
 }
 
-/* Painel que sobe de baixo (livro escolhido na estante, BookcasePanel). */
-@keyframes sheet-up {
+/*
+ * Lombada ou capa entrando na estante (Bookcase, LibraryBooks): desce até
+ * a tábua, uma depois da outra (atraso por --i), como livros postos na
+ * prateleira. Só "backwards": no fim não prende o transform, que o motion
+ * usa para reorganizar ao filtrar.
+ */
+@keyframes shelf-item-in {
   from {
-    transform: translateY(100%);
+    transform: translateY(-24px);
     opacity: 0;
+  }
+}
+
+/* Fita da lombada trocada (status novo): sai de dentro do livro e assenta. */
+@keyframes ribbon-swap {
+  0% {
+    transform: scaleY(0.15);
+  }
+
+  65% {
+    transform: scaleY(1.12);
+  }
+
+  100% {
+    transform: scaleY(1);
   }
 }
 
@@ -464,6 +484,11 @@
    * Fita nos botões de filtro de status (modo lombada), servindo de
    * legenda: mesma forma e cor das fitas das lombadas.
    */
+  .spine-mark-swap {
+    transform-origin: 50% 56%;
+    animation: ribbon-swap 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
   .spine-mark-chip {
     display: block;
     flex: none;
@@ -478,6 +503,8 @@
    * uma linha (slot + tábua) mais o row-gap.
    */
   .bookcase {
+    /* Referência das lombadas que saem ao filtrar (AnimatePresence popLayout). */
+    position: relative;
     --slot: 236px;
     --plank: 12px;
     /* Espaço para a lombada selecionada subir sem tocar a tábua de cima. */
@@ -506,6 +533,15 @@
     align-items: flex-end;
     height: var(--slot);
     margin-bottom: var(--plank);
+  }
+
+  /*
+   * Entrada em sequência (--i: posição na leva, até 24). --d: espera antes
+   * da leva (ao trocar de filtro, a antiga desce primeiro).
+   */
+  .shelf-item-in {
+    animation: shelf-item-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 16ms);
   }
 
   /*

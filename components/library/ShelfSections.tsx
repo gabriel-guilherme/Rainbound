@@ -1,8 +1,10 @@
 import { ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import BookPoster from "@/components/books/BookPoster";
 import Bookcase from "@/components/books/Bookcase";
+import ShelfArticle from "@/components/library/ShelfArticle";
 import ShelfControls from "@/components/library/ShelfControls";
 import ShelfDialogButton from "@/components/shelves/ShelfDialogButton";
 import type { LibraryView } from "@/lib/books/library";
@@ -26,7 +28,8 @@ type ShelfSectionsProps = {
  * Mangás) e as da pessoa, na ordem que ela escolher pelas setas do
  * cabeçalho (que também minimizam cada uma). Cada prateleira mostra uma
  * tábua de lombadas (ou uma fileira de capas) e o "Ver tudo", que abre a
- * prateleira com a paginação de sempre.
+ * prateleira com a paginação de sempre. O conteúdo vem mesmo minimizada,
+ * para abrir na hora (ShelfArticle).
  */
 export default function ShelfSections({
   groups,
@@ -60,62 +63,59 @@ export default function ShelfSections({
       )}
 
       {groups.map((group) => (
-        <article
+        <ShelfArticle
           key={group.key}
-          className={`flex flex-col ${group.collapsed ? "mb-5" : "mb-11"}`}
-        >
-          <div
-            className={`flex items-center gap-3 ${
-              group.collapsed ? "border-b border-contrast/10 pb-2" : "mb-1"
-            }`}
-          >
-            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-              <h3
-                className="title-shelf min-w-0 max-w-full truncate text-[28px] sm:text-[34px]"
-                style={group.color ? { color: shelfTitleColor(group.color) } : undefined}
-                title={group.name}
-              >
-                <Link href={group.href} className="transition-colors hover:text-danger">
-                  {group.name}
-                </Link>
-              </h3>
+          collapsed={Boolean(group.collapsed)}
+          header={
+            <>
+              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+                <h3
+                  className="title-shelf min-w-0 max-w-full truncate text-[28px] sm:text-[34px]"
+                  style={group.color ? { color: shelfTitleColor(group.color) } : undefined}
+                  title={group.name}
+                >
+                  <Link href={group.href} className="transition-colors hover:text-danger">
+                    {group.name}
+                  </Link>
+                </h3>
 
-              <span className="text-sm tabular-nums text-contrast/50">
-                {group.total} {group.total === 1 ? "item" : "itens"}
-              </span>
-
-              {!group.color && (
-                <span className="text-sm text-contrast/40 max-sm:hidden">pelo tipo</span>
-              )}
-
-              {group.description && (
-                <span className="truncate text-sm text-contrast/60 max-sm:hidden">
-                  {group.description}
+                <span className="text-sm tabular-nums text-contrast/50">
+                  {group.total} {group.total === 1 ? "item" : "itens"}
                 </span>
-              )}
-            </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <Link
-                href={group.href}
-                aria-label={`Ver tudo de ${group.name}`}
-                className="inline-flex min-h-9 items-center gap-1.5 text-sm text-interaction transition-colors hover:text-contrast max-sm:min-w-9 max-sm:justify-center"
-              >
-                <span className="max-sm:hidden">Ver tudo</span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+                {!group.color && (
+                  <span className="text-sm text-contrast/40 max-sm:hidden">pelo tipo</span>
+                )}
 
-              <ShelfControls
-                shelfKey={group.key}
-                name={group.name}
-                order={order}
-                shown={shown}
-                collapsed={collapsed}
-              />
-            </div>
-          </div>
+                {group.description && (
+                  <span className="truncate text-sm text-contrast/60 max-sm:hidden">
+                    {group.description}
+                  </span>
+                )}
+              </div>
 
-          {group.collapsed ? null : group.emptyShelf ? (
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  href={group.href}
+                  aria-label={`Ver tudo de ${group.name}`}
+                  className="inline-flex min-h-9 items-center gap-1.5 text-sm text-interaction transition-colors hover:text-contrast max-sm:min-w-9 max-sm:justify-center"
+                >
+                  <span className="max-sm:hidden">Ver tudo</span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+
+                <ShelfControls
+                  shelfKey={group.key}
+                  name={group.name}
+                  order={order}
+                  shown={shown}
+                  collapsed={collapsed}
+                />
+              </div>
+            </>
+          }
+        >
+          {group.emptyShelf ? (
             <div className="flex flex-wrap items-center gap-3 border-b-[12px] border-plank py-10 text-sm text-contrast/60">
               Nenhum livro aqui ainda.
               <ShelfDialogButton
@@ -134,14 +134,14 @@ export default function ShelfSections({
             />
           ) : (
             <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:grid-cols-6">
-              {group.books.slice(0, 6).map((book) => (
-                <li key={book.id}>
+              {group.books.slice(0, 6).map((book, index) => (
+                <li key={book.id} className="shelf-item-in" style={{ "--i": index } as CSSProperties}>
                   <BookPoster {...book} />
                 </li>
               ))}
             </ul>
           )}
-        </article>
+        </ShelfArticle>
       ))}
     </section>
   );
