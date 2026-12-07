@@ -11,6 +11,7 @@ import { LEGAL_VERSION } from "@/lib/legal/info";
 import { MAX_DISPLAY_NAME_LENGTH, parseDisplayName } from "@/lib/profile/rules";
 import { sendEmail, sendEmailLater } from "@/lib/services/email";
 import { prisma } from "@/lib/services/prisma";
+import { scheduleExploreStatsRefresh } from "@/lib/works/stats";
 
 import { PASSWORD_MIN_LENGTH, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "./rules";
 import {
@@ -147,6 +148,7 @@ export const auth = betterAuth({
 
         pendingDeletions.delete(user.id);
         if (files) after(() => deleteStoredFiles(files));
+        scheduleExploreStatsRefresh();
       },
     },
   },

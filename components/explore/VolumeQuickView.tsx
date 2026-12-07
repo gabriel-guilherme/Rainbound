@@ -24,11 +24,14 @@ export default function VolumeQuickView({
   volume,
   series,
   myTypeSeries,
+  guest,
   onClose,
 }: {
   volume: ExploreSeriesVolume;
   series: { name: string; type: ContentType };
   myTypeSeries: { id: number; name: string; linked: boolean }[];
+  /* Visitante: "Quero ler" leva ao login. */
+  guest: boolean;
   onClose: () => void;
 }) {
   return (
@@ -70,7 +73,7 @@ export default function VolumeQuickView({
 
       {/* As mesmas ações no rodapé da janela do livro. */}
       <div className="flex flex-wrap items-start gap-2 border-t border-contrast/10 px-4 py-3 sm:px-5">
-        <WantToReadButton workId={volume.id} mine={null} className="max-sm:flex-1" />
+        <WantToReadButton workId={volume.id} mine={null} guest={guest} className="max-sm:flex-1" />
         <Link
           href={workHref(volume.id)}
           className="btn-shelf btn-outline max-sm:flex-1"

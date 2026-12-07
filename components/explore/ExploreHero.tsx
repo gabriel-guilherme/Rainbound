@@ -39,7 +39,7 @@ const ARROW_CLASS =
  * movimento"). As setas aparecem dos lados com o mouse em cima; no
  * celular, arrasta-se para o lado.
  */
-export default function ExploreHero({ slides }: { slides: ShowcaseSlide[] }) {
+export default function ExploreHero({ slides, guest = false }: { slides: ShowcaseSlide[]; guest?: boolean }) {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -100,6 +100,7 @@ export default function ExploreHero({ slides }: { slides: ShowcaseSlide[] }) {
             index={index}
             count={count}
             active={index === Math.min(current, count - 1)}
+            guest={guest}
           />
         ))}
       </div>

@@ -20,11 +20,14 @@ export default function ExploreHeroSlide({
   index,
   count,
   active,
+  guest,
 }: {
   slide: ShowcaseSlide;
   index: number;
   count: number;
   active: boolean;
+  /* Visitante: os botões levam ao login. */
+  guest: boolean;
 }) {
   const cover = item.coverUrl || DEFAULT_COVER;
 
@@ -91,7 +94,7 @@ export default function ExploreHeroSlide({
 
       <div className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 sm:col-start-2 sm:flex sm:flex-wrap sm:self-start">
         {item.kind === "work" ? (
-          <WantToReadButton workId={item.id} mine={item.mine} className="w-full sm:w-auto" />
+          <WantToReadButton workId={item.id} mine={item.mine} guest={guest} className="w-full sm:w-auto" />
         ) : item.mine ? (
           <Link
             href={item.mine.href}
@@ -100,7 +103,7 @@ export default function ExploreHeroSlide({
             {item.mine.label}
           </Link>
         ) : (
-          <AddSeriesButton workSeriesId={item.id} className="w-full sm:w-auto" />
+          <AddSeriesButton workSeriesId={item.id} guest={guest} className="w-full sm:w-auto" />
         )}
         <Link
           href={itemHref(item)}

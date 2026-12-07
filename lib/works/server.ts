@@ -53,11 +53,11 @@ export type ExplorePage = { items: ExploreItem[]; total: number };
 export const VISIBLE = Prisma.sql`b."isPrivate" = false AND u.status = 'APPROVED'`;
 export const VISIBLE_BOOK = { isPrivate: false, user: { status: AccountStatus.APPROVED } } satisfies Prisma.BookWhereInput;
 
-/* O exemplar de quem vê (o mexido por último) de cada obra, para o selo. */
-export async function viewerWorks(viewerId: string, workIds: number[]) {
+/* O exemplar de quem vê (o mexido por último) de cada obra, para o selo. Visitante (null): nenhum. */
+export async function viewerWorks(viewerId: string | null, workIds: number[]) {
   const mine = new Map<number, ExploreItem["mine"]>();
 
-  if (workIds.length === 0) return mine;
+  if (!viewerId || workIds.length === 0) return mine;
 
   const books = await prisma.book.findMany({
     where: { userId: viewerId, workId: { in: workIds } },
@@ -75,10 +75,10 @@ export async function viewerWorks(viewerId: string, workIds: number[]) {
 }
 
 /* A série de quem vê, por série compartilhada, para o selo "Na estante". */
-export async function viewerSeries(viewerId: string, workSeriesIds: number[]) {
+export async function viewerSeries(viewerId: string | null, workSeriesIds: number[]) {
   const mine = new Map<number, ExploreItem["mine"]>();
 
-  if (workSeriesIds.length === 0) return mine;
+  if (!viewerId || workSeriesIds.length === 0) return mine;
 
   const series = await prisma.series.findMany({
     where: { userId: viewerId, workSeriesId: { in: workSeriesIds } },

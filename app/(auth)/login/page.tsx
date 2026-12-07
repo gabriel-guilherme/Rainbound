@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import AuthShell from "@/components/auth/AuthShell";
 import LoginForm from "@/components/auth/LoginForm";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser, isApproved } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Entrar — Rainbound" };
 
@@ -33,7 +33,14 @@ export default async function LoginPage({
         ? "Sua conta foi excluída, com todos os livros e arquivos. Até a próxima chuva."
         : undefined;
 
-  if (await getCurrentUser()) redirect(next);
+  /*
+   * Já logado: segue para o destino. Pedido ainda não aprovado vai para a
+   * tela de espera (ex.: "Quero ler" no Explorar, que manda o visitante
+   * para cá; voltar ao destino parecia que o botão não fazia nada).
+   */
+  const user = await getCurrentUser();
+
+  if (user) redirect(isApproved(user) ? next : "/aguardando");
 
   return (
     <AuthShell

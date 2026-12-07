@@ -70,6 +70,16 @@ export async function requireAdmin() {
   return user;
 }
 
+/*
+ * Páginas abertas a visitantes (Explorar): o id de quem vê, se for um
+ * usuário aprovado, ou null (sem conta, ou com pedido ainda não aprovado).
+ */
+export async function getViewerId() {
+  const user = await getCurrentUser();
+
+  return isApproved(user) ? user.id : null;
+}
+
 export class UnauthorizedError extends Error {
   constructor() {
     super("Não autorizado.");

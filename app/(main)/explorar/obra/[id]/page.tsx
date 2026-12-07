@@ -12,7 +12,7 @@ import WorkRatingsPanel from "@/components/explore/WorkRatingsPanel";
 import WorkReadingPanel from "@/components/explore/WorkReadingPanel";
 import WorkShelvesPanel from "@/components/explore/WorkShelvesPanel";
 import WorkStatusPanel from "@/components/explore/WorkStatusPanel";
-import { requireApprovedUser } from "@/lib/auth/session";
+import { getViewerId } from "@/lib/auth/session";
 import { DEFAULT_COVER, statusLabel, typeLabel } from "@/lib/books/labels";
 import { formatVolumeNumber } from "@/lib/series/rules";
 import { formatAverage, seriesHref } from "@/lib/works/rules";
@@ -27,11 +27,13 @@ export const metadata: Metadata = { title: "Obra — Explorar" };
  * série (com o link da série): os números de todo mundo (anônimos) e
  * "Quero ler" (só obra solta); embaixo, os painéis (notas, status, como as
  * pessoas leem, quem você segue, prateleiras) e "Quem leu também leu".
+ * Aberta a visitantes: sem o exemplar e quem você segue; "Quero ler" leva
+ * ao login.
  */
 export default async function ExploreWorkPage({ params }: { params: Promise<{ id: string }> }) {
-  const viewer = await requireApprovedUser();
+  const viewerId = await getViewerId();
   const { id } = await params;
-  const work = await getExploreWork(viewer.id, Number(id));
+  const work = await getExploreWork(viewerId, Number(id));
 
   if (!work) notFound();
 
@@ -92,7 +94,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
             * preenchido e ligado à obra.
             */}
           <div className="flex flex-wrap items-start gap-3">
-            <WantToReadButton workId={work.id} mine={mine} />
+            <WantToReadButton workId={work.id} mine={mine} guest={!viewerId} />
             {work.series && (
               <Link
                 href={seriesHref(work.series.id)}
@@ -101,7 +103,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
                 Ver a série
               </Link>
             )}
-            {!mine && (
+            {viewerId && !mine && (
               <Link
                 href={`/library/new?modo=obra&explorar=${work.id}`}
                 className="inline-flex min-h-11 items-center text-sm text-interaction underline-offset-4 hover:underline"
@@ -110,7 +112,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
               </Link>
             )}
           </div>
-          {!mine && work.series && (
+          {viewerId && !mine && work.series && (
             <p className="text-sm text-contrast/70">
               “Quero ler” põe este volume na sua série de {work.series.name}, criada se você ainda não tem.
             </p>
@@ -122,7 +124,7 @@ export default async function ExploreWorkPage({ params }: { params: Promise<{ id
         <WorkRatingsPanel work={work} />
         <WorkStatusPanel work={work} />
         <WorkReadingPanel work={work} />
-        <WorkFollowedPanel work={work} />
+        {viewerId && <WorkFollowedPanel work={work} />}
         <WorkShelvesPanel work={work} />
       </div>
 
