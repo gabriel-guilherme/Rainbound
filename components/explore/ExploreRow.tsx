@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import OverlayScroller from "@/components/common/OverlayScroller";
+import RevealOnView from "@/components/common/RevealOnView";
 import { EXPLORE_LISTS, listStat, type ExploreList } from "@/lib/works/rules";
 import { showcaseSectionId } from "@/lib/works/params";
 import { itemKey } from "@/lib/works/rules";
@@ -9,7 +11,11 @@ import type { ExploreItem } from "@/lib/works/server";
 
 import ExploreCard from "./ExploreCard";
 
-/* Fileira da vitrine do Explorar: título da lista, cartões lado a lado e o "Ver tudo". */
+/*
+ * Fileira da vitrine do Explorar: título da lista, cartões lado a lado e o
+ * "Ver tudo". Os cartões entram em sequência ao carregar ou, nas fileiras
+ * mais abaixo, ao chegar na tela (RevealOnView).
+ */
 export default function ExploreRow({ list, items, href }: { list: ExploreList; items: ExploreItem[]; href: string }) {
   const info = EXPLORE_LISTS[list];
 
@@ -37,13 +43,19 @@ export default function ExploreRow({ list, items, href }: { list: ExploreList; i
         </Link>
       </div>
 
-      <OverlayScroller className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-2 pt-2">
-        {items.map((item) => (
-          <li key={itemKey(item)} className="w-36 shrink-0 sm:w-40">
-            <ExploreCard item={item} stat={listStat(list, item)} />
-          </li>
-        ))}
-      </OverlayScroller>
+      <RevealOnView>
+        <OverlayScroller className="-mx-1 flex gap-5 overflow-x-auto px-1 pb-2 pt-2">
+          {items.map((item, index) => (
+            <li
+              key={itemKey(item)}
+              className="reveal-item shelf-item-in w-36 shrink-0 sm:w-40"
+              style={{ "--i": Math.min(index, 24) } as CSSProperties}
+            >
+              <ExploreCard item={item} stat={listStat(list, item)} />
+            </li>
+          ))}
+        </OverlayScroller>
+      </RevealOnView>
     </section>
   );
 }

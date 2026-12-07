@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { itemKey } from "@/lib/works/rules";
 import type { ExploreItem } from "@/lib/works/server";
 
@@ -8,7 +10,8 @@ const EAGER_CARDS = 6;
 
 /*
  * Grade de cartões do Explorar ("Ver tudo", prateleira, busca, Catálogo).
- * `statFor` troca a linha de leitores e nota pelo número da lista.
+ * `statFor` troca a linha de leitores e nota pelo número da lista. Os
+ * cartões descem em sequência ao carregar (.shelf-item-in).
  */
 export default function ExploreCardGrid({
   items,
@@ -20,7 +23,7 @@ export default function ExploreCardGrid({
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 lg:grid-cols-6">
       {items.map((item, index) => (
-        <li key={itemKey(item)}>
+        <li key={itemKey(item)} className="shelf-item-in" style={{ "--i": Math.min(index, 24) } as CSSProperties}>
           <ExploreCard item={item} stat={statFor?.(item)} eager={index < EAGER_CARDS} />
         </li>
       ))}

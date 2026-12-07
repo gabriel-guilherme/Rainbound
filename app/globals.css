@@ -204,6 +204,21 @@
   }
 }
 
+/* Cartão de uma fileira do Explorar chegando na tela (RevealOnView): igual ao shelf-item-in, com outro nome para recomeçar. */
+@keyframes row-item-in {
+  from {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+}
+
+/* Degrau do pódio subindo do chão (RankingPodium). */
+@keyframes podium-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 /* Tábua dentro dos cartões (widgets, prévias): mais fina, sem sombra. */
 @utility card-plank {
   border-bottom: 10px solid var(--color-card-plank);
@@ -627,6 +642,35 @@
   .bar-grow {
     transform-origin: left;
     animation: bar-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms backwards;
+  }
+
+  /*
+   * Itens que esperam aparecer na tela (RevealOnView): escondidos enquanto
+   * o bloco está abaixo e, ao chegar, descem em sequência (--i, um pouco
+   * mais espaçados que na estante, por serem poucos e lado a lado).
+   */
+  [data-pending] .reveal-item {
+    opacity: 0;
+  }
+
+  [data-revealed] .reveal-item {
+    animation: row-item-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+
+  /*
+   * Pódio dos rankings: os degraus sobem do chão em ordem (3º, 2º, 1º, por
+   * --d) e a capa com o nome desce sobre cada um logo depois.
+   */
+  .podium-step {
+    transform-origin: bottom;
+    animation: podium-rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .podium-top {
+    animation: shelf-item-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--d, 0ms) + 200ms);
   }
 
   /*
