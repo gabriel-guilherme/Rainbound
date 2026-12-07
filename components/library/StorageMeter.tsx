@@ -41,7 +41,7 @@ export default function StorageMeter({ used, limit, className = "" }: StorageMet
         className="h-1.5 w-full bg-contrast/15"
       >
         <div
-          className={`h-full ${nearlyFull ? "bg-danger" : "bg-interaction"}`}
+          className={`h-full bar-grow ${nearlyFull ? "bg-danger" : "bg-interaction"}`}
           style={{ width: `${percent}%` }}
         />
       </div>

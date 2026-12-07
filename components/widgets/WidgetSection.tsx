@@ -11,7 +11,8 @@ import {
   type ReactNode,
 } from "react";
 
-import { tabClass } from "@/components/common/tabStyles";
+import TabMark from "@/components/common/TabMark";
+import { TAB_MARK_CLASS, tabClass } from "@/components/common/tabStyles";
 import { attachSwipe } from "@/lib/swipe";
 
 export type WidgetSectionItem = {
@@ -158,7 +159,8 @@ export default function WidgetSection({ sections, label }: WidgetSectionProps) {
                   onKeyDown={handleTabKeyDown}
                   className={`shrink-0 cursor-pointer ${tabClass(isCurrent)}`}
                 >
-                  {item.label}
+                  {isCurrent && <TabMark group={`${baseId}-tab`} className={TAB_MARK_CLASS} />}
+                  <span className="relative">{item.label}</span>
                 </button>
               );
             })}

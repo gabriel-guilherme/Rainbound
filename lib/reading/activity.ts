@@ -1,5 +1,5 @@
 import { prisma } from "../services/prisma";
-import { addDays, dateKeyToUtc, utcToDateKey } from "../streak/rules";
+import { addDays, dateKeyToUtc, STREAK_MILESTONES, utcToDateKey } from "../streak/rules";
 import { todayIn } from "../streak/server";
 import { visibleBooksFor } from "../books/privacy";
 import { ReadingStatus } from "@/generated/prisma/enums";
@@ -21,8 +21,6 @@ export type { ActivityEvent } from "./activityFormat";
 
 /* Até quantos dias para trás a atividade olha. */
 export const ACTIVITY_WINDOW_DAYS = 120;
-
-const STREAK_MILESTONES = [7, 30, 50, 100, 200, 365];
 
 /* Volumes da mesma série com até isso entre eles viram um item só. */
 export const VOLUME_GROUP_MS = 24 * 60 * 60 * 1000;

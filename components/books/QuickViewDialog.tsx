@@ -3,12 +3,12 @@
 import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { ModalCloseButton, modalClass, useShowModal } from "@/components/common/Modal";
+import { ModalCloseButton, modalClass, useModalExit, useShowModal } from "@/components/common/Modal";
 
 /*
  * Moldura das janelas rápidas (BookQuickView, a do livro; VolumeQuickView,
  * a de um volume do Explorar): <dialog> modal com o botão de fechar, que
- * fecha com Esc ou clicando fora. Vai para o <body> por portal: os widgets
+ * fecha (saindo animada) com Esc ou clicando fora. Vai para o <body> por portal: os widgets
  * têm zoom e transform que deformariam o <dialog>.
  */
 export default function QuickViewDialog({
@@ -23,6 +23,7 @@ export default function QuickViewDialog({
   children: ReactNode;
 }) {
   const dialogRef = useShowModal();
+  const close = useModalExit(dialogRef, onClose);
 
   return createPortal(
     <dialog
@@ -31,15 +32,15 @@ export default function QuickViewDialog({
       aria-busy={busy}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        close();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) close();
       }}
       className={modalClass("md")}
     >
       <div className="relative flex max-h-[90dvh] flex-col">
-        <ModalCloseButton onClick={onClose} className="absolute right-2 top-2 z-10" />
+        <ModalCloseButton onClick={close} className="absolute right-2 top-2 z-10" />
 
         {children}
       </div>

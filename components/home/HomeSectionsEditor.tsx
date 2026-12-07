@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 
 import { resetHomeSections, saveHomeSections } from "@/app/(main)/actions";
 import FormError from "@/components/common/FormError";
-import Modal, { ModalFooter } from "@/components/common/Modal";
+import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import {
   HOME_SECTION_IDS,
   HOME_SECTION_INFO,
@@ -172,13 +172,7 @@ function SectionsDialog({ initial, onClose }: { initial: HomeSectionId[]; onClos
         </button>
 
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-shelf btn-outline"
-          >
-            Cancelar
-          </button>
+          <ModalCancelButton />
           <button
             type="button"
             disabled={isPending}

@@ -1,7 +1,10 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { useAnimate, useReducedMotion } from "motion/react";
 import { useState, useTransition } from "react";
+
+import SlidingNumber from "@/components/common/SlidingNumber";
 
 type LikeResult = { liked: boolean; likes: number } | null;
 
@@ -20,12 +23,15 @@ const smallClass =
 /*
  * Curtida de uma atividade ou de um comentário. Muda na hora e confirma
  * com o servidor (volta se falhar). Quem não pode curtir vê só quantas
- * curtidas há (nada, no "sm", quando não há nenhuma).
+ * curtidas há (nada, no "sm", quando não há nenhuma). Ao curtir, o
+ * coração dá um pulo; o número troca deslizando (SlidingNumber).
  */
 export default function LikeButton({ toggle, initial, canLike, size = "sm", subject = "atividade" }: LikeButtonProps) {
   const [likes, setLikes] = useState(initial.likes);
   const [liked, setLiked] = useState(initial.liked);
   const [isPending, startTransition] = useTransition();
+  const [heartRef, animate] = useAnimate<HTMLSpanElement>();
+  const reduceMotion = useReducedMotion();
   const iconSize = size === "lg" ? 16 : 13;
 
   function handleClick() {
@@ -33,6 +39,9 @@ export default function LikeButton({ toggle, initial, canLike, size = "sm", subj
 
     setLiked(next);
     setLikes((count) => count + (next ? 1 : -1));
+    if (next && !reduceMotion && heartRef.current) {
+      animate(heartRef.current, { scale: [1, 1.4, 1] }, { duration: 0.3, ease: [0.2, 0.8, 0.2, 1] });
+    }
     startTransition(async () => {
       try {
         const result = await toggle();
@@ -65,7 +74,11 @@ export default function LikeButton({ toggle, initial, canLike, size = "sm", subj
     ) : null;
   }
 
-  const heart = <Heart size={iconSize} aria-hidden="true" fill={liked ? "currentColor" : "none"} />;
+  const heart = (
+    <span ref={heartRef} aria-hidden="true" className="inline-flex">
+      <Heart size={iconSize} fill={liked ? "currentColor" : "none"} />
+    </span>
+  );
 
   if (size === "lg") {
     return (
@@ -78,7 +91,11 @@ export default function LikeButton({ toggle, initial, canLike, size = "sm", subj
       >
         {heart}
         {liked ? "Curtido" : "Curtir"}
-        {likes > 0 && <span className="opacity-80">· {likes}</span>}
+        {likes > 0 && (
+          <span className="opacity-80">
+            · <SlidingNumber value={likes} />
+          </span>
+        )}
       </button>
     );
   }
@@ -93,7 +110,7 @@ export default function LikeButton({ toggle, initial, canLike, size = "sm", subj
       className={`${smallClass} ${liked ? "font-semibold text-danger" : "hover:text-danger"}`}
     >
       {heart}
-      {likes > 0 && likes}
+      {likes > 0 && <SlidingNumber value={likes} />}
     </button>
   );
 }

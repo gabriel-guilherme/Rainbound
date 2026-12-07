@@ -5,6 +5,7 @@ import { FormEvent, useTransition } from "react";
 import { statusColor, statusLabel, statusOptions } from "@/lib/books/labels";
 import { HIDE_SERIES_PARAM, type SortOption } from "@/lib/books/library";
 import type { ReadingStatus } from "@/generated/prisma/enums";
+import CollapsibleFilters from "../common/CollapsibleFilters";
 import SearchInput from "./SearchInput";
 import SpineRibbon from "../books/SpineRibbon";
 import { FilterButton } from "./FilterButton";
@@ -85,53 +86,57 @@ export function FilterBar({
       </div>
 
       {/*
-        * Linha de baixo, inteira: busca e controles dividem a de cima. Antes
-        * os controles caíam sozinhos para baixo e sobrava um vão sob a busca.
+        * Linha de baixo, inteira: busca e controles dividem a de cima. Os
+        * filtros dá para esconder (mesmo botão do Catálogo do Explorar).
         */}
-      <div role="group" aria-label="Filtrar por status" className="flex basis-full flex-wrap gap-0.5">
-        <button
-          type="button"
-          aria-pressed={!status}
-          onClick={() => navigate({ status: "" })}
-          className={chipClass(!status)}
-        >
-          Todos
-        </button>
-
-        {statusOptions.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={status === option}
-            onClick={() => navigate({ status: option })}
-            className={chipClass(status === option)}
-          >
-            {marker === "ribbon" ? (
-              <SpineRibbon status={option} className="spine-mark-chip" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className={`size-1.5 rounded-full ${statusColor[option]}`}
-              />
-            )}
-            {statusLabel[option]}
-          </button>
-        ))}
-
-        {hideSeries !== undefined && (
-          <>
-            <span aria-hidden="true" className="mx-1 my-1.5 w-px bg-contrast/15" />
+      <div className="basis-full">
+        <CollapsibleFilters active={(status ? 1 : 0) + (hideSeries ? 1 : 0)}>
+          <div role="group" aria-label="Filtrar por status" className="flex flex-wrap gap-0.5">
             <button
               type="button"
-              aria-pressed={hideSeries}
-              title="Esconde os livros que são volume de uma série"
-              onClick={() => navigate({ series: hideSeries ? "" : HIDE_SERIES_PARAM })}
-              className={chipClass(hideSeries)}
+              aria-pressed={!status}
+              onClick={() => navigate({ status: "" })}
+              className={chipClass(!status)}
             >
-              Sem séries
+              Todos
             </button>
-          </>
-        )}
+
+            {statusOptions.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={status === option}
+                onClick={() => navigate({ status: option })}
+                className={chipClass(status === option)}
+              >
+                {marker === "ribbon" ? (
+                  <SpineRibbon status={option} className="spine-mark-chip" />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className={`size-1.5 rounded-full ${statusColor[option]}`}
+                  />
+                )}
+                {statusLabel[option]}
+              </button>
+            ))}
+
+            {hideSeries !== undefined && (
+              <>
+                <span aria-hidden="true" className="mx-1 my-1.5 w-px bg-contrast/15" />
+                <button
+                  type="button"
+                  aria-pressed={hideSeries}
+                  title="Esconde os livros que são volume de uma série"
+                  onClick={() => navigate({ series: hideSeries ? "" : HIDE_SERIES_PARAM })}
+                  className={chipClass(hideSeries)}
+                >
+                  Sem séries
+                </button>
+              </>
+            )}
+          </div>
+        </CollapsibleFilters>
       </div>
     </div>
   );

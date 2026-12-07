@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { tabClass, type TabSurface } from "./tabStyles";
+import TabMark from "./TabMark";
+import { TAB_MARK_CLASS, tabClass, type TabSurface } from "./tabStyles";
 
 export type PageTab = {
   /* Chave da aba (única na lista). */
@@ -39,7 +40,8 @@ export default function PageTabs({
           aria-current={tab.active ? "page" : undefined}
           className={tabClass(tab.active, surface)}
         >
-          {tab.label}
+          {tab.active && <TabMark group={`page-tabs-${label}`} className={TAB_MARK_CLASS} />}
+          <span className="relative">{tab.label}</span>
         </Link>
       ))}
     </nav>

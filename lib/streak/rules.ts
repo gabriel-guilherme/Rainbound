@@ -21,6 +21,9 @@ export const DEFAULT_TIME_ZONE = "America/Sao_Paulo";
 
 export const SECONDS_PER_DAY = 24 * 60 * 60;
 
+/* Marcos da sequência: viram item na atividade e, ao chegar, a chuva no aviso "Dia garantido!". */
+export const STREAK_MILESTONES = [7, 15, 30, 45, 60, 100, 200, 365];
+
 export type StreakDay = {
   date: string;
   seconds: number;

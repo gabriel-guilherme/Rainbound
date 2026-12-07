@@ -60,7 +60,7 @@ export default async function TypesWidget({ variant, owner, isOwner }: WidgetPro
               </div>
 
               <div aria-hidden="true" className="h-1.5 bg-darkest/60">
-                <div className="h-full bg-status-read" style={{ width: `${percent}%` }} />
+                <div className="h-full bg-status-read bar-grow" style={{ width: `${percent}%` }} />
               </div>
               <span className="text-xs tabular-nums text-contrast/55">
                 {stat.read} {stat.read === 1 ? "lido" : "lidos"}

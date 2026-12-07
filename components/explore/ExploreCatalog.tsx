@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import CollapsibleFilters from "@/components/common/CollapsibleFilters";
+
 import EmptyNote from "@/components/common/EmptyNote";
 import Pagination from "@/components/library/Pagination";
 import { EXPLORE_EMPTY_TEXT, EXPLORE_LISTS, EXPLORE_PAGE_SIZE, plural } from "@/lib/works/rules";
@@ -7,7 +9,6 @@ import { buildExploreHref, catalogMode, type ExploreParams } from "@/lib/works/p
 import { listExploreWorks } from "@/lib/works/lists";
 
 import CatalogFilters from "./CatalogFilters";
-import CollapsibleFilters from "./CollapsibleFilters";
 import ExploreCardGrid from "./ExploreCardGrid";
 
 /*

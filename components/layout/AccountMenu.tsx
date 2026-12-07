@@ -1,11 +1,13 @@
 "use client";
 
 import { Bug, Inbox, LogOut, Settings, UserRound } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import NotificationBadge from "@/components/common/NotificationBadge";
+import { DROPDOWN_MOTION } from "@/components/common/dropdownMotion";
 import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 import Avatar from "@/components/profile/Avatar";
 import { authClient } from "@/lib/auth/client";
@@ -26,7 +28,8 @@ const itemClass =
 /*
  * Avatar no canto da barra do topo. Abre um menu com o perfil, as
  * Configurações, "Relatar um bug" (levando a página atual) e "Sair" (o
- * avatar se troca nas Configurações).
+ * avatar se troca nas Configurações). O menu cai do avatar ao abrir e
+ * sobe ao fechar (DROPDOWN_MOTION).
  */
 export default function AccountMenu({
   displayName,
@@ -96,88 +99,91 @@ export default function AccountMenu({
         ) : null}
       </button>
 
-      {isOpen && (
-        <div
-          role="menu"
-          ref={panelRef}
-          className="absolute right-0 top-full z-10 mt-2 w-60 bg-primary shadow-hard ring-1 ring-contrast/10 max-w-[calc(100vw-1rem)]"
-        >
-          <div className="flex items-center gap-3 border-b border-contrast/10 px-3 py-3">
-            <Avatar avatar={avatar} size={40} />
-            <div className="min-w-0">
-              <p className="truncate font-semibold">{displayName}</p>
-              {profileUsername && (
-                <p className="truncate text-xs text-contrast/70">@{profileUsername}</p>
-              )}
-            </div>
-          </div>
-
-          {profileUsername && (
-            <div className="py-1">
-              <Link
-                role="menuitem"
-                href={`/u/${profileUsername}`}
-                onClick={() => setIsOpen(false)}
-                className={itemClass}
-              >
-                <UserRound size={16} aria-hidden="true" />
-                Meu perfil
-              </Link>
-              <Link
-                role="menuitem"
-                href="/configuracoes"
-                onClick={() => setIsOpen(false)}
-                className={itemClass}
-              >
-                <Settings size={16} aria-hidden="true" />
-                Configurações
-                {needsEmail && <NotificationBadge label="Tem um aviso" className="ml-auto" />}
-              </Link>
-            </div>
-          )}
-
-          {profileUsername && (
-            <div className="border-t border-contrast/10 py-1">
-              <Link
-                role="menuitem"
-                href={bugReportHref(pathname)}
-                onClick={() => setIsOpen(false)}
-                className={itemClass}
-              >
-                <Bug size={16} aria-hidden="true" />
-                Relatar um bug
-              </Link>
-            </div>
-          )}
-
-          {adminPending !== null && (
-            <div className="border-t border-contrast/10 py-1">
-              <Link role="menuitem" href="/admin" onClick={() => setIsOpen(false)} className={itemClass}>
-                <Inbox size={16} aria-hidden="true" />
-                Administração
-                {adminPending > 0 && (
-                  <span className="ml-auto bg-danger px-1.5 text-[11px] font-semibold tabular-nums text-primary">
-                    {adminPending}
-                  </span>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            role="menu"
+            ref={panelRef}
+            {...DROPDOWN_MOTION}
+            className="absolute right-0 top-full z-10 mt-2 w-60 bg-primary shadow-hard ring-1 ring-contrast/10 max-w-[calc(100vw-1rem)]"
+          >
+            <div className="flex items-center gap-3 border-b border-contrast/10 px-3 py-3">
+              <Avatar avatar={avatar} size={40} />
+              <div className="min-w-0">
+                <p className="truncate font-semibold">{displayName}</p>
+                {profileUsername && (
+                  <p className="truncate text-xs text-contrast/70">@{profileUsername}</p>
                 )}
-              </Link>
+              </div>
             </div>
-          )}
 
-          <div className="border-t border-contrast/10 py-1">
-            <button
-              type="button"
-              role="menuitem"
-              onClick={signOut}
-              disabled={isSigningOut}
-              className={itemClass}
-            >
-              <LogOut size={16} aria-hidden="true" />
-              {isSigningOut ? "Saindo..." : "Sair"}
-            </button>
-          </div>
-        </div>
-      )}
+            {profileUsername && (
+              <div className="py-1">
+                <Link
+                  role="menuitem"
+                  href={`/u/${profileUsername}`}
+                  onClick={() => setIsOpen(false)}
+                  className={itemClass}
+                >
+                  <UserRound size={16} aria-hidden="true" />
+                  Meu perfil
+                </Link>
+                <Link
+                  role="menuitem"
+                  href="/configuracoes"
+                  onClick={() => setIsOpen(false)}
+                  className={itemClass}
+                >
+                  <Settings size={16} aria-hidden="true" />
+                  Configurações
+                  {needsEmail && <NotificationBadge label="Tem um aviso" className="ml-auto" />}
+                </Link>
+              </div>
+            )}
+
+            {profileUsername && (
+              <div className="border-t border-contrast/10 py-1">
+                <Link
+                  role="menuitem"
+                  href={bugReportHref(pathname)}
+                  onClick={() => setIsOpen(false)}
+                  className={itemClass}
+                >
+                  <Bug size={16} aria-hidden="true" />
+                  Relatar um bug
+                </Link>
+              </div>
+            )}
+
+            {adminPending !== null && (
+              <div className="border-t border-contrast/10 py-1">
+                <Link role="menuitem" href="/admin" onClick={() => setIsOpen(false)} className={itemClass}>
+                  <Inbox size={16} aria-hidden="true" />
+                  Administração
+                  {adminPending > 0 && (
+                    <span className="ml-auto bg-danger px-1.5 text-[11px] font-semibold tabular-nums text-primary">
+                      {adminPending}
+                    </span>
+                  )}
+                </Link>
+              </div>
+            )}
+
+            <div className="border-t border-contrast/10 py-1">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={signOut}
+                disabled={isSigningOut}
+                className={itemClass}
+              >
+                <LogOut size={16} aria-hidden="true" />
+                {isSigningOut ? "Saindo..." : "Sair"}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

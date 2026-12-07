@@ -53,7 +53,7 @@ export default function BookCardRow({ items, isOwner, muted = false }: BookCardR
               {progress !== undefined && (
                 <span aria-hidden="true" className="mt-2 block h-0.5 bg-contrast/15">
                   <span
-                    className={`block h-full ${muted ? "bg-status-want" : "bg-danger"}`}
+                    className={`block h-full bar-grow ${muted ? "bg-status-want" : "bg-danger"}`}
                     style={{ width: `${progress}%` }}
                   />
                 </span>

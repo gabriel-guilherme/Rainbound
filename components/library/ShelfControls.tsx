@@ -7,6 +7,8 @@ import { useTransition } from "react";
 import { saveLibraryPreferences } from "@/app/preferences/actions";
 import { moveShelfKey } from "@/lib/shelves/rules";
 
+import { useShelfCollapse } from "./shelfCollapse";
+
 type ShelfControlsProps = {
   shelfKey: string;
   name: string;
@@ -21,14 +23,15 @@ const buttonClass =
 /*
  * Setas no cabeçalho de cada prateleira: subir, descer e minimizar (fica
  * só o cabeçalho). Cada clique salva a arrumação na conta
- * (`library.shelfLayout`).
+ * (`library.shelfLayout`); minimizar já fecha na hora (ShelfArticle).
  */
 export default function ShelfControls({ shelfKey, name, order, shown, collapsed }: ShelfControlsProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const shelf = useShelfCollapse();
 
   const position = shown.indexOf(shelfKey);
-  const isCollapsed = collapsed.includes(shelfKey);
+  const isCollapsed = shelf ? shelf.collapsed : collapsed.includes(shelfKey);
 
   function save(layout: { order: string[]; collapsed: string[] }) {
     startTransition(async () => {
@@ -42,6 +45,7 @@ export default function ShelfControls({ shelfKey, name, order, shown, collapsed 
   }
 
   function toggleCollapsed() {
+    shelf?.setCollapsed(!isCollapsed);
     save({
       order,
       collapsed: isCollapsed

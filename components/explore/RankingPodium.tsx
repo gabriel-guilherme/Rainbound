@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { DEFAULT_COVER } from "@/lib/books/labels";
 import { EXPLORE_LISTS, listStat, itemHref } from "@/lib/works/rules";
@@ -10,11 +11,12 @@ import { formatCreators } from "@/lib/books/creators";
 /*
  * Degraus do pódio: 2º à esquerda, 1º no meio (mais alto), 3º à direita.
  * As capas acompanham a largura da coluna (no celular a coluna tem ~100px).
+ * `delay`: os degraus sobem em ordem, do 3º ao 1º (.podium-step).
  */
 const PODIUM = [
-  { place: 2, index: 1, cover: "w-[82%] max-w-32", step: "h-14 sm:h-20", medal: "text-spine-sand" },
-  { place: 1, index: 0, cover: "w-full max-w-40", step: "h-20 sm:h-28", medal: "text-danger" },
-  { place: 3, index: 2, cover: "w-[70%] max-w-28", step: "h-10 sm:h-14", medal: "text-interaction" },
+  { place: 2, index: 1, cover: "w-[82%] max-w-32", step: "h-14 sm:h-20", medal: "text-spine-sand", delay: 120 },
+  { place: 1, index: 0, cover: "w-full max-w-40", step: "h-20 sm:h-28", medal: "text-danger", delay: 240 },
+  { place: 3, index: 2, cover: "w-[70%] max-w-28", step: "h-10 sm:h-14", medal: "text-interaction", delay: 0 },
 ];
 
 /* "Mais bem avaliadas" dos rankings: os três primeiros num pódio e o resto em lista. */
@@ -38,13 +40,17 @@ export default function RankingPodium({ items, emptyText }: { items: ExploreItem
               const item = items[spot.index];
 
               return (
-                <li key={spot.place} className="flex min-w-0 flex-col items-center gap-1.5 sm:gap-2">
+                <li
+                  key={spot.place}
+                  className="flex min-w-0 flex-col items-center gap-1.5 sm:gap-2"
+                  style={{ "--d": `${spot.delay}ms` } as CSSProperties}
+                >
                   {item && (
                     <>
                       <Link
                         href={itemHref(item)}
                         aria-label={`${spot.place}º lugar: ${item.title}`}
-                        className={`relative aspect-[7/10] ${spot.cover}`}
+                        className={`podium-top relative aspect-[7/10] ${spot.cover}`}
                       >
                         <Image
                           src={item.coverUrl || DEFAULT_COVER}
@@ -55,15 +61,15 @@ export default function RankingPodium({ items, emptyText }: { items: ExploreItem
                           className="object-cover shadow-[0_18px_26px_-12px_rgb(0_0_0/0.9)]"
                         />
                       </Link>
-                      <p className="line-clamp-2 text-center text-xs font-semibold leading-snug text-contrast sm:text-sm">
+                      <p className="podium-top line-clamp-2 text-center text-xs font-semibold leading-snug text-contrast sm:text-sm">
                         {item.title}
                       </p>
-                      <p className="text-center text-[0.7rem] leading-tight text-contrast/75 sm:text-xs">
+                      <p className="podium-top text-center text-[0.7rem] leading-tight text-contrast/75 sm:text-xs">
                         {listStat("bem-avaliadas", item)}
                       </p>
                     </>
                   )}
-                  <div className={`flex w-full justify-center bg-secondary pt-2 ${spot.step}`}>
+                  <div className={`podium-step flex w-full justify-center bg-secondary pt-2 ${spot.step}`}>
                     <span className={`font-display text-3xl font-extrabold leading-none sm:text-4xl ${spot.medal}`}>
                       {spot.place}
                     </span>

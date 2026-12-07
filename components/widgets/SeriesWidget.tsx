@@ -143,7 +143,7 @@ function SeriesCard({ item }: { item: SeriesItem }) {
           {item.next?.volumeNumber != null && ` · próximo: vol. ${formatVolumeNumber(item.next.volumeNumber)}`}
         </span>
         <span aria-hidden="true" className="mt-2 block h-0.5 bg-contrast/15">
-          <span className="block h-full bg-status-read" style={{ width: `${percent}%` }} />
+          <span className="block h-full bg-status-read bar-grow" style={{ width: `${percent}%` }} />
         </span>
       </span>
     </>

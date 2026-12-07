@@ -90,7 +90,7 @@ function CoverCard({ books, isOwner }: ContentProps) {
         <div className="mt-1 flex flex-col gap-1.5">
           <p className="text-sm">{remainingLabel(first)}</p>
           <span aria-hidden="true" className="block h-0.5 bg-contrast/15">
-            <span className="block h-full bg-danger" style={{ width: `${progress}%` }} />
+            <span className="block h-full bg-danger bar-grow" style={{ width: `${progress}%` }} />
           </span>
         </div>
       </FeaturedBook>
