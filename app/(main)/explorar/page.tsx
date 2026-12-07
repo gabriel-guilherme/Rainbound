@@ -10,6 +10,7 @@ import ExploreRankings from "@/components/explore/ExploreRankings";
 import ExploreShowcase from "@/components/explore/ExploreShowcase";
 import { getViewerId } from "@/lib/auth/session";
 import { getCommunityNumbers } from "@/lib/works/community";
+import { scheduleExploreStatsRefreshIfStale } from "@/lib/works/stats";
 import {
   buildExploreHref,
   EXPLORE_SCOPES,
@@ -48,6 +49,9 @@ export default async function ExplorePage({
   const showGrid = params.tab === "obras" && (params.list !== null || params.query !== "" || params.shelf !== null);
   const isShowcase = params.tab === "obras" && !showGrid;
   const numbers = await getCommunityNumbers();
+
+  /* Números das listas velhos: atualiza depois da resposta (quem chega depois vê os novos). */
+  scheduleExploreStatsRefreshIfStale();
 
   return (
     /*

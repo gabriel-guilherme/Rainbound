@@ -4,6 +4,7 @@ import { prisma } from "@/lib/services/prisma";
 
 import { seriesMatchKey, workMatchKey } from "./keys";
 import { refreshWorkDetails, refreshWorkSeriesDetails } from "./details";
+import { refreshExploreStats, scheduleExploreStatsRefresh } from "./stats";
 
 /*
  * Ligação dos livros e séries das pessoas às obras e séries
@@ -15,7 +16,8 @@ import { refreshWorkDetails, refreshWorkSeriesDetails } from "./details";
  * a desfaz.
  *
  * As actions chamam isto depois de gravar; uma falha aqui vai para o log
- * e não desfaz o que a pessoa fez (a reconexão do admin conserta).
+ * e não desfaz o que a pessoa fez (a reconexão do admin conserta). Depois,
+ * os números do Explorar são atualizados em segundo plano (lib/works/stats.ts).
  */
 
 const bookSelect = {
@@ -61,12 +63,14 @@ type LinkOptions = {
   leftSeries?: boolean;
 };
 
-async function logFailure(task: Promise<unknown>) {
+async function afterWrite(task: Promise<unknown>) {
   try {
     await task;
   } catch (error) {
     console.error("Ligação com o Explorar falhou:", error);
   }
+
+  scheduleExploreStatsRefresh();
 }
 
 /* Volume que pertence à série compartilhada (precisa de série e número). */
@@ -284,15 +288,15 @@ async function syncUser(userId: string) {
 /* ---------- Para as actions ---------- */
 
 export function linkBookToWork(bookId: number, options: LinkOptions = {}) {
-  return logFailure(linkBookById(bookId, options));
+  return afterWrite(linkBookById(bookId, options));
 }
 
 export function linkSeriesToWorks(seriesId: number, options: LinkOptions = {}) {
-  return logFailure(linkSeriesById(seriesId, options));
+  return afterWrite(linkSeriesById(seriesId, options));
 }
 
 export function syncUserWorks(userId: string) {
-  return logFailure(syncUser(userId));
+  return afterWrite(syncUser(userId));
 }
 
 function uniqueIds(ids: (number | null | undefined)[]) {
@@ -305,7 +309,7 @@ function uniqueIds(ids: (number | null | undefined)[]) {
  * séries compartilhadas, são recalculados com o que conta agora.
  */
 export function refreshWorks(workIds: (number | null)[], workSeriesIds: (number | null | undefined)[] = []) {
-  return logFailure(
+  return afterWrite(
     Promise.all([
       ...uniqueIds(workIds).map(refreshWorkDetails),
       ...uniqueIds(workSeriesIds).map(refreshWorkSeriesDetails),
@@ -347,6 +351,8 @@ export async function relinkAllWorks() {
 
   for (const work of remainingWorks) await refreshWorkDetails(work.id);
   for (const item of remainingSeries) await refreshWorkSeriesDetails(item.id);
+
+  await refreshExploreStats();
 
   const [linkedBooks, totalWorks, totalSeries] = await Promise.all([
     prisma.book.count({ where: { workId: { not: null } } }),

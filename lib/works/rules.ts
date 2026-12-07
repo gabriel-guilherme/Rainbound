@@ -67,15 +67,25 @@ export const SHELF_TAG_LIMIT = 24;
 export const COMMUNITY_WEEK_DAYS = 7;
 export const COMMUNITY_MONTH_DAYS = 30;
 
-/* Leituras terminadas nesse período contam para "Em alta". */
+/*
+ * Leituras terminadas nesse período contam para "Em alta". Também está
+ * na view explore_item_stats (migration): mudou aqui, recriar a view.
+ */
 export const TRENDING_DAYS = 30;
 
 /*
  * Média ponderada (bayesiana) de "Mais bem avaliadas", calculada no SQL
- * (lib/works/sql.ts): com poucas notas, a média puxa para a média geral.
+ * (lib/works/sql.ts e a view explore_item_stats, que precisa ser recriada
+ * se isto mudar): com poucas notas, a média puxa para a média geral.
  * Uma obra com uma nota 5 não passa outra com vinte notas 4,8.
  */
 export const RANKING_MIN_RATERS = 3;
+
+/*
+ * Idade máxima dos números já calculados do Explorar (explore_item_stats):
+ * passou disso, a próxima visita atualiza em segundo plano (lib/works/stats.ts).
+ */
+export const EXPLORE_STATS_MAX_AGE_MS = 5 * 60 * 1000;
 
 export function workHref(id: number) {
   return `/explorar/obra/${id}`;
