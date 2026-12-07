@@ -115,8 +115,10 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
             <span className="tabular-nums text-contrast/70">{readPercent}%</span>
           </div>
           <div className="flex h-2 bg-darkest">
-            <span className="bg-status-read" style={{ width: `${readPercent}%` }} />
-            <span className="bg-status-reading" style={{ width: `${readingPercent}%` }} />
+            <span className="flex w-full bar-grow">
+              <span className="bg-status-read" style={{ width: `${readPercent}%` }} />
+              <span className="bg-status-reading" style={{ width: `${readingPercent}%` }} />
+            </span>
           </div>
         </div>
 
@@ -145,8 +147,9 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
             if (slot.kind === "missing") {
               const volume = slot.volume;
 
-              return (
-                <li key={`missing-${volume}`}>
+              return {
+                key: `missing-${volume}`,
+                content: (
                   <MissingVolumeSlot
                     volume={volume}
                     seriesId={series.id}
@@ -154,14 +157,15 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
                     taken={taken}
                     addHref={addHref}
                   />
-                </li>
-              );
+                ),
+              };
             }
 
             const book = slot.book;
 
-            return (
-              <li key={book.id}>
+            return {
+              key: String(book.id),
+              content: (
                 <BookQuickLink
                   bookId={book.id}
                   isOwner
@@ -174,8 +178,8 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
                     {book.status === ReadingStatus.READING && ` · ${Math.round(book.percentage)}%`}
                   </span>
                 </BookQuickLink>
-              </li>
-            );
+              ),
+            };
           })}
         />
       </section>

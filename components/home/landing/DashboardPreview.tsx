@@ -110,7 +110,7 @@ function AlmostThere() {
             <span className="tabular-nums text-contrast/70">{book.percentage}%</span>
           </div>
           <div className="h-1.5 bg-contrast/10">
-            <div className="h-full bg-interaction" style={{ width: `${book.percentage}%` }} />
+            <div className="h-full bg-interaction bar-grow" style={{ width: `${book.percentage}%` }} />
           </div>
         </div>
       ))}

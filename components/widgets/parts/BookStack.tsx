@@ -64,7 +64,7 @@ export default function BookStack({ items, isOwner, muted = false }: BookStackPr
               {progress !== undefined && (
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-0 left-0 h-[3px]"
+                  className="absolute bottom-0 left-0 h-[3px] bar-grow"
                   style={{ width: `${progress}%`, background: look.accent }}
                 />
               )}

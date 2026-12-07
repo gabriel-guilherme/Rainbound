@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import BackLink from "@/components/common/BackLink";
 import BookSpine from "@/components/books/BookSpine";
@@ -14,9 +15,13 @@ export const metadata: Metadata = { title: "Séries" };
 
 const SPINE_LIMIT = 30;
 
+const CARD_STEP_MS = 70;
+
 /*
  * Só as séries (/library/series): cada uma com o progresso e as lombadas
- * dos volumes; clicar abre a página da série.
+ * dos volumes; clicar abre a página da série. Ao aparecer, os cartões
+ * descem em sequência, as lombadas de cada um descem até a tábua uma
+ * depois da outra e a barra de progresso enche (.shelf-item-in, .bar-grow).
  */
 export default async function SeriesListPage() {
   const { id: userId } = await requireApprovedUser();
@@ -46,13 +51,14 @@ export default async function SeriesListPage() {
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
-          {series.map((item) => {
+          {series.map((item, index) => {
             const base = item.totalVolumes ?? item.volumes.length;
+            const cardDelay = Math.min(index, 12) * CARD_STEP_MS;
             const readPercent = base ? Math.round((item.read / base) * 100) : 0;
             const readingPercent = base ? Math.round((item.reading / base) * 100) : 0;
 
             return (
-              <li key={item.id}>
+              <li key={item.id} className="shelf-item-in" style={{ "--d": `${cardDelay}ms` } as CSSProperties}>
                 <Link
                   href={`/library/series/${item.id}`}
                   className="group flex flex-wrap items-end gap-x-8 gap-y-4 bg-primary px-5 py-5 transition-colors hover:bg-primary/80"
@@ -68,8 +74,10 @@ export default async function SeriesListPage() {
                       {!item.totalVolumes && <span className="text-contrast/60"> · em andamento</span>}
                     </p>
                     <div aria-hidden="true" className="flex h-1.5 bg-darkest">
-                      <span className="bg-status-read" style={{ width: `${readPercent}%` }} />
-                      <span className="bg-status-reading" style={{ width: `${readingPercent}%` }} />
+                      <span className="flex w-full bar-grow" style={{ animationDelay: `${cardDelay + 150}ms` }}>
+                        <span className="bg-status-read" style={{ width: `${readPercent}%` }} />
+                        <span className="bg-status-reading" style={{ width: `${readingPercent}%` }} />
+                      </span>
                     </div>
                   </div>
 
@@ -77,8 +85,14 @@ export default async function SeriesListPage() {
                     aria-hidden="true"
                     className="scrollbar-none flex min-w-0 flex-1 items-end gap-[3px] overflow-hidden card-plank pt-4 [zoom:0.6]"
                   >
-                    {item.volumes.slice(0, SPINE_LIMIT).map((book) => (
-                      <BookSpine key={book.id} book={book} look={getSpineLookForBook(book)} />
+                    {item.volumes.slice(0, SPINE_LIMIT).map((book, spineIndex) => (
+                      <span
+                        key={book.id}
+                        className="flex shrink-0 shelf-item-in"
+                        style={{ "--d": `${cardDelay + 100}ms`, "--i": Math.min(spineIndex, 24) } as CSSProperties}
+                      >
+                        <BookSpine book={book} look={getSpineLookForBook(book)} />
+                      </span>
                     ))}
                     {item.volumes.length > SPINE_LIMIT && (
                       <span className="shrink-0 self-center px-3 text-2xl text-contrast/70">

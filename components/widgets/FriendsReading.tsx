@@ -121,7 +121,7 @@ export default async function FriendsReading({ variant, look, owner, isOwner }: 
                       <span className="min-w-0">
                         <span className="block truncate text-sm group-hover:text-danger">{book.title}</span>
                         <span aria-hidden="true" className="mt-1 block h-0.5 bg-contrast/15">
-                          <span className="block h-full bg-danger" style={{ width: `${Math.round(book.percentage)}%` }} />
+                          <span className="block h-full bg-danger bar-grow" style={{ width: `${Math.round(book.percentage)}%` }} />
                         </span>
                       </span>
                     </BookQuickLink>

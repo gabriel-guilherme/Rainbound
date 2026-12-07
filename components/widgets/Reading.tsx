@@ -92,7 +92,7 @@ function CoverCard({ books, isOwner }: ContentProps) {
             <ProgressLabel percentage={progress} pages={last.readPages} suffix="lido" />
           </p>
           <span aria-hidden="true" className="block h-0.5 bg-contrast/15">
-            <span className="block h-full bg-danger" style={{ width: `${progress}%` }} />
+            <span className="block h-full bg-danger bar-grow" style={{ width: `${progress}%` }} />
           </span>
         </div>
       </FeaturedBook>
