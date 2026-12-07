@@ -72,7 +72,7 @@ export default async function TopAuthors({ variant, owner, isOwner }: WidgetProp
               </div>
 
               <div aria-hidden="true" className="ml-7 h-1.5 bg-darkest/50">
-                <div className="h-full bg-interaction" style={{ width: `${(author.count / max) * 100}%` }} />
+                <div className="h-full bg-interaction bar-grow" style={{ width: `${(author.count / max) * 100}%` }} />
               </div>
             </li>
           ))}

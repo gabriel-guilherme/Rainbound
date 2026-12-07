@@ -6,6 +6,7 @@ import { Droplet } from "lucide-react";
 import type { WidgetVariant } from "@/lib/dashboardLayout";
 import { goalSeconds, toMinutes, type StreakSummary } from "@/lib/streak/rules";
 
+import AnimatedNumber from "@/components/common/AnimatedNumber";
 import SessionToggle from "@/components/reading-session/SessionToggle";
 
 import GoalButton from "./GoalButton";
@@ -82,7 +83,7 @@ export default function StreakCard({ variant, initial, isOwner = true }: StreakC
 
           <div className="flex flex-col gap-1.5">
             <span className={`title-shelf text-contrast ${isWide ? "text-8xl" : "text-6xl"}`}>
-              {summary.current}{" "}
+              <AnimatedNumber value={summary.current} />{" "}
               <span className={`text-contrast/80 ${isWide ? "text-4xl" : "text-3xl"}`}>
                 {summary.current === 1 ? "dia" : "dias"}
               </span>
@@ -115,7 +116,7 @@ export default function StreakCard({ variant, initial, isOwner = true }: StreakC
                       "meta batida"
                     ) : (
                       <>
-                        <b className="text-contrast">{minutes}</b> de {summary.goalMinutes} min
+                        <b className="text-contrast"><AnimatedNumber value={minutes} /></b> de {summary.goalMinutes} min
                       </>
                     )}
                   </span>
@@ -129,7 +130,7 @@ export default function StreakCard({ variant, initial, isOwner = true }: StreakC
                   className="h-1 bg-contrast/10"
                 >
                   <div
-                    className="h-full bg-interaction transition-[width] duration-500"
+                    className="h-full bg-interaction transition-[width] duration-500 bar-grow"
                     style={{ width: `${todayProgress * 100}%` }}
                   />
                 </div>

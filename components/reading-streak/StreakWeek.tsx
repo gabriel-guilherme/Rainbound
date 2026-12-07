@@ -1,4 +1,7 @@
+"use client";
+
 import { Droplet } from "lucide-react";
+import { useState } from "react";
 
 import { dateKeyToUtc, toMinutes, type StreakDay } from "@/lib/streak/rules";
 
@@ -22,9 +25,19 @@ type StreakWeekProps = {
 
 /*
  * Últimos 7 dias: gota cheia nos dias garantidos; hoje fica tracejado até
- * bater a meta.
+ * bater a meta. Batida com a semana na tela, o quadrado de hoje enche de
+ * baixo e a gota aparece (.day-fill-up); ao abrir, já vem cheio.
  */
 export default function StreakWeek({ week, today, size = "md" }: StreakWeekProps) {
+  const todayMet = week.some((day) => day.date === today && day.met);
+  const [wasMet, setWasMet] = useState(todayMet);
+  const [justFilled, setJustFilled] = useState(false);
+
+  if (todayMet !== wasMet) {
+    setWasMet(todayMet);
+    setJustFilled(todayMet);
+  }
+
   return (
     <ol className={`grid grid-cols-7 ${size === "md" ? "gap-1.5" : "gap-1"}`}>
       {week.map((day) => {
@@ -47,7 +60,9 @@ export default function StreakWeek({ week, today, size = "md" }: StreakWeekProps
                 "flex aspect-square w-full items-center justify-center",
                 size === "md" ? "max-w-10" : "max-w-9",
                 day.met
-                  ? "bg-interaction text-primary"
+                  ? isToday && justFilled
+                    ? "day-fill-up text-primary"
+                    : "bg-interaction text-primary"
                   : isToday
                     ? "border-2 border-dashed border-interaction text-interaction"
                     : "bg-contrast/10",

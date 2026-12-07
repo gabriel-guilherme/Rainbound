@@ -127,7 +127,7 @@ function QuickViewContent({ book }: { book: BookQuickViewData }) {
                   aria-label="Progresso de leitura"
                   className="h-1.5 bg-contrast/15"
                 >
-                  <div className="h-full bg-danger" style={{ width: `${progress}%` }} />
+                  <div className="h-full bg-danger bar-grow" style={{ width: `${progress}%` }} />
                 </div>
               </div>
             )}

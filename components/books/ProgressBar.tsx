@@ -20,7 +20,7 @@ export default function ProgressBar({ percentage }: ProgressBarProps) {
         className="h-2 w-full rounded-full bg-contrast/20"
       >
         <div
-          className="h-2 rounded-full bg-interaction transition-all"
+          className="h-2 rounded-full bg-interaction transition-all bar-grow"
           style={{ width: `${progress}%` }}
         />
       </div>

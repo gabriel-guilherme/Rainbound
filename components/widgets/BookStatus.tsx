@@ -69,7 +69,7 @@ export default async function BookStatus({ variant, owner, isOwner }: WidgetProp
 
               <div aria-hidden="true" className="h-2 bg-darkest/50">
                 <div
-                  className={`h-full ${barColor[stat.status]}`}
+                  className={`h-full bar-grow ${barColor[stat.status]}`}
                   style={{ width: `${(stat.count / max) * 100}%` }}
                 />
               </div>

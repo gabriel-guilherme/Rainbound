@@ -60,30 +60,29 @@ export default function SeriesVolumes({
             </>
           );
 
-          return (
-            <li key={volume.id}>
-              {volume.mine ? (
-                <BookQuickLink
-                  bookId={volume.mine.id}
-                  isOwner
-                  aria-label={`${volume.title}, ${statusLabel[volume.mine.status]}`}
-                  className="group flex flex-col gap-1.5"
-                >
-                  {content}
-                </BookQuickLink>
-              ) : (
-                <VolumeQuickLink
-                  volume={volume}
-                  series={series}
-                  myTypeSeries={myTypeSeries}
-                  guest={guest}
-                  className="group flex w-full flex-col gap-1.5"
-                >
-                  {content}
-                </VolumeQuickLink>
-              )}
-            </li>
-          );
+          return {
+            key: String(volume.id),
+            content: volume.mine ? (
+              <BookQuickLink
+                bookId={volume.mine.id}
+                isOwner
+                aria-label={`${volume.title}, ${statusLabel[volume.mine.status]}`}
+                className="group flex flex-col gap-1.5"
+              >
+                {content}
+              </BookQuickLink>
+            ) : (
+              <VolumeQuickLink
+                volume={volume}
+                series={series}
+                myTypeSeries={myTypeSeries}
+                guest={guest}
+                className="group flex w-full flex-col gap-1.5"
+              >
+                {content}
+              </VolumeQuickLink>
+            ),
+          };
         })}
       />
     </section>

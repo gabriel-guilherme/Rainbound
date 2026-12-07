@@ -1,10 +1,12 @@
 "use client";
 
 import { Bell, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
+import { DROPDOWN_MOTION } from "@/components/common/dropdownMotion";
 import NotificationBadge from "@/components/common/NotificationBadge";
 import { loadNotifications, markNotificationsRead } from "@/app/notifications/actions";
 import type { NotificationPage } from "@/lib/notifications/server";
@@ -17,7 +19,8 @@ const POLL_INTERVAL_MS = 60_000;
  * Sino da barra do topo: número de não lidas e o painel com as recentes.
  * Sem tempo real: consulta /api/notifications/unread a cada minuto, ao
  * trocar de página e ao voltar para a aba. Abrir o painel marca tudo como
- * lido. No celular, o painel ocupa a tela.
+ * lido. No celular, o painel ocupa a tela. O painel cai do sino ao abrir
+ * e sobe ao fechar; o sino balança quando a contagem sobe sozinha.
  */
 export default function NotificationBell({ initialUnread }: { initialUnread: number }) {
   const pathname = usePathname();
@@ -29,6 +32,14 @@ export default function NotificationBell({ initialUnread }: { initialUnread: num
   const scrollRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(0);
   const [, startLoading] = useTransition();
+  /* Quantas vezes a contagem subiu: cada uma balança o sino (key do ícone). */
+  const [rings, setRings] = useState(0);
+  const [lastUnread, setLastUnread] = useState(initialUnread);
+
+  if (unread !== lastUnread) {
+    if (unread > lastUnread) setRings(rings + 1);
+    setLastUnread(unread);
+  }
 
   const refreshCount = useCallback(async () => {
     try {
@@ -117,52 +128,64 @@ export default function NotificationBell({ initialUnread }: { initialUnread: num
           isOpen ? "bg-contrast text-primary" : "text-contrast/70 hover:bg-contrast/10 hover:text-contrast"
         }`}
       >
-        <Bell size={19} aria-hidden="true" />
+        <motion.span
+          key={rings}
+          aria-hidden="true"
+          animate={rings > 0 ? { rotate: [0, -16, 13, -9, 5, 0] } : undefined}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          style={{ transformOrigin: "50% 15%" }}
+          className="flex"
+        >
+          <Bell size={19} />
+        </motion.span>
         {unread > 0 && <NotificationBadge count={unread} corner />}
       </button>
 
-      {isOpen && (
-        <section
-          role="dialog"
-          aria-label="Notificações"
-          className="z-20 flex flex-col bg-primary shadow-hard-lg ring-1 ring-contrast/10 max-sm:fixed max-sm:inset-0 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:max-h-[70dvh] sm:w-[26rem]"
-        >
-          <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-4 py-3">
-            <h2 className="title-shelf text-2xl">Notificações</h2>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/notificacoes"
-                onClick={() => setIsOpen(false)}
-                className="text-xs uppercase tracking-widest text-contrast/70 hover:text-contrast"
-              >
-                Ver todas
-              </Link>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Fechar"
-                className="flex size-10 cursor-pointer items-center justify-center text-contrast/70 hover:bg-contrast/10 hover:text-contrast sm:hidden"
-              >
-                <X size={18} />
-              </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.section
+            {...DROPDOWN_MOTION}
+            role="dialog"
+            aria-label="Notificações"
+            className="z-20 flex flex-col bg-primary shadow-hard-lg ring-1 ring-contrast/10 max-sm:fixed max-sm:inset-0 sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:max-h-[70dvh] sm:w-[26rem]"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-contrast/10 px-4 py-3">
+              <h2 className="title-shelf text-2xl">Notificações</h2>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/notificacoes"
+                  onClick={() => setIsOpen(false)}
+                  className="text-xs uppercase tracking-widest text-contrast/70 hover:text-contrast"
+                >
+                  Ver todas
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Fechar"
+                  className="flex size-10 cursor-pointer items-center justify-center text-contrast/70 hover:bg-contrast/10 hover:text-contrast sm:hidden"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
-            {page === null ? (
-              <p className="px-4 py-8 text-center text-sm text-contrast/70">Carregando…</p>
-            ) : (
-              <NotificationFeed
-                key={openCount}
-                initial={page}
-                now={now}
-                scrollRoot={scrollRef}
-                onNavigate={() => setIsOpen(false)}
-              />
-            )}
-          </div>
-        </section>
-      )}
+            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+              {page === null ? (
+                <p className="px-4 py-8 text-center text-sm text-contrast/70">Carregando…</p>
+              ) : (
+                <NotificationFeed
+                  key={openCount}
+                  initial={page}
+                  now={now}
+                  scrollRoot={scrollRef}
+                  onNavigate={() => setIsOpen(false)}
+                />
+              )}
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

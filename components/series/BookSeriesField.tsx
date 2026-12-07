@@ -6,7 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 
 import { listMySeriesSlots, setBookSeries } from "@/app/(main)/library/series/bookActions";
 import FormError from "@/components/common/FormError";
-import Modal, { ModalFooter } from "@/components/common/Modal";
+import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import { formatVolumeNumber, suggestSeriesSlot } from "@/lib/series/rules";
 import type { SeriesSlots } from "@/lib/series/server";
 
@@ -152,13 +152,7 @@ function SeriesDialog({
             Tirar da série
           </button>
         )}
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn-shelf btn-outline ml-auto"
-        >
-          Cancelar
-        </button>
+        <ModalCancelButton className="btn-shelf btn-outline ml-auto" />
         <button
           type="button"
           onClick={() => save(value.seriesId)}

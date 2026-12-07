@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
+import AnimatedNumber from "@/components/common/AnimatedNumber";
 import type { WidgetVariant } from "@/lib/dashboardLayout";
 import {
   addDays,
@@ -183,7 +184,7 @@ export default function WeekCard({ variant, initial, days, isOwner = true }: Wee
       <section className="flex h-full flex-col gap-4 bg-primary p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="title-shelf text-3xl text-contrast">Semana</h2>
-          <span className="title-shelf text-3xl text-contrast">{formatDuration(total)}</span>
+          <span className="title-shelf text-3xl text-contrast"><AnimatedNumber value={total} format={formatDuration} /></span>
         </div>
 
         {chart}
@@ -230,7 +231,7 @@ export default function WeekCard({ variant, initial, days, isOwner = true }: Wee
       <div className="grid gap-8 md:grid-cols-[14rem_minmax(0,1fr)] md:items-end">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <span className="title-shelf text-6xl text-contrast">{formatDuration(total)}</span>
+            <span className="title-shelf text-6xl text-contrast"><AnimatedNumber value={total} format={formatDuration} /></span>
             <span className="text-xs text-contrast/60">
               {offset === 0 ? "lidos de segunda até hoje" : "lidos na semana"}
             </span>

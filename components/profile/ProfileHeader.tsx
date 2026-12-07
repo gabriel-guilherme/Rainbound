@@ -1,6 +1,7 @@
 import { Lock } from "lucide-react";
 import Link from "next/link";
 
+import SlidingNumber from "@/components/common/SlidingNumber";
 import type { Profile } from "@/lib/profile/server";
 import { reportHref } from "@/lib/reports/rules";
 
@@ -58,7 +59,9 @@ export default function ProfileHeader({ profile, isOwner, viewerFollows }: Profi
               <strong className="tabular-nums">{profile.following}</strong> seguindo
             </Link>
             <Link href={`${base}/seguidores`} className="underline-offset-4 hover:underline">
-              <strong className="tabular-nums">{profile.followers}</strong>{" "}
+              <strong>
+                <SlidingNumber value={profile.followers} />
+              </strong>{" "}
               {profile.followers === 1 ? "seguidor" : "seguidores"}
             </Link>
           </p>

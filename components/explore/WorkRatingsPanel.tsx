@@ -27,7 +27,7 @@ export default function WorkRatingsPanel({
               <li key={item.stars} className="flex items-center gap-3 text-sm text-contrast">
                 <span className="w-8 shrink-0">{item.stars} ★</span>
                 <span className="h-3 flex-1 bg-darkest">
-                  <span className="block h-full bg-danger" style={{ width: `${(item.count / most) * 100}%` }} />
+                  <span className="block h-full bg-danger bar-grow" style={{ width: `${(item.count / most) * 100}%` }} />
                 </span>
                 <span className="w-6 shrink-0 text-right text-contrast/75">{item.count}</span>
               </li>

@@ -1,7 +1,8 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import Pagination from "@/components/library/Pagination";
 import { parsePageParam } from "@/lib/books/library";
@@ -30,8 +31,8 @@ function currentPageSize() {
 }
 
 type SeriesVolumeGridProps = {
-  /* Os `<li>` de cada espaço (volume ou vazio), já em ordem. */
-  items: ReactNode[];
+  /* Cada espaço (volume ou vazio), já em ordem: a key e o conteúdo do `<li>`. */
+  items: { key: string; content: ReactNode }[];
   /* Página onde a grade fica (a paginação soma `?page=`): a série na estante ou no Explorar. */
   basePath: string;
 };
@@ -40,6 +41,8 @@ type SeriesVolumeGridProps = {
  * Grade de volumes da página da série (na estante e no Explorar), paginada no navegador para caber
  * na tela. A página fica em `?page=` (links compartilháveis; se a tela
  * de quem abre comporta menos, a página é ajustada para a última que existe).
+ * Os volumes descem em sequência ao aparecer (.shelf-item-in); ao trocar de
+ * página, a antiga desce e some e a nova desce do alto.
  */
 export default function SeriesVolumeGrid({ items, basePath }: SeriesVolumeGridProps) {
   const pageSize = useSyncExternalStore(subscribe, currentPageSize, () => SERVER_PAGE_SIZE);
@@ -51,7 +54,19 @@ export default function SeriesVolumeGrid({ items, basePath }: SeriesVolumeGridPr
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">{visible}</ul>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.ul
+          key={page}
+          exit={{ opacity: 0, y: 24, transition: { duration: 0.16, ease: "easeIn" } }}
+          className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-10"
+        >
+          {visible.map((item, index) => (
+            <li key={item.key} className="shelf-item-in" style={{ "--i": Math.min(index, 24) } as CSSProperties}>
+              {item.content}
+            </li>
+          ))}
+        </motion.ul>
+      </AnimatePresence>
 
       <Pagination
         page={page}

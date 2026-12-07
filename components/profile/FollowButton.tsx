@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useState, useTransition } from "react";
 
 import { setFollowing } from "@/app/profile/actions";
@@ -17,7 +18,8 @@ type FollowButtonProps = {
 
 /*
  * "Seguir" / "Seguindo". Muda na hora e desfaz se o servidor recusar.
- * Seguindo, o hover mostra "Deixar de seguir".
+ * Seguindo, o hover mostra "Deixar de seguir". O texto troca deslizando
+ * de baixo para cima.
  */
 export default function FollowButton({
   userId,
@@ -56,7 +58,7 @@ export default function FollowButton({
         aria-pressed={isFollowing}
         aria-label={isFollowing ? `Deixar de seguir ${name}` : `Seguir ${name}`}
         className={[
-          "group btn-shelf cursor-pointer disabled:cursor-wait",
+          "group btn-shelf relative cursor-pointer overflow-hidden disabled:cursor-wait",
           size === "sm" ? "px-3 py-1.5 text-sm" : "",
           onColor
             ? isFollowing
@@ -67,14 +69,24 @@ export default function FollowButton({
               : "bg-danger text-primary hover:bg-contrast",
         ].join(" ")}
       >
-        {isFollowing ? (
-          <>
-            <span className="group-hover:hidden">Seguindo</span>
-            <span className="hidden group-hover:inline">Deixar de seguir</span>
-          </>
-        ) : (
-          followLabel
-        )}
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={isFollowing ? "following" : "follow"}
+            initial={{ y: "100%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "-100%", opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+          >
+            {isFollowing ? (
+              <>
+                <span className="group-hover:hidden">Seguindo</span>
+                <span className="hidden group-hover:inline">Deixar de seguir</span>
+              </>
+            ) : (
+              followLabel
+            )}
+          </motion.span>
+        </AnimatePresence>
       </button>
 
       <FormError message={error} size="xs" />

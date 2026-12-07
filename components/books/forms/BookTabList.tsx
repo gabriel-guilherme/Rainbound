@@ -2,9 +2,10 @@
 
 import { useRef } from "react";
 
+import TabMark from "@/components/common/TabMark";
 import { BOOK_TABS as TABS, type BookTabId as TabId } from "@/lib/books/labels";
 
-/* Abas da página do livro; os painéis usam os ids `panel-<aba>`. */
+/* Abas da página do livro (o sublinhado desliza até a escolhida); os painéis usam os ids `panel-<aba>`. */
 export default function BookTabList({
   tab,
   onChange,
@@ -65,12 +66,11 @@ export default function BookTabList({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
             onKeyDown={handleKeyDown}
-            className={`title-shelf -mb-px flex-1 border-b-[3px] px-0 py-3 text-xl transition-colors sm:flex-none sm:px-6 sm:text-2xl ${
-              selected
-                ? "border-danger text-contrast"
-                : "border-transparent text-contrast/55 hover:text-contrast"
+            className={`title-shelf relative -mb-px flex-1 border-b-[3px] border-transparent px-0 py-3 text-xl transition-colors sm:flex-none sm:px-6 sm:text-2xl ${
+              selected ? "text-contrast" : "text-contrast/55 hover:text-contrast"
             }`}
           >
+            {selected && <TabMark group="book-tabs" className="inset-x-0 -bottom-[3px] h-[3px] bg-danger" />}
             {item.label}
           </button>
         );

@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 
 const SIZES = {
   sm: "w-[min(32rem,calc(100vw-2rem))]",
@@ -12,10 +12,13 @@ const SIZES = {
 
 export type ModalSize = keyof typeof SIZES;
 
-/* Moldura de toda janela: fundo, sombra dura e o véu atrás. */
+/* Tempo da saída (.modal-frame[data-closing]), caso o animationend não chegue. */
+const EXIT_MS = 160;
+
+/* Moldura de toda janela: fundo, sombra dura, o véu atrás e a entrada animada (.modal-frame). */
 export function modalClass(size: ModalSize, fullOnMobile = false) {
   return [
-    "m-auto bg-primary p-0 text-contrast shadow-hard-lg backdrop:bg-scrim",
+    "modal-frame m-auto bg-primary p-0 text-contrast shadow-hard-lg backdrop:bg-scrim",
     SIZES[size],
     fullOnMobile ? "max-sm:h-dvh max-sm:max-h-none max-sm:w-screen max-sm:max-w-none" : "",
   ].join(" ");
@@ -32,6 +35,56 @@ export function useShowModal() {
   }, []);
 
   return ref;
+}
+
+/*
+ * Fecha com a saída animada: marca a janela (data-closing), espera a
+ * animação e só então chama `onClosed` (quem usa desmonta a janela ou
+ * fecha o <dialog>). Fechar sem passar por aqui (ex.: desmontar depois de
+ * salvar) fecha na hora.
+ */
+export function useModalExit(ref: RefObject<HTMLDialogElement | null>, onClosed: () => void) {
+  return useCallback(() => {
+    const dialog = ref.current;
+
+    if (!dialog || dialog.dataset.closing !== undefined) return;
+
+    dialog.dataset.closing = "";
+
+    let done = false;
+
+    function finish(event?: AnimationEvent) {
+      if (done || (event && event.target !== dialog)) return;
+
+      done = true;
+      dialog?.removeEventListener("animationend", finish);
+      clearTimeout(timeout);
+      onClosed();
+    }
+
+    dialog.addEventListener("animationend", finish);
+    const timeout = setTimeout(finish, EXIT_MS + 60);
+  }, [ref, onClosed]);
+}
+
+/* Fechar a janela aberta com a saída animada (dentro de um Modal). */
+const ModalCloseContext = createContext<(() => void) | null>(null);
+
+/* Botão "Cancelar" do rodapé: fecha a janela com a saída animada. */
+export function ModalCancelButton({
+  className = "btn-shelf btn-outline",
+  children = "Cancelar",
+}: {
+  className?: string;
+  children?: ReactNode;
+}) {
+  const close = useContext(ModalCloseContext);
+
+  return (
+    <button type="button" onClick={() => close?.()} className={className}>
+      {children}
+    </button>
+  );
 }
 
 export function ModalCloseButton({ onClick, className = "" }: { onClick: () => void; className?: string }) {
@@ -72,8 +125,9 @@ type ModalProps = {
 /*
  * Janela modal: cabeçalho com título e X, e o conteúdo, que cuida da
  * própria rolagem (`min-h-0 flex-1 overflow-y-auto`) e do rodapé
- * (`ModalFooter`). Montar só quando aberta; Esc e o X chamam `onClose`,
- * e quem usa a desmonta.
+ * (`ModalFooter`). Montar só quando aberta; Esc, o X, o clique fora e o
+ * ModalCancelButton saem animando e depois chamam `onClose`, e quem usa a
+ * desmonta.
  */
 export default function Modal({
   title,
@@ -86,6 +140,7 @@ export default function Modal({
 }: ModalProps) {
   const dialogRef = useShowModal();
   const titleId = useId();
+  const close = useModalExit(dialogRef, onClose);
 
   return (
     <dialog
@@ -93,10 +148,10 @@ export default function Modal({
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        close();
       }}
       onClick={(event) => {
-        if (closeOnBackdrop && event.target === event.currentTarget) onClose();
+        if (closeOnBackdrop && event.target === event.currentTarget) close();
       }}
       className={modalClass(size, fullOnMobile)}
     >
@@ -111,10 +166,10 @@ export default function Modal({
             {description && <p className="mt-1 text-xs text-contrast/60">{description}</p>}
           </div>
 
-          <ModalCloseButton onClick={onClose} />
+          <ModalCloseButton onClick={close} />
         </div>
 
-        {children}
+        <ModalCloseContext value={close}>{children}</ModalCloseContext>
       </div>
     </dialog>
   );

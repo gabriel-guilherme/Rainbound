@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { setVolumeCovers } from "@/app/(main)/library/series/batchActions";
 import FormError from "@/components/common/FormError";
-import Modal, { ModalFooter } from "@/components/common/Modal";
+import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import type { ContentType } from "@/generated/prisma/enums";
 
 import VolumeCoverGrid from "./VolumeCoverGrid";
@@ -132,13 +132,7 @@ function VolumeCoversDialog({
             Tentar de novo
           </button>
         )}
-        <button
-          type="button"
-          onClick={onClose}
-          className="btn-shelf btn-outline"
-        >
-          Cancelar
-        </button>
+        <ModalCancelButton />
         <button
           type="button"
           onClick={save}

@@ -131,7 +131,7 @@ function ContinueCard({ book }: { book: ContinueReadingBook }) {
 
         <span className="mt-2 block h-0.5 bg-contrast/15">
           <span
-            className="block h-full bg-danger"
+            className="block h-full bg-danger bar-grow"
             style={{ width: `${Math.min(book.progress?.percentage ?? 0, 100)}%` }}
           />
         </span>
