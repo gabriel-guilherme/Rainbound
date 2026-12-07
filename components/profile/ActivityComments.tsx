@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 import EmptyNote from "@/components/common/EmptyNote";
 import FormError from "@/components/common/FormError";
@@ -22,6 +23,19 @@ type ActivityCommentsProps = {
   onCountChange: (delta: number) => void;
 };
 
+/*
+ * Comentário ou resposta que chega (enviado, "Ver a conversa inteira",
+ * "Ver respostas") abre espaço pela altura; o que sai (apagado, ocultado)
+ * fecha. O overflow só fica escondido durante a animação, para não cortar
+ * o destaque do comentário aberto pelo link (#comentario-<id>).
+ */
+const ROW_MOTION = {
+  initial: { height: 0, opacity: 0, overflow: "hidden" },
+  animate: { height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } },
+  exit: { height: 0, opacity: 0, overflow: "hidden" },
+  transition: { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] },
+} as const;
+
 const loadMoreClass =
   "cursor-pointer self-start text-xs text-contrast/70 underline-offset-2 hover:text-contrast hover:underline disabled:cursor-wait";
 
@@ -32,8 +46,9 @@ const loadMoreClass =
  * "Respondendo a ..." pelo "Responder"). No feed vêm só os mais recentes,
  * com as respostas fechadas; "Ver a conversa inteira" e "Ver respostas"
  * abrem (carregando o que faltar) e "Ocultar ..." fecha de novo, sem ir
- * ao servidor. Na página, as respostas começam abertas. O estado e as
- * ações ficam em useCommentThread.
+ * ao servidor. Na página, as respostas começam abertas. Quem chega abre
+ * espaço e quem sai fecha (ROW_MOTION); ao carregar, tudo já vem aberto.
+ * O estado e as ações ficam em useCommentThread.
  */
 export default function ActivityComments({
   activityKey,
@@ -52,6 +67,29 @@ export default function ActivityComments({
   const isPage = variant === "page";
   const [expanded, setExpanded] = useState(false);
   const [toggled, setToggled] = useState<Set<number>>(() => new Set());
+
+  /*
+   * Na página, vindo de uma notificação (#comentario-<id>): volta ao topo
+   * na hora e desce deslizando até o comentário, sem depender da rolagem
+   * do Next (que deixava a página parada no fim).
+   */
+  useEffect(() => {
+    if (!isPage || !window.location.hash.startsWith("#comentario-")) return;
+
+    const target = document.getElementById(window.location.hash.slice(1));
+
+    if (!target) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    const frame = requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "center" });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [isPage]);
 
   function repliesOpen(id: number) {
     return isPage !== toggled.has(id);
@@ -150,40 +188,48 @@ export default function ActivityComments({
             {canShowAll && toggleButton("Ver a conversa inteira", handleShowAll)}
             {canHideAll && toggleButton("Ocultar comentários anteriores", () => setExpanded(false))}
             <ol className={isPage ? "flex flex-col divide-y divide-contrast/10" : "flex flex-col gap-3"}>
-              {visible!.map((comment) => {
-                const replyTotal = Math.max(comment.replyCount, comment.replies.length);
-                const open = repliesOpen(comment.id) && comment.replies.length > 0;
+              <AnimatePresence initial={false}>
+                {visible!.map((comment) => {
+                  const replyTotal = Math.max(comment.replyCount, comment.replies.length);
+                  const open = repliesOpen(comment.id) && comment.replies.length > 0;
 
-                return (
-                  <li key={comment.id} className={isPage ? "flex flex-col gap-4 py-5 first:pt-0" : "flex flex-col gap-2.5"}>
-                    <ActivityCommentRow comment={comment} {...rowProps} />
+                  return (
+                    <motion.li key={comment.id} {...ROW_MOTION} className="group/comment">
+                      <div className={isPage ? "flex flex-col gap-4 py-5 group-first/comment:pt-0" : "flex flex-col gap-2.5"}>
+                        <ActivityCommentRow comment={comment} {...rowProps} />
 
-                    {replyTotal > 0 && (
-                      <div
-                        className={`flex flex-col border-l border-contrast/10 ${isPage ? "ml-[3.25rem] gap-4 pl-4" : "ml-[2.1rem] gap-2.5 pl-3"}`}
-                      >
-                        {open &&
-                          comment.replies.map((reply) => (
-                            <ActivityCommentRow key={reply.id} comment={reply} {...rowProps} />
-                          ))}
+                        {replyTotal > 0 && (
+                          <div
+                            className={`flex flex-col border-l border-contrast/10 ${isPage ? "ml-[3.25rem] gap-4 pl-4" : "ml-[2.1rem] gap-2.5 pl-3"}`}
+                          >
+                            <AnimatePresence initial={false}>
+                              {open &&
+                                comment.replies.map((reply) => (
+                                  <motion.div key={reply.id} {...ROW_MOTION}>
+                                    <ActivityCommentRow comment={reply} {...rowProps} />
+                                  </motion.div>
+                                ))}
+                            </AnimatePresence>
 
-                        {open && comment.replies.length < comment.replyCount &&
-                          toggleButton(
-                            `Ver as outras ${comment.replyCount - comment.replies.length}`,
-                            thread.loadAll,
-                          )}
+                            {open && comment.replies.length < comment.replyCount &&
+                              toggleButton(
+                                `Ver as outras ${comment.replyCount - comment.replies.length}`,
+                                thread.loadAll,
+                              )}
 
-                        {open
-                          ? toggleButton("Ocultar respostas", () => setRepliesOpen(comment.id, false))
-                          : toggleButton(
-                              replyTotal === 1 ? "Ver 1 resposta" : `Ver ${replyTotal} respostas`,
-                              () => handleShowReplies(comment),
-                            )}
+                            {open
+                              ? toggleButton("Ocultar respostas", () => setRepliesOpen(comment.id, false))
+                              : toggleButton(
+                                  replyTotal === 1 ? "Ver 1 resposta" : `Ver ${replyTotal} respostas`,
+                                  () => handleShowReplies(comment),
+                                )}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </li>
-                );
-              })}
+                    </motion.li>
+                  );
+                })}
+              </AnimatePresence>
             </ol>
           </>
         )
