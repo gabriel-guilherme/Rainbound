@@ -245,6 +245,13 @@ export async function listExploreWorks(
   };
 }
 
+/* Todos os itens do Explorar (obras, volumes e séries com algum livro público), para o sitemap. */
+export function listExploreItemKeys() {
+  return prisma.$queryRaw<{ kind: ExploreItemKind; id: number }[]>`
+    SELECT kind, id FROM "explore_item_stats" ORDER BY kind, id
+  `;
+}
+
 export type ShowcaseSlide = { list: ExploreList; item: ExploreItem };
 
 /*

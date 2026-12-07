@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import "@/app/globals.css";
 
 import { THEME_COOKIE, parseAppearance, type Appearance } from "@/lib/preferences/rules";
+import { SITE_URL } from "@/lib/siteUrl";
 
 /* Condensada das lombadas e títulos (eixo óptico acompanha o tamanho). */
 const bigShoulders = Big_Shoulders({
@@ -30,6 +31,7 @@ const ebGaramond = EB_Garamond({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Rainbound",
   description: "Acompanhe suas leituras",
   icons: {

@@ -20,6 +20,7 @@ import { getUserPreferences } from "@/lib/preferences/server";
 import {
   ALL_BOOKS_PARAM,
   buildLibraryHref,
+  HIDE_SERIES_PARAM,
   isLibraryView,
   LIBRARY_PAGE_SIZE,
   parsePageParam,
@@ -43,6 +44,7 @@ export default async function BooksPage({
 }: {
   searchParams: Promise<{
     status?: string;
+    series?: string;
     q?: string;
     sort?: string;
     view?: string;
@@ -55,6 +57,7 @@ export default async function BooksPage({
 
   const {
     status,
+    series,
     q,
     sort: sortParam,
     view: viewParam,
@@ -79,6 +82,8 @@ export default async function BooksPage({
 
   /* Status inválido na URL é ignorado (antes quebrava a consulta). */
   const statusFilter = isReadingStatus(status) ? status : undefined;
+  /* Sem volumes de série (?series=ocultar); só faz sentido para quem tem série. */
+  const hideSeries = seriesCount > 0 && series === HIDE_SERIES_PARAM;
 
   /*
    * Qual prateleira está aberta: uma sua (?prateleira=), uma de tipo
@@ -97,12 +102,13 @@ export default async function BooksPage({
   /* A estante em si (sem prateleira aberta): separada por prateleiras ou tudo junto. */
   const isMain = !shelf && !typeFilter && !showAll;
   const isOverview = isMain && saved.shelves;
-  const isFiltered = Boolean(q || statusFilter);
+  const isFiltered = Boolean(q || statusFilter || hideSeries);
 
   const where = buildLibraryWhere({
     userId,
     q,
     status: statusFilter,
+    hideSeries,
     type: typeFilter,
     shelfId: shelf?.id,
   });
@@ -118,6 +124,7 @@ export default async function BooksPage({
   const linkParams = {
     q,
     status: statusFilter,
+    hideSeries,
     sort,
     view,
     tipo: shelf ? undefined : typeFilter ? typeParam[typeFilter] : showAll ? ALL_BOOKS_PARAM : undefined,
@@ -128,6 +135,7 @@ export default async function BooksPage({
     <FilterBar
       q={q}
       status={statusFilter}
+      hideSeries={seriesCount > 0 ? hideSeries : undefined}
       sort={sort}
       marker={view === "spines" ? "ribbon" : "dot"}
     >
@@ -152,7 +160,7 @@ export default async function BooksPage({
       isMain={isMain}
       clearFiltersHref={
         isFiltered
-          ? buildLibraryHref({ ...linkParams, q: undefined, status: undefined })
+          ? buildLibraryHref({ ...linkParams, q: undefined, status: undefined, hideSeries: undefined })
           : undefined
       }
     />

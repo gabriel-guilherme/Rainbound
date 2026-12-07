@@ -233,7 +233,7 @@ DATABASE_URL=
 DIRECT_URL=
 
 BETTER_AUTH_SECRET=   # openssl rand -base64 32
-BETTER_AUTH_URL=      # http://localhost:3000 locally, the site URL in production
+BETTER_AUTH_URL=      # http://localhost:3000 locally, the site URL in production (also the base of absolute links: emails, robots.txt, sitemap, metadataBase; lib/siteUrl.ts)
 ADMIN_EMAIL=          # account created with this email is approved as admin; also gets new access request emails
 
 BREVO_API_KEY=        # optional locally: without it, emails are printed to the terminal
@@ -340,7 +340,7 @@ app/
 │   ├── denunciar/      Report form (copyright, abuse; open to visitors) and its server action
 │   ├── relatar-bug/    Bug report form (account menu) and its server action
 │   ├── admin/          Admin only: access requests (approve / reject), users' storage (?aba=usuarios), reports (?aba=denuncias), streak tests (?aba=sequencia) and Explorar links (?aba=explorar: books linked to shared works, "reconnect" button)
-│   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, edit a series, delete a series with or without its volumes; series/bookActions.ts: put existing books into a series or take them out; series/batchActions.ts: skip or replace a volume while editing a batch, volume covers; [id]/actions.ts: save, delete, privacy; [id]/progressActions.ts: manual reading and chapter log)
+│   ├── library/        Library (shelves view, one shelf with ?tipo= / ?prateleira=; status filter ?status= and "Sem séries" ?series=ocultar, which hides series volumes, shown only to people with a series), new book (or a whole series with ?modo=serie), book details, series list (series/, opened from the "Séries" button on the filter bar) and series page (series/[id]) and server actions (shelves/actions.ts: create, edit, delete shelves and put books on them; series/actions.ts: create a series with its volumes, edit a series, delete a series with or without its volumes; series/bookActions.ts: put existing books into a series or take them out; series/batchActions.ts: skip or replace a volume while editing a batch, volume covers; [id]/actions.ts: save, delete, privacy; [id]/progressActions.ts: manual reading and chapter log)
 │   ├── explorar/       Explorar: everyone's works and series with readers and ratings, comparing like with like: Vitrine and Rankings come in two versions (?ver=series), works (series volumes included, compared with standalone works) or whole series; the Catálogo (?aba=catalogo) mixes them (?mostrar=obras|series splits) (anonymous, public books only). Obras: showcase (featured carousel, one slide per row, auto-advancing with arrows + rows: trending, top rated, new, most wanted; ?lista= opens the full grid, ?q= searches); Rankings (?aba=rankings): podium of the top rated, most read and trending, everyone or only who you follow (?quem=seguindo); type filter (?tipo=); community numbers on top (reading time this week, finished readings this month); "Por prateleira": shelf names used by 2+ people (?prateleira= opens the grid). Rows include "Quem você segue está lendo" (public profiles only); the showcase ends with a link to the Catálogo. Catálogo (?aba=catalogo): every work and series with works/series filter, sort (?ordem=az|lidas|notas|novas), minimum rating (?nota=3|4), "hide what I have" (?esconder=minhas), type, search and pagination. obra/[id]: work page; serie/[id]: series page (volumes, ratings, people you follow, "also read"); obra/[id] details (rating and status breakdown, reading now, time to finish, completion rate, shelf names, people you follow, "also read"); actions.ts: "Quero ler" (adds the work to your shelf)
 │   ├── atividade/[key]/ One activity with its likes and the whole conversation (opened from notifications and by clicking an activity)
 │   ├── notificacoes/   All notifications by day (loads more on scroll)
@@ -354,7 +354,9 @@ app/
 ├── api/busca/          Catalog search for the add forms (Open Library, AniList, Metron; see lib/search); capas/: the cover of each volume of a series
 ├── read/[id]/          In-app reader
 ├── read/actions.ts     Reading progress and bookmark server actions
-└── streak/actions.ts   Daily reading goal server action
+├── streak/actions.ts   Daily reading goal server action
+├── robots.ts           robots.txt: every bot allowed (search and AI); blocks login-only areas and any URL with parameters (Explorar filters, search, pages), except the exact Explorar tab URLs
+└── sitemap.ts          sitemap.xml built per request (not at build): home, Explorar and its tabs, terms, privacy, and every work and series from the explore_item_stats view
 
 components/             Reusable UI components (folders in lowercase kebab-case)
 ├── reader/             In-app reader (see components/reader/README.md): engines/ (webtoon CBZ in vertical scroll), panels/, hooks/

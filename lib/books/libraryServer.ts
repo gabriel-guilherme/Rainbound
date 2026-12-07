@@ -21,18 +21,21 @@ export function buildLibraryWhere({
   userId,
   q,
   status,
+  hideSeries,
   type,
   shelfId,
 }: {
   userId: string;
   q?: string;
   status?: ReadingStatus;
+  hideSeries?: boolean;
   type?: ContentType | null;
   shelfId?: number;
 }): Prisma.BookWhereInput {
   return {
     userId,
     status,
+    seriesId: hideSeries ? null : undefined,
     type: type ?? undefined,
     shelves: shelfId ? { some: { shelfId } } : undefined,
     OR: q

@@ -15,12 +15,16 @@ import WorkStatusPanel from "@/components/explore/WorkStatusPanel";
 import { getViewerId } from "@/lib/auth/session";
 import { DEFAULT_COVER, statusLabel, typeLabel } from "@/lib/books/labels";
 import { formatVolumeNumber } from "@/lib/series/rules";
-import { formatAverage, seriesHref } from "@/lib/works/rules";
+import { formatAverage, seriesHref, workHref } from "@/lib/works/rules";
 import { getExploreWork } from "@/lib/works/workPage";
 import { formatCreators } from "@/lib/books/creators";
 import { reportHref } from "@/lib/reports/rules";
 
-export const metadata: Metadata = { title: "Obra — Explorar" };
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+
+  return { title: "Obra — Explorar", alternates: { canonical: workHref(Number(id)) } };
+}
 
 /*
  * Página de uma obra no Explorar (/explorar/obra/[id]), solta ou volume de

@@ -62,6 +62,8 @@ export const SHELF_PREVIEW_SIZE = 24;
 /* Valor de `?tipo=` que abre a estante inteira, sem separar por prateleira. */
 export const ALL_BOOKS_PARAM = "tudo";
 
+export const HIDE_SERIES_PARAM = "ocultar";
+
 /* Página da URL como inteiro ≥ 1; qualquer outra coisa vira 1. */
 export function parsePageParam(value: unknown): number {
   if (typeof value !== "string" || !/^\d+$/.test(value)) {
@@ -78,6 +80,7 @@ export type LibraryParams = {
   prateleira?: number;
   q?: string;
   status?: string;
+  hideSeries?: boolean;
   sort?: string;
   view?: string;
   page?: number;
@@ -95,6 +98,7 @@ export function buildLibraryHref(params: LibraryParams) {
   if (params.prateleira) search.set("prateleira", String(params.prateleira));
   if (params.q) search.set("q", params.q);
   if (params.status) search.set("status", params.status);
+  if (params.hideSeries) search.set("series", HIDE_SERIES_PARAM);
   if (params.sort) search.set("sort", params.sort);
   if (params.view) search.set("view", params.view);
   if (params.page && params.page > 1) search.set("page", String(params.page));

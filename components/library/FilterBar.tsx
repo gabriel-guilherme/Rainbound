@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useTransition } from "react";
 import { statusColor, statusLabel, statusOptions } from "@/lib/books/labels";
-import type { SortOption } from "@/lib/books/library";
+import { HIDE_SERIES_PARAM, type SortOption } from "@/lib/books/library";
 import type { ReadingStatus } from "@/generated/prisma/enums";
 import SearchInput from "./SearchInput";
 import SpineRibbon from "../books/SpineRibbon";
@@ -12,6 +12,7 @@ import { FilterButton } from "./FilterButton";
 type FilterBarProps = {
   q?: string;
   status?: ReadingStatus;
+  hideSeries?: boolean;
   sort: SortOption;
   marker?: "dot" | "ribbon";
   /* Controles extras à direita (ex.: alternar lombadas/capas). */
@@ -21,6 +22,7 @@ type FilterBarProps = {
 export function FilterBar({
   q,
   status,
+  hideSeries,
   sort,
   marker = "dot",
   children,
@@ -77,7 +79,16 @@ export function FilterBar({
         <SearchInput q={q} />
       </form>
 
-      <div role="group" aria-label="Filtrar por status" className="flex flex-wrap gap-0.5">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <FilterButton sort={sort} />
+        {children}
+      </div>
+
+      {/*
+        * Linha de baixo, inteira: busca e controles dividem a de cima. Antes
+        * os controles caíam sozinhos para baixo e sobrava um vão sob a busca.
+        */}
+      <div role="group" aria-label="Filtrar por status" className="flex basis-full flex-wrap gap-0.5">
         <button
           type="button"
           aria-pressed={!status}
@@ -106,11 +117,21 @@ export function FilterBar({
             {statusLabel[option]}
           </button>
         ))}
-      </div>
 
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-        <FilterButton sort={sort} />
-        {children}
+        {hideSeries !== undefined && (
+          <>
+            <span aria-hidden="true" className="mx-1 my-1.5 w-px bg-contrast/15" />
+            <button
+              type="button"
+              aria-pressed={hideSeries}
+              title="Esconde os livros que são volume de uma série"
+              onClick={() => navigate({ series: hideSeries ? "" : HIDE_SERIES_PARAM })}
+              className={chipClass(hideSeries)}
+            >
+              Sem séries
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
