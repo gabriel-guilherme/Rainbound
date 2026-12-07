@@ -19,7 +19,19 @@ import {
   parseExploreParams,
 } from "@/lib/works/params";
 
-export const metadata: Metadata = { title: "Explorar" };
+/*
+ * Canonical: a aba (e a versão obras/séries), sem filtros, busca e página,
+ * para os buscadores não tratarem cada combinação como uma página (robots.ts).
+ */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const { tab, view } = parseExploreParams(await searchParams);
+
+  return { title: "Explorar", alternates: { canonical: buildExploreHref({ tab, view }) } };
+}
 
 /*
  * Explorar (/explorar): as obras de todo mundo no Rainbound (por enquanto

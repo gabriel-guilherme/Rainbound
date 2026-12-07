@@ -12,12 +12,17 @@ import WorkFollowedPanel from "@/components/explore/WorkFollowedPanel";
 import WorkRatingsPanel from "@/components/explore/WorkRatingsPanel";
 import { getViewerId } from "@/lib/auth/session";
 import { DEFAULT_COVER, typeLabel } from "@/lib/books/labels";
-import { formatAverage } from "@/lib/works/rules";
+import { formatAverage, seriesHref } from "@/lib/works/rules";
 import { getExploreSeries } from "@/lib/works/seriesPage";
 import { formatCreators } from "@/lib/books/creators";
 import { reportHref } from "@/lib/reports/rules";
 
-export const metadata: Metadata = { title: "Série — Explorar" };
+/* Canonical sem a página dos volumes (?pagina=). */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+
+  return { title: "Série — Explorar", alternates: { canonical: seriesHref(Number(id)) } };
+}
 
 /*
  * Página de uma série no Explorar (/explorar/serie/[id]): os números de

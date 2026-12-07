@@ -233,7 +233,7 @@ DATABASE_URL=
 DIRECT_URL=
 
 BETTER_AUTH_SECRET=   # openssl rand -base64 32
-BETTER_AUTH_URL=      # http://localhost:3000 locally, the site URL in production
+BETTER_AUTH_URL=      # http://localhost:3000 locally, the site URL in production (also the base of absolute links: emails, robots.txt, sitemap, metadataBase; lib/siteUrl.ts)
 ADMIN_EMAIL=          # account created with this email is approved as admin; also gets new access request emails
 
 BREVO_API_KEY=        # optional locally: without it, emails are printed to the terminal
@@ -354,7 +354,9 @@ app/
 ├── api/busca/          Catalog search for the add forms (Open Library, AniList, Metron; see lib/search); capas/: the cover of each volume of a series
 ├── read/[id]/          In-app reader
 ├── read/actions.ts     Reading progress and bookmark server actions
-└── streak/actions.ts   Daily reading goal server action
+├── streak/actions.ts   Daily reading goal server action
+├── robots.ts           robots.txt: every bot allowed (search and AI); blocks login-only areas and any URL with parameters (Explorar filters, search, pages), except the exact Explorar tab URLs
+└── sitemap.ts          sitemap.xml built per request (not at build): home, Explorar and its tabs, terms, privacy, and every work and series from the explore_item_stats view
 
 components/             Reusable UI components (folders in lowercase kebab-case)
 ├── reader/             In-app reader (see components/reader/README.md): engines/ (webtoon CBZ in vertical scroll), panels/, hooks/

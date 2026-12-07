@@ -1,15 +1,10 @@
 import type { EmailMessage } from "@/lib/services/email";
+import { siteUrl } from "@/lib/siteUrl";
 
 /*
  * Textos dos e-mails da conta. Cada um sai em texto puro e em HTML simples
  * (tabela única, estilos inline: o que os leitores de e-mail aceitam).
  */
-
-export function siteUrl(path = "/") {
-  const base = (process.env.BETTER_AUTH_URL || "http://localhost:3000").replace(/\/$/, "");
-
-  return `${base}${path}`;
-}
 
 function escapeHtml(value: string) {
   return value
