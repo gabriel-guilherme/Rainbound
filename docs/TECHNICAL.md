@@ -164,6 +164,8 @@ Environment variables such as database credentials and Cloudinary API credential
 
 Serverless functions run in `gru1` (São Paulo), set in `vercel.json`, next to the Supabase database (`sa-east-1`, São Paulo). Every database query is a round trip from the function, so the two must stay in the same area; if the database ever moves, move the function region with it.
 
+Every response carries security headers (`headers()` in `next.config.ts`): `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` (no framing by other sites; the EPUB iframe is same-origin), `nosniff`, `Referrer-Policy`, a `Permissions-Policy` turning off camera, microphone and location, and HSTS in production.
+
 ### Supabase
 
 Supabase provides the production PostgreSQL database used by Rainbound.
@@ -207,7 +209,9 @@ Authentication uses **Better Auth** with the Prisma adapter, so users, sessions 
 
 ### Cloudflare R2
 
-R2 stores the book files (up to 200 MB each) under `books/<uuid>.<ext>`. Downloads from R2 have no egress fees.
+R2 stores the book files (up to 200 MB each) under `books/<userId>/<uuid>.<ext>`. Downloads from R2 have no egress fees.
+
+Upload URLs are signed with the file's `Content-Length`, so R2 refuses a body of another size. Every upload URL handed to the browser is recorded in `PendingUpload` (`lib/books/pendingUploads.ts`): until a book points to the file it counts toward the user's storage, and after 3 hours without a book the file is deleted from R2 (cleanup runs, 50 at a time, whenever someone requests an upload URL). Deleting the account also removes these files.
 
 - Use one bucket for local development and another for production.
 - Create an API token with **Object Read & Write** limited to the bucket.
@@ -406,7 +410,8 @@ lib/
 │   ├── update.ts         Book page save in steps: read the form, attach the new cover/file, save and swap files
 │   ├── clientUpload.ts   Browser upload straight to R2 (presigned URL)
 │   ├── fileCover.ts      Cover from the chosen file in the browser (PDF first page, EPUB declared cover, CBZ first page; CBR from the converted CBZ on upload)
-│   ├── quota.ts          Per-user storage usage and limit checks
+│   ├── quota.ts          Per-user storage usage and limit checks (book files plus pending uploads)
+│   ├── pendingUploads.ts Uploads not yet attached to a book: counted in the quota, deleted from R2 after 3 hours
 │   ├── cache.ts          Browser cache of downloaded PDF/CBZ/EPUB files
 │   ├── comicFiles.ts     CBZ page rules (image types, ordering, unzip)
 │   ├── comicCompression.ts  Browser-side CBZ page compression before upload
