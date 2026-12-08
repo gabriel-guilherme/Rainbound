@@ -11,6 +11,11 @@ import {
 } from "./files";
 import cloudinary from "../services/cloudinary";
 import { deleteObject, getObjectSize, presignObjectUrl } from "../services/r2";
+import {
+  cleanupExpiredUploads,
+  forgetPendingUpload,
+  registerPendingUpload,
+} from "./pendingUploads";
 import { assertStorageAvailable } from "./quota";
 
 export async function uploadBookCover(file: File) {
@@ -50,7 +55,9 @@ export async function uploadBookCover(file: File) {
  *
  * O arquivo não passa pelo servidor: a Vercel limita o corpo das
  * requisições a ~4,5 MB. O servidor só gera uma URL pré-assinada de
- * upload no R2 e, depois, confere o arquivo que chegou ao bucket.
+ * upload no R2 e, depois, confere o arquivo que chegou ao bucket. Cada URL
+ * entregue fica registrada (lib/books/pendingUploads.ts) até o arquivo
+ * virar livro ou vencer.
  */
 
 /* Prazo para o navegador começar o envio depois de receber a URL. */
@@ -73,20 +80,24 @@ export async function createBookUploadUrl(
     throw new Error("Formato não suportado. Use EPUB, PDF ou CBZ.");
   }
 
-  if (!Number.isFinite(size) || size <= 0 || size > MAX_BOOK_FILE_SIZE) {
+  if (!Number.isSafeInteger(size) || size <= 0 || size > MAX_BOOK_FILE_SIZE) {
     throw new Error(
       `O arquivo deve ter no máximo ${formatFileSize(MAX_BOOK_FILE_SIZE)}.`,
     );
   }
 
+  /* Envios abandonados (desta pessoa ou de outras) liberam o espaço antes. */
+  await cleanupExpiredUploads();
   await assertStorageAvailable(userId, size, replacingBookId);
 
   /* Cada usuário tem a própria pasta: books/<userId>/<uuid>.<ext>. */
   const path = buildUploadedBookPath(userId, `${randomUUID()}.${extension}`);
 
+  await registerPendingUpload(userId, path, size);
+
   return {
     path,
-    signedUrl: await presignObjectUrl(path, "PUT", UPLOAD_URL_EXPIRES_IN),
+    signedUrl: await presignObjectUrl(path, "PUT", UPLOAD_URL_EXPIRES_IN, size),
     contentType: BOOK_FILE_TYPES[extension].contentType,
   };
 }
@@ -94,10 +105,9 @@ export async function createBookUploadUrl(
 /*
  * Confere se o caminho foi gerado por createBookUploadUrl PARA ESTE
  * usuário (pasta dele) e se o arquivo realmente existe no bucket dentro
- * do limite de tamanho. A URL de envio
- * não trava o tamanho (o R2 não assina Content-Length); a conferência é
- * aqui, e o que passar do limite (do arquivo ou do espaço do usuário)
- * é apagado.
+ * do limite de tamanho. A URL de envio já trava o tamanho anunciado
+ * (Content-Length assinado); a conferência aqui é a garantia final, e o
+ * que passar do limite (do arquivo ou do espaço do usuário) é apagado.
  */
 export async function verifyUploadedBookFile(
   path: string,
@@ -127,7 +137,8 @@ export async function verifyUploadedBookFile(
    * arquivo diferente do anunciado, ou outro envio ocupou o espaço.
    */
   try {
-    await assertStorageAvailable(userId, size, replacingBookId);
+    /* O registro deste envio não conta: o tamanho real já entra aqui. */
+    await assertStorageAvailable(userId, size, replacingBookId, path);
   } catch (error) {
     await cleanupStorage([deleteBookFile(path)]);
 
@@ -149,6 +160,7 @@ export async function deleteBookCover(publicId: string) {
 
 export async function deleteBookFile(filePath: string) {
   await deleteObject(filePath);
+  await forgetPendingUpload(filePath);
 }
 
 /*

@@ -1,3 +1,4 @@
+import { pendingUploadPaths } from "@/lib/books/pendingUploads";
 import { cleanupStorage, deleteBookCover, deleteBookFile } from "@/lib/books/upload";
 import { prisma } from "@/lib/services/prisma";
 
@@ -9,15 +10,22 @@ import { prisma } from "@/lib/services/prisma";
 
 export type StoredFiles = { filePaths: string[]; coverIds: string[] };
 
-/* Arquivos da pessoa, lidos antes de apagar o usuário (depois somem do banco). */
+/*
+ * Arquivos da pessoa, lidos antes de apagar o usuário (depois somem do
+ * banco): os dos livros e os envios que não viraram livro.
+ */
 export async function getStoredFiles(userId: string): Promise<StoredFiles> {
-  const books = await prisma.book.findMany({
-    where: { userId },
-    select: { filePath: true, coverPublicId: true },
-  });
+  const [books, pending] = await Promise.all([
+    prisma.book.findMany({
+      where: { userId },
+      select: { filePath: true, coverPublicId: true },
+    }),
+    pendingUploadPaths(userId),
+  ]);
+  const bookPaths = books.flatMap((book) => (book.filePath ? [book.filePath] : []));
 
   return {
-    filePaths: books.flatMap((book) => (book.filePath ? [book.filePath] : [])),
+    filePaths: [...new Set([...bookPaths, ...pending])],
     coverIds: books.flatMap((book) => (book.coverPublicId ? [book.coverPublicId] : [])),
   };
 }

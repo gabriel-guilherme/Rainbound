@@ -142,6 +142,8 @@ model User {
   sessions    Session[]
   accounts    Account[]
   books       Book[]
+  /* Envios de arquivo ainda sem livro (PendingUpload). */
+  pendingUploads PendingUpload[]
   shelves     Shelf[]
   series      Series[]
   readingDays ReadingDay[]
@@ -343,6 +345,29 @@ model Book {
   @@index([format])
   @@index([status])
   @@index([workId])
+}
+
+/**
+ * Arquivo de livro com URL de envio já entregue ao navegador
+ * (lib/books/pendingUploads.ts). Enquanto nenhum livro aponta para ele,
+ * conta no espaço da pessoa; vencido o prazo sem livro, sai do R2. Assim
+ * um envio abandonado (aba fechada antes de salvar) não fica para sempre.
+ */
+model PendingUpload {
+  id Int @id @default(autoincrement())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /** Caminho no R2 (books/<userId>/<uuid>.<ext>). */
+  path String @unique
+  /** Tamanho anunciado em bytes, assinado na URL de envio. */
+  size Int
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model ReadingProgress {
