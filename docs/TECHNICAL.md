@@ -334,6 +334,16 @@ npm run build     # Generate Prisma Client and create a production build
 npm run start     # Start the production server
 ```
 
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request to `develop` or `main`, on every push to them, and by hand (`workflow_dispatch`). Three jobs run in parallel:
+
+- **Lint e tipos**: `npm run lint`, then `next typegen` (creates `next-env.d.ts` and the route types, which are not versioned) and `tsc --noEmit`.
+- **Build**: `npm run build` with placeholder environment variables and a throwaway `BETTER_AUTH_SECRET`. The build needs no database or service credentials.
+- **Migrations**: applies every migration to an empty Postgres 16 (a service container in the runner) with `prisma migrate deploy`, then `prisma migrate diff --exit-code` fails if `schema.prisma` changed without a migration.
+
+The workflow uses no secrets and never touches production. Deployment stays with the Vercel Git integration; to block merges while CI is red, require the three checks in the GitHub branch protection rules for `develop` and `main`.
+
 ## Project structure
 
 ```text
