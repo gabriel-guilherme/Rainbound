@@ -1,3 +1,4 @@
+import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
 
 import { COVER_HOSTS } from "./lib/books/covers";
@@ -52,7 +53,11 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      /* Service worker (app/sw.ts): o navegador confere a versão nova a cada visita. */
+      { source: "/serwist/:path*", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
   images: {
     /* Lista em lib/books/covers.ts (também filtra o coverUrl dos formulários). */
@@ -60,4 +65,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/* withSerwist: deixa o esbuild (que monta o service worker) fora do bundle do servidor. */
+export default withSerwist(nextConfig);

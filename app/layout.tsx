@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import "@/app/globals.css";
 
 import MotionProvider from "@/components/common/MotionProvider";
+import ServiceWorkerProvider from "@/components/offline/ServiceWorkerProvider";
 
 import { THEME_COOKIE, parseAppearance, type Appearance } from "@/lib/preferences/rules";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -85,7 +86,9 @@ export default async function RootLayout({
       className={`${bigShoulders.variable} ${instrumentSans.variable} ${ebGaramond.variable}`}
     >
       <body className="min-h-dvh bg-darkest font-sans text-contrast">
-        <MotionProvider>{children}</MotionProvider>
+        <ServiceWorkerProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </ServiceWorkerProvider>
       </body>
     </html>
   );

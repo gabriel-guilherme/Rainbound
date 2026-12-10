@@ -117,6 +117,9 @@ Siga quem lê com você e acompanhe o que essa pessoa começou e terminou. **Cur
   <img src="docs/images/mobile-explore.png" alt="Explorar no celular" width="30%">
 </p>
 
+- **Instale como app** no celular ou no computador, direto do navegador
+- **Leia sem internet**: baixe o livro no aparelho, e o progresso e os marcadores sobem quando a conexão voltar
+
 ---
 
 ## Por dentro

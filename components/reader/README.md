@@ -196,6 +196,11 @@ mudou (arquivo trocado), grava normalmente.
 As duas entradas validam os dados com `parseReadingProgress`
 (`lib/reading/progress.ts`).
 
+Sem internet (o envio falha por rede, ou `navigator.onLine` é falso), o
+progresso vai para a fila offline (`lib/offline/queue.ts`) em vez de se
+perder, e sobe quando a conexão volta. Livro baixado no aparelho tem a
+cópia local do progresso atualizada a cada salvamento.
+
 Quando o progresso avança, o status do livro acompanha
 (`updateStatusFromProgress`, mesma regra do registro manual em
 `statusChangeForProgress`): o primeiro avanço leva "Quero ler" ou
@@ -221,10 +226,34 @@ Para ir até um marcador, todo motor implementa `goToLocator` no
 abrir (depois da restauração), para "Salvar aqui" e "Marcar" funcionarem
 antes da primeira virada de página.
 
+## Leitura offline
+
+O `Reader` aceita `offline` (usado por `components/offline/OfflineReader.tsx`,
+na página `/offline`): abre um livro baixado no aparelho
+(`lib/offline/books.ts`, IndexedDB) sem nenhuma chamada ao servidor.
+
+- `useReaderProgress`: grava a cópia local e põe na fila (`progress`, com
+  `force` no "Salvar aqui"); o servidor só aplica um "Salvar aqui" offline
+  se nada mais novo foi salvo depois (`updatedAt`).
+- `useBookmarks`: criar, renomear e apagar mexem na cópia local e na fila;
+  marcador criado offline tem id negativo até subir, e a lista se troca
+  pela do servidor depois da sincronização.
+- `useReaderSettings`: as mudanças valem na leitura, sem gravar na conta.
+- Cabeçalho: a seta volta para `/offline`; sem "Detalhes" nem página inicial.
+
+O arquivo vem de `fetchBookFile` (`lib/books/cache.ts`), que procura
+primeiro a cópia baixada (pelo caminho de `fileUrl`, que continua o mesmo
+com a URL assinada vencida) e só depois o cache e o R2.
+
 ## Detalhes
 
 - EPUB: as *locations* (base do progresso em %) são geradas uma vez e
-  guardadas no `localStorage` por arquivo.
+  guardadas no `localStorage` por arquivo. O `loadLocations` troca o
+  `request` do epub-ts ao gerar: sem isso, capítulos `.htm` são lidos de
+  outro jeito e a página mostrada trava e pula.
+- O `Reader` guarda a URL do arquivo de quando abriu (`initialBookUrl`):
+  salvar renderiza a página com outra URL assinada, e repassá-la ao motor
+  recarregaria o livro na posição antiga.
 - CBZ: imagens ordenadas por nome em ordem natural (2 antes de 10);
   arquivos de `__MACOSX/` e ocultos são ignorados (regras em
   `lib/books/comicFiles.ts`, compartilhadas com o upload).

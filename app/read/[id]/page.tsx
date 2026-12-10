@@ -56,6 +56,7 @@ export default async function Read({
         bookId={book.id}
         bookUrl={url}
         title={book.title}
+        coverUrl={book.coverUrl}
         format={book.format}
         type={book.type}
         locator={book.progress?.locator}
