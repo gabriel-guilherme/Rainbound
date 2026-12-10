@@ -111,6 +111,7 @@ export default function Reader({
   const direction = getReadingDirection(type, format);
 
   const controllerRef = useRef<ReaderController | null>(null);
+  const [initialBookUrl] = useState(bookUrl);
 
   const [pageInfo, setPageInfo] = useState<PageInfo>(initialPageInfo);
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -370,7 +371,7 @@ export default function Reader({
             <div ref={pageRef} className="h-full w-full">
               <Engine
                 bookId={bookId}
-                bookUrl={bookUrl}
+                bookUrl={initialBookUrl}
                 locator={locator}
                 onReady={handleReady}
                 onPageChange={setPageInfo}
