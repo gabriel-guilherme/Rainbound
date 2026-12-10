@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import NotificationBadge from "@/components/common/NotificationBadge";
 import { DROPDOWN_MOTION } from "@/components/common/dropdownMotion";
 import { useKeepInViewport } from "@/components/common/useKeepInViewport";
+import InstallAppMenuItem from "@/components/offline/InstallAppMenuItem";
 import Avatar from "@/components/profile/Avatar";
 import { signOutAndClearDevice } from "@/lib/auth/signOut";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
@@ -28,8 +29,8 @@ const itemClass =
 
 /*
  * Avatar no canto da barra do topo. Abre um menu com o perfil, as
- * Configurações, os livros baixados (lib/offline/), "Relatar um bug"
- * (levando a página atual) e "Sair" (o
+ * Configurações, os livros baixados e "Instalar app" (lib/offline/),
+ * "Relatar um bug" (levando a página atual) e "Sair" (o
  * avatar se troca nas Configurações). O menu cai do avatar ao abrir e
  * sobe ao fechar (DROPDOWN_MOTION).
  */
@@ -158,6 +159,7 @@ export default function AccountMenu({
                 <HardDriveDownload size={16} aria-hidden="true" />
                 Livros no aparelho
               </Link>
+              <InstallAppMenuItem className={itemClass} />
             </div>
 
             {profileUsername && (
