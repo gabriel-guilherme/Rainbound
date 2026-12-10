@@ -151,7 +151,11 @@ function clampZoom(value: number, limits: ZoomLimits) {
  * Quem ainda não salvou nada na conta (`account` null) continua com o que
  * estava no navegador, e isso sobe para a conta na primeira abertura.
  */
-export function useReaderSettings(format: FileFormat, account: ReaderPreferences | null) {
+export function useReaderSettings(
+  format: FileFormat,
+  account: ReaderPreferences | null,
+  offline = false,
+) {
   /* No servidor (e na hidratação) usa o padrão; depois, o salvo. */
   const raw = useSyncExternalStore(subscribe, readRaw, () => null);
   const local = useMemo(() => parseLocal(raw), [raw]);
@@ -170,20 +174,20 @@ export function useReaderSettings(format: FileFormat, account: ReaderPreferences
     const pending = pendingRef.current;
     pendingRef.current = null;
 
-    if (pending) saveReaderPreferences(pending).catch(console.error);
-  }, []);
+    if (pending && !offline) saveReaderPreferences(pending).catch(console.error);
+  }, [offline]);
 
   /* Ao sair do leitor, grava o que ainda estava esperando. */
   useEffect(() => flush, [flush]);
 
   /* Primeira vez com conta vazia: sobe as configurações deste navegador. */
   useEffect(() => {
-    if (account) return;
+    if (account || offline) return;
 
     const legacy = fromLocal(parseLocal(readRaw()));
 
     if (!isDefault(legacy)) saveReaderPreferences(legacy).catch(console.error);
-  }, [account]);
+  }, [account, offline]);
 
   const update = useCallback(
     (next: Partial<ReaderPreferences>) => {
