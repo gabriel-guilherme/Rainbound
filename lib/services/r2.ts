@@ -54,12 +54,15 @@ function objectUrl(key: string) {
 
 /*
  * URL pré-assinada para o navegador ler (GET) ou enviar (PUT) um objeto
- * direto ao R2, válida por `expiresIn` segundos.
+ * direto ao R2, válida por `expiresIn` segundos. `contentLength` (envio):
+ * vai na assinatura, e o R2 recusa um corpo de outro tamanho. O aws4fetch
+ * só assina Content-Length com `allHeaders`.
  */
 export async function presignObjectUrl(
   key: string,
   method: "GET" | "PUT",
   expiresIn: number,
+  contentLength?: number,
 ) {
   const url = objectUrl(key);
 
@@ -67,7 +70,8 @@ export async function presignObjectUrl(
 
   const signed = await getConfig().client.sign(url, {
     method,
-    aws: { signQuery: true },
+    ...(contentLength === undefined ? {} : { headers: { "content-length": String(contentLength) } }),
+    aws: { signQuery: true, allHeaders: contentLength !== undefined },
   });
 
   return signed.url;

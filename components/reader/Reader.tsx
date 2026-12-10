@@ -19,6 +19,7 @@ import ReadingTracker from "@/components/reading-streak/ReadingTracker";
 import StreakNotice from "@/components/reading-streak/StreakNotice";
 import type { StreakSummary } from "@/lib/streak/rules";
 import type { NextVolume } from "@/lib/series/server";
+import { OFFLINE_PATH } from "@/lib/offline/rules";
 
 import {
   ArrowLeft,
@@ -81,6 +82,7 @@ export default function Reader({
   bookId,
   bookUrl,
   title,
+  coverUrl = null,
   format,
   type,
   locator,
@@ -89,10 +91,13 @@ export default function Reader({
   streak,
   preferences,
   nextVolume,
+  offline = false,
 }: {
   bookId: number;
   bookUrl: string;
   title: string;
+  /* Para a lista do que espera a internet (livro baixado já guarda a dele). */
+  coverUrl?: string | null;
   format: FileFormat;
   type: ContentType;
   locator?: string | null;
@@ -104,6 +109,7 @@ export default function Reader({
   /* Configurações do leitor salvas na conta (null: nunca salvou). */
   preferences: ReaderPreferences | null;
   nextVolume: NextVolume | null;
+  offline?: boolean;
 }) {
   const isVertical = format === "CBZ" && type === "WEBTOON";
   const Engine = isVertical ? WebtoonEngine : engines[format];
@@ -111,6 +117,8 @@ export default function Reader({
   const direction = getReadingDirection(type, format);
 
   const controllerRef = useRef<ReaderController | null>(null);
+
+  const [initialBookUrl] = useState(bookUrl);
 
   const [pageInfo, setPageInfo] = useState<PageInfo>(initialPageInfo);
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -128,7 +136,7 @@ export default function Reader({
    */
   const [isImmersive, setIsImmersive] = useState(false);
 
-  const settings = useReaderSettings(format, preferences);
+  const settings = useReaderSettings(format, preferences, offline);
   const { theme, zoom, limits, setZoom } = settings;
   const canZoom = Boolean(Engine) && limits.max > limits.min;
 
@@ -138,13 +146,16 @@ export default function Reader({
 
   const { saved, forceSave } = useReaderProgress({
     bookId,
+    title,
+    coverUrl,
     progress: readerProgress,
     initialSaved: savedProgress,
     delay: 800,
+    offline,
   });
 
   const { bookmarks, addBookmark, renameBookmark, removeBookmark } =
-    useBookmarks(bookId, initialBookmarks, readerProgress);
+    useBookmarks(bookId, initialBookmarks, readerProgress, offline);
 
   const handleReady = useCallback((controller: ReaderController) => {
     controllerRef.current = controller;
@@ -221,22 +232,35 @@ export default function Reader({
         ].join(" ")}
       >
         <div className="flex shrink-0 items-center gap-3">
-          <Link
-            href="/library"
-            aria-label="Voltar para a biblioteca"
-            title="Voltar para a biblioteca"
-            className="p-2 text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast"
-          >
-            <ArrowLeft size={20} />
-          </Link>
-          <Link
-            href="/"
-            aria-label="Voltar para a página inicial"
-            title="Página inicial"
-            className="hidden p-2 text-contrast/60 transition-colors hover:bg-contrast/10 hover:text-danger sm:block"
-          >
-            <CloudRainWind size={20} />
-          </Link>
+          {offline ? (
+            <a
+              href={OFFLINE_PATH}
+              aria-label="Voltar para os livros no aparelho"
+              title="Livros no aparelho"
+              className="p-2 text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast"
+            >
+              <ArrowLeft size={20} />
+            </a>
+          ) : (
+            <>
+              <Link
+                href="/library"
+                aria-label="Voltar para a biblioteca"
+                title="Voltar para a biblioteca"
+                className="p-2 text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast"
+              >
+                <ArrowLeft size={20} />
+              </Link>
+              <Link
+                href="/"
+                aria-label="Voltar para a página inicial"
+                title="Página inicial"
+                className="hidden p-2 text-contrast/60 transition-colors hover:bg-contrast/10 hover:text-danger sm:block"
+              >
+                <CloudRainWind size={20} />
+              </Link>
+            </>
+          )}
         </div>
 
         {/*
@@ -249,14 +273,16 @@ export default function Reader({
         </h1>
 
         <div className="flex shrink-0 items-center sm:gap-2">
-          <Link
-            href={`/library/${bookId}`}
-            aria-label="Detalhes do livro"
-            title="Detalhes do livro"
-            className="flex h-10 w-10 items-center justify-center text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast"
-          >
-            <Info size={18} strokeWidth={2} />
-          </Link>
+          {!offline && (
+            <Link
+              href={`/library/${bookId}`}
+              aria-label="Detalhes do livro"
+              title="Detalhes do livro"
+              className="flex h-10 w-10 items-center justify-center text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast"
+            >
+              <Info size={18} strokeWidth={2} />
+            </Link>
+          )}
 
           <HeaderActionWindow
             isOpen={isNavigatorOpen}
@@ -370,7 +396,7 @@ export default function Reader({
             <div ref={pageRef} className="h-full w-full">
               <Engine
                 bookId={bookId}
-                bookUrl={bookUrl}
+                bookUrl={initialBookUrl}
                 locator={locator}
                 onReady={handleReady}
                 onPageChange={setPageInfo}

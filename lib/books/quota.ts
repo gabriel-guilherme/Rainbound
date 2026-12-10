@@ -6,8 +6,11 @@ import {
 import { prisma } from "@/lib/services/prisma";
 import { getObjectSize } from "@/lib/services/r2";
 
+import { pendingUploadBytes } from "./pendingUploads";
+
 /*
- * Limite de espaço por usuário: soma de Book.fileSize dos livros dele
+ * Limite de espaço por usuário: soma de Book.fileSize dos livros dele,
+ * mais os envios que ainda não viraram livro (lib/books/pendingUploads.ts),
  * contra User.storageLimitMb (ou o padrão). Só no servidor.
  *
  * Excluir um livro (ou trocar o arquivo) apaga o arquivo do R2 e tira o
@@ -52,14 +55,16 @@ async function backfillFileSizes(userId: string) {
 /*
  * Espaço usado e limite do usuário. `excludeBookId`: livro cujo arquivo
  * vai ser substituído (o antigo é apagado, então não conta).
+ * `excludePath`: envio sendo conferido, que entra pelo tamanho real.
  */
 export async function getStorageUsage(
   userId: string,
   excludeBookId?: number,
+  excludePath?: string,
 ): Promise<StorageUsage> {
   await backfillFileSizes(userId);
 
-  const [user, sum] = await Promise.all([
+  const [user, sum, pending] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { storageLimitMb: true },
@@ -71,10 +76,11 @@ export async function getStorageUsage(
       },
       _sum: { fileSize: true },
     }),
+    pendingUploadBytes(userId, excludePath),
   ]);
 
   return {
-    used: sum._sum.fileSize ?? 0,
+    used: (sum._sum.fileSize ?? 0) + pending,
     limit: (user?.storageLimitMb ?? DEFAULT_STORAGE_LIMIT_MB) * BYTES_PER_MB,
   };
 }
@@ -84,8 +90,9 @@ export async function assertStorageAvailable(
   userId: string,
   size: number,
   excludeBookId?: number,
+  excludePath?: string,
 ) {
-  const { used, limit } = await getStorageUsage(userId, excludeBookId);
+  const { used, limit } = await getStorageUsage(userId, excludeBookId, excludePath);
 
   if (used + size > limit) {
     const free = Math.max(limit - used, 0);

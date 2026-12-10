@@ -7,6 +7,7 @@ import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
 import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import { authClient, describeAuthError } from "@/lib/auth/client";
+import { clearDeviceData } from "@/lib/auth/signOut";
 
 type DeleteAccountDialogProps = {
   bookCount: number;
@@ -67,8 +68,7 @@ function Dialog({ bookCount, fileCount, onClose }: DeleteAccountDialogProps & { 
       setIsPending(false);
       return;
     }
-
-    /* O cookie de sessão já foi apagado na resposta. */
+    await clearDeviceData();
     router.replace("/login?conta=excluida");
     router.refresh();
   }

@@ -143,7 +143,8 @@ function locationsCacheKey(bookId: number, bookUrl: string) {
     /* URL relativa: usa como está. */
   }
 
-  return `rainbound:epub-locations:${bookId}:${path}:${LOCATION_CHARS}`;
+  /* "v2": as de antes podiam ter posições erradas (ver loadLocations). */
+  return `rainbound:epub-locations:v2:${bookId}:${path}:${LOCATION_CHARS}`;
 }
 
 function readCachedLocations(key: string) {
@@ -162,7 +163,15 @@ function writeCachedLocations(key: string, value: string) {
   }
 }
 
-/* Carrega as locations do cache ou gera (e guarda) na primeira vez. */
+/*
+ * Carrega as locations do cache ou gera (e guarda) na primeira vez.
+ *
+ * O epub-ts gera as locations sem repassar o tipo do capítulo: um XHTML
+ * com extensão .htm/.html é lido como HTML, e tags como `<a id="x"/>`
+ * engolem o texto seguinte. As posições deixam de bater com as da tela e a
+ * página mostrada trava e pula. Com o `request` trocado, o capítulo é lido
+ * igual nos dois casos.
+ */
 export async function loadLocations(book: EpubBook, bookId: number, bookUrl: string) {
   const cacheKey = locationsCacheKey(bookId, bookUrl);
   const cached = readCachedLocations(cacheKey);
@@ -170,6 +179,7 @@ export async function loadLocations(book: EpubBook, bookId: number, bookUrl: str
   if (cached) {
     book.locations.load(cached);
   } else {
+    (book.locations as unknown as { request: EpubBook["load"] }).request = book.load.bind(book);
     await book.locations.generate(LOCATION_CHARS);
     writeCachedLocations(cacheKey, book.locations.save());
   }

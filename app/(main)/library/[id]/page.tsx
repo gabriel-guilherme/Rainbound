@@ -25,6 +25,7 @@ import { chapterFromLocator, estimateLatestChapter, tracksChapters } from "@/lib
 
 import BookShelves from "@/components/shelves/BookShelves";
 import BookPrivacyToggle from "@/components/books/BookPrivacyToggle";
+import OfflineDownloadButton from "@/components/offline/OfflineDownloadButton";
 import { getBookShelfIds, getUserShelves } from "@/lib/shelves/server";
 
 export default async function BookDetailPage({
@@ -153,6 +154,8 @@ export default async function BookDetailPage({
         <BookOpen size={18} aria-hidden="true" />
         Continuar lendo
       </Link>
+
+      {book.format && book.format !== "CBR" && <OfflineDownloadButton bookId={book.id} />}
     </section>
   ) : (
     <LogReadingForm

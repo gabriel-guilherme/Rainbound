@@ -1,0 +1,100 @@
+# Integração contínua: lint, tipos, build e migrations em todo PR para a
+# develop ou a main e em todo push nelas. O deploy continua com a Vercel
+# (integração com o GitHub); a regra de proteção das branches é que exige
+# este workflow verde antes do merge.
+#
+# Nada aqui usa segredos nem acessa produção: o build roda com variáveis de
+# mentira e as migrations, num Postgres descartável do próprio runner.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+# Um push novo na mesma branch cancela a rodada anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+  NEXT_TELEMETRY_DISABLED: 1
+  # O prisma.config.ts exige DIRECT_URL; nenhum destes jobs conecta nela
+  # (o de migrations troca pelo Postgres do runner).
+  DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+  DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+
+jobs:
+  quality:
+    name: Lint e tipos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      # O next-env.d.ts e os tipos das rotas não são versionados: o typegen
+      # gera os dois sem precisar do build.
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # Segredo descartável: o Better Auth avisa quando o valor é fraco.
+      - name: Gerar segredo do Better Auth
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: npm run build
+
+  migrations:
+    name: Migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # Todas as migrations aplicam num banco vazio, como no Supabase.
+      - run: npx prisma migrate deploy
+      # Schema mudou sem migration: o diff encontra diferença e sai com 2.
+      - name: Conferir schema e migrations
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code

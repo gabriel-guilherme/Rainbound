@@ -1,6 +1,6 @@
 "use client";
 
-import { Bug, Inbox, LogOut, Settings, UserRound } from "lucide-react";
+import { Bug, HardDriveDownload, Inbox, LogOut, Settings, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,9 +9,11 @@ import { useEffect, useRef, useState } from "react";
 import NotificationBadge from "@/components/common/NotificationBadge";
 import { DROPDOWN_MOTION } from "@/components/common/dropdownMotion";
 import { useKeepInViewport } from "@/components/common/useKeepInViewport";
+import InstallAppMenuItem from "@/components/offline/InstallAppMenuItem";
 import Avatar from "@/components/profile/Avatar";
-import { authClient } from "@/lib/auth/client";
+import { signOutAndClearDevice } from "@/lib/auth/signOut";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
+import { OFFLINE_PATH } from "@/lib/offline/rules";
 import { bugReportHref } from "@/lib/reports/rules";
 
 type AccountMenuProps = {
@@ -27,7 +29,8 @@ const itemClass =
 
 /*
  * Avatar no canto da barra do topo. Abre um menu com o perfil, as
- * Configurações, "Relatar um bug" (levando a página atual) e "Sair" (o
+ * Configurações, os livros baixados e "Instalar app" (lib/offline/),
+ * "Relatar um bug" (levando a página atual) e "Sair" (o
  * avatar se troca nas Configurações). O menu cai do avatar ao abrir e
  * sobe ao fechar (DROPDOWN_MOTION).
  */
@@ -69,7 +72,12 @@ export default function AccountMenu({
 
   async function signOut() {
     setIsSigningOut(true);
-    await authClient.signOut();
+
+    if (!(await signOutAndClearDevice())) {
+      setIsSigningOut(false);
+      return;
+    }
+
     router.replace("/");
     router.refresh();
   }
@@ -140,6 +148,19 @@ export default function AccountMenu({
                 </Link>
               </div>
             )}
+
+            <div className="border-t border-contrast/10 py-1">
+              <Link
+                role="menuitem"
+                href={OFFLINE_PATH}
+                onClick={() => setIsOpen(false)}
+                className={itemClass}
+              >
+                <HardDriveDownload size={16} aria-hidden="true" />
+                Livros no aparelho
+              </Link>
+              <InstallAppMenuItem className={itemClass} />
+            </div>
 
             {profileUsername && (
               <div className="border-t border-contrast/10 py-1">

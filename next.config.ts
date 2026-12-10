@@ -1,6 +1,25 @@
+import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
 
 import { COVER_HOSTS } from "./lib/books/covers";
+
+/*
+ * Cabeçalhos de segurança em todas as respostas. Moldura só no próprio
+ * site (o iframe do EPUB é do mesmo endereço): outro site não consegue pôr
+ * o Rainbound numa moldura para enganar cliques (clickjacking).
+ * X-Frame-Options repete isso para navegadores antigos. HSTS só em
+ * produção (no dev é http://localhost).
+ */
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+  ...(process.env.NODE_ENV === "production"
+    ? [{ key: "Strict-Transport-Security", value: "max-age=63072000" }]
+    : []),
+];
 
 const nextConfig: NextConfig = {
   /*
@@ -33,10 +52,18 @@ const nextConfig: NextConfig = {
       { source: "/dashboard", destination: "/", permanent: false },
     ];
   },
+  async headers() {
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      /* Service worker (app/sw.ts): o navegador confere a versão nova a cada visita. */
+      { source: "/serwist/:path*", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
+  },
   images: {
     /* Lista em lib/books/covers.ts (também filtra o coverUrl dos formulários). */
     remotePatterns: COVER_HOSTS.map((host) => ({ ...host })),
   },
 };
 
-export default nextConfig;
+/* withSerwist: deixa o esbuild (que monta o service worker) fora do bundle do servidor. */
+export default withSerwist(nextConfig);
