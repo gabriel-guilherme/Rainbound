@@ -81,6 +81,22 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
 - Responsive forms for desktop and mobile
 - Persistent PostgreSQL database
 - Server-side operations with Next.js Server Actions
+- Installable app (PWA): service worker by Serwist (`app/sw.ts`, built by
+  `app/serwist/[path]/route.ts` and served at `/serwist/sw.js`; registered by
+  `components/offline/ServiceWorkerProvider.tsx`, not in development). It
+  precaches the build code, the icons and `/offline`; pages and APIs always
+  go to the network (nothing personal is cached), and without internet every
+  page falls back to `/offline`. "Instalar app" in the account menu
+  (Chrome/Edge prompt, iPhone steps)
+- Offline reading: "Baixar para ler offline" on the book page stores the file,
+  cover, progress, bookmarks and reader settings in IndexedDB
+  (`lib/offline/`); `/offline` ("Livros no aparelho", also in the account
+  menu) lists them and opens the reader in offline mode. Progress and bookmark
+  changes made offline wait in a queue (listed on `/offline`, with "Sincronizar
+  agora") and go to `POST /api/offline-sync` when
+  the connection returns (a route, not a Server Action: the offline page may
+  be from an older build). Signing out (or deleting the account) clears the
+  downloaded books
 
 ## Tech stack
 
@@ -365,6 +381,10 @@ app/
 ├── api/acesso/        Access log of signed-in use (first visit of the day, IP change), called by AccessPing
 ├── api/conta/exportar/ Downloads the account data as JSON
 ├── api/reading-progress/  Saves progress sent by sendBeacon when the reader tab closes
+├── api/offline-sync/   Receives progress and bookmark changes made offline and returns the state of the downloaded books
+├── offline/            "Livros no aparelho": downloaded books and the offline reader (shown by the service worker without internet)
+├── serwist/[path]/     Builds and serves the service worker (/serwist/sw.js) from app/sw.ts
+├── sw.ts               Service worker source (precache, runtime caching, offline fallback)
 ├── api/reading-time/   Receives reading time for the streak (fetch every minute, sendBeacon on close)
 ├── api/busca/          Catalog search for the add forms (Open Library, AniList, Metron; see lib/search); capas/: the cover of each volume of a series
 ├── read/[id]/          In-app reader
@@ -375,6 +395,7 @@ app/
 
 components/             Reusable UI components (folders in lowercase kebab-case)
 ├── reader/             In-app reader (see components/reader/README.md): engines/ (webtoon CBZ in vertical scroll), panels/, hooks/
+├── offline/            Installable app and offline reading: ServiceWorkerProvider (registers the service worker, syncs the offline queue), download button (book page), /offline list and reader, "Instalar app" menu item
 ├── reading-session/    Clock, stopwatch and timer shared by the reader and the home widget; SessionToggle opens it from books without a file and the streak card
 ├── reading-streak/     Reading streak: time tracker, footer button, widgets (streak, year activity, week), goal picker, notice
 ├── notifications/      Notification bell (polls the unread count every minute), feed that loads more on scroll, list
@@ -404,6 +425,7 @@ lib/
 ├── auth/
 │   ├── server.ts         Better Auth configuration (username plugin, approval, rate limit, emails, change email, delete account)
 │   ├── client.ts         Browser auth client
+│   ├── signOut.ts        Sign out from the browser: syncs the offline queue, then clears the downloaded books and the book cache
 │   ├── errors.ts         Better Auth errors translated for the interface (forms and ?error= from links)
 │   ├── emails.ts         Account email texts (reset password, confirm email, access approved, new request)
 │   ├── rules.ts          Username and password limits (shared)
@@ -430,6 +452,15 @@ lib/
 │   ├── spine.ts          Bookshelf spine look (color: picked or automatic, width, height)
 │   ├── spineColors.ts    Spine palette (picked colors and the automatic ones)
 │   └── utils.ts          Book file read URL and id parsing
+├── offline/              Offline reading (browser, except sync.ts)
+│   ├── rules.ts          /offline path, sync endpoint, queued change format (shared)
+│   ├── db.ts             IndexedDB: books, files and the queue
+│   ├── books.ts          List, read and remove downloaded books; change notices between tabs
+│   ├── download.ts       Download a book (file and cover) to the device
+│   ├── localState.ts     Local copy of progress and bookmarks; applies the server state after a sync
+│   ├── queue.ts          Queue of changes made offline (listed on /offline) and the sync to /api/offline-sync
+│   ├── install.ts        "Instalar app": the browser install prompt and the iPhone steps
+│   └── sync.ts           Server: validates and applies the queued changes (owner only) and returns the books' state
 ├── reading/
 │   ├── progress.ts       Reading progress (forward-only), manual log and bookmark validation
 │   ├── pages.ts          Current/total pages from a progress locator ("pág. X de Y" on hover)
