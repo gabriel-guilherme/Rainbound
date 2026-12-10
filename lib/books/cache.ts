@@ -11,6 +11,8 @@
  *   navegadores) ou sem espaço: baixa normalmente, sem cache.
  */
 
+import { getOfflineFile } from "@/lib/offline/books";
+
 const CACHE_NAME = "rainbound-books-v1";
 const INDEX_KEY = "rainbound:book-cache-index";
 
@@ -54,6 +56,15 @@ async function openCache() {
     return typeof caches === "undefined" ? null : await caches.open(CACHE_NAME);
   } catch {
     return null;
+  }
+}
+
+/* Apaga todos os arquivos guardados (ao sair da conta). */
+export async function clearBookCache() {
+  try {
+    await caches.delete(CACHE_NAME);
+    localStorage.removeItem(INDEX_KEY);
+  } catch {
   }
 }
 
@@ -107,7 +118,17 @@ async function store(cache: Cache, entry: CacheEntry, data: ArrayBuffer) {
   writeIndex(kept);
 }
 
+/*
+ * Livro baixado para ler offline (lib/offline/books.ts) vem do aparelho,
+ * com ou sem internet. Senão, deste cache ou do R2.
+ */
 export async function fetchBookFile(bookId: number, bookUrl: string) {
+  const offline = await getOfflineFile(bookId, bookUrl);
+
+  if (offline) {
+    return offline;
+  }
+
   const cache = await openCache();
 
   if (!cache) {

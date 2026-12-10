@@ -10,7 +10,7 @@ import NotificationBadge from "@/components/common/NotificationBadge";
 import { DROPDOWN_MOTION } from "@/components/common/dropdownMotion";
 import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 import Avatar from "@/components/profile/Avatar";
-import { authClient } from "@/lib/auth/client";
+import { signOutAndClearDevice } from "@/lib/auth/signOut";
 import type { Avatar as AvatarData } from "@/lib/profile/avatar";
 import { bugReportHref } from "@/lib/reports/rules";
 
@@ -69,7 +69,12 @@ export default function AccountMenu({
 
   async function signOut() {
     setIsSigningOut(true);
-    await authClient.signOut();
+
+    if (!(await signOutAndClearDevice())) {
+      setIsSigningOut(false);
+      return;
+    }
+
     router.replace("/");
     router.refresh();
   }

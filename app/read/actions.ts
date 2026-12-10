@@ -14,6 +14,10 @@ import {
   updateStatusFromProgress,
 } from "@/lib/reading/progress";
 import { getApprovedUserId } from "@/lib/auth/session";
+import { getBookFileUrl } from "@/lib/books/utils";
+import type { OfflineBookPackage } from "@/lib/offline/books";
+import { getUserPreferences } from "@/lib/preferences/server";
+import { getStreakSummary, getTimeZone } from "@/lib/streak/server";
 
 type ProgressData = {
   currentPosition: number;
@@ -157,4 +161,69 @@ export async function deleteBookmark(bookId: number, bookmarkId: number) {
   await prisma.bookmark.deleteMany({ where: { id: bookmarkId, bookId } });
 
   revalidatePath(`/read/${bookId}`);
+}
+
+/*
+ * Tudo o que o leitor offline precisa de um livro (botão "Baixar para ler
+ * offline"): dados, URL do arquivo, progresso, marcadores, configurações
+ * do leitor e a sequência de agora. O navegador baixa o arquivo e guarda
+ * no aparelho (lib/offline/books.ts).
+ */
+export async function getOfflineBookPackage(bookId: number): Promise<OfflineBookPackage> {
+  const userId = await getApprovedUserId();
+
+  if (!isBookmarkId(bookId)) {
+    throw new Error("Livro não encontrado.");
+  }
+
+  const book = await prisma.book.findFirst({
+    where: { id: bookId, userId },
+    select: {
+      id: true,
+      title: true,
+      format: true,
+      type: true,
+      filePath: true,
+      fileSize: true,
+      coverUrl: true,
+      progress: {
+        select: { currentPosition: true, totalPositions: true, percentage: true, locator: true },
+      },
+      bookmarks: {
+        select: bookmarkSelect,
+        orderBy: [{ currentPosition: "asc" }, { id: "asc" }],
+      },
+    },
+  });
+
+  if (!book?.filePath || !book.format) {
+    throw new Error("Livro não encontrado.");
+  }
+
+  const [fileUrl, preferences, streak] = await Promise.all([
+    getBookFileUrl(book.filePath),
+    getUserPreferences(userId),
+    getStreakSummary(userId, await getTimeZone()),
+  ]);
+
+  return {
+    id: book.id,
+    title: book.title,
+    format: book.format,
+    type: book.type,
+    fileUrl,
+    fileSize: book.fileSize,
+    coverUrl: book.coverUrl,
+    progress: book.progress
+      ? {
+          currentPosition: book.progress.currentPosition,
+          totalPositions: book.progress.totalPositions ?? 0,
+          percentage: book.progress.percentage,
+          locator: book.progress.locator ?? "",
+        }
+      : null,
+    bookmarks: book.bookmarks,
+    preferences: preferences.reader,
+    streak,
+  };
 }

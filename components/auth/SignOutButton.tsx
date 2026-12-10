@@ -4,7 +4,7 @@ import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { authClient } from "@/lib/auth/client";
+import { signOutAndClearDevice } from "@/lib/auth/signOut";
 
 /* Encerra a sessão e volta para a home pública. */
 export default function SignOutButton({
@@ -19,7 +19,12 @@ export default function SignOutButton({
 
   async function signOut() {
     setIsPending(true);
-    await authClient.signOut();
+
+    if (!(await signOutAndClearDevice())) {
+      setIsPending(false);
+      return;
+    }
+
     router.replace("/");
     router.refresh();
   }
