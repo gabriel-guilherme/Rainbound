@@ -1,3 +1,4 @@
+import type { ReaderProgress } from "@/components/reader/readerTypes";
 import { flushReadingTime } from "@/components/reading-streak/readingTimeSync";
 
 import { listOfflineBooks } from "./books";
@@ -18,12 +19,16 @@ import {
  * action muda a cada build.
  */
 
-type QueuedOp = OfflineOp & { seq: number };
+/* Título e capa: só para mostrar o que está esperando (não sobem). */
+type QueuedBook = { title?: string; coverUrl?: string | null };
+type QueuedOp = OfflineOp & QueuedBook & { seq: number };
 
-function withoutSeq(item: QueuedOp): OfflineOp {
+function toOfflineOp(item: QueuedOp): OfflineOp {
   const op: Partial<QueuedOp> = { ...item };
 
   delete op.seq;
+  delete op.title;
+  delete op.coverUrl;
 
   return op as OfflineOp;
 }
@@ -35,7 +40,7 @@ function withoutSeq(item: QueuedOp): OfflineOp {
  * - renomear/apagar um marcador criado offline (id negativo) muda ou tira
  *   a criação que ainda não subiu.
  */
-export async function enqueueOfflineOp(op: OfflineOp) {
+export async function enqueueOfflineOp(op: OfflineOp, book: QueuedBook = {}) {
   if (!isOfflineStorageSupported()) return;
 
   await withStores(["queue"], (store) => {
@@ -50,7 +55,7 @@ export async function enqueueOfflineOp(op: OfflineOp) {
         const force = op.force || previous.some((item) => item.kind === "progress" && item.force);
 
         previous.forEach((item) => queue.delete(item.seq));
-        queue.add({ ...op, force });
+        queue.add({ ...op, ...book, force });
         return;
       }
 
@@ -67,7 +72,7 @@ export async function enqueueOfflineOp(op: OfflineOp) {
         return;
       }
 
-      queue.add(op);
+      queue.add({ ...op, ...book });
     };
   });
 
@@ -136,7 +141,7 @@ async function flush(force: boolean) {
   const response = await fetch(OFFLINE_SYNC_ENDPOINT, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ops: ops.map(withoutSeq), bookIds }),
+    body: JSON.stringify({ ops: ops.map(toOfflineOp), bookIds }),
   });
 
   if (!response.ok) throw new Error(`Sincronização respondeu ${response.status}.`);
@@ -149,6 +154,50 @@ async function flush(force: boolean) {
 
   await applyServerStates(data.books);
   lastRefresh = Date.now();
+}
+
+/* O que está esperando para subir, por livro (lista da página /offline). */
+export type PendingBook = {
+  bookId: number;
+  title: string | null;
+  coverUrl: string | null;
+  progress: ReaderProgress | null;
+  bookmarkChanges: number;
+};
+
+export async function listPendingBooks(): Promise<PendingBook[]> {
+  if (!isOfflineStorageSupported()) return [];
+
+  const books = new Map<number, PendingBook>();
+
+  for (const op of await getAll<QueuedOp>("queue")) {
+    const book = books.get(op.bookId) ?? {
+      bookId: op.bookId,
+      title: null,
+      coverUrl: null,
+      progress: null,
+      bookmarkChanges: 0,
+    };
+
+    book.title = op.title ?? book.title;
+    book.coverUrl = op.coverUrl ?? book.coverUrl;
+
+    if (op.kind === "progress") book.progress = op.progress;
+    else book.bookmarkChanges += 1;
+
+    books.set(op.bookId, book);
+  }
+
+  return [...books.values()];
+}
+
+/* Joga fora as mudanças de um livro que ainda não subiram. */
+export async function discardPending(bookId: number) {
+  const ops = await getAll<QueuedOp>("queue");
+
+  await withStores(["queue"], (store) =>
+    ops.filter((op) => op.bookId === bookId).forEach((op) => store("queue").delete(op.seq)),
+  );
 }
 
 /* Há mudanças esperando para subir? (aviso antes de sair da conta) */

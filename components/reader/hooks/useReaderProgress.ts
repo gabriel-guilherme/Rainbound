@@ -10,6 +10,9 @@ import type { ReaderProgress } from "../readerTypes";
 
 type UseReaderProgressProps = {
   bookId: number;
+  /* Aparecem na lista do que espera a internet (/offline). */
+  title: string;
+  coverUrl: string | null;
   progress: ReaderProgress | null;
   /* Progresso já salvo no banco quando o leitor abriu. */
   initialSaved: ReaderProgress | null;
@@ -45,8 +48,13 @@ function isAhead(next: ReaderProgress, saved: ReaderProgress | null) {
 }
 
 /* Sem internet: guarda na fila (lib/offline/queue.ts), que sobe quando a conexão voltar. */
-function enqueueProgress(bookId: number, progress: ReaderProgress, force: boolean) {
-  void enqueueOfflineOp({ kind: "progress", bookId, progress, force, at: Date.now() }).catch(
+function enqueueProgress(
+  bookId: number,
+  book: { title: string; coverUrl: string | null },
+  progress: ReaderProgress,
+  force: boolean,
+) {
+  void enqueueOfflineOp({ kind: "progress", bookId, progress, force, at: Date.now() }, book).catch(
     (error) => console.error("Erro ao guardar progresso offline:", error),
   );
 }
@@ -64,6 +72,8 @@ function enqueueProgress(bookId: number, progress: ReaderProgress, force: boolea
  */
 export function useReaderProgress({
   bookId,
+  title,
+  coverUrl,
   progress,
   initialSaved,
   enabled = true,
@@ -100,7 +110,7 @@ export function useReaderProgress({
 
       /* O beacon "aceita" mesmo sem rede e se perde: sem internet, direto para a fila. */
       if (offline || !navigator.onLine) {
-        enqueueProgress(bookId, pending, false);
+        enqueueProgress(bookId, { title, coverUrl }, pending, false);
         return;
       }
 
@@ -110,13 +120,13 @@ export function useReaderProgress({
 
       void saveBookProgress(bookId, pending).catch((error) => {
         if (isNetworkError(error)) {
-          enqueueProgress(bookId, pending, false);
+          enqueueProgress(bookId, { title, coverUrl }, pending, false);
         } else {
           console.error("Erro ao salvar progresso:", error);
         }
       });
     },
-    [bookId, markSaved, offline],
+    [bookId, title, coverUrl, markSaved, offline],
   );
 
   const forceSave = useCallback(
@@ -128,7 +138,7 @@ export function useReaderProgress({
       void setLocalProgress(bookId, value);
 
       if (offline || !navigator.onLine) {
-        enqueueProgress(bookId, value, true);
+        enqueueProgress(bookId, { title, coverUrl }, value, true);
         return;
       }
 
@@ -136,7 +146,7 @@ export function useReaderProgress({
         await setBookProgress(bookId, value);
       } catch (error) {
         if (isNetworkError(error)) {
-          enqueueProgress(bookId, value, true);
+          enqueueProgress(bookId, { title, coverUrl }, value, true);
           return;
         }
 
@@ -145,7 +155,7 @@ export function useReaderProgress({
         throw error;
       }
     },
-    [bookId, markSaved, offline],
+    [bookId, title, coverUrl, markSaved, offline],
   );
 
   /* Debounce: cada mudança reinicia o prazo. */

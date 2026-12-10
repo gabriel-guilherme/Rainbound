@@ -24,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
         "/*?",
         "/api/",
         "/library",
+        "/offline",
         "/read/",
         "/admin",
         "/atividade/",

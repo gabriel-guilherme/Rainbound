@@ -82,6 +82,7 @@ export default function Reader({
   bookId,
   bookUrl,
   title,
+  coverUrl = null,
   format,
   type,
   locator,
@@ -95,6 +96,8 @@ export default function Reader({
   bookId: number;
   bookUrl: string;
   title: string;
+  /* Para a lista do que espera a internet (livro baixado já guarda a dele). */
+  coverUrl?: string | null;
   format: FileFormat;
   type: ContentType;
   locator?: string | null;
@@ -143,6 +146,8 @@ export default function Reader({
 
   const { saved, forceSave } = useReaderProgress({
     bookId,
+    title,
+    coverUrl,
     progress: readerProgress,
     initialSaved: savedProgress,
     delay: 800,
