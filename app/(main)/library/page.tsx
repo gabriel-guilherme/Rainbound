@@ -22,6 +22,7 @@ import {
   buildLibraryHref,
   HIDE_SERIES_PARAM,
   isLibraryView,
+  SHOW_SERIES_PARAM,
   LIBRARY_PAGE_SIZE,
   parsePageParam,
 } from "@/lib/books/library";
@@ -82,8 +83,14 @@ export default async function BooksPage({
 
   /* Status inválido na URL é ignorado (antes quebrava a consulta). */
   const statusFilter = isReadingStatus(status) ? status : undefined;
-  /* Sem volumes de série (?series=ocultar); só faz sentido para quem tem série. */
-  const hideSeries = seriesCount > 0 && series === HIDE_SERIES_PARAM;
+  /*
+   * Sem volumes de série (?series=ocultar|mostrar; sem o parâmetro, a última
+   * escolha salva na conta). Só faz sentido para quem tem série.
+   */
+  const hasSeries = seriesCount > 0;
+  const hideSeries =
+    hasSeries &&
+    (series === HIDE_SERIES_PARAM ? true : series === SHOW_SERIES_PARAM ? false : saved.hideSeries);
 
   /*
    * Qual prateleira está aberta: uma sua (?prateleira=), uma de tipo
@@ -124,7 +131,7 @@ export default async function BooksPage({
   const linkParams = {
     q,
     status: statusFilter,
-    hideSeries,
+    hideSeries: hasSeries ? hideSeries : undefined,
     sort,
     view,
     tipo: shelf ? undefined : typeFilter ? typeParam[typeFilter] : showAll ? ALL_BOOKS_PARAM : undefined,
@@ -135,7 +142,7 @@ export default async function BooksPage({
     <FilterBar
       q={q}
       status={statusFilter}
-      hideSeries={seriesCount > 0 ? hideSeries : undefined}
+      hideSeries={hasSeries ? hideSeries : undefined}
       sort={sort}
       marker={view === "spines" ? "ribbon" : "dot"}
     >
@@ -160,7 +167,12 @@ export default async function BooksPage({
       isMain={isMain}
       clearFiltersHref={
         isFiltered
-          ? buildLibraryHref({ ...linkParams, q: undefined, status: undefined, hideSeries: undefined })
+          ? buildLibraryHref({
+              ...linkParams,
+              q: undefined,
+              status: undefined,
+              hideSeries: hasSeries ? false : undefined,
+            })
           : undefined
       }
     />
