@@ -63,6 +63,7 @@ export const SHELF_PREVIEW_SIZE = 24;
 export const ALL_BOOKS_PARAM = "tudo";
 
 export const HIDE_SERIES_PARAM = "ocultar";
+export const SHOW_SERIES_PARAM = "mostrar";
 
 /* Página da URL como inteiro ≥ 1; qualquer outra coisa vira 1. */
 export function parsePageParam(value: unknown): number {
@@ -88,7 +89,7 @@ export type LibraryParams = {
 
 /*
  * Monta o link da biblioteca mantendo os filtros. Página 1 fica fora da
- * URL. Visualização e ordem vão sempre que informadas: sem elas, a estante
+ * URL. Visualização, ordem e "Sem séries" vão sempre que informadas: sem elas, a estante
  * usa a última escolha salva na conta, que pode não ser a padrão.
  */
 export function buildLibraryHref(params: LibraryParams) {
@@ -98,7 +99,9 @@ export function buildLibraryHref(params: LibraryParams) {
   if (params.prateleira) search.set("prateleira", String(params.prateleira));
   if (params.q) search.set("q", params.q);
   if (params.status) search.set("status", params.status);
-  if (params.hideSeries) search.set("series", HIDE_SERIES_PARAM);
+  if (params.hideSeries !== undefined) {
+    search.set("series", params.hideSeries ? HIDE_SERIES_PARAM : SHOW_SERIES_PARAM);
+  }
   if (params.sort) search.set("sort", params.sort);
   if (params.view) search.set("view", params.view);
   if (params.page && params.page > 1) search.set("page", String(params.page));

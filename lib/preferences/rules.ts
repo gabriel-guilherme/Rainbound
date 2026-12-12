@@ -71,6 +71,8 @@ export type LibraryPreferences = {
   sort: SortOption;
   shelves: boolean;
   shelfLayout: ShelfLayout;
+  /* "Sem séries": esconde os volumes de série (vale sem ?series= na URL). */
+  hideSeries: boolean;
 };
 
 export type UserPreferences = {
@@ -95,6 +97,7 @@ export const DEFAULT_LIBRARY_PREFERENCES: LibraryPreferences = {
   sort: "added_desc",
   shelves: true,
   shelfLayout: { order: [], collapsed: [] },
+  hideSeries: false,
 };
 
 const SHELF_KEY_PATTERN = /^(type:(BOOK|COMIC|MANGA)|shelf:[1-9]\d{0,9})$/;
@@ -168,6 +171,7 @@ export function parseLibraryPatch(value: unknown): Partial<LibraryPreferences> {
   if (isLibraryView(object.view)) patch.view = object.view;
   if (isSortOption(object.sort)) patch.sort = object.sort;
   if (typeof object.shelves === "boolean") patch.shelves = object.shelves;
+  if (typeof object.hideSeries === "boolean") patch.hideSeries = object.hideSeries;
 
   const shelfLayout = parseShelfLayout(object.shelfLayout);
 

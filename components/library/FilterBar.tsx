@@ -3,7 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useTransition } from "react";
 import { statusColor, statusLabel, statusOptions } from "@/lib/books/labels";
-import { HIDE_SERIES_PARAM, type SortOption } from "@/lib/books/library";
+import { saveLibraryPreferences } from "@/app/preferences/actions";
+import { HIDE_SERIES_PARAM, SHOW_SERIES_PARAM, type SortOption } from "@/lib/books/library";
 import type { ReadingStatus } from "@/generated/prisma/enums";
 import CollapsibleFilters from "../common/CollapsibleFilters";
 import SearchInput from "./SearchInput";
@@ -128,7 +129,10 @@ export function FilterBar({
                   type="button"
                   aria-pressed={hideSeries}
                   title="Esconde os livros que são volume de uma série"
-                  onClick={() => navigate({ series: hideSeries ? "" : HIDE_SERIES_PARAM })}
+                  onClick={() => {
+                    saveLibraryPreferences({ hideSeries: !hideSeries }).catch(console.error);
+                    navigate({ series: hideSeries ? SHOW_SERIES_PARAM : HIDE_SERIES_PARAM });
+                  }}
                   className={chipClass(hideSeries)}
                 >
                   Sem séries

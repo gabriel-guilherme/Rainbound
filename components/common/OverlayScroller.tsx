@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 const HIDE_AFTER_MS = 600;
 
 const RAIL_HEIGHT = 12;
-const RAIL_GAP = 4;
+const RAIL_GAP = 20;
 
 type Thumb = { size: number; offset: number };
 
@@ -67,11 +67,21 @@ export default function OverlayScroller({
 
     measure();
     list.addEventListener("scroll", handleScroll, { passive: true });
-
     const observer = new ResizeObserver(measure);
     observer.observe(list);
 
+    for (const anchor of list.querySelectorAll<HTMLElement>("[data-scroll-anchor]")) {
+      if (anchor.parentElement) observer.observe(anchor.parentElement);
+    }
+
+    let active = true;
+
+    document.fonts?.ready.then(() => {
+      if (active) measure();
+    });
+
     return () => {
+      active = false;
       list.removeEventListener("scroll", handleScroll);
       observer.disconnect();
       clearTimeout(hideTimer.current);
