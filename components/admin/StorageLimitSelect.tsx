@@ -4,6 +4,7 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 
 import { updateStorageLimit } from "@/app/(main)/admin/actions";
 import { fieldClass } from "@/components/common/fieldStyles";
+import SelectMenu from "@/components/common/SelectMenu";
 import {
   DEFAULT_STORAGE_LIMIT_MB,
   MAX_STORAGE_LIMIT_MB,
@@ -104,20 +105,18 @@ export default function StorageLimitSelect({
       <label htmlFor={selectId} className="sr-only">
         {label}
       </label>
-      <select
+      <SelectMenu
         id={selectId}
+        options={[
+          { value: DEFAULT_OPTION, label: `Padrão (${formatGb(DEFAULT_STORAGE_LIMIT_MB)})` },
+          ...STORAGE_LIMIT_PRESETS_MB.map((mb) => ({ value: String(mb), label: formatGb(mb) })),
+          { value: CUSTOM_OPTION, label: "Personalizado…" },
+        ]}
         value={option}
-        onChange={(event) => handleSelect(event.target.value)}
-        className={`${fieldClass} h-10 cursor-pointer py-0`}
-      >
-        <option value={DEFAULT_OPTION}>Padrão ({formatGb(DEFAULT_STORAGE_LIMIT_MB)})</option>
-        {STORAGE_LIMIT_PRESETS_MB.map((mb) => (
-          <option key={mb} value={String(mb)}>
-            {formatGb(mb)}
-          </option>
-        ))}
-        <option value={CUSTOM_OPTION}>Personalizado…</option>
-      </select>
+        onChange={handleSelect}
+        wrapperClassName="flex w-full"
+        className={`${fieldClass} h-10 py-0`}
+      />
 
       {option === CUSTOM_OPTION && (
         <form onSubmit={handleCustomSubmit} className="flex items-center gap-2">

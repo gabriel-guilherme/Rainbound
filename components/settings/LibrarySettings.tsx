@@ -3,10 +3,11 @@
 import { useState } from "react";
 
 import { saveLibraryPreferences } from "@/app/preferences/actions";
+import SelectMenu from "@/components/common/SelectMenu";
 import SettingSwitch from "@/components/common/SettingSwitch";
 import { toolbarFieldClass } from "@/components/common/fieldStyles";
 import { libraryViewOptions, sortOptions, type LibraryView, type SortOption } from "@/lib/books/library";
-import { isSortOption, type LibraryPreferences } from "@/lib/preferences/rules";
+import type { LibraryPreferences } from "@/lib/preferences/rules";
 
 import SegmentedControl from "./SegmentedControl";
 import SettingsRow from "./SettingsRow";
@@ -43,25 +44,16 @@ export default function LibrarySettings({ initial }: { initial: LibraryPreferenc
         <label htmlFor="settings-sort" className="sr-only">
           Ordem da estante
         </label>
-        <select
+        <SelectMenu
           id="settings-sort"
+          options={sortOptions}
           value={sort}
-          onChange={(event) => {
-            const next = event.target.value;
-
-            if (!isSortOption(next)) return;
-
+          onChange={(next) => {
             setSort(next);
             save({ sort: next });
           }}
-          className={`${toolbarFieldClass} min-w-48 cursor-pointer`}
-        >
-          {sortOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          className={`${toolbarFieldClass} min-w-48`}
+        />
       </SettingsRow>
 
       <div className="flex flex-col gap-1 px-5 py-4 sm:px-6">
