@@ -49,4 +49,5 @@ generated/prisma
 
 # instruções locais do Claude Code, fora do repositório
 CLAUDE.md
+PENDENCIAS.md
 .claude/
