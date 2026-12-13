@@ -9,7 +9,7 @@ import type { Appearance } from "@/lib/preferences/rules";
 
 /*
  * Amostras fixas de cada tema (não as variáveis do tema atual): no tema
- * claro, a amostra do escuro continua escura. Mesmas cores do globals.css.
+ * claro, a amostra do escuro continua escura. Mesmas cores de app/styles/theme.css.
  */
 const SAMPLES = {
   dark: { bg: "#2d3839", surface: "#27191c", ink: "#e0e4ce", accent: "#d4a09a", muted: "#6c726a" },

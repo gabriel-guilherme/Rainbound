@@ -8,7 +8,7 @@ import type { ReadingStatus } from "@/generated/prisma/enums";
  * - Abandonado: rasgada.
  * A cor é a do status (`--color-status-*`, a mesma dos selos do modo
  * capa); as lombadas não usam essas cores (lib/books/spine.ts) e o contorno
- * escuro separa a fita do livro. Estilos em app/globals.css (.spine-mark).
+ * escuro separa a fita do livro. Estilos em app/styles/bookcase.css (.spine-mark).
  */
 const RIBBON_PATHS: Record<ReadingStatus, string> = {
   WANT_TO_READ: "M0.75 0.75H9.25V27.25H0.75Z",

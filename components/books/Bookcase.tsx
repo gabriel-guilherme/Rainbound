@@ -53,7 +53,7 @@ const SWAP: Variants = {
  * busca ou ordem, é uma leva nova: as lombadas antigas descem e somem e as
  * do resultado descem do alto em sequência, como na primeira vez (a key
  * leva os filtros da URL; AnimatePresence cuida da saída). Com "reduzir
- * movimento", tudo troca na hora (MotionProvider e a regra do globals.css).
+ * movimento", tudo troca na hora (MotionProvider e a regra de app/styles/base.css).
  */
 export default function Bookcase({
   books,

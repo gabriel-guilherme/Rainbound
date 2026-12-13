@@ -1,0 +1,155 @@
+/* Cores, fontes e sombras (@theme) e os temas do site: Escuro (padrão), Meia-noite, Claro e "system". */
+
+@theme {
+  /* Cores */
+  --color-darkest: #080c0d;
+  --color-primary: #27191c;
+  --color-secondary: #2d3839;
+  --color-interaction-contrast: #114d4d;
+  --color-interaction: #6e9987;
+  --color-contrast: #e0e4ce;
+  --color-danger: #d4a09a;
+
+  /*
+   * Status de leitura: selos do modo capa, filtros e fitas das lombadas
+   * (lib/books/labels.ts → statusColor; components/books/SpineRibbon.tsx).
+   * "Quero ler" é o contraste a 60% sobre o fundo, em cor sólida.
+   */
+  --color-status-want: #8a8e81;
+  --color-status-reading: #6e9987;
+  --color-status-read: #a8c4a0;
+  --color-status-abandoned: #d4a09a;
+  /* Texto sobre as cores de status, que não mudam com o tema. */
+  --color-on-status: #080c0d;
+
+  /*
+   * Cores extras das lombadas, no lugar das que coincidem com os status
+   * (interaction, danger e contrast), para a fita não sumir no livro.
+   */
+  --color-spine-wine: #3e3034;
+  --color-spine-umber: #5b4a3e;
+  --color-spine-sand: #b9b3a0;
+  /* Só na escolha da pessoa (lib/books/spineColors.ts → SPINE_COLORS). */
+  --color-spine-forest: #2f4a3a;
+  --color-spine-navy: #283a52;
+  --color-spine-plum: #4a3350;
+  --color-spine-ochre: #b08a4e;
+
+  /*
+   * Tábuas das prateleiras, sombra dura (cartões e botões deslocados) e
+   * véu atrás das janelas (<dialog>). No tema claro mudam (abaixo).
+   */
+  --color-plank: #27191c;
+  /* Faixa escura embaixo da tábua: os dois tons fazem a prateleira. */
+  --color-plank-shadow: rgb(0 0 0 / 0.55);
+  /*
+   * Tábua das prateleiras pequenas dentro de cartões (bg-primary: widgets,
+   * séries). No Escuro a tábua normal é da cor do cartão e sumiria.
+   */
+  --color-card-plank: #080c0d;
+  --color-shadow: rgb(0 0 0 / 0.45);
+  --color-scrim: rgb(8 12 13 / 0.8);
+
+  /* Fundo das páginas (app/(main)/layout.tsx). */
+  --color-page: #2d3839;
+  /*
+   * Faixas largas que se destacam do fundo (Pequenos pensamentos, faixas
+   * da entrada), com a tábua (plank) embaixo fazendo o quadro.
+   */
+  --color-panel: #222b2c;
+}
+
+/*
+ * Fontes carregadas via next/font em app/layout.tsx.
+ * display: condensada das lombadas e títulos; sans: interface;
+ * reading: texto corrido (notas e leitor).
+ */
+@theme inline {
+  --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-reading: var(--font-eb-garamond), Georgia, serif;
+
+  /*
+   * Sombra dura deslocada (shadow-hard-sm/shadow-hard/shadow-hard-lg).
+   * "inline" para seguir a cor do tema também dentro do leitor.
+   */
+  --shadow-hard-sm: 4px 4px 0 var(--color-shadow);
+  --shadow-hard: 6px 6px 0 var(--color-shadow);
+  --shadow-hard-lg: 8px 8px 0 var(--color-shadow);
+
+  /* Sombra macia sob as capas (pôster, estante, cartões). */
+  --shadow-cover: 0 14px 22px -12px rgb(0 0 0 / 0.8);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  /*
+   * Tema claro (Configurações → Aparência; atributo no <html>, vindo do
+   * cookie rainbound-theme em app/layout.tsx). Os mesmos papéis do
+   * escuro, invertidos: as superfícies (primary) ficam mais claras que o
+   * fundo (secondary), e contrast vira a tinta. "system" segue o aparelho.
+   * O leitor tem os temas dele ([data-reader-theme], mais abaixo).
+   */
+  /*
+   * Meia-noite: azul-ardósia bem fundo ("Tempestade"). O vinho sai das
+   * superfícies; o rosa e a sálvia ficam. Sem a diferença de cor entre
+   * vinho e ardósia do Escuro, as camadas se separam pela claridade:
+   * campos < fundo < faixa < cartões < hover < tábuas.
+   */
+  :root[data-theme="midnight"] {
+    --color-darkest: #070b0d;
+    --color-page: #0f171b;
+    --color-panel: #18252c;
+    --color-primary: #22333c;
+    --color-secondary: #30444f;
+    /*
+     * Tábua em azul-aço, mais clara que tudo. A faixa de baixo não pode ser
+     * preta (sumiria no fundo quase preto): um aço escuro, entre os dois.
+     */
+    --color-plank: #3a5262;
+    --color-plank-shadow: #1f2f39;
+    --color-card-plank: #3a5262;
+    --color-shadow: rgb(0 0 0 / 0.55);
+    --color-scrim: rgb(5 8 10 / 0.8);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --color-darkest: #d6d9cb;
+    --color-primary: #f4f5ec;
+    --color-secondary: #e4e6da;
+    --color-interaction-contrast: #c6dbd1;
+    --color-interaction: #45705f;
+    --color-contrast: #27191c;
+    --color-danger: #a4534b;
+    --color-plank: #5b4a3e;
+    --color-card-plank: #5b4a3e;
+    --color-shadow: rgb(39 25 28 / 0.85);
+    --color-scrim: rgb(39 25 28 / 0.45);
+    --color-page: #e4e6da;
+    --color-panel: #f4f5ec;
+  }
+
+  @media (prefers-color-scheme: light) {
+    /* Igual ao bloco de cima. */
+    :root[data-theme="system"] {
+      color-scheme: light;
+      --color-darkest: #d6d9cb;
+      --color-primary: #f4f5ec;
+      --color-secondary: #e4e6da;
+      --color-interaction-contrast: #c6dbd1;
+      --color-interaction: #45705f;
+      --color-contrast: #27191c;
+      --color-danger: #a4534b;
+      --color-plank: #5b4a3e;
+      --color-card-plank: #5b4a3e;
+      --color-shadow: rgb(39 25 28 / 0.85);
+      --color-scrim: rgb(39 25 28 / 0.45);
+      --color-page: #e4e6da;
+      --color-panel: #f4f5ec;
+    }
+  }
+}
