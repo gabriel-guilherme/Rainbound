@@ -38,6 +38,7 @@ export default async function BookDetailPage({
     prateleiras?: string;
     serie?: string;
     lote?: string;
+    volumes?: string;
     de?: string;
     ate?: string;
   }>;
@@ -59,7 +60,7 @@ export default async function BookDetailPage({
         progress: true,
         series: { select: { id: true, name: true, spineColor: true } },
         notes: {
-          select: { id: true, text: true, location: true, createdAt: true, updatedAt: true },
+          select: { id: true, text: true, location: true, featuredPosition: true, createdAt: true, updatedAt: true },
           orderBy: { createdAt: "desc" },
         },
       },

@@ -5,7 +5,7 @@ type BigNumberInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | 
 };
 
 /*
- * Número como parte de uma frase ("Tenho do volume 1 ao 10"): só a
+ * Número como parte de uma frase ("Do volume 1 ao 10"): só a
  * largura do número, na fonte dos títulos, sublinhado.
  */
 export default function BigNumberInput({ value, placeholder, className = "", ...props }: BigNumberInputProps) {

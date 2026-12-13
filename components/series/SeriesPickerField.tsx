@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 
 import { listMySeriesSlots } from "@/app/(main)/library/series/bookActions";
 import type { ContentType } from "@/generated/prisma/enums";
-import { formatVolumeNumber, parseVolumeNumber, suggestSeriesSlot } from "@/lib/series/rules";
+import { suggestSeriesSlot } from "@/lib/series/match";
+import { formatVolumeNumber, parseVolumeNumber } from "@/lib/series/rules";
 import type { SeriesSlots } from "@/lib/series/server";
 
 import SeriesSlotPicker from "./SeriesSlotPicker";

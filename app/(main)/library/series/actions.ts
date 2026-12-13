@@ -13,16 +13,19 @@ import { finishedProgress } from "@/lib/reading/progress";
 import { isTakenVolumeError } from "@/lib/series/server";
 import {
   batchEditHref,
+  encodeBatchVolumes,
+  parseStatusBands,
+  parseVolumeSpans,
+  statusForVolume,
+  volumesFromSpans,
+} from "@/lib/series/batch";
+import {
   MAX_VOLUMES_PER_BATCH,
   parseSeriesName,
-  parseStatusBands,
   parseTotalVolumes,
   parseVolumeNumber,
-  statusForVolume,
-  TITLE_PATTERN_MAX,
-  volumeRange,
-  volumeTitle,
 } from "@/lib/series/rules";
+import { parseVolumeNames, renameSeriesInTitle, TITLE_PATTERN_MAX, volumeTitle } from "@/lib/series/titles";
 import { prisma } from "@/lib/services/prisma";
 import { parseIds } from "@/lib/shelves/rules";
 import { linkBookToWork, linkSeriesToWorks, refreshWorks } from "@/lib/works/link";
@@ -60,7 +63,8 @@ function parseVolumeCovers(value: FormDataEntryValue | null) {
 /*
  * Cadastro em lote: cria a série (ou usa uma existente, `seriesId`) e um
  * livro por volume do intervalo, com o status das faixas. Volumes que a
- * série já tem ficam de fora. Devolve `{ error }` em vez de lançar (em
+ * série já tem ficam de fora (com `empty`, só a série nova, sem volumes).
+ * Devolve `{ error }` em vez de lançar (em
  * produção a mensagem de erro lançado não chega ao navegador).
  */
 export async function createSeriesVolumes(formData: FormData) {
@@ -85,12 +89,32 @@ export async function createSeriesVolumes(formData: FormData) {
   if (!name) return { error: "Dê um nome para a série." };
   if (!creator) return { error: "Informe o autor." };
 
-  const first = Number(formData.get("first"));
-  const last = Number(formData.get("last"));
-  const owned = new Set(existing?.books.map((book) => book.volumeNumber) ?? []);
-  const volumes = volumeRange(first, last).filter((volume) => !owned.has(volume));
+  /* Série nova sem volumes (quantidade 0), como o "+ Série na estante" do Explorar. */
+  if (formData.get("empty") === "1") {
+    if (existing) return { error: "Escolha pelo menos um volume." };
 
-  if (volumeRange(first, last).length === 0) return { error: "Confira o intervalo de volumes." };
+    const created = await prisma.series.create({
+      data: { userId, name, creator, type, totalVolumes: parseTotalVolumes(formData.get("totalVolumes")) },
+      select: { id: true },
+    });
+
+    await linkSeriesToWorks(created.id, {
+      sourceKey: parseSeriesSourceKey(formData.get("sourceKey")),
+      workSeriesId: parseExploreId(formData.get("workSeriesId")),
+    });
+
+    revalidateLibrary(created.id);
+    redirect(`/library/series/${created.id}`);
+  }
+
+  const spans = formData.has("spans")
+    ? parseVolumeSpans(formData.get("spans"))
+    : [{ first: Number(formData.get("first")), last: Number(formData.get("last")) }];
+  const wanted = volumesFromSpans(spans);
+  const owned = new Set(existing?.books.map((book) => book.volumeNumber) ?? []);
+  const volumes = wanted.filter((volume) => !owned.has(volume));
+
+  if (wanted.length === 0) return { error: "Confira os intervalos de volumes." };
   if (volumes.length === 0) return { error: "A série já tem todos esses volumes." };
   if (volumes.length > MAX_VOLUMES_PER_BATCH) {
     return { error: `Dá para adicionar até ${MAX_VOLUMES_PER_BATCH} volumes de uma vez.` };
@@ -100,6 +124,7 @@ export async function createSeriesVolumes(formData: FormData) {
   const bands = parseStatusBands(formData.get("bands"));
   const coverUrl = allowedCoverUrl(formData.get("coverUrl"));
   const volumeCovers = parseVolumeCovers(formData.get("volumeCovers"));
+  const volumeNames = parseVolumeNames(formData.get("volumeNames"));
   const isPrivate = formData.get("isPrivate") === "on";
 
   const shelfIds = parseIds(formData.getAll("shelfIds").map(Number));
@@ -118,7 +143,7 @@ export async function createSeriesVolumes(formData: FormData) {
     return {
       userId,
       volumeNumber: volume,
-      title: volumeTitle(pattern, name, volume),
+      title: volumeTitle(pattern, name, volume, volumeNames.get(volume)),
       creator,
       type,
       status,
@@ -172,7 +197,7 @@ export async function createSeriesVolumes(formData: FormData) {
 
   /* Abre o primeiro volume novo para completar um por um (dá para pular). */
   if (!firstCreated) redirect(`/library/series/${series.id}`);
-  redirect(batchEditHref(firstCreated.id, series.id, volumes[0], volumes[volumes.length - 1]));
+  redirect(batchEditHref(firstCreated.id, series.id, encodeBatchVolumes(volumes)));
 }
 
 /*
@@ -213,8 +238,7 @@ export async function updateSeries(value: {
   const renameVolumes = value.renameVolumes === true && name !== series.name;
 
   const bookUpdates = series.books.flatMap((book) => {
-    /* Só troca o nome no começo do título ("It" não vira outra coisa no meio de uma palavra). */
-    const title = renameVolumes && book.title.startsWith(series.name) ? name + book.title.slice(series.name.length) : book.title;
+    const title = renameVolumes ? renameSeriesInTitle(book.title, series.name, name) : book.title;
     const bookCreator = book.creator === series.creator || !book.creator ? creator : book.creator;
 
     return title !== book.title || bookCreator !== book.creator

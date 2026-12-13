@@ -54,16 +54,14 @@ export default function SeriesBatchBar({ nav }: { nav: BatchNavigation }) {
             seriesId={nav.seriesId}
             seriesName={nav.seriesName}
             volume={nav.volumeNumber}
-            from={nav.from}
-            to={nav.to}
+            volumes={nav.volumes}
           />
         )}
 
         <form action={skipBatchVolume}>
           <input type="hidden" name="bookId" value={nav.bookId} />
           <input type="hidden" name="seriesId" value={nav.seriesId} />
-          <input type="hidden" name="from" value={nav.from} />
-          <input type="hidden" name="to" value={nav.to} />
+          <input type="hidden" name="volumes" value={nav.volumes} />
           <SkipVolumeButton />
         </form>
 

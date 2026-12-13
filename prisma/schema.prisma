@@ -458,10 +458,18 @@ model BookNote {
    */
   location String?
 
+  /**
+   * Destaque no perfil (widget "Anotações em destaque",
+   * lib/books/featuredNotes.ts): posição na vitrine, a menor primeiro.
+   * Vazio: fora dela.
+   */
+  featuredPosition Int?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([bookId, createdAt])
+  @@index([bookId, featuredPosition])
 }
 
 model Bookmark {

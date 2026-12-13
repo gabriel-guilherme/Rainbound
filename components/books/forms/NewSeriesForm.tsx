@@ -1,39 +1,40 @@
 "use client";
 
-import Image from "next/image";
 import { unstable_rethrow } from "next/navigation";
 import { useState } from "react";
 
 import { createSeriesVolumes } from "@/app/(main)/library/series/actions";
 import BackButton from "@/components/common/BackButton";
 import { SubmitButton } from "@/components/common/SubmitButton";
+import BatchCoverFields from "@/components/series/BatchCoverFields";
+import ReadingPointFields from "@/components/series/ReadingPointFields";
 import SeriesInfoFields, { type SeriesInfo } from "@/components/series/SeriesInfoFields";
 import SeriesPreview from "@/components/series/SeriesPreview";
 import TitlePatternEditor from "@/components/series/TitlePatternEditor";
-import VolumeCoverGrid from "@/components/series/VolumeCoverGrid";
-import { useVolumeCovers } from "@/components/series/useVolumeCovers";
+import VolumeNamesField from "@/components/series/VolumeNamesField";
+import VolumeSpansFields from "@/components/series/VolumeSpansFields";
 import { useSeriesDraft } from "@/components/series/useSeriesDraft";
-import SegmentedControl from "@/components/settings/SegmentedControl";
 import ShelfPickerField from "@/components/shelves/ShelfPickerField";
 import { ContentType } from "@/generated/prisma/enums";
 import { getSpineLook } from "@/lib/books/spine";
 import { seriesNameFromTitle, type CatalogResult } from "@/lib/search/rules";
-import { DEFAULT_TITLE_PATTERN, MAX_VOLUMES_PER_BATCH, volumeTitle } from "@/lib/series/rules";
+import { MAX_VOLUMES_PER_BATCH } from "@/lib/series/rules";
 import type { SeriesForBatch } from "@/lib/series/server";
+import { DEFAULT_TITLE_PATTERN, namesForVolumes, patternUsesWorkName, volumeTitle } from "@/lib/series/titles";
 import type { SeriesPrefill } from "@/lib/works/prefill";
 
 import AddModeTabs from "./AddModeTabs";
-import BigNumberInput from "./BigNumberInput";
 import CatalogSearch from "./CatalogSearch";
 import FormActionBar from "./FormActionBar";
 import FormSection from "./FormSection";
 
 /*
  * Cadastro de uma série em lote (`/library/new?modo=serie`): os dados da
- * série, o intervalo de volumes, onde está a leitura e o que vale para
- * todos. Com `series`, adiciona volumes a uma série que já existe. Com
- * `prefill` ("Colocar a série na estante" no Explorar), os dados vêm da
- * série compartilhada e a nova nasce ligada a ela (`workSeriesId`).
+ * série, os volumes (um ou mais intervalos) e o título de cada um, onde
+ * está a leitura, as capas e o que vale para todos. Com `series`, adiciona
+ * volumes a uma série que já existe. Com `prefill` ("Colocar a série na
+ * estante" no Explorar), os dados vêm da série compartilhada e a nova
+ * nasce ligada a ela (`workSeriesId`).
  */
 export default function NewSeriesForm({
   series,
@@ -55,39 +56,17 @@ export default function NewSeriesForm({
     last: knownTotal && knownTotal >= nextVolume ? knownTotal : nextVolume + 9,
   });
   const [titlePattern, setTitlePattern] = useState(DEFAULT_TITLE_PATTERN);
+  const [volumeNames, setVolumeNames] = useState<Record<string, string>>({});
   const [coverUrl, setCoverUrl] = useState(series?.sharedCoverUrl ?? prefill?.coverUrl ?? "");
   /* Série escolhida na busca (liga a série à do Explorar). */
   const [sourceKey, setSourceKey] = useState(prefill?.sourceKey ?? "");
-  const [useCover, setUseCover] = useState(true);
-  const [coverMode, setCoverMode] = useState<"shared" | "each">("shared");
-  const [rejectedCovers, setRejectedCovers] = useState<Set<number>>(new Set());
   const [submitError, setSubmitError] = useState("");
 
   const { volumes, tooMany } = draft;
+  const emptySeries = draft.empty && !series;
+  const batchVolumes = tooMany ? [] : volumes;
   const displayName = info.name.trim() || "Série";
-  const volumeCovers = useVolumeCovers(info.name, info.type, tooMany ? [] : volumes);
-  const sharedCover = useCover ? coverUrl : "";
-
-
-  const chosenCovers =
-    coverMode === "each"
-      ? Object.fromEntries(
-          Object.entries(volumeCovers.covers).filter(([volume]) => !rejectedCovers.has(Number(volume))),
-        )
-      : {};
-
-  function searchCovers() {
-    setRejectedCovers(new Set());
-    void volumeCovers.search();
-  }
-
-  function toggleCover(volume: number) {
-    setRejectedCovers((current) => {
-      const next = new Set(current);
-      if (!next.delete(volume)) next.add(volume);
-      return next;
-    });
-  }
+  const chosenNames = namesForVolumes(titlePattern, volumeNames, batchVolumes);
 
   function updateInfo(patch: Partial<SeriesInfo>) {
     setInfo((current) => ({ ...current, ...patch }));
@@ -107,13 +86,21 @@ export default function NewSeriesForm({
   async function handleSubmit(formData: FormData) {
     setSubmitError("");
 
+    /* O que está nos campos não fecha (ou passa do limite): não manda um lote diferente do que aparece. */
+    if (tooMany) return setSubmitError(`Dá para adicionar até ${MAX_VOLUMES_PER_BATCH} volumes de uma vez.`);
+    if (volumes.length === 0 && !emptySeries) {
+      return setSubmitError(draft.empty ? "Escolha pelo menos um volume." : "Confira os intervalos de volumes.");
+    }
+
     try {
       const result = await createSeriesVolumes(formData);
 
       if (result?.error) setSubmitError(result.error);
     } catch (error) {
       unstable_rethrow(error);
-      setSubmitError("Não foi possível adicionar os volumes. Tente de novo.");
+      setSubmitError(
+        emptySeries ? "Não foi possível criar a série. Tente de novo." : "Não foi possível adicionar os volumes. Tente de novo.",
+      );
     }
   }
 
@@ -150,6 +137,7 @@ export default function NewSeriesForm({
         )}
         <input type="hidden" name="bands" value={JSON.stringify(draft.bands)} />
         <input type="hidden" name="sourceKey" value={sourceKey} />
+        <input type="hidden" name="volumeNames" value={JSON.stringify(chosenNames)} />
         {prefill && <input type="hidden" name="workSeriesId" value={prefill.workSeriesId} />}
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16">
@@ -161,153 +149,69 @@ export default function NewSeriesForm({
             )}
 
             <FormSection title="Quais volumes você tem">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xl">
-                <span>Tenho do volume</span>
-                <BigNumberInput
-                  aria-label="Primeiro volume"
-                  name="first"
-                  min={0}
-                  value={draft.first}
-                  onChange={(event) => draft.setFirst(event.target.value)}
-                />
-                <span>ao</span>
-                <BigNumberInput
-                  aria-label="Último volume"
-                  name="last"
-                  min={0}
-                  value={draft.last}
-                  onChange={(event) => draft.setLast(event.target.value)}
-                />
-                <span className={`text-sm ${tooMany || volumes.length === 0 ? "text-danger" : "text-contrast/60"}`}>
-                  {volumes.length === 0
-                    ? "Confira o intervalo"
-                    : tooMany
-                      ? `Até ${MAX_VOLUMES_PER_BATCH} de uma vez`
-                      : `${volumes.length} ${volumes.length === 1 ? "volume" : "volumes"}`}
-                </span>
-              </div>
+              <VolumeSpansFields draft={draft} adding={Boolean(series)} />
 
-              <TitlePatternEditor
-                value={titlePattern}
-                onChange={setTitlePattern}
-                preview={volumeTitle(titlePattern, displayName, volumes[0] ?? 1)}
-              />
-            </FormSection>
-
-            <FormSection title="Onde você está na leitura">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2 text-xl">
-                <label htmlFor="series-read-until">Li até o volume</label>
-                <BigNumberInput
-                  id="series-read-until"
-                  min={0}
-                  placeholder="0"
-                  value={draft.readUntil}
-                  onChange={(event) => draft.setReadUntil(event.target.value)}
+              {!emptySeries && (
+                <TitlePatternEditor
+                  value={titlePattern}
+                  onChange={setTitlePattern}
+                  preview={volumeTitle(titlePattern, displayName, volumes[0] ?? 1, chosenNames[String(volumes[0])])}
                 />
-              </div>
+              )}
 
-              {draft.nextToRead !== null && (
-                <div className="flex flex-wrap items-center gap-3">
-                  <span>E o volume {draft.nextToRead}?</span>
-                  <SegmentedControl
-                    label={`Volume ${draft.nextToRead}`}
-                    options={[
-                      { value: "waiting", label: "Ainda não comecei" },
-                      { value: "reading", label: "Estou lendo" },
-                    ]}
-                    value={draft.readingNext ? "reading" : "waiting"}
-                    onChange={(choice) => draft.setReadingNext(choice === "reading")}
-                  />
-                </div>
+              {patternUsesWorkName(titlePattern) && batchVolumes.length > 0 && (
+                <VolumeNamesField
+                  volumes={batchVolumes}
+                  names={volumeNames}
+                  withoutNumber={!titlePattern.includes("{n}")}
+                  onChange={(volume, name) => setVolumeNames((current) => ({ ...current, [String(volume)]: name }))}
+                />
               )}
             </FormSection>
 
-            <FormSection title="Capas">
-              <SegmentedControl
-                label="Capas dos volumes"
-                options={[
-                  { value: "shared", label: "Mesma capa para todos" },
-                  { value: "each", label: "Capa de cada volume" },
-                ]}
-                value={coverMode}
-                onChange={(choice) => setCoverMode(choice === "each" ? "each" : "shared")}
-              />
+            {!emptySeries && (
+              <>
+                <FormSection title="Onde você está na leitura">
+                  <ReadingPointFields draft={draft} />
+                </FormSection>
 
-              {coverUrl && (
-                <label className="flex cursor-pointer items-center gap-3 font-normal">
-                  <input
-                    type="checkbox"
-                    checked={useCover}
-                    onChange={(event) => setUseCover(event.target.checked)}
-                    className="size-4 cursor-pointer accent-interaction"
+                <FormSection title="Capas">
+                  <BatchCoverFields
+                    seriesName={info.name}
+                    type={info.type}
+                    volumes={batchVolumes}
+                    names={chosenNames}
+                    coverUrl={coverUrl}
+                    adding={Boolean(series)}
                   />
-                  <span className="relative h-14 w-10 shrink-0">
-                    <Image src={coverUrl} alt="" fill sizes="40px" className="object-cover" />
-                  </span>
-                  {coverMode === "each"
-                    ? "Capa da série, para os volumes sem capa achada"
-                    : series
-                      ? "Usar a mesma capa dos outros volumes"
-                      : "Usar esta capa em todos os volumes"}
-                </label>
-              )}
-              <input type="hidden" name="coverUrl" value={sharedCover} />
-              <input type="hidden" name="volumeCovers" value={JSON.stringify(chosenCovers)} />
+                </FormSection>
 
-              {coverMode === "each" && (
-                <div className="flex flex-col gap-4 font-normal">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={searchCovers}
-                      disabled={!info.name.trim() || volumes.length === 0 || tooMany || volumeCovers.status === "searching"}
-                      className="btn-shelf btn-outline disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      {volumeCovers.status === "idle" ? "Buscar capas" : "Buscar de novo"}
-                    </button>
-                    <p className="text-xs text-contrast/60">
-                      {info.type === ContentType.COMIC ? "No Metron e no Open Library" : "No Open Library"}, pelo
-                      nome da série e o número de cada volume.
-                    </p>
-                  </div>
+                <FormSection title="Para todos os volumes">
+                  <ShelfPickerField />
 
-                  {volumeCovers.status !== "idle" && (
-                    <VolumeCoverGrid
-                      items={volumes.map((volume) => ({
-                        volume,
-                        fallback: sharedCover || null,
-                        found: volumeCovers.covers[String(volume)],
-                        chosen: !rejectedCovers.has(volume),
-                      }))}
-                      status={volumeCovers.status}
-                      checked={volumeCovers.checked}
-                      onToggle={toggleCover}
+                  <label className="flex cursor-pointer items-start gap-3 text-sm text-contrast">
+                    <input
+                      type="checkbox"
+                      name="isPrivate"
+                      className="mt-0.5 size-4 cursor-pointer accent-interaction"
                     />
-                  )}
-                </div>
-              )}
-            </FormSection>
-
-            <FormSection title="Para todos os volumes">
-              <ShelfPickerField />
-
-
-              <label className="flex cursor-pointer items-start gap-3 text-sm text-contrast">
-                <input type="checkbox" name="isPrivate" className="mt-0.5 size-4 cursor-pointer accent-interaction" />
-                <span>
-                  <span className="block font-medium">Livros privados</span>
-                  <span className="block text-xs font-normal text-contrast/60">
-                    Só você vê: ficam fora do seu perfil e da sua atividade para os outros.
-                  </span>
-                </span>
-              </label>
-            </FormSection>
+                    <span>
+                      <span className="block font-medium">Livros privados</span>
+                      <span className="block text-xs font-normal text-contrast/60">
+                        Só você vê: ficam fora do seu perfil e da sua atividade para os outros.
+                      </span>
+                    </span>
+                  </label>
+                </FormSection>
+              </>
+            )}
           </div>
 
           <SeriesPreview
             name={displayName}
             creator={info.creator}
             titlePattern={titlePattern}
+            volumeNames={chosenNames}
             volumes={volumes}
             bands={draft.bands}
             counts={draft.counts}
@@ -317,13 +221,19 @@ export default function NewSeriesForm({
 
         <FormActionBar
           error={submitError}
-          hint="Depois de adicionar, você completa cada volume (capa, páginas, arquivo) um por um, ou pula."
+          hint={
+            emptySeries
+              ? "Depois, na página da série, você adiciona os volumes quando quiser."
+              : "Depois de adicionar, você completa cada volume (capa, páginas, arquivo) um por um, ou pula."
+          }
           cancelHref={series ? `/library/series/${series.id}` : "/library"}
         >
-          <SubmitButton pendingLabel="Adicionando..." className="h-12 px-7">
-            {volumes.length > 0 && !tooMany
-              ? `Adicionar ${volumes.length} ${volumes.length === 1 ? "volume" : "volumes"}`
-              : "Adicionar volumes"}
+          <SubmitButton pendingLabel={emptySeries ? "Criando..." : "Adicionando..."} className="h-12 px-7">
+            {emptySeries
+              ? "Criar série sem volumes"
+              : volumes.length > 0 && !tooMany
+                ? `Adicionar ${volumes.length} ${volumes.length === 1 ? "volume" : "volumes"}`
+                : "Adicionar volumes"}
           </SubmitButton>
         </FormActionBar>
       </form>

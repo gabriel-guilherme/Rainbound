@@ -44,13 +44,13 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
   books by status, reading now, recently added, queue, session, streak, almost
   there (over 70%), stalled (no progress for 30+ days, with resume/abandon),
   year activity (one square per day), minutes this week, recent activity (started, finished, streak milestones),
-  new chapters, series in progress, shelves, favorites (top ratings and the star split), recent notes (owner only,
+  new chapters, series in progress, shelves, favorites (top ratings and the star split), featured notes (the notes the owner picks with "Destacar no perfil" in the book's Notes tab, up to 12, in the order set by "Arrumar"; `BookNote.featuredPosition`, rules in lib/books/featuredNotes.ts; notes of private books only for the owner), recent notes (owner only,
   never on the profile), the year in reading (finished per month, pages, average days to finish), records
   (hours, best day, average, favorite weekday, best streak), most read authors, the shelf by type, the week's
   release agenda (chapters by weekday), on this day (started/finished on this date in past years) and, owner only
   (never on the profile): what the people you follow are reading (public profiles), suggestions from "who read
   also read" based on your top ratings, missing volumes per series and the reactions your activity got (30 days).
-  Book widgets (reading now, recently added, queue, almost there, stalled, series, shelves, favorites, notes, year,
+  Book widgets (reading now, recently added, queue, almost there, stalled, series, shelves, favorites, featured notes, notes, year,
   following, missing volumes, agenda, on this day) can show covers
   or spines, chosen per tab in the editor; clicking a book opens a quick view
   (cover, status, progress, dates; for the owner also shelves, notes and
@@ -409,7 +409,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── library/            Library pieces: header, empty state, book page (spines or covers), filters, search, pagination, view toggle, storage meter; shelf sections (up/down and collapse arrows on each shelf, saved per account; ShelfArticle collapses at once, animating the height, and slides when reordered), the open shelf header and the "separate by shelves" switch
 ├── chapters/           Chapter mode (manga/webtoon read week by week): chapter marker and the "Publicação" panel of the Reading tab
 ├── explore/            Explorar page pieces: volume quick view (VolumeQuickLink + VolumeQuickView, same frame as the book quick view), the tabs (ExploreShowcase, ExploreListGrid for "Ver tudo"/search/shelf, ExploreCatalog, ExploreRankings), works/series switch (ExploreViewToggle), series volumes grid, card grid, work page panels (WorkPanel box + ratings, status, reading, followed, shelves, "also read"), community numbers, All works filters (sort, rating, hide mine), "Ir para" section shortcuts, featured carousel (ExploreHero with stacked ExploreHeroSlide slides, crossfaded), showcase row, shelf name chips, work card, readers and rating line, "Quero ler" button, ranking podium and side list, everyone / following switch, type filter and search
-├── series/             Volume cover for series grids (VolumeCover) and the paginated grid (SeriesVolumeGrid, library and Explorar), batch form parts (series fields, spine preview, range/reading draft hook, title pieces editor), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume); cover of each volume (search hook, cover grid for the batch form, "Buscar capas" dialog on the series page)
+├── series/             Volume cover for series grids (VolumeCover) and the paginated grid (SeriesVolumeGrid, library and Explorar), batch form parts (series fields, volume count and ranges, reading point, covers, spine preview, range/reading draft hook, title pieces editor, name of each volume), series picker with the volume slots (new book form and book page), series page: header fields edited in place (name, author, type, total; volumes follow), "from the shelf" dialog (put books you already have into the series, also from an empty slot) and the delete dialog (keep the volumes or delete them too); next volume card (reader at the last page and the Reading tab of a finished volume); cover of each volume (search hook, cover grid for the batch form, "Buscar capas" dialog on the series page)
 ├── shelves/            Shelf form (name, color, books picked on the spines), delete shelf form, the book page shelf picker and the shelves field of the new book form
 ├── home/               Home sections (visitor landing and the signed-in home)
 │   └── landing/        Visitor home: feature sections with sample previews (shelf, adding a book, reader, streak, widgets, Explore, people)
@@ -482,7 +482,10 @@ lib/
 ├── chapters/
 │   └── rules.ts          Chapter mode shared by server and browser (which books, latest chapter estimate, "+N novos", progress by chapter)
 ├── series/
-│   ├── rules.ts          Series rules shared by server and browser (volume numbers, title pattern, status bands, missing volumes, next volume)
+│   ├── rules.ts          Series rules shared by server and browser (limits, volume numbers, missing volumes, next volume)
+│   ├── batch.ts          Batch form rules, shared (volume ranges, status bands from "read until" over the volumes you have, batch edit link with only the created volumes: ?volumes=1-3,5-7)
+│   ├── titles.ts         Volume titles, shared (title pattern pieces, each volume's own name)
+│   ├── match.ts          Linking a book to a series by its title, shared (volume number in the title, likely series)
 │   ├── server.ts         Series page data (volumes in order, progress, next to read), the batch form data and the next volume after a book
 │   └── revalidate.ts     Pages to revalidate after a series change
 ├── works/

@@ -3,13 +3,9 @@ import { sharesCreator } from "@/lib/books/creators";
 import { toSpineBook } from "@/lib/books/spine";
 import { prisma } from "@/lib/services/prisma";
 
-import {
-  batchEditHref,
-  guessVolumeFromTitle,
-  missingVolumes,
-  pickNextVolume,
-  titleMatchesSeries,
-} from "./rules";
+import { batchEditHref, decodeBatchVolumes, encodeBatchVolumes, volumeRange } from "./batch";
+import { guessVolumeFromTitle, titleMatchesSeries } from "./match";
+import { MAX_VOLUMES_PER_BATCH, missingVolumes, pickNextVolume } from "./rules";
 
 export const TAKEN_VOLUME_ERROR = "Esse volume já está ocupado na série.";
 
@@ -111,19 +107,34 @@ export async function getSeriesForBatch(userId: string, seriesId: number) {
 export type SeriesForBatch = NonNullable<Awaited<ReturnType<typeof getSeriesForBatch>>>;
 
 /*
- * Posição do livro na edição em sequência (`?lote=&de=&ate=`): os volumes
- * da série nesse intervalo, o anterior e o próximo. Null se não confere.
+ * Volumes da edição em sequência pela URL: `?volumes=1-3,5-7` (só os
+ * criados no lote) ou, nos links antigos, `?de=&ate=` (o intervalo todo).
+ */
+export function batchVolumesFromQuery(query: { volumes?: unknown; de?: unknown; ate?: unknown }): number[] | null {
+  const listed = decodeBatchVolumes(query.volumes);
+
+  if (listed) return listed;
+
+  const from = Number(query.de);
+  const to = Number(query.ate);
+  const range = volumeRange(Math.ceil(from), Math.floor(to));
+
+  return range.length > 0 && range.length <= MAX_VOLUMES_PER_BATCH ? range : null;
+}
+
+/*
+ * Posição do livro na edição em sequência (`?lote=&volumes=`): os volumes
+ * do lote que ainda estão na série, o anterior e o próximo. Null se não confere.
  */
 export async function getBatchNavigation(
   userId: string,
   bookId: number,
-  query: { lote?: unknown; de?: unknown; ate?: unknown },
+  query: { lote?: unknown; volumes?: unknown; de?: unknown; ate?: unknown },
 ) {
   const seriesId = Number(query.lote);
-  const from = Number(query.de);
-  const to = Number(query.ate);
+  const volumes = batchVolumesFromQuery(query);
 
-  if (!Number.isSafeInteger(seriesId) || !Number.isFinite(from) || !Number.isFinite(to)) return null;
+  if (!Number.isSafeInteger(seriesId) || !volumes) return null;
 
   const series = await prisma.series.findFirst({
     where: { id: seriesId, userId },
@@ -131,7 +142,7 @@ export async function getBatchNavigation(
       id: true,
       name: true,
       books: {
-        where: { volumeNumber: { gte: from, lte: to } },
+        where: { volumeNumber: { in: volumes } },
         orderBy: [{ volumeNumber: "asc" }, { createdAt: "asc" }],
         select: { id: true, volumeNumber: true },
       },
@@ -142,15 +153,15 @@ export async function getBatchNavigation(
 
   if (!series || index < 0) return null;
 
+  const code = encodeBatchVolumes(volumes);
   const link = (book: { id: number; volumeNumber: number | null } | undefined) =>
-    book ? { href: batchEditHref(book.id, series.id, from, to), volumeNumber: book.volumeNumber } : null;
+    book ? { href: batchEditHref(book.id, series.id, code), volumeNumber: book.volumeNumber } : null;
 
   return {
     bookId,
     seriesId: series.id,
     seriesName: series.name,
-    from,
-    to,
+    volumes: code,
     volumeNumber: series.books[index].volumeNumber,
     position: index + 1,
     total: series.books.length,

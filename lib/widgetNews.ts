@@ -9,23 +9,8 @@ import type { WidgetId } from "./dashboardLayout";
  * todo mundo) e a lista.
  */
 export const WIDGET_NEWS: { id: string; widgets: readonly WidgetId[] } = {
-  id: "2026-12-05",
-  widgets: [
-    "series",
-    "shelves",
-    "favorites",
-    "notes",
-    "year",
-    "records",
-    "authors",
-    "types",
-    "friends",
-    "suggestions",
-    "missing",
-    "agenda",
-    "reactions",
-    "onthisday",
-  ],
+  id: "2026-12-12",
+  widgets: ["highlights"],
 };
 
 export function isNewWidget(widget: WidgetId) {
