@@ -5,6 +5,7 @@ import type { WidgetId } from "@/lib/dashboardLayout";
 import ActivityWidget from "./ActivityWidget";
 import BookStatus from "./BookStatus";
 import Favorites from "./Favorites";
+import FeaturedNotes from "./FeaturedNotes";
 import FriendsReading from "./FriendsReading";
 import MissingVolumes from "./MissingVolumes";
 import Nearly from "./Nearly";
@@ -72,4 +73,5 @@ export const WIDGETS = {
   agenda: ReleaseAgenda,
   reactions: Reactions,
   onthisday: OnThisDay,
+  highlights: FeaturedNotes,
 } satisfies Record<WidgetId, unknown> as Record<WidgetId, WidgetComponent>;

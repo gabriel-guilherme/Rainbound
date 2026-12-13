@@ -44,6 +44,7 @@ export const WIDGET_IDS = [
   "agenda",
   "reactions",
   "onthisday",
+  "highlights",
 ] as const;
 
 export type WidgetId = (typeof WIDGET_IDS)[number];
@@ -92,6 +93,7 @@ export const WIDGETS_WITH_LOOKS: readonly WidgetId[] = [
   "missing",
   "agenda",
   "onthisday",
+  "highlights",
 ];
 
 export function hasLooks(widget: WidgetId) {
@@ -219,6 +221,10 @@ export const WIDGET_INFO: Record<WidgetId, { label: string; description: string 
   onthisday: {
     label: "Neste dia",
     description: "O que você começou ou terminou nesta data em anos anteriores.",
+  },
+  highlights: {
+    label: "Anotações em destaque",
+    description: "As anotações que você escolhe mostrar, com o livro e a página, na ordem que quiser (“Destacar no perfil” na aba Notas do livro).",
   },
 };
 

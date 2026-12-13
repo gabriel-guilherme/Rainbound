@@ -44,13 +44,13 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
   books by status, reading now, recently added, queue, session, streak, almost
   there (over 70%), stalled (no progress for 30+ days, with resume/abandon),
   year activity (one square per day), minutes this week, recent activity (started, finished, streak milestones),
-  new chapters, series in progress, shelves, favorites (top ratings and the star split), recent notes (owner only,
+  new chapters, series in progress, shelves, favorites (top ratings and the star split), featured notes (the notes the owner picks with "Destacar no perfil" in the book's Notes tab, up to 12, in the order set by "Arrumar"; `BookNote.featuredPosition`, rules in lib/books/featuredNotes.ts; notes of private books only for the owner), recent notes (owner only,
   never on the profile), the year in reading (finished per month, pages, average days to finish), records
   (hours, best day, average, favorite weekday, best streak), most read authors, the shelf by type, the week's
   release agenda (chapters by weekday), on this day (started/finished on this date in past years) and, owner only
   (never on the profile): what the people you follow are reading (public profiles), suggestions from "who read
   also read" based on your top ratings, missing volumes per series and the reactions your activity got (30 days).
-  Book widgets (reading now, recently added, queue, almost there, stalled, series, shelves, favorites, notes, year,
+  Book widgets (reading now, recently added, queue, almost there, stalled, series, shelves, favorites, featured notes, notes, year,
   following, missing volumes, agenda, on this day) can show covers
   or spines, chosen per tab in the editor; clicking a book opens a quick view
   (cover, status, progress, dates; for the owner also shelves, notes and
