@@ -48,7 +48,7 @@ export default function ReportForm({ account, initialUrl }: { account: string | 
               value={option.value}
               required
               onChange={() => setKind(option.value)}
-              className="mt-1 size-4 shrink-0 accent-interaction"
+              className="mt-1 check"
             />
             <span>
               <span className="block font-medium text-contrast">{option.label}</span>
@@ -97,7 +97,7 @@ export default function ReportForm({ account, initialUrl }: { account: string | 
 
       {kind === ReportKind.COPYRIGHT && (
         <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-contrast/80">
-          <input name="rightsHolder" type="checkbox" required className="mt-1 size-4 shrink-0 accent-interaction" />
+          <input name="rightsHolder" type="checkbox" required className="mt-1 check" />
           <span>
             Declaro, de boa-fé, que sou o titular dos direitos desta obra ou estou autorizado a agir em nome
             dele, e que as informações desta denúncia são verdadeiras.

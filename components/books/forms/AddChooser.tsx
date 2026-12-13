@@ -57,7 +57,7 @@ export default function AddChooser() {
                   <ArrowRight
                     size={28}
                     aria-hidden="true"
-                    className="text-contrast/50 transition-[color,transform] group-hover:translate-x-1 group-hover:text-contrast"
+                    className="text-contrast/50 transition-[color,translate] group-hover:translate-x-1 group-hover:text-contrast"
                   />
                 </span>
                 <span className="text-sm text-contrast/70">{option.text}</span>

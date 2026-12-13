@@ -193,7 +193,7 @@ export default function NewSeriesForm({
                     <input
                       type="checkbox"
                       name="isPrivate"
-                      className="mt-0.5 size-4 cursor-pointer accent-interaction"
+                      className="mt-0.5 check"
                     />
                     <span>
                       <span className="block font-medium">Livros privados</span>

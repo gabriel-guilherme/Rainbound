@@ -6,6 +6,7 @@ import { updateSeries } from "@/app/(main)/library/series/actions";
 import type { ContentType } from "@/generated/prisma/enums";
 import { formatCreators, joinCreators, parseCreatorsText } from "@/lib/books/creators";
 import { typeOptions } from "@/lib/books/labels";
+import SelectMenu from "@/components/common/SelectMenu";
 import { SERIES_NAME_MAX } from "@/lib/series/rules";
 
 type SeriesFields = {
@@ -74,19 +75,16 @@ export default function SeriesHeaderFields({ series }: { series: SeriesFields })
       <p className="flex flex-wrap items-center gap-x-3 text-xs uppercase tracking-widest text-contrast/70">
         <span>
           Série ·{" "}
-          <select
-            aria-label="Tipo da série"
+          <SelectMenu
+            ariaLabel="Tipo da série"
             title="Clique para mudar o tipo"
+            options={typeOptions}
             value={saved.type}
-            onChange={(event) => commit({ type: event.target.value as ContentType })}
-            className={`${editableClass} -mx-1 appearance-none bg-transparent px-1 uppercase tracking-widest`}
-          >
-            {typeOptions.map((option) => (
-              <option key={option.value} value={option.value} className="bg-primary normal-case tracking-normal">
-                {option.label}
-              </option>
-            ))}
-          </select>
+            onChange={(type) => commit({ type })}
+            iconSize={12}
+            wrapperClassName="inline-flex align-baseline"
+            className={`${editableClass} -mx-1 gap-1 px-1 uppercase tracking-widest`}
+          />
         </span>
 
         <span aria-live="polite" className={`normal-case tracking-normal ${status?.error ? "text-danger" : "text-contrast/60"}`}>
@@ -179,7 +177,7 @@ export default function SeriesHeaderFields({ series }: { series: SeriesFields })
             commit({ totalVolumes }, () => setTotal(saved.totalVolumes ? String(saved.totalVolumes) : ""));
           }}
           style={{ width: `${Math.max(total.length, 1) + 1.5}ch` }}
-          className={`${editableClass} appearance-none bg-transparent text-center tabular-nums [-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none`}
+          className={`${editableClass} bg-transparent text-center tabular-nums`}
         />
         <span>{total ? "volumes" : "volumes · em andamento"}</span>
       </p>

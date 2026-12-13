@@ -279,6 +279,107 @@
   scrollbar-color: color-mix(in srgb, var(--color-primary) 30%, transparent) transparent;
 }
 
+/*
+ * Caixa de marcar e opção (checkbox e radio) no estilo do app: quadradas,
+ * borda reta; marcadas, enchem com a cor (`--check-color`, padrão
+ * interaction) deixando uma folga. A opção tem o miolo menor.
+ */
+@utility check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  padding: 2px;
+  border: 2px solid var(--check-border, color-mix(in srgb, var(--color-contrast) 45%, transparent));
+  background-clip: content-box;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+
+  &[type="radio"] {
+    padding: 3px;
+  }
+
+  &:hover {
+    border-color: var(--check-border-hover, var(--color-contrast));
+  }
+
+  &:checked {
+    border-color: var(--check-color, var(--color-interaction));
+    background-color: var(--check-color, var(--color-interaction));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-interaction);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+/* Na cor danger (aceitar os Termos, confirmar exclusões). */
+@utility check-danger {
+  --check-color: var(--color-danger);
+}
+
+/* Para fundos claros (`bg-contrast`, ex.: o seletor de prateleiras). */
+@utility check-inverse {
+  --check-border: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  --check-border-hover: var(--color-primary);
+  --check-color: var(--color-interaction-contrast);
+}
+
+/* Controle deslizante (range): trilho fino e reto, pegador quadrado na cor de destaque. */
+@utility range {
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    background: color-mix(in srgb, var(--color-contrast) 25%, transparent);
+  }
+
+  &::-moz-range-track {
+    height: 4px;
+    background: color-mix(in srgb, var(--color-contrast) 25%, transparent);
+  }
+
+  &::-moz-range-progress {
+    height: 4px;
+    background: var(--color-danger);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 0;
+    background: var(--color-danger);
+    box-shadow: 2px 2px 0 var(--color-shadow);
+  }
+
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-danger);
+    box-shadow: 2px 2px 0 var(--color-shadow);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-interaction);
+    outline-offset: 4px;
+  }
+}
+
 @layer base {
   :root {
     color-scheme: dark;
@@ -366,10 +467,69 @@
     outline-offset: 2px;
   }
 
-  /* Opções de <select> legíveis no tema escuro */
-  option {
-    background-color: var(--color-secondary);
-    color: var(--color-contrast);
+  /* Campos de número sem as setinhas ▲▼ do navegador: digita-se o número. */
+  input[type="number"] {
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  /* O X que limpa a busca (Chrome/Safari) com o ícone do app, na cor do texto. */
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-left: 8px;
+    cursor: pointer;
+    background-color: currentColor;
+    opacity: 0.55;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='square'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition: opacity 150ms;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button:hover {
+    opacity: 1;
+  }
+
+  /*
+   * Campos de texto grandes crescem com o texto, sem a alça de
+   * redimensionar. O `rows` vira a altura mínima; sem suporte a
+   * field-sizing (Firefox), ficam na altura do `rows` e rolam.
+   */
+  textarea {
+    resize: none;
+  }
+
+  @supports (field-sizing: content) {
+    textarea {
+      field-sizing: content;
+      max-height: 70vh;
+    }
+
+    textarea[rows="2"] {
+      min-height: calc(2lh + 1.125rem);
+    }
+
+    textarea[rows="3"] {
+      min-height: calc(3lh + 1.125rem);
+    }
+
+    textarea[rows="4"] {
+      min-height: calc(4lh + 1.125rem);
+    }
+
+    textarea[rows="5"] {
+      min-height: calc(5lh + 1.125rem);
+    }
+
+    textarea[rows="6"] {
+      min-height: calc(6lh + 1.125rem);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

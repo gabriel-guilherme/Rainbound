@@ -546,7 +546,7 @@ async function StreakTab({ adminId }: { adminId: string }) {
             </span>
           </label>
           <label className="flex h-9 items-center gap-2 text-sm text-contrast/70">
-            <input type="checkbox" name="includeToday" className="accent-interaction" />
+            <input type="checkbox" name="includeToday" className="check" />
             terminando hoje (senão, ontem)
           </label>
           <SubmitButton pendingLabel="Criando...">Criar</SubmitButton>

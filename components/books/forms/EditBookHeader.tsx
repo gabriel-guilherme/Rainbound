@@ -100,7 +100,7 @@ function TitleInput({ defaultValue }: { defaultValue: string }) {
         aria-label="Título"
         required
         rows={1}
-        className={`${titleClass} resize-none overflow-hidden bg-transparent text-contrast outline-none transition-colors hover:border-contrast/15 focus:border-interaction`}
+        className={`${titleClass} overflow-hidden bg-transparent [field-sizing:fixed] text-contrast outline-none transition-colors hover:border-contrast/15 focus:border-interaction`}
       />
     </span>
   );

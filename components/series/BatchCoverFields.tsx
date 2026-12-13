@@ -66,7 +66,7 @@ export default function BatchCoverFields({ seriesName, type, volumes, names, cov
             type="checkbox"
             checked={useCover}
             onChange={(event) => setUseCover(event.target.checked)}
-            className="size-4 cursor-pointer accent-interaction"
+            className="check"
           />
           <span className="relative h-14 w-10 shrink-0">
             <Image src={coverUrl} alt="" fill sizes="40px" className="object-cover" />

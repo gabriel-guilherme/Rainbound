@@ -121,7 +121,7 @@ export default function PasswordForm() {
           </div>
 
           <label className="flex cursor-pointer items-center gap-2.5 text-sm text-contrast/80">
-            <input type="checkbox" name="signOutOthers" defaultChecked className="size-4 cursor-pointer accent-interaction" />
+            <input type="checkbox" name="signOutOthers" defaultChecked className="check" />
             Sair dos outros aparelhos
           </label>
 
