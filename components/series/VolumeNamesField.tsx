@@ -32,7 +32,7 @@ export default function VolumeNamesField({ volumes, names, onChange, withoutNumb
 
       <ol
         aria-labelledby="volume-names-label"
-        className="flex max-h-96 flex-col gap-1.5 overflow-y-auto border border-contrast/15 bg-darkest p-2.5"
+        className="flex max-h-96 flex-col gap-1.5 overflow-y-auto scrollbar-thin border border-contrast/15 bg-darkest p-2.5"
       >
         {volumes.map((volume) => (
           <li key={volume} className="flex items-center gap-3">

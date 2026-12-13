@@ -274,6 +274,11 @@
   scrollbar-color: color-mix(in srgb, var(--color-contrast) 20%, transparent) transparent;
 }
 
+@utility scrollbar-thin-inverse {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-primary) 30%, transparent) transparent;
+}
+
 @layer base {
   :root {
     color-scheme: dark;

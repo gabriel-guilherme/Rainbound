@@ -85,7 +85,7 @@ function ArrangeDialog({ items, onClose }: { items: FeaturedNoteItem[]; onClose:
       onClose={onClose}
       closeOnBackdrop
     >
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5">
+      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin px-4 py-3 sm:px-5">
         {list.length === 0 ? (
           <p className="py-6 text-sm text-contrast/60">Nenhuma anotação em destaque.</p>
         ) : (

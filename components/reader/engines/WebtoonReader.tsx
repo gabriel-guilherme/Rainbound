@@ -184,7 +184,7 @@ export default function WebtoonReader({
   const eagerUntil = initialPage + EAGER_AFTER;
 
   return (
-    <div ref={scrollRef} className="h-full w-full overflow-y-auto overflow-x-hidden">
+    <div ref={scrollRef} className="h-full w-full overflow-y-auto overflow-x-hidden scrollbar-thin">
       <div className="relative mx-auto flex flex-col" style={{ width: `min(100%, ${STRIP_WIDTH * zoom}px)` }}>
         {pages.map((url, index) => (
           // Blob URL local: next/image não otimiza esse tipo de origem.

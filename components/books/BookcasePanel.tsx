@@ -79,7 +79,7 @@ export default function BookcasePanel({
             </button>
           </div>
 
-          <div className="min-h-0 overflow-y-auto overflow-x-hidden">{children}</div>
+          <div className="min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin">{children}</div>
         </div>
       </motion.div>
     </>

@@ -170,7 +170,7 @@ export default function NotificationBell({ initialUnread }: { initialUnread: num
               </div>
             </div>
 
-            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
               {page === null ? (
                 <p className="px-4 py-8 text-center text-sm text-contrast/70">Carregando…</p>
               ) : (

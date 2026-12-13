@@ -10,6 +10,23 @@ const RAIL_GAP = 20;
 type Thumb = { size: number; offset: number };
 
 /*
+ * Distância do topo do elemento ao do contêiner, somando a cadeia de
+ * `offsetParent`: um cartão ainda animando (transform) pode virar a
+ * referência do `offsetTop` e a barra ficaria alta até a próxima medida.
+ */
+function topWithin(element: HTMLElement, container: HTMLElement) {
+  let top = 0;
+  let node: HTMLElement | null = element;
+
+  while (node && node !== container) {
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+
+  return node === container ? top : null;
+}
+
+/*
  * Fileira que rola para o lado com a barra por cima do conteúdo (das
  * capas), no lugar da barra do navegador: fina, reta, só aparece com o
  * mouse em cima ou enquanto rola (arrasto do dedo, roda, teclado), e pode
@@ -24,6 +41,7 @@ export default function OverlayScroller({
   children: ReactNode;
   className?: string;
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const drag = useRef<{ x: number; scrollLeft: number } | null>(null);
@@ -33,20 +51,20 @@ export default function OverlayScroller({
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
+    const root = rootRef.current;
     const list = listRef.current;
 
-    if (!list) return;
+    if (!root || !list) return;
 
     function measure() {
       const { scrollWidth, clientWidth, scrollLeft } = list!;
-      const anchors = [...list!.querySelectorAll<HTMLElement>("[data-scroll-anchor]")];
+      const bottoms = [...list!.querySelectorAll<HTMLElement>("[data-scroll-anchor]")].flatMap((anchor) => {
+        const top = topWithin(anchor, root!);
 
-      /* A lista não tem posição própria: a medida é a partir do contêiner. */
-      setRailTop(
-        anchors.length > 0
-          ? Math.max(...anchors.map((anchor) => anchor.offsetTop + anchor.offsetHeight)) + RAIL_GAP
-          : null,
-      );
+        return top === null ? [] : [top + anchor.offsetHeight];
+      });
+
+      setRailTop(bottoms.length > 0 ? Math.max(...bottoms) + RAIL_GAP : null);
 
       if (scrollWidth <= clientWidth + 1) {
         setThumb(null);
@@ -67,6 +85,8 @@ export default function OverlayScroller({
 
     measure();
     list.addEventListener("scroll", handleScroll, { passive: true });
+    /* Fim da entrada dos cartões: mede de novo, já sem transform. */
+    list.addEventListener("animationend", measure);
     const observer = new ResizeObserver(measure);
     observer.observe(list);
 
@@ -83,6 +103,7 @@ export default function OverlayScroller({
     return () => {
       active = false;
       list.removeEventListener("scroll", handleScroll);
+      list.removeEventListener("animationend", measure);
       observer.disconnect();
       clearTimeout(hideTimer.current);
     };
@@ -128,7 +149,7 @@ export default function OverlayScroller({
   const visible = isScrolling || isDragging;
 
   return (
-    <div className="group/scroller relative">
+    <div ref={rootRef} className="group/scroller relative">
       <ul ref={listRef} className={`scrollbar-none ${className}`}>
         {children}
       </ul>

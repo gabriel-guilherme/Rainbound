@@ -91,7 +91,7 @@ function QuickViewContent({ book }: { book: BookQuickViewData }) {
 
   return (
     <>
-      <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-4 pb-5 pt-5 sm:px-5">
+      <div className="flex min-h-0 flex-col gap-5 overflow-y-auto scrollbar-thin px-4 pb-5 pt-5 sm:px-5">
         <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 sm:grid-cols-[128px_minmax(0,1fr)] sm:gap-5">
           <CoverZoom src={book.coverUrl ?? DEFAULT_COVER} title={book.title} />
 

@@ -172,7 +172,7 @@ export default function PdfReader({
       {/* PDF */}
       <div
         ref={viewerRef}
-        className="z-0 flex min-h-0 min-w-0 flex-1 items-start justify-start overflow-auto"
+        className="z-0 flex min-h-0 min-w-0 flex-1 items-start justify-start overflow-auto scrollbar-thin"
       >
         <div className="flex min-h-full w-max min-w-full shrink-0 items-center justify-center p-4">
           {!file ? (

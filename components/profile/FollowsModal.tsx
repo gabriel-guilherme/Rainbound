@@ -23,7 +23,7 @@ export default function FollowsModal({ title, tabs, children }: FollowsModalProp
     <Modal title={title} size="md" fullOnMobile closeOnBackdrop onClose={() => router.back()}>
       <div className="border-b border-contrast/10 px-4 py-3 sm:px-5">{tabs}</div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">{children}</div>
     </Modal>
   );
 }

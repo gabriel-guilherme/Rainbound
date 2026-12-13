@@ -140,7 +140,7 @@ function ShelfDialog({
         }}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-5 sm:px-5">
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto scrollbar-thin px-4 py-5 sm:px-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col">
               <span className={labelClass}>Nome</span>

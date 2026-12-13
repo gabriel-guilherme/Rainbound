@@ -121,7 +121,7 @@ export default async function ReportModeration({
               {books.length === 0 ? (
                 <p className="text-xs text-contrast/50">Nenhum.</p>
               ) : (
-                <ul className="flex max-h-80 flex-col divide-y divide-contrast/10 overflow-y-auto pr-1">
+                <ul className="flex max-h-80 flex-col divide-y divide-contrast/10 overflow-y-auto pr-1 scrollbar-thin">
                   {books.map((book) => (
                     <li key={book.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <span className="min-w-0 truncate text-sm text-contrast/85">
