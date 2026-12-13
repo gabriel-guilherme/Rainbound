@@ -170,7 +170,7 @@ export default function SignupForm() {
             name="terms"
             type="checkbox"
             required
-            className="mt-1 size-4 shrink-0 accent-danger"
+            className="mt-1 check check-danger"
           />
           <span>
             Tenho {MINIMUM_AGE} anos ou mais e aceito os{" "}

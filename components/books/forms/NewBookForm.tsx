@@ -232,7 +232,7 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
               </div>
             </FormSection>
 
-            <FormSection title="Sua leitura">
+            <FormSection title="Sua leitura" tour="add-reading">
               <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
                 <ChoiceChips
                   legend="Status"
@@ -246,7 +246,7 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
               </div>
             </FormSection>
 
-            <FormSection title="Organização">
+            <FormSection title="Organização" tour="add-organize">
               <ShelfPickerField />
 
               <SeriesPickerField
@@ -260,7 +260,7 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
               />
 
               <label className="flex cursor-pointer items-start gap-3 text-sm text-contrast">
-                <input type="checkbox" name="isPrivate" className="mt-0.5 size-4 cursor-pointer accent-interaction" />
+                <input type="checkbox" name="isPrivate" className="mt-0.5 check" />
                 <span>
                   <span className="block font-medium">Livro privado</span>
                   <span className="block text-xs font-normal text-contrast/60">
@@ -280,7 +280,7 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
                 maxLength={MAX_NOTE_LENGTH}
                 onChange={(e) => updateField("notes", e.target.value)}
                 placeholder="Impressões, trechos marcantes, lembretes..."
-                className={`${fieldClass} resize-y align-top font-reading text-lg font-normal italic`}
+                className={`${fieldClass} align-top font-reading text-lg font-normal italic`}
               />
             </FormSection>
 

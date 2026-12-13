@@ -37,7 +37,7 @@ type BookSpineProps = {
 
 /*
  * Lombada de um livro. Sem `href` nem `onSelect`, é só decorativa.
- * Estilos em app/globals.css (.spine*).
+ * Estilos em app/styles/bookcase.css (.spine*).
  */
 export default function BookSpine({
   book,

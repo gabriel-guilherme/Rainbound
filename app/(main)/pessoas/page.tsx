@@ -53,7 +53,9 @@ export default async function PeoplePage({
         </p>
       </div>
 
-      <PageTabs label="Seções de pessoas" tabs={tabs.map((item) => ({ ...item, active: tab === item.id }))} />
+      <div data-tour="people-tabs">
+        <PageTabs label="Seções de pessoas" tabs={tabs.map((item) => ({ ...item, active: tab === item.id }))} />
+      </div>
 
       {tab === "buscar" ? (
         <SearchTab query={query} viewerId={viewer.id} />

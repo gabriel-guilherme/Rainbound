@@ -40,6 +40,7 @@ export default function ReaderFooter({
 
   return (
     <footer
+      data-tour="reader-footer"
       className={[
         "reader-footer relative flex shrink-0 items-center justify-between gap-2 border-t border-contrast/10 px-3 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)] sm:px-4",
         isImmersive ? "max-sm:hidden" : "",

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { updateChapterRelease } from "@/app/(main)/library/[id]/progressActions";
 import { labelClass } from "@/components/common/fieldStyles";
+import SelectMenu from "@/components/common/SelectMenu";
 import {
   formatChapter,
   releaseStatusOptions,
@@ -103,20 +104,20 @@ export default function ChapterReleasePanel({
         <div className="flex flex-col">
           <label htmlFor="release-weekday" className={labelClass}>Sai toda</label>
 
-          <select
+          <SelectMenu
             id="release-weekday"
+            options={[
+              { value: "", label: "Sem dia certo" },
+              ...WEEKDAY_LABELS.map((label, day) => ({ value: String(day), label })),
+            ]}
             value={weekday}
-            onChange={(e) => {
-              setWeekday(e.target.value);
-              save({ weekday: e.target.value });
+            onChange={(next) => {
+              setWeekday(next);
+              save({ weekday: next });
             }}
+            wrapperClassName="flex w-full"
             className={fieldClass}
-          >
-            <option value="">Sem dia certo</option>
-            {WEEKDAY_LABELS.map((label, day) => (
-              <option key={label} value={day}>{label}</option>
-            ))}
-          </select>
+          />
         </div>
       )}
 

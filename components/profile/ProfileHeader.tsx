@@ -33,6 +33,7 @@ export default function ProfileHeader({ profile, isOwner, viewerFollows }: Profi
 
   return (
     <header
+      data-tour="profile-header"
       className="relative overflow-hidden"
       style={{ background: avatar.background, color: avatar.foreground }}
     >

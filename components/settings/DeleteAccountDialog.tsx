@@ -89,7 +89,7 @@ function Dialog({ bookCount, fileCount, onClose }: DeleteAccountDialogProps & { 
           </p>
 
           <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-            <input type="checkbox" name="understood" className="mt-0.5 size-4 cursor-pointer accent-danger" />
+            <input type="checkbox" name="understood" className="mt-0.5 check check-danger" />
             Entendo que a conta e tudo nela serão apagados para sempre.
           </label>
 

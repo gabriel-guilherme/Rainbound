@@ -1,6 +1,7 @@
 import type { ReadingStatus } from "@/generated/prisma/enums";
 
 import { isReadingStatus } from "../books/labels";
+import { parseTutorialIds, type TutorialId } from "../tutorials/rules";
 import {
   isLibraryView,
   sortOptions,
@@ -88,6 +89,10 @@ export type UserPreferences = {
   library: LibraryPreferences;
   /* Aviso de widgets novos já dispensado (o `id` de WIDGET_NEWS, lib/widgetNews.ts). */
   seenWidgetNews: string | null;
+  /* Tutoriais já vistos (concluídos ou pulados): não abrem de novo. */
+  seenTutorials: TutorialId[];
+  /* Aviso dos tutoriais (o primeiro, ao entrar) já respondido. */
+  tutorialIntroSeen: boolean;
 };
 
 export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
@@ -197,5 +202,7 @@ export function parseUserPreferences(value: unknown): UserPreferences {
     reader: parseReaderPreferences(object.reader),
     library: { ...DEFAULT_LIBRARY_PREFERENCES, ...parseLibraryPatch(object.library) },
     seenWidgetNews: typeof object.seenWidgetNews === "string" ? object.seenWidgetNews.slice(0, 40) : null,
+    seenTutorials: parseTutorialIds(object.seenTutorials),
+    tutorialIntroSeen: object.tutorialIntroSeen === true,
   };
 }

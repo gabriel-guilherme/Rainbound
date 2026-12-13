@@ -3,6 +3,7 @@ import { Big_Shoulders, EB_Garamond, Instrument_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import "@/app/globals.css";
 
+import ConfirmHost from "@/components/common/ConfirmHost";
 import MotionProvider from "@/components/common/MotionProvider";
 import ServiceWorkerProvider from "@/components/offline/ServiceWorkerProvider";
 
@@ -87,7 +88,10 @@ export default async function RootLayout({
     >
       <body className="min-h-dvh bg-darkest font-sans text-contrast">
         <ServiceWorkerProvider>
-          <MotionProvider>{children}</MotionProvider>
+          <MotionProvider>
+            {children}
+            <ConfirmHost />
+          </MotionProvider>
         </ServiceWorkerProvider>
       </body>
     </html>

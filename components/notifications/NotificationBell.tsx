@@ -116,7 +116,7 @@ export default function NotificationBell({ initialUnread }: { initialUnread: num
   const label = unread > 0 ? `Notificações (${unread} novas)` : "Notificações";
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} data-tour="nav-notifications" className="relative">
       <button
         type="button"
         onClick={() => (isOpen ? setIsOpen(false) : open())}

@@ -71,6 +71,7 @@ export default function CatalogSearch({ onSelect, type, mode = "work" }: Catalog
   return (
     <div
       ref={rootRef}
+      data-tour="add-catalog"
       className={[
         "relative flex min-w-0 justify-end",
         searchOpen ? "flex-1 max-sm:basis-full" : "shrink-0",

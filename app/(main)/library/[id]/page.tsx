@@ -241,7 +241,9 @@ export default async function BookDetailPage({
           <form action={deleteBookAndRedirect} className="w-full md:w-auto">
             <input type="hidden" name="id" value={book.id} />
             <ConfirmSubmitButton
-              message={`Tem certeza que deseja excluir "${book.title}"?`}
+              message="Excluir livro?"
+              detail={`“${book.title}” sai da estante com o arquivo, as notas e o progresso. Não dá para desfazer.`}
+              confirmLabel="Excluir"
               className="btn-shelf w-full text-danger ring-1 ring-inset ring-danger/45 hover:bg-danger/10 md:w-auto"
             >
               Excluir livro

@@ -6,7 +6,9 @@ export default function AbandonButton({ book }: { book: { id: number; title: str
   return (
     <form action={abandonBook.bind(null, book.id)}>
       <ConfirmSubmitButton
-        message={`Marcar "${book.title}" como abandonado? O progresso continua salvo.`}
+        message={`Marcar “${book.title}” como abandonado?`}
+        detail="O progresso continua salvo."
+        danger={false}
         className="btn-shelf btn-outline"
       >
         Abandonar

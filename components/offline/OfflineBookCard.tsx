@@ -72,6 +72,7 @@ export default function OfflineBookCard({
           <form action={onRemove}>
             <ConfirmSubmitButton
               message={confirmMessage}
+              confirmLabel={removeLabel}
               className="flex size-10 cursor-pointer items-center justify-center text-contrast/60 transition-colors hover:bg-contrast/10 hover:text-danger"
             >
               <Trash2 size={18} aria-hidden="true" />

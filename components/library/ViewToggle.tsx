@@ -22,7 +22,7 @@ type ViewToggleProps = {
  */
 export default function ViewToggle({ view, params }: ViewToggleProps) {
   return (
-    <nav aria-label="Visualização" className="flex h-[38px] gap-0.5 border border-contrast/15 bg-darkest p-0.5">
+    <nav aria-label="Visualização" data-tour="library-view" className="flex h-[38px] gap-0.5 border border-contrast/15 bg-darkest p-0.5">
       {libraryViewOptions.map((option) => (
         <Link
           key={option.value}

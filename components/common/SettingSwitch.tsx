@@ -34,14 +34,14 @@ export default function SettingSwitch({
       <span
         aria-hidden="true"
         className={[
-          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-          checked ? "bg-interaction" : "bg-contrast/20",
+          "flex h-6 w-11 shrink-0 items-center border-2 p-0.5 transition-colors duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+          checked ? "border-interaction bg-interaction" : "border-contrast/50 bg-contrast/15",
         ].join(" ")}
       >
         <span
           className={[
-            "absolute top-0.5 size-4 rounded-full bg-contrast transition-[left]",
-            checked ? "left-[1.125rem]" : "left-0.5",
+            "size-4 transition-[translate,background-color] duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+            checked ? "translate-x-5 bg-primary" : "bg-contrast",
           ].join(" ")}
         />
       </span>

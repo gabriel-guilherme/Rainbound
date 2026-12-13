@@ -81,7 +81,7 @@ function TitleInput({ defaultValue }: { defaultValue: string }) {
   const [value, setValue] = useState(defaultValue);
 
   return (
-    <span className="grid w-full min-w-0">
+    <span data-tour="book-header" className="grid w-full min-w-0">
       <span aria-hidden="true" className={`${titleClass} invisible whitespace-pre-wrap break-words`}>
         {value || " "}{" "}
       </span>
@@ -100,7 +100,7 @@ function TitleInput({ defaultValue }: { defaultValue: string }) {
         aria-label="Título"
         required
         rows={1}
-        className={`${titleClass} resize-none overflow-hidden bg-transparent text-contrast outline-none transition-colors hover:border-contrast/15 focus:border-interaction`}
+        className={`${titleClass} overflow-hidden bg-transparent [field-sizing:fixed] text-contrast outline-none transition-colors hover:border-contrast/15 focus:border-interaction`}
       />
     </span>
   );
@@ -174,6 +174,7 @@ export default function EditBookHeader({
   return (
     <header className="flex flex-col items-center gap-5 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:gap-8">
       <div
+        data-tour="book-cover"
         style={coverHeight ? { height: coverHeight } : undefined}
         className="relative flex aspect-[7/10] w-32 flex-col shadow-hard sm:h-[200px] sm:w-auto"
       >
@@ -220,7 +221,11 @@ export default function EditBookHeader({
           )}
         </div>
 
-        {shelvesSlot}
+        {shelvesSlot && (
+          <div data-tour="book-organize" className="flex w-full min-w-0 flex-col gap-2 max-sm:items-center sm:gap-3">
+            {shelvesSlot}
+          </div>
+        )}
       </div>
     </header>
   );

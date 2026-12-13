@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 
 import { loadComments, postComment, removeComment } from "@/app/people/actions";
+import { confirmDialog } from "@/components/common/confirmDialog";
 import type { ActivityCommentView } from "@/lib/reading/activityFormat";
 import { addToThread, countThread, removeFromThread } from "@/lib/reading/commentThread";
 
@@ -89,8 +90,14 @@ export function useCommentThread({ activityKey, initial, total, complete, onCoun
     });
   }
 
-  function remove(target: ActivityCommentView, onDone: () => void) {
-    if (!confirm(target.replyCount > 0 ? "Apagar este comentário e as respostas?" : "Apagar este comentário?")) return;
+  async function remove(target: ActivityCommentView, onDone: () => void) {
+    const confirmed = await confirmDialog({
+      title: target.replyCount > 0 ? "Apagar o comentário e as respostas?" : "Apagar este comentário?",
+      message: "Não dá para desfazer.",
+      confirmLabel: "Apagar",
+    });
+
+    if (!confirmed) return;
 
     startTransition(async () => {
       try {

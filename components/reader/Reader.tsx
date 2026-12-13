@@ -287,6 +287,7 @@ export default function Reader({
           <HeaderActionWindow
             isOpen={isNavigatorOpen}
             onOpenChange={setIsNavigatorOpen}
+            tour="reader-navigator"
             label={isPaged ? "Selecionar página" : "Sumário"}
             disabled={!hasNavigator}
             icon={<ListOrdered size={18} strokeWidth={2} />}
@@ -305,6 +306,7 @@ export default function Reader({
           <HeaderActionWindow
             isOpen={isBookmarksOpen}
             onOpenChange={setIsBookmarksOpen}
+            tour="reader-bookmarks"
             label="Marcadores"
             disabled={!canNavigate}
             icon={<BookmarkIcon size={18} strokeWidth={2} />}
@@ -327,6 +329,7 @@ export default function Reader({
           <HeaderActionWindow
             isOpen={isSettingsOpen}
             onOpenChange={setIsSettingsOpen}
+            tour="reader-settings"
             label="Configurações"
             icon={<Settings size={18} strokeWidth={2} />}
             buttonClassName="cursor-pointer"

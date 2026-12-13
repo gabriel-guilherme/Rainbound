@@ -6,6 +6,7 @@ import { reviewReport, type ReportReviewState } from "@/app/(main)/admin/actions
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
 import { SubmitButton } from "@/components/common/SubmitButton";
+import SelectMenu from "@/components/common/SelectMenu";
 import { ReportStatus } from "@/generated/prisma/enums";
 import { MAX_ADMIN_NOTE, REPORT_STATUS_LABEL } from "@/lib/reports/rules";
 
@@ -32,13 +33,14 @@ export default function ReportReviewForm({
         <label htmlFor={`report-${reportId}-status`} className={labelClass}>
           Status
         </label>
-        <select id={`report-${reportId}-status`} name="status" defaultValue={status} className={`${fieldClass} h-10`}>
-          {Object.values(ReportStatus).map((value) => (
-            <option key={value} value={value}>
-              {REPORT_STATUS_LABEL[value]}
-            </option>
-          ))}
-        </select>
+        <SelectMenu
+          id={`report-${reportId}-status`}
+          name="status"
+          options={Object.values(ReportStatus).map((value) => ({ value, label: REPORT_STATUS_LABEL[value] }))}
+          defaultValue={status}
+          wrapperClassName="flex w-full"
+          className={`${fieldClass} h-10`}
+        />
       </div>
 
       <div className="flex flex-col">

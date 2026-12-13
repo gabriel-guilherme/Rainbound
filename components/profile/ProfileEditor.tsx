@@ -73,7 +73,7 @@ function ProfileDialog({ bio, onClose }: ProfileEditorProps & { onClose: () => v
             aria-invalid={!isBioValid}
             aria-describedby="profile-bio-count"
             placeholder="Uma frase sobre o que você gosta de ler"
-            className="resize-none border border-contrast/20 bg-darkest px-3 py-2 font-reading text-lg italic text-contrast outline-none placeholder:not-italic placeholder:text-contrast/40 focus:border-interaction aria-invalid:border-danger"
+            className="w-full border border-contrast/20 bg-darkest px-3 py-2 font-reading text-lg italic text-contrast outline-none placeholder:not-italic placeholder:text-contrast/40 focus:border-interaction aria-invalid:border-danger"
           />
           <p
             id="profile-bio-count"

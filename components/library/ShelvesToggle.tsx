@@ -29,7 +29,7 @@ export default function ShelvesToggle({ enabled }: { enabled: boolean }) {
 
   /* Mesmo visual do ViewToggle: claro quando ligado, escuro quando desligado. */
   return (
-    <div className="flex h-[38px] border border-contrast/15 bg-darkest p-0.5">
+    <div data-tour="library-shelves-toggle" className="flex h-[38px] border border-contrast/15 bg-darkest p-0.5">
       <button
         type="button"
         aria-pressed={checked}

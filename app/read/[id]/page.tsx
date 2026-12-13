@@ -1,5 +1,8 @@
+import { Suspense } from "react";
+
 import AccessPing from "@/components/legal/AccessPing";
 import Reader from "@/components/reader/Reader";
+import TutorialHost from "@/components/tutorial/TutorialHost";
 import { prisma } from "@/lib/services/prisma";
 import { notFound } from "next/navigation";
 
@@ -76,6 +79,9 @@ export default async function Read({
         nextVolume={nextVolume}
       />
       <AccessPing />
+      <Suspense fallback={null}>
+        <TutorialHost seen={preferences.seenTutorials} introSeen={preferences.tutorialIntroSeen} />
+      </Suspense>
     </div>
   );
 }

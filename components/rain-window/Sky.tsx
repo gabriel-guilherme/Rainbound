@@ -118,7 +118,7 @@ export default function Sky() {
             onPointerCancel={() => setIsDragging(false)}
             onBlur={() => setIsDragging(false)}
             aria-label="Horário do céu"
-            className="min-w-0 flex-1 cursor-pointer accent-danger"
+            className="range min-w-0 flex-1"
           />
 
           <button

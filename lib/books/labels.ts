@@ -21,7 +21,7 @@ export const statusLabel: Record<ReadingStatus, string> = {
 /*
  * Cor do marcador de status (bolinha) no selo sobre a capa.
  */
-/* Cores em app/globals.css (--color-status-*), as mesmas das fitas das lombadas. */
+/* Cores em app/styles/theme.css (--color-status-*), as mesmas das fitas das lombadas. */
 export const statusColor: Record<ReadingStatus, string> = {
   WANT_TO_READ: "bg-status-want",
   READING: "bg-status-reading",

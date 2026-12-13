@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Ellipsis, Layers, Library, Pencil, Trash2 } from "lucide-react";
 import { deleteBook } from "@/app/(main)/library/[id]/actions";
+import { confirmDialog } from "@/components/common/confirmDialog";
 import { useKeepInViewport } from "@/components/common/useKeepInViewport";
 
 type BookActionsMenuProps = {
@@ -41,7 +42,13 @@ export default function BookActionsMenu({
     e.preventDefault();
     e.stopPropagation();
 
-    if (confirm(`Tem certeza que deseja excluir "${bookTitle}"?`)) {
+    const confirmed = await confirmDialog({
+      title: "Excluir livro?",
+      message: `“${bookTitle}” sai da estante com o arquivo, as notas e o progresso. Não dá para desfazer.`,
+      confirmLabel: "Excluir",
+    });
+
+    if (confirmed) {
       const formData = new FormData();
       formData.append("id", bookId.toString());
       await deleteBook(formData);

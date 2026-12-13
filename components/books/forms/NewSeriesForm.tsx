@@ -143,12 +143,12 @@ export default function NewSeriesForm({
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16">
           <div className="flex min-w-0 flex-col gap-10 text-sm font-medium text-contrast">
             {!series && (
-              <FormSection title="A série">
+              <FormSection title="A série" tour="add-series-info">
                 <SeriesInfoFields value={info} onChange={updateInfo} />
               </FormSection>
             )}
 
-            <FormSection title="Quais volumes você tem">
+            <FormSection title="Quais volumes você tem" tour="add-series-volumes">
               <VolumeSpansFields draft={draft} adding={Boolean(series)} />
 
               {!emptySeries && (
@@ -171,7 +171,7 @@ export default function NewSeriesForm({
 
             {!emptySeries && (
               <>
-                <FormSection title="Onde você está na leitura">
+                <FormSection title="Onde você está na leitura" tour="add-series-progress">
                   <ReadingPointFields draft={draft} />
                 </FormSection>
 
@@ -193,7 +193,7 @@ export default function NewSeriesForm({
                     <input
                       type="checkbox"
                       name="isPrivate"
-                      className="mt-0.5 size-4 cursor-pointer accent-interaction"
+                      className="mt-0.5 check"
                     />
                     <span>
                       <span className="block font-medium">Livros privados</span>

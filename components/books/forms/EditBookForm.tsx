@@ -121,6 +121,7 @@ export default function EditBookForm({
       <div
         role="tabpanel"
         id="panel-reading"
+        data-tour="book-reading"
         aria-labelledby="tab-reading"
         hidden={tab !== "reading"}
       >

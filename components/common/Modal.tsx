@@ -70,18 +70,27 @@ export function useModalExit(ref: RefObject<HTMLDialogElement | null>, onClosed:
 /* Fechar a janela aberta com a saída animada (dentro de um Modal). */
 const ModalCloseContext = createContext<(() => void) | null>(null);
 
-/* Botão "Cancelar" do rodapé: fecha a janela com a saída animada. */
+/* Botão "Cancelar" do rodapé: fecha a janela com a saída animada (`onClick` roda antes). */
 export function ModalCancelButton({
   className = "btn-shelf btn-outline",
   children = "Cancelar",
+  onClick,
 }: {
   className?: string;
   children?: ReactNode;
+  onClick?: () => void;
 }) {
   const close = useContext(ModalCloseContext);
 
   return (
-    <button type="button" onClick={() => close?.()} className={className}>
+    <button
+      type="button"
+      onClick={() => {
+        onClick?.();
+        close?.();
+      }}
+      className={className}
+    >
       {children}
     </button>
   );

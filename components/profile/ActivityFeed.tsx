@@ -47,7 +47,7 @@ export default function ActivityFeed({ initial, viewerId, now }: ActivityFeedPro
 
   return (
     <>
-      <ol className="flex flex-col gap-3">
+      <ol data-tour="people-feed" className="flex flex-col gap-3">
         {items.map(({ event, person, social }, index) => (
           <li
             key={`${event.userId}-${event.kind}-${event.at.toString()}-${index}`}

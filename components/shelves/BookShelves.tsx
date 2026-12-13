@@ -164,7 +164,7 @@ export default function BookShelves({
                 type="checkbox"
                 checked={selected.has(shelf.id)}
                 onChange={() => toggle(shelf.id)}
-                className="size-4 cursor-pointer accent-interaction-contrast"
+                className="check check-inverse"
               />
               <span aria-hidden="true" className="size-2" style={{ background: shelf.color }} />
               <span className="min-w-0 flex-1 truncate">{shelf.name}</span>

@@ -20,7 +20,7 @@ type ChapterLogFormProps = {
 };
 
 const bareNumberClass =
-  "bg-transparent text-center text-contrast outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+  "bg-transparent text-center text-contrast outline-none";
 
 const stepButtonClass =
   "flex size-12 shrink-0 items-center justify-center text-contrast ring-1 ring-inset ring-contrast/25 transition-colors hover:bg-contrast/10 hover:text-danger disabled:opacity-40";

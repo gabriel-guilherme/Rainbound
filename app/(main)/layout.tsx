@@ -1,15 +1,19 @@
+import { Suspense } from "react";
+
 import Navbar, { type NavbarAccount } from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ThemeSync from "@/components/layout/ThemeSync";
 import AccessPing from "@/components/legal/AccessPing";
 import TermsNotice from "@/components/legal/TermsNotice";
 import ReadingTracker from "@/components/reading-streak/ReadingTracker";
+import TutorialHost from "@/components/tutorial/TutorialHost";
 import { AccountStatus, Role } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/services/prisma";
 import { getCurrentUser, isApproved } from "@/lib/auth/session";
 import { LEGAL_VERSION } from "@/lib/legal/info";
 import { countUnread } from "@/lib/notifications/server";
 import { parseUserPreferences, type Appearance } from "@/lib/preferences/rules";
+import type { TutorialId } from "@/lib/tutorials/rules";
 import { getAvatar } from "@/lib/profile/avatar";
 import { countPendingReports } from "@/lib/reports/server";
 
@@ -23,6 +27,8 @@ export default async function MainLayout({
   let account: NavbarAccount | null = null;
   let appearance: Appearance | null = null;
   let termsVersion: string | null | undefined;
+  let seenTutorials: TutorialId[] | null = null;
+  let tutorialIntroSeen = false;
 
   if (isApproved(user)) {
     const isAdmin = user.role === Role.ADMIN;
@@ -46,7 +52,11 @@ export default async function MainLayout({
       countUnread(user.id),
     ]);
 
-    appearance = parseUserPreferences(profile?.preferences).appearance;
+    const preferences = parseUserPreferences(profile?.preferences);
+
+    appearance = preferences.appearance;
+    seenTutorials = preferences.seenTutorials;
+    tutorialIntroSeen = preferences.tutorialIntroSeen;
     termsVersion = profile?.termsVersion ?? null;
 
     account = {
@@ -85,8 +95,15 @@ export default async function MainLayout({
       {account && <ReadingTracker />}
       {account && <AccessPing />}
       {appearance && <ThemeSync appearance={appearance} />}
-      {termsVersion !== undefined && termsVersion !== LEGAL_VERSION && (
+      {termsVersion !== undefined && termsVersion !== LEGAL_VERSION ? (
         <TermsNotice isUpdate={termsVersion !== null} />
+      ) : (
+        /* Tutoriais só depois do aviso dos Termos (os dois disputariam a tela). */
+        seenTutorials && (
+          <Suspense fallback={null}>
+            <TutorialHost seen={seenTutorials} introSeen={tutorialIntroSeen} />
+          </Suspense>
+        )
       )}
     </div>
   );

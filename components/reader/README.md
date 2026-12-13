@@ -174,7 +174,7 @@ pelo botão "Meta" (`GoalButton` + `GoalPicker`).
 
 ## Temas
 
-O `Reader` põe `data-reader-theme` no contêiner, e o `globals.css` redefine
+O `Reader` põe `data-reader-theme` no contêiner, e o `app/styles/reader.css` redefine
 as variáveis `--color-*` do tema dentro dele. Assim cabeçalho, painéis,
 rodapé e o texto do EPUB mudam juntos, sem classes por tema.
 

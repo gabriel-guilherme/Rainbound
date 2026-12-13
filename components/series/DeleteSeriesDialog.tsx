@@ -69,7 +69,7 @@ function Dialog({
               type="radio"
               checked={!withVolumes}
               onChange={() => setWithVolumes(false)}
-              className="mt-1 size-4 cursor-pointer accent-interaction"
+              className="mt-1 check"
             />
             <span>
               <span className="block font-medium">Manter os {volumes}</span>
@@ -86,7 +86,7 @@ function Dialog({
               value="on"
               checked={withVolumes}
               onChange={() => setWithVolumes(true)}
-              className="mt-1 size-4 cursor-pointer accent-danger"
+              className="mt-1 check check-danger"
             />
             <span>
               <span className="block font-medium">Apagar também os {volumes}</span>

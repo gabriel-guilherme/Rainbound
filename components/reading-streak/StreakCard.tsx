@@ -40,7 +40,7 @@ export default function StreakCard({ variant, initial, isOwner = true }: StreakC
   );
 
   return (
-    <section className="flex h-full flex-col gap-4 bg-primary p-5">
+    <section data-tour="home-streak" className="flex h-full flex-col gap-4 bg-primary p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="title-shelf text-3xl text-contrast">Sequência</h2>
 

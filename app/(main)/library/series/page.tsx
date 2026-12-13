@@ -39,7 +39,11 @@ export default async function SeriesListPage() {
           </p>
         </div>
 
-        <Link href="/library/new?modo=serie" className="btn-shelf bg-danger text-primary hover:bg-contrast">
+        <Link
+          href="/library/new?modo=serie"
+          data-tour="series-new"
+          className="btn-shelf bg-danger text-primary hover:bg-contrast"
+        >
           <Plus size={18} aria-hidden="true" />
           Nova série
         </Link>
@@ -58,7 +62,12 @@ export default async function SeriesListPage() {
             const readingPercent = base ? Math.round((item.reading / base) * 100) : 0;
 
             return (
-              <li key={item.id} className="shelf-item-in" style={{ "--d": `${cardDelay}ms` } as CSSProperties}>
+              <li
+                key={item.id}
+                data-tour="series-card"
+                className="shelf-item-in"
+                style={{ "--d": `${cardDelay}ms` } as CSSProperties}
+              >
                 <Link
                   href={`/library/series/${item.id}`}
                   className="group flex flex-wrap items-end gap-x-8 gap-y-4 bg-primary px-5 py-5 transition-colors hover:bg-primary/80"

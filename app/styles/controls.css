@@ -1,0 +1,102 @@
+/* Caixas de marcar, opções e controle deslizante no visual do app (nunca o nativo). */
+
+/*
+ * Caixa de marcar e opção (checkbox e radio) no estilo do app: quadradas,
+ * borda reta; marcadas, enchem com a cor (`--check-color`, padrão
+ * interaction) deixando uma folga. A opção tem o miolo menor.
+ */
+@utility check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  padding: 2px;
+  border: 2px solid var(--check-border, color-mix(in srgb, var(--color-contrast) 45%, transparent));
+  background-clip: content-box;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+
+  &[type="radio"] {
+    padding: 3px;
+  }
+
+  &:hover {
+    border-color: var(--check-border-hover, var(--color-contrast));
+  }
+
+  &:checked {
+    border-color: var(--check-color, var(--color-interaction));
+    background-color: var(--check-color, var(--color-interaction));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-interaction);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+/* Na cor danger (aceitar os Termos, confirmar exclusões). */
+@utility check-danger {
+  --check-color: var(--color-danger);
+}
+
+/* Para fundos claros (`bg-contrast`, ex.: o seletor de prateleiras). */
+@utility check-inverse {
+  --check-border: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  --check-border-hover: var(--color-primary);
+  --check-color: var(--color-interaction-contrast);
+}
+
+/* Controle deslizante (range): trilho fino e reto, pegador quadrado na cor de destaque. */
+@utility range {
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    background: color-mix(in srgb, var(--color-contrast) 25%, transparent);
+  }
+
+  &::-moz-range-track {
+    height: 4px;
+    background: color-mix(in srgb, var(--color-contrast) 25%, transparent);
+  }
+
+  &::-moz-range-progress {
+    height: 4px;
+    background: var(--color-danger);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 0;
+    background: var(--color-danger);
+    box-shadow: 2px 2px 0 var(--color-shadow);
+  }
+
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-danger);
+    box-shadow: 2px 2px 0 var(--color-shadow);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-interaction);
+    outline-offset: 4px;
+  }
+}

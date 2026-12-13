@@ -97,6 +97,7 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
           {account && (
             <Link
               href="/library"
+              data-tour="nav-library"
               aria-label="Biblioteca"
               title="Biblioteca"
               aria-current={isBookRoute && !isNewBookRoute ? "page" : undefined}
@@ -115,6 +116,7 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
           {/* O Explorar é aberto a visitantes. */}
           <Link
             href="/explorar"
+            data-tour="nav-explore"
             aria-label="Explorar"
             title="Explorar"
             aria-current={isExploreRoute ? "page" : undefined}
@@ -141,6 +143,7 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
           {account && (
             <Link
               href="/library/new"
+              data-tour="nav-add"
               aria-label="Adicionar livro"
               title="Adicionar livro"
               aria-current={isNewBookRoute ? "page" : undefined}
@@ -157,6 +160,7 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
           {account && (
             <Link
               href="/pessoas"
+              data-tour="nav-people"
               aria-label="Pessoas"
               title="Pessoas"
               aria-current={isPeopleRoute ? "page" : undefined}
