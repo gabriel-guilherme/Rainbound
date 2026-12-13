@@ -119,7 +119,7 @@ export default function DashboardEditor({
           </div>
 
           <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_20rem]">
-            <div className="flex min-h-0 flex-col gap-6 overflow-y-auto p-5 md:border-r md:border-contrast/10">
+            <div className="flex min-h-0 flex-col gap-6 overflow-y-auto scrollbar-thin p-5 md:border-r md:border-contrast/10">
               <p className="text-sm text-contrast/70">
                 Assim fica a sua home. Clique num widget para mudar o visual, mover ou tirar.
               </p>
@@ -145,7 +145,7 @@ export default function DashboardEditor({
             <aside
               aria-label="Opções do widget"
               className={[
-                "overflow-y-auto p-5 md:bg-darkest/25",
+                "overflow-y-auto scrollbar-thin p-5 md:bg-darkest/25",
                 selection
                   ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:max-h-[78dvh] max-md:border-t max-md:border-contrast/15 max-md:bg-primary max-md:shadow-[0_-8px_0_rgb(0_0_0/0.35)]"
                   : "max-md:hidden",

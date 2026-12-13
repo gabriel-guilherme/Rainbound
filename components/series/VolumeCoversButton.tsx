@@ -104,7 +104,7 @@ function VolumeCoversDialog({
       size="lg"
       onClose={onClose}
     >
-      <div className="min-h-40 flex-1 overflow-y-auto px-5 py-4">
+      <div className="min-h-40 flex-1 overflow-y-auto scrollbar-thin px-5 py-4">
         <VolumeCoverGrid
           items={volumes.map((volume) => ({
             volume,

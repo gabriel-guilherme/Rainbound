@@ -151,7 +151,7 @@ export default function AddFromShelfDialog({
         )}
       </div>
 
-      <div className="min-h-40 flex-1 overflow-y-auto px-3 py-2">
+      <div className="min-h-40 flex-1 overflow-y-auto scrollbar-thin px-3 py-2">
         {books === null ? (
           <p className="px-2 py-4 text-sm text-contrast/60">Carregando a estante…</p>
         ) : books.length === 0 ? (

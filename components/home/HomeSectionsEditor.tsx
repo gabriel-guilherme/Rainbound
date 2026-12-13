@@ -74,7 +74,7 @@ function SectionsDialog({ initial, onClose }: { initial: HomeSectionId[]; onClos
       closeOnBackdrop
       onClose={onClose}
     >
-      <div className="grid min-h-0 gap-6 overflow-y-auto px-4 py-5 sm:grid-cols-2 sm:px-5">
+      <div className="grid min-h-0 gap-6 overflow-y-auto scrollbar-thin px-4 py-5 sm:grid-cols-2 sm:px-5">
         <section className="flex flex-col gap-2">
           <h3 className="text-xs font-medium uppercase tracking-widest text-contrast/55">
             Na página, nesta ordem

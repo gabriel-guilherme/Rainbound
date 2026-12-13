@@ -30,7 +30,7 @@ export default function NavigatorPanel({
 
   if (!isPaged) {
     return (
-      <div className="max-h-80 overflow-y-auto pr-1">
+      <div className="max-h-80 overflow-y-auto pr-1 scrollbar-thin">
         <p className="px-2 pb-2 text-[11px] uppercase tracking-widest text-contrast/50">Sumário</p>
 
         <div className="flex flex-col gap-0.5">
@@ -97,7 +97,7 @@ export default function NavigatorPanel({
         <span className="text-xs text-contrast/40">de {totalPages}</span>
       </form>
 
-      <div className="max-h-72 overflow-y-auto pr-1">
+      <div className="max-h-72 overflow-y-auto pr-1 scrollbar-thin">
         <div className="flex flex-col gap-0.5">
           {Array.from({ length: totalPages }, (_, index) => index + 1).map(
             (page) => (

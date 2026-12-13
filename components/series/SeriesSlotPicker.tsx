@@ -49,7 +49,7 @@ export default function SeriesSlotPicker({ series, seriesId, volume, onChange, b
     <div className="flex flex-col gap-4">
       <fieldset className="flex flex-col">
         <legend className={labelClass}>Série</legend>
-        <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
+        <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto pr-1 scrollbar-thin">
           {series.map((item) => {
             const isOn = item.id === seriesId;
 
@@ -82,7 +82,7 @@ export default function SeriesSlotPicker({ series, seriesId, volume, onChange, b
           <legend className={labelClass}>Qual volume</legend>
 
           {/* Séries longas rolam dentro da grade em vez de esticar a página. */}
-          <div className="grid max-h-60 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1 overflow-y-auto pr-1">
+          <div className="grid max-h-60 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1 overflow-y-auto pr-1 scrollbar-thin">
             {Array.from({ length: end }, (_, index) => index + 1).map((number) => {
               const takenBy = taken.get(number);
               const isChosen = chosen === number;

@@ -163,7 +163,7 @@ export default function BookmarksPanel({
 
       {/* Marcadores personalizados */}
       {bookmarks.length > 0 && (
-        <ul className="max-h-60 space-y-0.5 overflow-y-auto pr-1">
+        <ul className="max-h-60 space-y-0.5 overflow-y-auto pr-1 scrollbar-thin">
           {bookmarks.map((bookmark) => {
             const isHere = current?.locator === bookmark.locator;
 

@@ -102,7 +102,7 @@ export default function ComicReader({
   const next = pages[pageNumber];
 
   return (
-    <div ref={viewerRef} className="h-full w-full overflow-auto">
+    <div ref={viewerRef} className="h-full w-full overflow-auto scrollbar-thin">
       {/*
         * 100% = página inteira na tela. Acima disso a área cresce e o
         * contêiner rola (centralizar com flex cortaria a borda esquerda).
