@@ -91,7 +91,9 @@ export default async function ReportModeration({
                 <div className="flex flex-wrap gap-2">
                   <form action={resetReportedProfile.bind(null, reportId, target.id)}>
                     <ConfirmSubmitButton
-                      message={`Voltar nome de exibição, apresentação e avatar de @${target.username} ao padrão?`}
+                      message={`Limpar o perfil de @${target.username}?`}
+                      detail="Nome de exibição, apresentação e avatar voltam ao padrão."
+                      confirmLabel="Limpar"
                       className={smallButton}
                     >
                       Limpar nome, bio e avatar
@@ -102,7 +104,9 @@ export default async function ReportModeration({
                   ) : (
                     <form action={suspendReportedUser.bind(null, reportId, target.id)}>
                       <ConfirmSubmitButton
-                        message={`Suspender @${target.username}? A pessoa sai de todos os aparelhos e não entra mais até você aprovar de novo (aba Pedidos).`}
+                        message={`Suspender @${target.username}?`}
+                        detail="A pessoa sai de todos os aparelhos e não entra mais até você aprovar de novo (aba Pedidos)."
+                        confirmLabel="Suspender"
                         className={smallButton}
                       >
                         Suspender conta
@@ -139,7 +143,8 @@ export default async function ReportModeration({
                         {book.coverUrl && (
                           <form action={removeReportedCover.bind(null, reportId, book.id)}>
                             <ConfirmSubmitButton
-                              message={`Remover a capa de “${book.title}” (também das obras do Explorar que a usam)?`}
+                              message={`Remover a capa de “${book.title}”?`}
+                              detail="Ela sai também das obras do Explorar que a usam."
                               className={smallButton}
                             >
                               Remover capa

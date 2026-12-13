@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 
+import { confirmDialog } from "@/components/common/confirmDialog";
 import FormError from "@/components/common/FormError";
 import { ALLOWED_COVER_TYPES, MAX_COVER_FILE_SIZE } from "@/lib/books/files";
 
@@ -27,8 +28,15 @@ export default function InputBookCover({
   const [isRemoving, startRemoving] = useTransition();
   const preview = selectedPreview ?? src;
 
-  function handleRemove() {
-    if (!onRemove || !confirm("Remover a capa deste livro? Ele volta a usar a capa padrão.")) {
+  async function handleRemove() {
+    if (
+      !onRemove ||
+      !(await confirmDialog({
+        title: "Remover a capa?",
+        message: "O livro volta a usar a capa padrão.",
+        confirmLabel: "Remover capa",
+      }))
+    ) {
       return;
     }
 

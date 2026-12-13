@@ -11,6 +11,7 @@ import FormError from "@/components/common/FormError";
 import { statusChoices, typeOptions } from "@/lib/books/labels";
 import { supportsChapters, TRACK_BY_OPTIONS } from "@/lib/chapters/rules";
 import { formatStorageSize } from "@/lib/books/files";
+import { confirmDialog } from "@/components/common/confirmDialog";
 import { labelClass } from "@/components/common/fieldStyles";
 import type { ContentType, FileFormat, ReadingStatus } from "@/generated/prisma/enums";
 
@@ -40,15 +41,15 @@ export default function BookDetailsFields({
   const [removeFileError, setRemoveFileError] = useState("");
 
   /* Apaga só o arquivo; o livro continua na estante. */
-  function handleRemoveFile() {
-    const message =
-      "Remover o arquivo deste livro? O livro continua na estante com o " +
-      "status, as notas e o progresso, mas não poderá mais ser lido no site " +
-      "(os marcadores também saem).";
+  async function handleRemoveFile() {
+    const confirmed = await confirmDialog({
+      title: "Remover o arquivo?",
+      message:
+        "O livro continua na estante com o status, as notas e o progresso, mas não poderá mais ser lido no site (os marcadores também saem).",
+      confirmLabel: "Remover arquivo",
+    });
 
-    if (!confirm(message)) {
-      return;
-    }
+    if (!confirmed) return;
 
     setRemoveFileError("");
 

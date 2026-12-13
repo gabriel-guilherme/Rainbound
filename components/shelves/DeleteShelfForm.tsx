@@ -8,7 +8,8 @@ export default function DeleteShelfForm({ shelf }: { shelf: { id: number; name: 
       <form action={deleteShelf}>
         <input type="hidden" name="id" value={shelf.id} />
         <ConfirmSubmitButton
-          message={`Excluir a prateleira "${shelf.name}"? Os livros continuam na estante.`}
+          message={`Excluir a prateleira “${shelf.name}”?`}
+          detail="Os livros continuam na estante."
           className="btn-shelf text-danger ring-1 ring-inset ring-danger/45 hover:bg-danger/10"
         >
           Excluir prateleira

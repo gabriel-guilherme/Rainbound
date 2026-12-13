@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 
 import { addBookNote, deleteBookNote, updateBookNote } from "@/app/(main)/library/[id]/noteActions";
 import { fieldClass } from "@/components/common/fieldStyles";
+import { confirmDialog } from "@/components/common/confirmDialog";
 import { MAX_NOTE_LENGTH, MAX_NOTE_LOCATION_LENGTH, type BookNoteItem } from "@/lib/books/notes";
 
 import NoteFeatureToggle from "./NoteFeatureToggle";
@@ -94,8 +95,10 @@ function NoteRow({ note, onEdit, onDeleted, onFeaturedChange }: NoteRowProps) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  function remove() {
-    if (!window.confirm("Apagar esta nota?")) return;
+  async function remove() {
+    if (!(await confirmDialog({ title: "Apagar esta nota?", message: "Não dá para desfazer.", confirmLabel: "Apagar" }))) {
+      return;
+    }
 
     setError("");
     startTransition(async () => {
@@ -202,7 +205,7 @@ function NoteEditor({ initial, submitLabel, onSubmit, onCancel }: NoteEditorProp
         maxLength={MAX_NOTE_LENGTH}
         autoFocus={Boolean(initial)}
         placeholder="Impressões, trechos marcantes, lembretes..."
-        className={`${fieldClass} resize-y align-top font-reading text-lg font-normal italic`}
+        className={`${fieldClass} align-top font-reading text-lg font-normal italic`}
       />
 
       <div className="flex flex-wrap items-center gap-2">

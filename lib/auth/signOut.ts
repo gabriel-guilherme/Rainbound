@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/components/common/confirmDialog";
 import { clearBookCache } from "@/lib/books/cache";
 import { clearOfflineData } from "@/lib/offline/books";
 import { flushOfflineQueue, hasPendingOfflineOps } from "@/lib/offline/queue";
@@ -22,9 +23,11 @@ export async function signOutAndClearDevice() {
 
     if (
       !synced &&
-      !window.confirm(
-        "Há leituras feitas sem internet que ainda não subiram para a sua conta. Sair assim mesmo? Elas serão perdidas.",
-      )
+      !(await confirmDialog({
+        title: "Sair sem enviar as leituras?",
+        message: "Há leituras feitas sem internet que ainda não subiram para a sua conta. Se sair agora, elas se perdem.",
+        confirmLabel: "Sair assim mesmo",
+      }))
     ) {
       return false;
     }
