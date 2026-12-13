@@ -7,7 +7,8 @@ import { useEffect, useState, useTransition } from "react";
 import { listMySeriesSlots, setBookSeries } from "@/app/(main)/library/series/bookActions";
 import FormError from "@/components/common/FormError";
 import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
-import { formatVolumeNumber, suggestSeriesSlot } from "@/lib/series/rules";
+import { suggestSeriesSlot } from "@/lib/series/match";
+import { formatVolumeNumber } from "@/lib/series/rules";
 import type { SeriesSlots } from "@/lib/series/server";
 
 import SeriesSlotPicker from "./SeriesSlotPicker";
@@ -17,10 +18,8 @@ type Current = { id: number; name: string; volumeNumber: number | null } | null;
 type BookSeriesFieldProps = {
   bookId: number;
   current: Current;
-  /* Para sugerir a série e o volume quando o livro está fora de série. */
   title: string;
   creator: string | null;
-  /* Abre a janela ao chegar (`?serie=abrir`, do menu do livro na estante). */
   initialOpen?: boolean;
 };
 

@@ -9,7 +9,8 @@ import { addBooksToSeries, listMySeriesCandidates } from "@/app/(main)/library/s
 import { fieldClass } from "@/components/common/fieldStyles";
 import FormError from "@/components/common/FormError";
 import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
-import { formatVolumeNumber, normalizeForMatch } from "@/lib/series/rules";
+import { normalizeForMatch } from "@/lib/series/match";
+import { formatVolumeNumber } from "@/lib/series/rules";
 import type { SeriesCandidate } from "@/lib/series/server";
 
 import ShelfCandidateRow from "./ShelfCandidateRow";
@@ -21,7 +22,7 @@ type AddFromShelfDialogProps = {
   taken: number[];
   slot?: number;
   /* Na edição em sequência do lote: o livro escolhido toma o lugar deste volume. */
-  replace?: { bookId: number; from: number; to: number };
+  replace?: { bookId: number; volumes: string };
   /* Cadastro de volumes novos; sem ele, o botão não aparece. */
   addHref?: string;
   onClose: () => void;

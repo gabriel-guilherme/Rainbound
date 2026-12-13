@@ -3,7 +3,8 @@ import { labelClass } from "@/components/common/fieldStyles";
 import type { ReadingStatus } from "@/generated/prisma/enums";
 import { statusLabel } from "@/lib/books/labels";
 import type { getSpineLook } from "@/lib/books/spine";
-import { statusForVolume, volumeTitle, type StatusBand } from "@/lib/series/rules";
+import { type StatusBand, statusForVolume } from "@/lib/series/batch";
+import { volumeTitle } from "@/lib/series/titles";
 
 const PREVIEW_LIMIT = 24;
 
@@ -11,6 +12,7 @@ type SeriesPreviewProps = {
   name: string;
   creator: string;
   titlePattern: string;
+  volumeNames: Record<string, string>;
   volumes: number[];
   bands: StatusBand[];
   counts: Record<ReadingStatus, number>;
@@ -18,7 +20,7 @@ type SeriesPreviewProps = {
 };
 
 /* Prévia do cadastro em lote: as lombadas dos volumes na estante e a contagem por status. */
-export default function SeriesPreview({ name, creator, titlePattern, volumes, bands, counts, look }: SeriesPreviewProps) {
+export default function SeriesPreview({ name, creator, titlePattern, volumeNames, volumes, bands, counts, look }: SeriesPreviewProps) {
   return (
     <aside aria-label="Prévia na estante" className="flex flex-col gap-3 self-start bg-primary p-5 lg:sticky lg:top-32">
       <p className={labelClass}>Prévia</p>
@@ -39,7 +41,7 @@ export default function SeriesPreview({ name, creator, titlePattern, volumes, ba
           <li key={volume} className="shrink-0">
             <BookSpine
               book={{
-                title: volumeTitle(titlePattern, name, volume),
+                title: volumeTitle(titlePattern, name, volume, volumeNames[String(volume)]),
                 creator: creator || null,
                 status: statusForVolume(bands, volume),
                 percentage: 0,

@@ -9,15 +9,15 @@ type BatchPullButtonProps = {
   seriesId: number;
   seriesName: string;
   volume: number;
-  from: number;
-  to: number;
+  /* Volumes do lote, na forma da URL ("1-3,5-7"). */
+  volumes: string;
 };
 
 /*
  * "Da estante" na barra do lote: em vez de completar o volume criado,
  * usa um livro que a pessoa já tem no lugar dele.
  */
-export default function BatchPullButton({ bookId, seriesId, seriesName, volume, from, to }: BatchPullButtonProps) {
+export default function BatchPullButton({ bookId, seriesId, seriesName, volume, volumes }: BatchPullButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -36,7 +36,7 @@ export default function BatchPullButton({ bookId, seriesId, seriesName, volume, 
           seriesName={seriesName}
           taken={[]}
           slot={volume}
-          replace={{ bookId, from, to }}
+          replace={{ bookId, volumes }}
           onClose={() => setIsOpen(false)}
         />
       )}

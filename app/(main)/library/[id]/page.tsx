@@ -38,6 +38,7 @@ export default async function BookDetailPage({
     prateleiras?: string;
     serie?: string;
     lote?: string;
+    volumes?: string;
     de?: string;
     ate?: string;
   }>;

@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { getApprovedUserId } from "@/lib/auth/session";
 import { allowedCoverUrl } from "@/lib/books/covers";
 import { cleanupStorage, deleteBookCover, deleteBookFile } from "@/lib/books/upload";
-import { batchEditHref, MAX_VOLUMES_PER_BATCH } from "@/lib/series/rules";
+import { batchEditHref, decodeBatchVolumes } from "@/lib/series/batch";
+import { MAX_VOLUMES_PER_BATCH } from "@/lib/series/rules";
 import { prisma } from "@/lib/services/prisma";
 import { refreshWorks, syncUserWorks } from "@/lib/works/link";
 import { revalidateLibrary } from "@/lib/series/revalidate";
@@ -15,17 +16,26 @@ import { revalidateLibrary } from "@/lib/series/revalidate";
  * volume, trocar pelo livro da estante e aplicar as capas do catálogo.
  */
 
+/* O próximo volume do lote (`volumes`) depois de `current` que ainda está na série. */
+function nextBatchBook(userId: string, seriesId: number, current: number, volumes: number[]) {
+  return prisma.book.findFirst({
+    where: { userId, seriesId, volumeNumber: { gt: current, in: volumes } },
+    orderBy: [{ volumeNumber: "asc" }, { createdAt: "asc" }],
+    select: { id: true },
+  });
+}
+
 /*
  * "Pular" na edição em sequência do lote: tira o volume da estante (o
- * espaço dele na série fica vazio) e segue para o próximo do intervalo,
+ * espaço dele na série fica vazio) e segue para o próximo volume do lote,
  * ou para a página da série se era o último.
  */
 export async function skipBatchVolume(formData: FormData) {
   const userId = await getApprovedUserId();
   const bookId = Number(formData.get("bookId"));
   const seriesId = Number(formData.get("seriesId"));
-  const from = Number(formData.get("from"));
-  const to = Number(formData.get("to"));
+  const code = String(formData.get("volumes") ?? "");
+  const volumes = decodeBatchVolumes(code);
 
   if (!Number.isSafeInteger(bookId) || !Number.isSafeInteger(seriesId)) redirect("/library");
 
@@ -36,12 +46,8 @@ export async function skipBatchVolume(formData: FormData) {
 
   if (!book) redirect(`/library/series/${seriesId}`);
 
-  const next = Number.isFinite(from) && Number.isFinite(to) && book.volumeNumber != null
-    ? await prisma.book.findFirst({
-        where: { userId, seriesId, volumeNumber: { gt: book.volumeNumber, lte: to } },
-        orderBy: [{ volumeNumber: "asc" }, { createdAt: "asc" }],
-        select: { id: true },
-      })
+  const next = volumes && book.volumeNumber != null
+    ? await nextBatchBook(userId, seriesId, book.volumeNumber, volumes)
     : null;
 
   await prisma.book.delete({ where: { id: book.id } });
@@ -54,20 +60,21 @@ export async function skipBatchVolume(formData: FormData) {
   ]);
 
   revalidateLibrary(seriesId);
-  redirect(next ? batchEditHref(next.id, seriesId, from, to) : `/library/series/${seriesId}`);
+  redirect(next ? batchEditHref(next.id, seriesId, code) : `/library/series/${seriesId}`);
 }
 
 /*
  * "Da estante" na edição em sequência do lote: um livro que a pessoa já
  * tem (fora de série) ocupa o espaço do volume criado pelo lote, que sai.
- * Depois segue para o próximo volume do intervalo, como o "Pular".
+ * Depois segue para o próximo volume do lote, como o "Pular".
  */
 export async function replaceBatchVolume(
-  batch: { bookId: number; seriesId: number; from: number; to: number },
+  batch: { bookId: number; seriesId: number; volumes: string },
   pickedId: number,
 ) {
   const userId = await getApprovedUserId();
-  const { seriesId, from, to } = batch;
+  const { seriesId } = batch;
+  const volumes = decodeBatchVolumes(batch.volumes);
 
   const [placeholder, picked, series] = await Promise.all([
     prisma.book.findFirst({
@@ -96,16 +103,10 @@ export async function replaceBatchVolume(
   await syncUserWorks(userId);
   await refreshWorks([placeholder.workId]);
 
-  const next = Number.isFinite(to)
-    ? await prisma.book.findFirst({
-        where: { userId, seriesId, volumeNumber: { gt: volumeNumber, lte: to } },
-        orderBy: [{ volumeNumber: "asc" }, { createdAt: "asc" }],
-        select: { id: true },
-      })
-    : null;
+  const next = volumes ? await nextBatchBook(userId, seriesId, volumeNumber, volumes) : null;
 
   revalidateLibrary(seriesId);
-  redirect(next ? batchEditHref(next.id, seriesId, from, to) : `/library/series/${seriesId}`);
+  redirect(next ? batchEditHref(next.id, seriesId, batch.volumes) : `/library/series/${seriesId}`);
 }
 
 /*
