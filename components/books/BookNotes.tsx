@@ -7,11 +7,14 @@ import { addBookNote, deleteBookNote, updateBookNote } from "@/app/(main)/librar
 import { fieldClass } from "@/components/common/fieldStyles";
 import { MAX_NOTE_LENGTH, MAX_NOTE_LOCATION_LENGTH, type BookNoteItem } from "@/lib/books/notes";
 
+import NoteFeatureToggle from "./NoteFeatureToggle";
+
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" });
 
 /*
  * Aba Notas da página do livro: várias notas, da mais nova para a mais
- * antiga, cada uma com página ou capítulo opcional. Fica dentro do
+ * antiga, cada uma com página ou capítulo opcional e o "Destacar no
+ * perfil" (widget "Anotações em destaque"). Fica dentro do
  * <form> do livro, então nada aqui tem `name` (não entra no salvamento
  * automático) e os botões são `type="button"`.
  */
@@ -62,6 +65,14 @@ export default function BookNotes({ bookId, initialNotes }: { bookId: number; in
                 key={note.id}
                 note={note}
                 onEdit={() => setEditingId(note.id)}
+                onFeaturedChange={(featured) =>
+                  setNotes((current) =>
+                    current.map((item) =>
+                      /* A posição de verdade vem do servidor; aqui só importa estar ou não. */
+                      item.id === note.id ? { ...item, featuredPosition: featured ? 0 : null } : item,
+                    ),
+                  )
+                }
                 onDeleted={() => setNotes((current) => current.filter((item) => item.id !== note.id))}
               />
             ),
@@ -72,7 +83,14 @@ export default function BookNotes({ bookId, initialNotes }: { bookId: number; in
   );
 }
 
-function NoteRow({ note, onEdit, onDeleted }: { note: BookNoteItem; onEdit: () => void; onDeleted: () => void }) {
+type NoteRowProps = {
+  note: BookNoteItem;
+  onEdit: () => void;
+  onDeleted: () => void;
+  onFeaturedChange: (featured: boolean) => void;
+};
+
+function NoteRow({ note, onEdit, onDeleted, onFeaturedChange }: NoteRowProps) {
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -122,6 +140,12 @@ function NoteRow({ note, onEdit, onDeleted }: { note: BookNoteItem; onEdit: () =
       <p className="whitespace-pre-line font-reading text-lg font-normal italic leading-relaxed text-contrast">
         {note.text}
       </p>
+
+      <NoteFeatureToggle
+        noteId={note.id}
+        featured={note.featuredPosition !== null}
+        onChange={onFeaturedChange}
+      />
 
       {error && (
         <p role="alert" className="text-xs text-danger">

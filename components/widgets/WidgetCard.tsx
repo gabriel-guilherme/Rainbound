@@ -5,6 +5,8 @@ type WidgetCardProps = {
   title?: string;
   /* Atalho à direita do título (ex.: "Ver todos"). */
   action?: { href: string; label: string };
+  /* Botão à direita do título, no lugar do atalho (ex.: "Arrumar", que abre uma janela). */
+  headerButton?: ReactNode;
   /* Nome da seção para leitores de tela quando não há título visível. */
   ariaLabel?: string;
   className?: string;
@@ -15,6 +17,7 @@ type WidgetCardProps = {
 export default function WidgetCard({
   title,
   action,
+  headerButton,
   ariaLabel,
   className = "",
   children,
@@ -24,7 +27,7 @@ export default function WidgetCard({
       aria-label={title ? undefined : ariaLabel}
       className={`flex h-full flex-col gap-4 bg-primary p-5 ${className}`}
     >
-      {(title || action) && (
+      {(title || action || headerButton) && (
         <div className="flex items-baseline justify-between gap-3">
           {title && <h2 className="title-shelf text-3xl text-contrast">{title}</h2>}
 
@@ -36,6 +39,8 @@ export default function WidgetCard({
               {action.label}
             </Link>
           )}
+
+          {headerButton}
         </div>
       )}
 

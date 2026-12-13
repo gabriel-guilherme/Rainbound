@@ -9,6 +9,8 @@ export type BookNoteItem = {
   id: number;
   text: string;
   location: string | null;
+  /* Posição no widget "Anotações em destaque"; vazio: fora. */
+  featuredPosition: number | null;
   createdAt: Date;
   updatedAt: Date;
 };
