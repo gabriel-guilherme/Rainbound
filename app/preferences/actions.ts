@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 import { getApprovedUserId } from "@/lib/auth/session";
@@ -10,6 +11,7 @@ import {
   parseReaderPreferences,
 } from "@/lib/preferences/rules";
 import { updateUserPreferences } from "@/lib/preferences/server";
+import { isTutorialId, parseTutorialIds, TUTORIAL_IDS } from "@/lib/tutorials/rules";
 import { WIDGET_NEWS } from "@/lib/widgetNews";
 
 /*
@@ -49,6 +51,50 @@ export async function dismissWidgetNews(id: unknown) {
   if (id !== WIDGET_NEWS.id) return;
 
   await updateUserPreferences(userId, (current) => ({ ...current, seenWidgetNews: WIDGET_NEWS.id }));
+}
+
+/*
+ * Tutorial concluído ou pulado: não abre mais. Sem revalidar: o
+ * TutorialHost já guarda na tela.
+ */
+export async function markTutorialSeen(id: unknown) {
+  const userId = await getApprovedUserId();
+
+  if (!isTutorialId(id)) return;
+
+  await updateUserPreferences(userId, (current) =>
+    current.seenTutorials.includes(id) ? current : { ...current, seenTutorials: [...current.seenTutorials, id] },
+  );
+}
+
+/*
+ * Resposta ao aviso dos tutoriais (o primeiro, ao entrar): `watch` falso
+ * ("Ignorar") marca todos como vistos; dá para religar nas Configurações.
+ */
+export async function answerTutorialIntro(watch: unknown) {
+  const userId = await getApprovedUserId();
+
+  await updateUserPreferences(userId, (current) => ({
+    ...current,
+    tutorialIntroSeen: true,
+    seenTutorials: watch === false ? TUTORIAL_IDS : current.seenTutorials,
+  }));
+}
+
+/*
+ * Configurações → Tutoriais: quais abrem de novo na próxima visita à
+ * página deles (`enabled`, ids válidos). Os outros contam como vistos.
+ */
+export async function saveEnabledTutorials(enabled: unknown) {
+  const userId = await getApprovedUserId();
+  const ids = parseTutorialIds(enabled);
+
+  await updateUserPreferences(userId, (current) => ({
+    ...current,
+    seenTutorials: TUTORIAL_IDS.filter((id) => !ids.includes(id)),
+  }));
+
+  revalidatePath("/", "layout");
 }
 
 /*

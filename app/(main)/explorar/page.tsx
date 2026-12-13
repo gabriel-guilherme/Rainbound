@@ -84,29 +84,33 @@ export default async function ExplorePage({
       </div>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
-        <PageTabs
-          label="Seções do Explorar"
-          tabs={EXPLORE_TABS.map((item) => ({
-            id: item.id,
-            label: item.label,
-            href: buildExploreHref({ tab: item.id, type: params.type, view: params.view }),
-            active: params.tab === item.id,
-          }))}
-        />
+        <div data-tour="explore-tabs" className="shrink-0">
+          <PageTabs
+            label="Seções do Explorar"
+            tabs={EXPLORE_TABS.map((item) => ({
+              id: item.id,
+              label: item.label,
+              href: buildExploreHref({ tab: item.id, type: params.type, view: params.view }),
+              active: params.tab === item.id,
+            }))}
+          />
+        </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center">
           {params.tab !== "catalogo" && (
-            <SegmentedLinks
-              label="Ver obras ou séries"
-              options={EXPLORE_VIEWS.map((view) => ({
-                key: view.id,
-                label: view.label,
-                href: buildExploreHref({ ...params, view: view.id, list: null, page: 1 }),
-                active: params.view === view.id,
-              }))}
-            />
+            <div data-tour="explore-view" className="shrink-0">
+              <SegmentedLinks
+                label="Ver obras ou séries"
+                options={EXPLORE_VIEWS.map((view) => ({
+                  key: view.id,
+                  label: view.label,
+                  href: buildExploreHref({ ...params, view: view.id, list: null, page: 1 }),
+                  active: params.view === view.id,
+                }))}
+              />
+            </div>
           )}
-          <div className="min-w-0 sm:flex-1">
+          <div data-tour="explore-filters" className="min-w-0 sm:flex-1">
             <ExploreFilters params={params} withSearch={params.tab !== "rankings"} />
           </div>
           {params.tab === "rankings" && viewerId && (

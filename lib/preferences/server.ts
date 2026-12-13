@@ -29,6 +29,8 @@ export async function updateUserPreferences(
     library: next.library,
     ...(next.reader ? { reader: next.reader } : {}),
     ...(next.seenWidgetNews ? { seenWidgetNews: next.seenWidgetNews } : {}),
+    ...(next.seenTutorials.length > 0 ? { seenTutorials: next.seenTutorials } : {}),
+    ...(next.tutorialIntroSeen ? { tutorialIntroSeen: true } : {}),
   } satisfies Prisma.InputJsonObject;
 
   await prisma.user.update({

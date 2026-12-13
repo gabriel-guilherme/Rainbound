@@ -25,7 +25,7 @@ export default function SectionJumpNav({ sections }: { sections: SectionJump[] }
   }
 
   return (
-    <nav aria-label="Ir para a seção" className="scrollbar-none flex items-center gap-1 overflow-x-auto">
+    <nav aria-label="Ir para a seção" data-tour="explore-jump" className="scrollbar-none flex items-center gap-1 overflow-x-auto">
       <span className="mr-2 shrink-0 text-[0.65rem] uppercase tracking-[0.2em] text-contrast/60">Ir para</span>
       {sections.map((section) => (
         <a

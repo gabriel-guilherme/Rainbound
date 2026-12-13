@@ -60,7 +60,7 @@ export function FilterButton({ sort }: { sort: SortOption }) {
   }
 
   return (
-    <div className="relative flex items-center justify-end" ref={menuRef}>
+    <div data-tour="library-sort" className="relative flex items-center justify-end" ref={menuRef}>
       <button
         type="button"
         onClick={handleToggle}

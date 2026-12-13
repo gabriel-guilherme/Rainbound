@@ -77,7 +77,7 @@ export default function Hero({ continueReading, timeZone }: HeroProps) {
   const { greeting, date } = describeNow(timeZone);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div data-tour="home-hero" className="flex flex-col gap-8">
       <div className="order-last lg:order-first">
         <HomeRainWindow fill />
       </div>

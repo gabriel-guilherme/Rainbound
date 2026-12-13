@@ -47,7 +47,7 @@ export default function NewBookSidebar({
   }, []);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div data-tour="add-cover" className="flex flex-col gap-4">
       <div className="relative mx-auto flex aspect-[7/10] w-full max-w-64 md:max-w-none">
         <InputBookCover
           src={book.coverUrl || fileCover.previewUrl}

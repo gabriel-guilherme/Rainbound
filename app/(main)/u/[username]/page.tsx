@@ -59,10 +59,12 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
       <div className="relative mx-auto -mt-14 flex max-w-7xl flex-col gap-8 px-4 pb-10">
         {stats ? (
           <>
-            <ProfileStats stats={stats} />
+            <div data-tour="profile-stats">
+              <ProfileStats stats={stats} />
+            </div>
 
             {isOwner && (
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div data-tour="profile-widgets" className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-contrast/70">
                   Os widgets abaixo aparecem para quem visita seu perfil
                   {profile.isPublic ? "." : " (hoje o perfil está privado)."}

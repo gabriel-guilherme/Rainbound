@@ -232,7 +232,7 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
               </div>
             </FormSection>
 
-            <FormSection title="Sua leitura">
+            <FormSection title="Sua leitura" tour="add-reading">
               <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
                 <ChoiceChips
                   legend="Status"
@@ -246,7 +246,7 @@ export default function NewBookForm({ neighbors, prefill }: { neighbors: SpineBo
               </div>
             </FormSection>
 
-            <FormSection title="Organização">
+            <FormSection title="Organização" tour="add-organize">
               <ShelfPickerField />
 
               <SeriesPickerField

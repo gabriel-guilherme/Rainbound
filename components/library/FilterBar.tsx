@@ -80,6 +80,7 @@ export function FilterBar({
   return (
     <div className="mb-10 flex flex-wrap items-center gap-2 bg-primary p-2">
       <form
+        data-tour="library-search"
         onSubmit={handleSubmit}
         className="flex min-w-0 flex-[1_1_16rem] gap-2"
       >
@@ -95,7 +96,7 @@ export function FilterBar({
         * Linha de baixo, inteira: busca e controles dividem a de cima. Os
         * filtros dá para esconder (mesmo botão do Catálogo do Explorar).
         */}
-      <div className="basis-full">
+      <div data-tour="library-filters" className="basis-full">
         <CollapsibleFilters active={(status ? 1 : 0) + (hideSeries ? 1 : 0)}>
           <div role="group" aria-label="Filtrar por status" className="flex flex-wrap gap-0.5">
             <button

@@ -11,6 +11,7 @@ type HeaderActionWindowProps = {
   disabled?: boolean;
   buttonClassName?: string;
   panelClassName?: string;
+  tour?: string;
 };
 
 export default function HeaderActionWindow({
@@ -22,6 +23,7 @@ export default function HeaderActionWindow({
   disabled = false,
   buttonClassName = "",
   panelClassName = "",
+  tour,
 }: HeaderActionWindowProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +49,7 @@ export default function HeaderActionWindow({
   }, [isOpen, onOpenChange]);
 
   return (
-    <div ref={wrapperRef} className="relative">
+    <div ref={wrapperRef} data-tour={tour} className="relative">
       <button
         type="button"
         onClick={() => onOpenChange(!isOpen)}

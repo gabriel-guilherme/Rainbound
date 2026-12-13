@@ -46,6 +46,7 @@ export default function BookTabList({
   return (
     <div
       role="tablist"
+      data-tour="book-tabs"
       aria-label="Seções do livro"
       className="flex border-b border-contrast/15 sm:gap-1"
     >

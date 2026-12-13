@@ -14,6 +14,7 @@ import PrivacySettings from "@/components/settings/PrivacySettings";
 import ReaderSettings from "@/components/settings/ReaderSettings";
 import SettingsRow from "@/components/settings/SettingsRow";
 import SettingsSection from "@/components/settings/SettingsSection";
+import TutorialSettings from "@/components/settings/TutorialSettings";
 import UsernameForm from "@/components/settings/UsernameForm";
 import { describeLinkError } from "@/lib/auth/errors";
 import { requireApprovedUser } from "@/lib/auth/session";
@@ -31,6 +32,7 @@ const SETTINGS_TABS = [
   { id: "aparencia", label: "Aparência" },
   { id: "leitor", label: "Leitor" },
   { id: "estante", label: "Estante" },
+  { id: "tutoriais", label: "Tutoriais" },
   { id: "dados", label: "Seus dados" },
 ] as const;
 
@@ -41,8 +43,8 @@ type SettingsTab = (typeof SETTINGS_TABS)[number]["id"];
  * conta (avatar, nome de exibição, nome de usuário, e-mail e senha), perfil e privacidade,
  * aparência (tema claro ou escuro do site),
  * as preferências do leitor e da estante (as mesmas que se mudam no
- * próprio leitor e na barra da estante) e os dados da conta (baixar tudo,
- * excluir a conta).
+ * próprio leitor e na barra da estante), os tutoriais (religar) e os
+ * dados da conta (baixar tudo, excluir a conta).
  */
 export default async function SettingsPage({
   searchParams,
@@ -203,6 +205,15 @@ export default async function SettingsPage({
             description="Como a biblioteca abre. A barra de filtros da estante muda as mesmas escolhas."
           >
             <LibrarySettings initial={preferences.library} />
+          </SettingsSection>
+        )}
+
+        {tab === "tutoriais" && (
+          <SettingsSection
+            title="Tutoriais"
+            description="Cada parte do app tem um tutorial que abre na primeira visita. Ligue um para ele aparecer de novo na próxima vez que abrir a página."
+          >
+            <TutorialSettings seen={preferences.seenTutorials} />
           </SettingsSection>
         )}
 

@@ -94,7 +94,7 @@ export default function ShelfSections({
                 )}
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div data-tour="library-shelf" className="flex shrink-0 items-center gap-2">
                 <Link
                   href={group.href}
                   aria-label={`Ver tudo de ${group.name}`}

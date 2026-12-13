@@ -366,7 +366,7 @@ The workflow uses no secrets and never touches production. Deployment stays with
 app/
 ├── (auth)/             Login, sign-up (access request), waiting screen, forgot password (esqueci-senha) and new password (redefinir-senha)
 ├── (main)/             Pages with Navbar and Footer; page.tsx is the home (signed in: rain window column, streak, widgets and sections; /dashboard redirects here) and actions.ts saves its per-device layout
-│   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username, email and password), profile privacy, appearance (site theme), reader and library preferences, your data (download, delete account) (?aba=conta|perfil|aparencia|leitor|estante|dados)
+│   ├── configuracoes/  Settings (opened from the avatar menu): account (avatar, username, email and password), profile privacy, appearance (site theme), reader and library preferences, tutorials (turn each one back on), your data (download, delete account) (?aba=conta|perfil|aparencia|leitor|estante|tutoriais|dados)
 │   ├── termos/, privacidade/  Terms of Use and Privacy Policy (public; data from lib/legal/info.ts)
 │   ├── denunciar/      Report form (copyright, abuse; open to visitors) and its server action
 │   ├── relatar-bug/    Bug report form (account menu) and its server action
@@ -400,7 +400,8 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── reading-streak/     Reading streak: time tracker, footer button, widgets (streak, year activity, week), goal picker, notice
 ├── notifications/      Notification bell (polls the unread count every minute), feed that loads more on scroll, list
 ├── profile/            Profile: avatar (color + letter; edited in settings), header, numbers and the bio editor
-├── settings/           Settings page pieces: section, row, segmented control, username, email and password forms, privacy, reader and library preferences, delete account dialog
+├── settings/           Settings page pieces: section, row, segmented control, username, email and password forms, privacy, reader and library preferences, tutorials, delete account dialog
+├── tutorial/           Guided tours: TutorialIntro (once per account, on the first visit: watch the tours or ignore them all), TutorialHost (opens the current page's tour on the first visit, in the main layout and the reader) and TutorialTour (dims the page, highlights the `data-tour` element of each step, Voltar/Próximo/Pular)
 ├── widgets/            Home and profile widgets (registry.tsx, types.ts: owner + visitor mode), carousel and section builder
 │   ├── editor/         Layout editor: home map, widget options panel, catalog with previews, layout edits
 │   └── parts/          Shared book pieces: card row, spine shelf, lying stack, featured book, list
@@ -541,6 +542,8 @@ lib/
 │   ├── r2.ts             Cloudflare R2 client (presigned URLs, book file storage)
 │   └── cloudinary.ts     Cloudinary configuration
 ├── dashboardLayout.ts    Home widget layout (tabs, widgets, cookie parsing)
+├── tutorials/
+│   └── rules.ts          Guided tours (shared): one per part of the app, the page each opens on, its steps (target `data-tour`, title, text) and the ids seen (User.preferences.seenTutorials)
 ├── widgetNews.ts        Widgets of the latest update: the home notice (until dismissed, saved in User.preferences) and the "Novo" badge in the catalog
 ├── homeSections.ts       Home sections (full-width blocks under the widgets: catalog, order, cookie)
 ├── swipe.ts              Touch swipe gesture (reader and widget carousel)

@@ -23,6 +23,7 @@ export default function ExploreRow({ list, items, href }: { list: ExploreList; i
     <section
       id={showcaseSectionId(list)}
       aria-labelledby={`lista-${list}`}
+      data-tour="explore-row"
       className="flex scroll-mt-28 flex-col gap-3 sm:scroll-mt-32"
     >
       <div className="flex items-baseline justify-between gap-4">

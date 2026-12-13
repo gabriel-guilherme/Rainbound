@@ -83,7 +83,7 @@ export default function AccountMenu({
   }
 
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={menuRef} data-tour="nav-account" className="relative">
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
