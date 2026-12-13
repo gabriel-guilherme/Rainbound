@@ -1,3 +1,6 @@
+import type { ReadingStatus } from "@/generated/prisma/enums";
+
+import { isReadingStatus } from "../books/labels";
 import {
   isLibraryView,
   sortOptions,
@@ -7,8 +10,9 @@ import {
 
 /*
  * Preferências que seguem a conta (User.preferences, JSON): leitor,
- * estante e o aviso de widgets novos já visto. Funções puras, usadas no servidor (lib/preferences/server.ts)
- * e no navegador. Tudo que vem do banco ou do navegador passa por aqui:
+ * estante (visualização, ordem e filtros) e o aviso de widgets novos já
+ * visto. Funções puras, usadas no servidor (lib/preferences/server.ts) e no
+ * navegador. Tudo que vem do banco ou do navegador passa por aqui:
  * valor inválido vira o padrão.
  *
  * Ficam no aparelho, de propósito: o zoom do PDF e do CBZ (depende da
@@ -73,6 +77,8 @@ export type LibraryPreferences = {
   shelfLayout: ShelfLayout;
   /* "Sem séries": esconde os volumes de série (vale sem ?series= na URL). */
   hideSeries: boolean;
+  /* Filtro de status (vale sem ?status= na URL); null: todos. */
+  status: ReadingStatus | null;
 };
 
 export type UserPreferences = {
@@ -98,6 +104,7 @@ export const DEFAULT_LIBRARY_PREFERENCES: LibraryPreferences = {
   shelves: true,
   shelfLayout: { order: [], collapsed: [] },
   hideSeries: false,
+  status: null,
 };
 
 const SHELF_KEY_PATTERN = /^(type:(BOOK|COMIC|MANGA)|shelf:[1-9]\d{0,9})$/;
@@ -172,6 +179,7 @@ export function parseLibraryPatch(value: unknown): Partial<LibraryPreferences> {
   if (isSortOption(object.sort)) patch.sort = object.sort;
   if (typeof object.shelves === "boolean") patch.shelves = object.shelves;
   if (typeof object.hideSeries === "boolean") patch.hideSeries = object.hideSeries;
+  if (object.status === null || isReadingStatus(object.status)) patch.status = object.status;
 
   const shelfLayout = parseShelfLayout(object.shelfLayout);
 

@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useTransition } from "react";
 import { statusColor, statusLabel, statusOptions } from "@/lib/books/labels";
 import { saveLibraryPreferences } from "@/app/preferences/actions";
-import { HIDE_SERIES_PARAM, SHOW_SERIES_PARAM, type SortOption } from "@/lib/books/library";
+import { ALL_STATUS_PARAM, HIDE_SERIES_PARAM, SHOW_SERIES_PARAM, type SortOption } from "@/lib/books/library";
 import type { ReadingStatus } from "@/generated/prisma/enums";
 import CollapsibleFilters from "../common/CollapsibleFilters";
 import SearchInput from "./SearchInput";
@@ -57,6 +57,11 @@ export function FilterBar({
     });
   }
 
+  function filterByStatus(next: ReadingStatus | null) {
+    saveLibraryPreferences({ status: next }).catch(console.error);
+    navigate({ status: next ?? ALL_STATUS_PARAM });
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -96,7 +101,7 @@ export function FilterBar({
             <button
               type="button"
               aria-pressed={!status}
-              onClick={() => navigate({ status: "" })}
+              onClick={() => filterByStatus(null)}
               className={chipClass(!status)}
             >
               Todos
@@ -107,7 +112,7 @@ export function FilterBar({
                 key={option}
                 type="button"
                 aria-pressed={status === option}
-                onClick={() => navigate({ status: option })}
+                onClick={() => filterByStatus(option)}
                 className={chipClass(status === option)}
               >
                 {marker === "ribbon" ? (

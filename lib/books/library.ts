@@ -62,6 +62,8 @@ export const SHELF_PREVIEW_SIZE = 24;
 /* Valor de `?tipo=` que abre a estante inteira, sem separar por prateleira. */
 export const ALL_BOOKS_PARAM = "tudo";
 
+export const ALL_STATUS_PARAM = "todos";
+
 export const HIDE_SERIES_PARAM = "ocultar";
 export const SHOW_SERIES_PARAM = "mostrar";
 
@@ -89,8 +91,9 @@ export type LibraryParams = {
 
 /*
  * Monta o link da biblioteca mantendo os filtros. Página 1 fica fora da
- * URL. Visualização, ordem e "Sem séries" vão sempre que informadas: sem elas, a estante
- * usa a última escolha salva na conta, que pode não ser a padrão.
+ * URL. Visualização, ordem, status e "Sem séries" vão sempre que informados:
+ * sem eles, a estante usa a última escolha salva na conta, que pode não ser
+ * a padrão.
  */
 export function buildLibraryHref(params: LibraryParams) {
   const search = new URLSearchParams();

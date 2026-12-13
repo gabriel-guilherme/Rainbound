@@ -19,6 +19,7 @@ import { isSortOption } from "@/lib/preferences/rules";
 import { getUserPreferences } from "@/lib/preferences/server";
 import {
   ALL_BOOKS_PARAM,
+  ALL_STATUS_PARAM,
   buildLibraryHref,
   HIDE_SERIES_PARAM,
   isLibraryView,
@@ -81,8 +82,12 @@ export default async function BooksPage({
   const sort = isSortOption(sortParam) ? sortParam : saved.sort;
   const page = parsePageParam(pageParam);
 
-  /* Status inválido na URL é ignorado (antes quebrava a consulta). */
-  const statusFilter = isReadingStatus(status) ? status : undefined;
+  /*
+   * Status da URL (?status=todos: nenhum); sem o parâmetro, o último
+   * escolhido, salvo na conta. Inválido é ignorado.
+   */
+  const statusFilter =
+    status === undefined ? (saved.status ?? undefined) : isReadingStatus(status) ? status : undefined;
   /*
    * Sem volumes de série (?series=ocultar|mostrar; sem o parâmetro, a última
    * escolha salva na conta). Só faz sentido para quem tem série.
@@ -130,7 +135,7 @@ export default async function BooksPage({
   /* Filtros mantidos nos links (paginação, visualização). */
   const linkParams = {
     q,
-    status: statusFilter,
+    status: statusFilter ?? ALL_STATUS_PARAM,
     hideSeries: hasSeries ? hideSeries : undefined,
     sort,
     view,
@@ -170,7 +175,7 @@ export default async function BooksPage({
           ? buildLibraryHref({
               ...linkParams,
               q: undefined,
-              status: undefined,
+              status: ALL_STATUS_PARAM,
               hideSeries: hasSeries ? false : undefined,
             })
           : undefined
