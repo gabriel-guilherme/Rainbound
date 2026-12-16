@@ -1,0 +1,43 @@
+{
+  "name": "@rainbound/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@likecoin/epub-ts": "^0.7.2",
+    "@rainbound/contracts": "*",
+    "@rainbound/core": "*",
+    "@rainbound/db": "*",
+    "better-auth": "^1.7.30",
+    "dompurify": "^3.5.0",
+    "fflate": "^0.8.3",
+    "lucide-react": "^1.41.0",
+    "lucide-react-motion": "^0.5.1",
+    "motion": "^13.5.1",
+    "next": "16.5.0",
+    "node-unrar-js": "^2.0.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-pdf": "^10.1.0"
+  },
+  "devDependencies": {
+    "@serwist/turbopack": "^9.6.0",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.0",
+    "postcss": "^8.5.32",
+    "serwist": "^9.6.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5"
+  }
+}
