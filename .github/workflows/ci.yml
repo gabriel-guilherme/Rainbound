@@ -71,7 +71,9 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16-alpine
+        # Espelho oficial no ECR Public: o Docker Hub limita os downloads dos
+        # runners do GitHub (429 Too Many Requests).
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci

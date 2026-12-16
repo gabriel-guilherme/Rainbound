@@ -12,10 +12,10 @@
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "lint": {
-      "dependsOn": ["^generate"]
+      "dependsOn": ["generate", "^generate"]
     },
     "typecheck": {
-      "dependsOn": ["^generate"]
+      "dependsOn": ["generate", "^generate"]
     },
     "dev": {
       "dependsOn": ["^generate"],
