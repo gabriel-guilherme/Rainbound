@@ -75,7 +75,7 @@ export function buildBookTheme(element: HTMLElement, theme: ReaderTheme, epub: E
     html: {
       "color-scheme": theme === "night" ? "dark" : "light",
       background: `${background} !important`,
-      /* "Do livro": só vale onde o livro não escolhe fonte. */
+      /* Automático: só vale onde o livro não escolhe fonte. */
       "font-family": FONT_STACKS.serif,
     },
     /*

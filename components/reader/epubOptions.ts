@@ -26,9 +26,9 @@ export type EpubOptionGroup = {
 }[keyof EpubDisplay];
 
 const FONT_OPTIONS: readonly Option<EpubFont>[] = [
+  { value: "original", label: "Automático" },
   { value: "serif", label: "Serifa" },
   { value: "sans", label: "Sem serifa" },
-  { value: "original", label: "Do livro" },
 ];
 
 const LINE_HEIGHT_OPTIONS: readonly Option<EpubLineHeight>[] = [

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlignJustify, AlignLeft, BookText, Columns2, RectangleVertical, ScrollText } from "lucide-react";
+import { AlignJustify, AlignLeft, Columns2, RectangleVertical, ScrollText } from "lucide-react";
 
 import type { EpubFont, EpubLineHeight, EpubMargins } from "@/lib/preferences/rules";
 
@@ -52,9 +52,13 @@ function MarginIcon({ inset }: { inset: number }) {
 }
 
 const FONT_CHOICES: Choice<EpubFont>[] = [
+  {
+    value: "original",
+    label: "Fonte automática (a do livro)",
+    content: <span className="text-[11px]">Auto</span>,
+  },
   { value: "serif", label: optionLabel("epubFont", "serif"), content: "Aa", style: { fontFamily: FONT_STACKS.serif, fontSize: 16 } },
   { value: "sans", label: optionLabel("epubFont", "sans"), content: "Aa", style: { fontFamily: FONT_STACKS.sans, fontSize: 15 } },
-  { value: "original", label: optionLabel("epubFont", "original"), content: <BookText size={ICON_SIZE} aria-hidden="true" /> },
 ];
 
 const LINE_HEIGHT_CHOICES: Choice<EpubLineHeight>[] = [
