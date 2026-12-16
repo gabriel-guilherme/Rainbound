@@ -49,9 +49,35 @@ export type ReaderThemeValue = (typeof READER_THEME_VALUES)[number];
 /* Tamanho do texto do EPUB: 1 = 18 px. */
 export const EPUB_TEXT_SIZE = { min: 0.75, max: 2, step: 0.125 } as const;
 
+/*
+ * Aparência do texto do EPUB (o que cada valor vira no livro fica em
+ * components/reader/engines/epub/epubTheme.ts; rótulos, em epubOptions.ts).
+ * "original" na fonte: a do próprio livro.
+ */
+export const EPUB_FONT_VALUES = ["original", "serif", "sans"] as const;
+export const EPUB_LINE_HEIGHT_VALUES = ["compact", "normal", "relaxed"] as const;
+export const EPUB_MARGIN_VALUES = ["narrow", "normal", "wide"] as const;
+export const EPUB_ALIGN_VALUES = ["justify", "left"] as const;
+/* "auto": duas páginas lado a lado em telas largas. */
+export const EPUB_SPREAD_VALUES = ["auto", "single"] as const;
+export const EPUB_FLOW_VALUES = ["paginated", "scrolled"] as const;
+
+export type EpubFont = (typeof EPUB_FONT_VALUES)[number];
+export type EpubLineHeight = (typeof EPUB_LINE_HEIGHT_VALUES)[number];
+export type EpubMargins = (typeof EPUB_MARGIN_VALUES)[number];
+export type EpubAlign = (typeof EPUB_ALIGN_VALUES)[number];
+export type EpubSpread = (typeof EPUB_SPREAD_VALUES)[number];
+export type EpubFlow = (typeof EPUB_FLOW_VALUES)[number];
+
 export type ReaderPreferences = {
   theme: ReaderThemeValue;
   epubTextSize: number;
+  epubFont: EpubFont;
+  epubLineHeight: EpubLineHeight;
+  epubMargins: EpubMargins;
+  epubAlign: EpubAlign;
+  epubSpread: EpubSpread;
+  epubFlow: EpubFlow;
   /* Hora no rodapé. */
   showClock: boolean;
   /* Botão de cronômetro e timer no rodapé. */
@@ -98,6 +124,12 @@ export type UserPreferences = {
 export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
   theme: "night",
   epubTextSize: 1,
+  epubFont: "serif",
+  epubLineHeight: "normal",
+  epubMargins: "normal",
+  epubAlign: "justify",
+  epubSpread: "auto",
+  epubFlow: "paginated",
   showClock: true,
   showSession: true,
   showStreak: true,
@@ -149,6 +181,11 @@ export function clampEpubTextSize(value: unknown) {
   return Math.min(Math.max(value, EPUB_TEXT_SIZE.min), EPUB_TEXT_SIZE.max);
 }
 
+/* Valor de uma lista fixa; fora dela, o padrão. */
+function pickOption<T extends string>(values: readonly T[], value: unknown, fallback: T): T {
+  return values.includes(value as T) ? (value as T) : fallback;
+}
+
 function asObject(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -169,6 +206,16 @@ export function parseReaderPreferences(value: unknown): ReaderPreferences | null
   return {
     theme: isReaderTheme(object.theme) ? object.theme : DEFAULT_READER_PREFERENCES.theme,
     epubTextSize: clampEpubTextSize(object.epubTextSize),
+    epubFont: pickOption(EPUB_FONT_VALUES, object.epubFont, DEFAULT_READER_PREFERENCES.epubFont),
+    epubLineHeight: pickOption(
+      EPUB_LINE_HEIGHT_VALUES,
+      object.epubLineHeight,
+      DEFAULT_READER_PREFERENCES.epubLineHeight,
+    ),
+    epubMargins: pickOption(EPUB_MARGIN_VALUES, object.epubMargins, DEFAULT_READER_PREFERENCES.epubMargins),
+    epubAlign: pickOption(EPUB_ALIGN_VALUES, object.epubAlign, DEFAULT_READER_PREFERENCES.epubAlign),
+    epubSpread: pickOption(EPUB_SPREAD_VALUES, object.epubSpread, DEFAULT_READER_PREFERENCES.epubSpread),
+    epubFlow: pickOption(EPUB_FLOW_VALUES, object.epubFlow, DEFAULT_READER_PREFERENCES.epubFlow),
     showClock: flag("showClock"),
     showSession: flag("showSession"),
     showStreak: flag("showStreak"),

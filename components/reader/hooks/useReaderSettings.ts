@@ -11,7 +11,7 @@ import {
   type ReaderPreferences,
 } from "@/lib/preferences/rules";
 
-import type { ReaderTheme } from "../readerTypes";
+import type { EpubDisplay, ReaderTheme } from "../readerTypes";
 
 export const READER_THEMES: { value: ReaderTheme; label: string }[] = [
   { value: "night", label: "Noite" },
@@ -121,6 +121,7 @@ function parseLocal(raw: string | null): LocalSettings {
 /* Configurações antigas do navegador, para quem ainda não tem na conta. */
 function fromLocal(local: LocalSettings): ReaderPreferences {
   return {
+    ...DEFAULT_READER_PREFERENCES,
     theme: local.theme,
     epubTextSize: clampEpubTextSize(local.zoom.EPUB ?? 1),
     showClock: local.showClock,
@@ -162,7 +163,14 @@ export function useReaderSettings(
 
   /* Mudanças feitas nesta página (a conta só é relida ao abrir o leitor). */
   const [changed, setChanged] = useState<ReaderPreferences | null>(null);
-  const synced = changed ?? account ?? fromLocal(local);
+  /*
+   * A conta pode vir de uma cópia offline antiga, sem os campos novos:
+   * o que faltar fica com o padrão.
+   */
+  const synced = useMemo(
+    () => changed ?? (account ? { ...DEFAULT_READER_PREFERENCES, ...account } : fromLocal(local)),
+    [changed, account, local],
+  );
 
   const pendingRef = useRef<ReaderPreferences | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -224,9 +232,23 @@ export function useReaderSettings(
     [format, update],
   );
 
+  const epub: EpubDisplay = {
+    epubFont: synced.epubFont,
+    epubLineHeight: synced.epubLineHeight,
+    epubMargins: synced.epubMargins,
+    epubAlign: synced.epubAlign,
+    epubSpread: synced.epubSpread,
+    epubFlow: synced.epubFlow,
+  };
+
   return {
     theme: synced.theme,
     zoom,
+    zoomIn: () => setZoom(zoom + limits.step),
+    zoomOut: () => setZoom(zoom - limits.step),
+    resetZoom: () => setZoom(1),
+    epub,
+    setEpub: (next: Partial<EpubDisplay>) => update(next),
     limits,
     showClock: synced.showClock,
     showSession: synced.showSession,
@@ -238,3 +260,5 @@ export function useReaderSettings(
     setShowStreak: (showStreak: boolean) => update({ showStreak }),
   };
 }
+
+export type ReaderSettings = ReturnType<typeof useReaderSettings>;

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { saveReaderPreferences } from "@/app/preferences/actions";
 import SettingSwitch from "@/components/common/SettingSwitch";
+import { EPUB_PAGE_GROUPS, EPUB_TEXT_GROUPS, type EpubOptionGroup } from "@/components/reader/epubOptions";
 import { READER_THEMES } from "@/components/reader/hooks/useReaderSettings";
 import {
   clampEpubTextSize,
@@ -21,8 +22,9 @@ const stepButtonClass =
   "flex size-9 cursor-pointer items-center justify-center border border-contrast/15 bg-darkest text-contrast transition-colors hover:bg-contrast/10 disabled:cursor-not-allowed disabled:opacity-40";
 
 /*
- * As mesmas preferências do painel do leitor (tema, tamanho do texto do
- * EPUB, itens do rodapé), gravadas na conta com saveReaderPreferences.
+ * As mesmas preferências do painel do leitor (tema, tamanho do texto, fonte,
+ * entrelinha, margens e paginação do EPUB, itens do rodapé), gravadas na
+ * conta com saveReaderPreferences.
  */
 export default function ReaderSettings({ initial }: { initial: ReaderPreferences }) {
   const [value, setValue] = useState(initial);
@@ -53,6 +55,22 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
   }
 
   const textPercent = Math.round(value.epubTextSize * 100);
+
+  /* Fonte, entrelinha, margens... (só EPUB). */
+  function renderEpubRow(group: EpubOptionGroup) {
+    if (group.key === "epubSpread" && value.epubFlow === "scrolled") return null;
+
+    return (
+      <SettingsRow key={group.key} label={group.label} hint="Só nos livros EPUB.">
+        <SegmentedControl
+          label={group.label}
+          options={group.options}
+          value={value[group.key]}
+          onChange={(option: string) => update({ [group.key]: option })}
+        />
+      </SettingsRow>
+    );
+  }
 
   return (
     <>
@@ -90,6 +108,9 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
           </button>
         </div>
       </SettingsRow>
+
+      {EPUB_TEXT_GROUPS.map(renderEpubRow)}
+      {EPUB_PAGE_GROUPS.map(renderEpubRow)}
 
       <fieldset className="px-5 py-4 sm:px-6">
         <legend className="sr-only">Mostrar no rodapé do leitor</legend>

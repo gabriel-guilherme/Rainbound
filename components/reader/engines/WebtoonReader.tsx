@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import ScrollRail from "@/components/common/ScrollRail";
+
 import FileError from "../FileError";
 import { comicErrorMessage, useComicPages } from "../hooks/useComicPages";
 import { calculateProgress, getComicPage } from "../readerUtils";
 import type { ReaderEngineProps } from "../readerTypes";
+import ReaderLoading from "../ReaderLoading";
 
 /* Largura da tira com zoom 100% (webtoons são feitos para a tela do celular). */
 const STRIP_WIDTH = 720;
@@ -35,6 +38,11 @@ export default function WebtoonReader({
   const totalPages = pages.length;
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  const attachScroller = useCallback((element: HTMLDivElement | null) => {
+    scrollRef.current = element;
+    setScroller(element);
+  }, []);
   const pageRefs = useRef<(HTMLImageElement | null)[]>([]);
   const loadedRef = useRef(new Set<number>());
   const [initialPage] = useState(() => getComicPage(locator));
@@ -177,32 +185,39 @@ export default function WebtoonReader({
 
   if (status === "loading") {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-contrast/50">Abrindo webtoon...</div>
+      <ReaderLoading>Abrindo webtoon...</ReaderLoading>
     );
   }
 
   const eagerUntil = initialPage + EAGER_AFTER;
 
   return (
-    <div ref={scrollRef} className="h-full w-full overflow-y-auto overflow-x-hidden scrollbar-thin">
-      <div className="relative mx-auto flex flex-col" style={{ width: `min(100%, ${STRIP_WIDTH * zoom}px)` }}>
-        {pages.map((url, index) => (
-          // Blob URL local: next/image não otimiza esse tipo de origem.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={url}
-            ref={(element) => {
-              pageRefs.current[index] = element;
-            }}
-            src={url}
-            alt={`Página ${index + 1} de ${totalPages}`}
-            loading={index < eagerUntil ? "eager" : "lazy"}
-            decoding="async"
-            onLoad={() => handleLoad(index)}
-            className={["block h-auto w-full", loaded.has(index) ? "" : "min-h-[60vh]"].join(" ")}
-          />
-        ))}
+    <div className="group/overlay-scroll relative h-full w-full">
+      <div
+        ref={attachScroller}
+        className="h-full w-full overflow-y-auto overflow-x-hidden scrollbar-none"
+      >
+        <div className="relative mx-auto flex flex-col" style={{ width: `min(100%, ${STRIP_WIDTH * zoom}px)` }}>
+          {pages.map((url, index) => (
+            // Blob URL local: next/image não otimiza esse tipo de origem.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={url}
+              ref={(element) => {
+                pageRefs.current[index] = element;
+              }}
+              src={url}
+              alt={`Página ${index + 1} de ${totalPages}`}
+              loading={index < eagerUntil ? "eager" : "lazy"}
+              decoding="async"
+              onLoad={() => handleLoad(index)}
+              className={["block h-auto w-full", loaded.has(index) ? "" : "min-h-[60vh]"].join(" ")}
+            />
+          ))}
+        </div>
       </div>
+
+      <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
     </div>
   );
 }

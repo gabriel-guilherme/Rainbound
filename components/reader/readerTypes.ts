@@ -1,3 +1,5 @@
+import type { ReaderPreferences } from "@/lib/preferences/rules";
+
 export type PageInfo = {
   currentPage: number;
   totalPages: number;
@@ -76,9 +78,15 @@ export type ReaderEngineProps = {
 /* Tema da área de leitura (Configurações do leitor). */
 export type ReaderTheme = "night" | "sepia" | "light";
 
+export type EpubDisplay = Pick<
+  ReaderPreferences,
+  "epubFont" | "epubLineHeight" | "epubMargins" | "epubAlign" | "epubSpread" | "epubFlow"
+>;
+
 /* Configurações visuais que o Reader repassa a todo motor. */
 export type ReaderDisplayProps = {
   /* PDF/CBZ: escala da página. EPUB: multiplicador do tamanho do texto. */
   zoom: number;
   theme: ReaderTheme;
+  epub: EpubDisplay;
 };

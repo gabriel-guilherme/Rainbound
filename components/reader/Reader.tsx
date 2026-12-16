@@ -6,7 +6,9 @@ import HeaderActionWindow from "@/components/reader/panels/HeaderActionWindow";
 import NavigatorPanel from "@/components/reader/panels/NavigatorPanel";
 import ReaderFooter from "@/components/reader/ReaderFooter";
 import ReaderNavigation from "@/components/reader/ReaderNavigation";
-import SettingsPanel from "@/components/reader/panels/SettingsPanel";
+import ReaderBackLinks from "@/components/reader/ReaderBackLinks";
+import ReaderSettingsWindow from "@/components/reader/panels/ReaderSettingsWindow";
+import UnsupportedFormat from "@/components/reader/UnsupportedFormat";
 import NextVolumePrompt from "@/components/reader/NextVolumePrompt";
 import { useBookmarks } from "@/components/reader/hooks/useBookmarks";
 import { usePageTurn } from "@/components/reader/hooks/usePageTurn";
@@ -19,18 +21,8 @@ import ReadingTracker from "@/components/reading-streak/ReadingTracker";
 import StreakNotice from "@/components/reading-streak/StreakNotice";
 import type { StreakSummary } from "@/lib/streak/rules";
 import type { NextVolume } from "@/lib/series/server";
-import { OFFLINE_PATH } from "@/lib/offline/rules";
 
-import {
-  ArrowLeft,
-  Bookmark as BookmarkIcon,
-  CloudRainWind,
-  Expand,
-  Info,
-  ListOrdered,
-  Minimize,
-  Settings,
-} from "lucide-react";
+import { Bookmark as BookmarkIcon, Expand, Info, ListOrdered, Minimize } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useRef, useState, type ComponentType } from "react";
@@ -54,7 +46,7 @@ import { getReadingDirection } from "./readerUtils";
  */
 const engines: Partial<Record<FileFormat, ComponentType<ReaderEngineProps>>> = {
   PDF: dynamic(() => import("@/components/reader/engines/PdfReader"), { ssr: false }),
-  EPUB: dynamic(() => import("@/components/reader/engines/EpubReader"), { ssr: false }),
+  EPUB: dynamic(() => import("@/components/reader/engines/epub/EpubReader"), { ssr: false }),
   CBZ: dynamic(() => import("@/components/reader/engines/ComicReader"), { ssr: false }),
 };
 
@@ -137,12 +129,8 @@ export default function Reader({
   const [isImmersive, setIsImmersive] = useState(false);
 
   const settings = useReaderSettings(format, preferences, offline);
-  const { theme, zoom, limits, setZoom } = settings;
+  const { theme, zoom, limits } = settings;
   const canZoom = Boolean(Engine) && limits.max > limits.min;
-
-  const zoomIn = useCallback(() => setZoom(zoom + limits.step), [setZoom, zoom, limits.step]);
-  const zoomOut = useCallback(() => setZoom(zoom - limits.step), [setZoom, zoom, limits.step]);
-  const resetZoom = useCallback(() => setZoom(1), [setZoom]);
 
   const { saved, forceSave } = useReaderProgress({
     bookId,
@@ -165,11 +153,17 @@ export default function Reader({
   const { currentPage, totalPages } = pageInfo;
   const canNavigate = isReady && totalPages > 0;
 
+  /*
+   * Webtoon e EPUB em rolagem: sem as setas dos lados nem o arraste, e a
+   * "virada" (teclado) rola uma tela, sem a animação de página.
+   */
+  const isScrolling = isVertical || (format === "EPUB" && settings.epub.epubFlow === "scrolled");
+
   const { pageRef, turnPage, goToPrevious, goToNext, cancelTurn } = usePageTurn(
     controllerRef,
     pageInfo,
     direction,
-    !isVertical,
+    !isScrolling,
   );
 
   const exitImmersive = useCallback(() => setIsImmersive(false), []);
@@ -180,9 +174,9 @@ export default function Reader({
     direction,
     onPrevious: goToPrevious,
     onNext: goToNext,
-    onZoomIn: zoomIn,
-    onZoomOut: zoomOut,
-    onResetZoom: resetZoom,
+    onZoomIn: settings.zoomIn,
+    onZoomOut: settings.zoomOut,
+    onResetZoom: settings.resetZoom,
     onEscape: exitImmersive,
   });
 
@@ -232,35 +226,7 @@ export default function Reader({
         ].join(" ")}
       >
         <div className="flex shrink-0 items-center gap-3">
-          {offline ? (
-            <a
-              href={OFFLINE_PATH}
-              aria-label="Voltar para os livros no aparelho"
-              title="Livros no aparelho"
-              className="p-2 text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast"
-            >
-              <ArrowLeft size={20} />
-            </a>
-          ) : (
-            <>
-              <Link
-                href="/library"
-                aria-label="Voltar para a biblioteca"
-                title="Voltar para a biblioteca"
-                className="p-2 text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast"
-              >
-                <ArrowLeft size={20} />
-              </Link>
-              <Link
-                href="/"
-                aria-label="Voltar para a página inicial"
-                title="Página inicial"
-                className="hidden p-2 text-contrast/60 transition-colors hover:bg-contrast/10 hover:text-danger sm:block"
-              >
-                <CloudRainWind size={20} />
-              </Link>
-            </>
-          )}
+          <ReaderBackLinks offline={offline} />
         </div>
 
         {/*
@@ -326,32 +292,13 @@ export default function Reader({
             />
           </HeaderActionWindow>
 
-          <HeaderActionWindow
+          <ReaderSettingsWindow
             isOpen={isSettingsOpen}
             onOpenChange={setIsSettingsOpen}
-            tour="reader-settings"
-            label="Configurações"
-            icon={<Settings size={18} strokeWidth={2} />}
-            buttonClassName="cursor-pointer"
-            panelClassName="sm:w-60"
-          >
-            <SettingsPanel
-              canZoom={canZoom}
-              zoom={zoom}
-              limits={limits}
-              onZoomIn={zoomIn}
-              onZoomOut={zoomOut}
-              onResetZoom={resetZoom}
-              theme={theme}
-              onThemeChange={settings.setTheme}
-              showClock={settings.showClock}
-              onShowClockChange={settings.setShowClock}
-              showSession={settings.showSession}
-              onShowSessionChange={settings.setShowSession}
-              showStreak={settings.showStreak}
-              onShowStreakChange={settings.setShowStreak}
-            />
-          </HeaderActionWindow>
+            settings={settings}
+            canZoom={canZoom}
+            isEpub={format === "EPUB"}
+          />
 
           {/* Celular: modo imersivo. A partir de sm: tela cheia do navegador. */}
           <button
@@ -389,7 +336,7 @@ export default function Reader({
         {Engine ? (
           <ReaderNavigation
             hideArrowsOnMobile={isImmersive}
-            vertical={isVertical}
+            vertical={isScrolling}
             direction={direction}
             onPrevious={goToPrevious}
             onNext={goToNext}
@@ -408,27 +355,12 @@ export default function Reader({
                 onTurnPage={turnPage}
                 zoom={zoom}
                 theme={theme}
+                epub={settings.epub}
               />
             </div>
           </ReaderNavigation>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-            <p className="title-shelf text-3xl">
-              Arquivos {format} não podem ser lidos aqui.
-            </p>
-
-            <p className="max-w-md text-sm text-contrast/50">
-              Converta o arquivo para CBZ (por exemplo, com o Calibre) e envie
-              de novo na página do livro.
-            </p>
-
-            <Link
-              href={`/library/${bookId}`}
-              className="mt-3 text-sm text-danger underline-offset-4 hover:underline"
-            >
-              Abrir página do livro
-            </Link>
-          </div>
+          <UnsupportedFormat bookId={bookId} format={format} />
         )}
       </main>
 
