@@ -1,4 +1,4 @@
-import type { ReaderPreferences } from "@/lib/preferences/rules";
+import type { PageLayout, ReaderPreferences } from "@/lib/preferences/rules";
 
 export type PageInfo = {
   currentPage: number;
@@ -83,12 +83,6 @@ export type EpubDisplay = Pick<
   "epubFont" | "epubLineHeight" | "epubMargins" | "epubAlign" | "epubSpread" | "epubFlow"
 >;
 
-/* Ajuste, páginas, leitura e sentido dos quadrinhos em CBZ (não webtoon). */
-export type ComicDisplay = Pick<
-  ReaderPreferences,
-  "comicFit" | "comicSpread" | "comicFlow" | "comicDirection"
->;
-
 /* Configurações visuais que o Reader repassa a todo motor. */
 export type ReaderDisplayProps = {
   /* PDF/CBZ: escala da página. EPUB: multiplicador do tamanho do texto. */
@@ -96,8 +90,8 @@ export type ReaderDisplayProps = {
   theme: ReaderTheme;
   /* Só o motor de EPUB usa. */
   epub: EpubDisplay;
-  /* Só o ComicReader usa. */
-  comic: ComicDisplay;
+  /* Layout das páginas do formato aberto (PDF ou CBZ; nos outros, o padrão). */
+  pages: PageLayout;
   /* Sentido da leitura (o Reader já resolve o "automático" do CBZ). */
   direction: ReadingDirection;
 };

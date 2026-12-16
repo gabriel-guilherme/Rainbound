@@ -5,14 +5,22 @@ import { useEffect, useRef, useState } from "react";
 
 import { saveReaderPreferences } from "@/app/preferences/actions";
 import SettingSwitch from "@/components/common/SettingSwitch";
-import { COMIC_GROUPS, isComicGroupDisabled, type ComicOptionGroup } from "@/components/reader/comicOptions";
 import { EPUB_PAGE_GROUPS, EPUB_TEXT_GROUPS, type EpubOptionGroup } from "@/components/reader/epubOptions";
 import { READER_THEMES } from "@/components/reader/hooks/useReaderSettings";
+import { isPageGroupDisabled, PAGE_GROUPS, type PageOptionGroup } from "@/components/reader/pageOptions";
 import {
   clampEpubTextSize,
   EPUB_TEXT_SIZE,
+  pageLayoutPatch,
+  readPageLayout,
+  type PageLayoutFormat,
   type ReaderPreferences,
 } from "@/lib/preferences/rules";
+
+const PAGE_LAYOUT_SECTIONS: { format: PageLayoutFormat; hint: string }[] = [
+  { format: "PDF", hint: "Só nos PDFs." },
+  { format: "CBZ", hint: "Só nos quadrinhos e mangás em CBZ." },
+];
 
 import SegmentedControl from "./SegmentedControl";
 import SettingsRow from "./SettingsRow";
@@ -25,7 +33,7 @@ const stepButtonClass =
 /*
  * As mesmas preferências do painel do leitor (tema, tamanho do texto, fonte,
  * entrelinha, margens e paginação do EPUB, ajuste, páginas, leitura e
- * sentido dos quadrinhos em CBZ, itens do rodapé), gravadas na conta com
+ * sentido do PDF e dos quadrinhos em CBZ, itens do rodapé), gravadas na conta com
  * saveReaderPreferences.
  */
 export default function ReaderSettings({ initial }: { initial: ReaderPreferences }) {
@@ -57,18 +65,19 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
   }
 
   const textPercent = Math.round(value.epubTextSize * 100);
+  
+  function renderPageRow(format: PageLayoutFormat, hint: string, group: PageOptionGroup) {
+    const layout = readPageLayout(value, format);
 
-  /* Fonte, entrelinha, margens... (só EPUB). */
-  function renderComicRow(group: ComicOptionGroup) {
-    if (isComicGroupDisabled(group.key, value)) return null;
+    if (isPageGroupDisabled(group.key, layout)) return null;
 
     return (
-      <SettingsRow key={group.key} label={group.label} hint="Só nos quadrinhos e mangás em CBZ.">
+      <SettingsRow key={`${format}:${group.key}`} label={group.label} hint={hint}>
         <SegmentedControl
-          label={group.label}
+          label={`${group.label} (${format})`}
           options={group.options}
-          value={value[group.key]}
-          onChange={(option: string) => update({ [group.key]: option })}
+          value={layout[group.key]}
+          onChange={(option: string) => update(pageLayoutPatch(format, { [group.key]: option }))}
         />
       </SettingsRow>
     );
@@ -128,7 +137,9 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
 
       {EPUB_TEXT_GROUPS.map(renderEpubRow)}
       {EPUB_PAGE_GROUPS.map(renderEpubRow)}
-      {COMIC_GROUPS.map(renderComicRow)}
+      {PAGE_LAYOUT_SECTIONS.map(({ format, hint }) =>
+        PAGE_GROUPS.map((group) => renderPageRow(format, hint, group)),
+      )}
 
       <fieldset className="px-5 py-4 sm:px-6">
         <legend className="sr-only">Mostrar no rodapé do leitor</legend>

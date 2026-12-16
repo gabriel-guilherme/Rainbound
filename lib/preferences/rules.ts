@@ -71,23 +71,33 @@ export type EpubSpread = (typeof EPUB_SPREAD_VALUES)[number];
 export type EpubFlow = (typeof EPUB_FLOW_VALUES)[number];
 
 /*
- * Quadrinhos e mangás em CBZ (o que cada valor vira na tela fica no
- * ComicReader; rótulos, em components/reader/comicOptions.ts). Webtoon
- * não usa: é sempre rolagem.
+ * Layout das páginas no PDF e nos quadrinhos em CBZ (cada formato guarda
+ * o seu: comic* e pdf*; ver readPageLayout). O que cada valor vira na tela
+ * fica no ComicReader/PdfReader; rótulos, em components/reader/pageOptions.ts.
+ * Webtoon não usa: é sempre rolagem.
  * - ajuste: página inteira na tela, largura toda (rola para baixo) ou
  *   altura toda (rola para o lado);
  * - "auto" nas páginas: duas lado a lado em telas largas (capa sozinha);
  * - "auto" no sentido: pelo tipo (mangá da direita para a esquerda).
  */
-export const COMIC_FIT_VALUES = ["page", "width", "height"] as const;
-export const COMIC_SPREAD_VALUES = ["single", "auto"] as const;
-export const COMIC_FLOW_VALUES = ["paginated", "scrolled"] as const;
-export const COMIC_DIRECTION_VALUES = ["auto", "ltr", "rtl"] as const;
+export const PAGE_FIT_VALUES = ["page", "width", "height"] as const;
+export const PAGE_SPREAD_VALUES = ["single", "auto"] as const;
+export const PAGE_FLOW_VALUES = ["paginated", "scrolled"] as const;
+export const PAGE_DIRECTION_VALUES = ["auto", "ltr", "rtl"] as const;
 
-export type ComicFit = (typeof COMIC_FIT_VALUES)[number];
-export type ComicSpread = (typeof COMIC_SPREAD_VALUES)[number];
-export type ComicFlow = (typeof COMIC_FLOW_VALUES)[number];
-export type ComicDirection = (typeof COMIC_DIRECTION_VALUES)[number];
+export type PageFit = (typeof PAGE_FIT_VALUES)[number];
+export type PageSpread = (typeof PAGE_SPREAD_VALUES)[number];
+export type PageFlow = (typeof PAGE_FLOW_VALUES)[number];
+export type PageDirection = (typeof PAGE_DIRECTION_VALUES)[number];
+
+export type PageLayout = {
+  fit: PageFit;
+  spread: PageSpread;
+  flow: PageFlow;
+  direction: PageDirection;
+};
+
+export type PageLayoutFormat = "CBZ" | "PDF";
 
 export type ReaderPreferences = {
   theme: ReaderThemeValue;
@@ -98,10 +108,14 @@ export type ReaderPreferences = {
   epubAlign: EpubAlign;
   epubSpread: EpubSpread;
   epubFlow: EpubFlow;
-  comicFit: ComicFit;
-  comicSpread: ComicSpread;
-  comicFlow: ComicFlow;
-  comicDirection: ComicDirection;
+  comicFit: PageFit;
+  comicSpread: PageSpread;
+  comicFlow: PageFlow;
+  comicDirection: PageDirection;
+  pdfFit: PageFit;
+  pdfSpread: PageSpread;
+  pdfFlow: PageFlow;
+  pdfDirection: PageDirection;
   /* Hora no rodapé. */
   showClock: boolean;
   /* Botão de cronômetro e timer no rodapé. */
@@ -158,6 +172,10 @@ export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
   comicSpread: "single",
   comicFlow: "paginated",
   comicDirection: "auto",
+  pdfFit: "page",
+  pdfSpread: "single",
+  pdfFlow: "paginated",
+  pdfDirection: "auto",
   showClock: true,
   showSession: true,
   showStreak: true,
@@ -244,18 +262,54 @@ export function parseReaderPreferences(value: unknown): ReaderPreferences | null
     epubAlign: pickOption(EPUB_ALIGN_VALUES, object.epubAlign, DEFAULT_READER_PREFERENCES.epubAlign),
     epubSpread: pickOption(EPUB_SPREAD_VALUES, object.epubSpread, DEFAULT_READER_PREFERENCES.epubSpread),
     epubFlow: pickOption(EPUB_FLOW_VALUES, object.epubFlow, DEFAULT_READER_PREFERENCES.epubFlow),
-    comicFit: pickOption(COMIC_FIT_VALUES, object.comicFit, DEFAULT_READER_PREFERENCES.comicFit),
-    comicSpread: pickOption(COMIC_SPREAD_VALUES, object.comicSpread, DEFAULT_READER_PREFERENCES.comicSpread),
-    comicFlow: pickOption(COMIC_FLOW_VALUES, object.comicFlow, DEFAULT_READER_PREFERENCES.comicFlow),
+    comicFit: pickOption(PAGE_FIT_VALUES, object.comicFit, DEFAULT_READER_PREFERENCES.comicFit),
+    comicSpread: pickOption(PAGE_SPREAD_VALUES, object.comicSpread, DEFAULT_READER_PREFERENCES.comicSpread),
+    comicFlow: pickOption(PAGE_FLOW_VALUES, object.comicFlow, DEFAULT_READER_PREFERENCES.comicFlow),
     comicDirection: pickOption(
-      COMIC_DIRECTION_VALUES,
+      PAGE_DIRECTION_VALUES,
       object.comicDirection,
       DEFAULT_READER_PREFERENCES.comicDirection,
     ),
+    pdfFit: pickOption(PAGE_FIT_VALUES, object.pdfFit, DEFAULT_READER_PREFERENCES.pdfFit),
+    pdfSpread: pickOption(PAGE_SPREAD_VALUES, object.pdfSpread, DEFAULT_READER_PREFERENCES.pdfSpread),
+    pdfFlow: pickOption(PAGE_FLOW_VALUES, object.pdfFlow, DEFAULT_READER_PREFERENCES.pdfFlow),
+    pdfDirection: pickOption(PAGE_DIRECTION_VALUES, object.pdfDirection, DEFAULT_READER_PREFERENCES.pdfDirection),
     showClock: flag("showClock"),
     showSession: flag("showSession"),
     showStreak: flag("showStreak"),
   };
+}
+
+const PAGE_LAYOUT_FIELDS = {
+  CBZ: { fit: "comicFit", spread: "comicSpread", flow: "comicFlow", direction: "comicDirection" },
+  PDF: { fit: "pdfFit", spread: "pdfSpread", flow: "pdfFlow", direction: "pdfDirection" },
+} as const satisfies Record<PageLayoutFormat, Record<keyof PageLayout, keyof ReaderPreferences>>;
+
+/* O layout das páginas de um formato (PDF ou CBZ). */
+export function readPageLayout(preferences: ReaderPreferences, format: PageLayoutFormat): PageLayout {
+  const fields = PAGE_LAYOUT_FIELDS[format];
+
+  return {
+    fit: preferences[fields.fit],
+    spread: preferences[fields.spread],
+    flow: preferences[fields.flow],
+    direction: preferences[fields.direction],
+  };
+}
+
+/* Mudança no layout de um formato, nos campos dele, para gravar. */
+export function pageLayoutPatch(
+  format: PageLayoutFormat,
+  next: Partial<PageLayout>,
+): Partial<ReaderPreferences> {
+  const fields = PAGE_LAYOUT_FIELDS[format];
+  const patch: Partial<Record<keyof ReaderPreferences, unknown>> = {};
+
+  for (const key of Object.keys(next) as (keyof PageLayout)[]) {
+    patch[fields[key]] = next[key];
+  }
+
+  return patch as Partial<ReaderPreferences>;
 }
 
 /* Só os campos válidos da estante (para mudar um de cada vez). */

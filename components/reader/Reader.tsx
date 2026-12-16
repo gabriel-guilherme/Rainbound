@@ -51,6 +51,7 @@ const engines: Partial<Record<FileFormat, ComponentType<ReaderEngineProps>>> = {
 };
 
 const WebtoonEngine = dynamic(() => import("@/components/reader/engines/WebtoonReader"), { ssr: false });
+const PdfScrollEngine = dynamic(() => import("@/components/reader/engines/PdfScrollReader"), { ssr: false });
 
 /* Formatos navegados por página (com seletor de página). */
 const PAGED_FORMATS: FileFormat[] = ["PDF", "CBZ"];
@@ -106,11 +107,11 @@ export default function Reader({
   const settings = useReaderSettings(format, preferences, offline);
   const { theme, zoom, limits } = settings;
   const isWebtoon = format === "CBZ" && type === "WEBTOON";
-  const isComic = format === "CBZ" && !isWebtoon;
-  const isVertical = isWebtoon || (isComic && settings.comic.comicFlow === "scrolled");
-  const Engine = isVertical ? WebtoonEngine : engines[format];
+  const hasPageLayout = format === "PDF" || (format === "CBZ" && !isWebtoon);
+  const isVertical = isWebtoon || (hasPageLayout && settings.pages.flow === "scrolled");
+  const Engine = isVertical ? (format === "PDF" ? PdfScrollEngine : WebtoonEngine) : engines[format];
   const isPaged = PAGED_FORMATS.includes(format);
-  const direction = getReadingDirection(type, format, settings.comic.comicDirection);
+  const direction = getReadingDirection(type, format, hasPageLayout ? settings.pages.direction : "auto");
 
   const controllerRef = useRef<ReaderController | null>(null);
 
@@ -299,7 +300,7 @@ export default function Reader({
             onOpenChange={setIsSettingsOpen}
             settings={settings}
             canZoom={canZoom}
-            kind={format === "EPUB" ? "epub" : isComic ? "comic" : null}
+            kind={format === "EPUB" ? "epub" : hasPageLayout ? "pages" : null}
           />
 
           {/* Celular: modo imersivo. A partir de sm: tela cheia do navegador. */}
@@ -358,7 +359,7 @@ export default function Reader({
                 zoom={zoom}
                 theme={theme}
                 epub={settings.epub}
-                comic={settings.comic}
+                pages={settings.pages}
                 direction={direction}
               />
             </div>

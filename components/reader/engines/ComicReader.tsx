@@ -4,32 +4,17 @@ import { useEffect, useRef, useState } from "react";
 
 import FileError from "../FileError";
 import { comicErrorMessage, useComicPages } from "../hooks/useComicPages";
-import { calculateProgress, getComicPage } from "../readerUtils";
+import { usePageSpread } from "../hooks/usePageSpread";
+import { getComicPage } from "../readerUtils";
 import type { ReaderEngineProps } from "../readerTypes";
 import ReaderLoading from "../ReaderLoading";
 
-const SPREAD_MIN_WIDTH = 800;
-
-/*
- * Primeira página da dupla que contém `page`. Com duas páginas, a capa
- * fica sozinha e depois vêm os pares (2-3, 4-5...), como no livro aberto.
- */
-function spreadStart(page: number, twoPages: boolean) {
-  if (!twoPages || page <= 1) return page;
-
-  return page % 2 === 0 ? page : page - 1;
-}
-
-function spreadEnd(start: number, twoPages: boolean, totalPages: number) {
-  return twoPages && start > 1 ? Math.min(start + 1, totalPages) : start;
-}
-
 /*
  * Leitor de CBZ: o arquivo é um ZIP de imagens (aberto por useComicPages).
- * Mostra uma página ou duas lado a lado ("Duas se couber", em telas
- * largas), na ordem do sentido de leitura, com o ajuste escolhido
- * (página inteira, largura ou altura) e o zoom por cima. Na Rolagem e no
- * webtoon, o Reader usa o WebtoonReader.
+ * Mostra uma página ou duas lado a lado (usePageSpread), na ordem do
+ * sentido de leitura, com o ajuste escolhido (página inteira, largura ou
+ * altura) e o zoom por cima. Na Rolagem e no webtoon, o Reader usa o
+ * WebtoonReader.
  */
 export default function ComicReader({
   bookId,
@@ -39,98 +24,48 @@ export default function ComicReader({
   onPageChange,
   onProgressChange,
   zoom,
-  comic,
+  pages,
   direction,
 }: ReaderEngineProps) {
-  const { pages, status, errorKind, retry } = useComicPages(bookId, bookUrl);
+  /* `files`: uma URL local por página do arquivo. */
+  const { pages: files, status, errorKind, retry } = useComicPages(bookId, bookUrl);
   const [pageNumber, setPageNumber] = useState(() => getComicPage(locator));
 
   /* A área, em estado: mede se cabem duas páginas. */
   const [viewer, setViewer] = useState<HTMLDivElement | null>(null);
-  const [isWide, setIsWide] = useState(false);
 
-  const totalPages = pages.length;
-  const twoPages = comic.comicSpread === "auto" && isWide && totalPages > 1;
-  const start = spreadStart(Math.min(pageNumber, Math.max(totalPages, 1)), twoPages);
-  const end = spreadEnd(start, twoPages, totalPages);
+  const totalPages = files.length;
 
   const callbacksRef = useRef({ onReady, onPageChange, onProgressChange });
-  /* Lido pelos controles (criados uma vez), que precisam saber da dupla. */
-  const twoPagesRef = useRef(twoPages);
 
   useEffect(() => {
     callbacksRef.current = { onReady, onPageChange, onProgressChange };
-    twoPagesRef.current = twoPages;
   });
 
-  /* Cabem duas páginas: área larga e deitada. */
-  useEffect(() => {
-    if (!viewer) return;
+  const { start, end, shown, nextPage, previousPage } = usePageSpread({
+    viewer,
+    spread: pages.spread,
+    totalPages,
+    pageNumber,
+    locatorPrefix: "cbz-page",
+    callbacksRef,
+  });
 
-    const measure = () => {
-      setIsWide(viewer.clientWidth >= SPREAD_MIN_WIDTH && viewer.clientWidth > viewer.clientHeight);
-    };
-
-    measure();
-
-    const observer = new ResizeObserver(measure);
-
-    observer.observe(viewer);
-
-    return () => observer.disconnect();
-  }, [viewer]);
-
-  /*
-   * Entrega o controle ao Reader quando as páginas estão prontas. Avançar
-   * e voltar andam uma dupla inteira quando há duas páginas.
-   */
+  /* Entrega o controle ao Reader quando as páginas estão prontas. */
   useEffect(() => {
     if (!totalPages) return;
 
     const clamp = (page: number) => Math.min(Math.max(page, 1), totalPages);
 
     callbacksRef.current.onReady({
-      previous: () =>
-        setPageNumber((page) => {
-          const two = twoPagesRef.current;
-
-          return clamp(spreadStart(spreadStart(page, two) - 1, two));
-        }),
-      next: () =>
-        setPageNumber((page) => {
-          const two = twoPagesRef.current;
-
-          return clamp(spreadEnd(spreadStart(page, two), two, totalPages) + 1);
-        }),
+      previous: () => setPageNumber(previousPage),
+      next: () => setPageNumber(nextPage),
       goToPage: (page) => setPageNumber(clamp(page)),
       goToLocator: (locator) => setPageNumber(clamp(getComicPage(locator))),
     });
 
     setPageNumber((page) => clamp(page));
-  }, [totalPages]);
-
-  /* Posição: a primeira página da dupla; o progresso conta até a última. */
-  useEffect(() => {
-    if (!totalPages || start > totalPages) return;
-
-    const percentage = calculateProgress(end, totalPages);
-
-    callbacksRef.current.onPageChange({
-      currentPage: start,
-      totalPages,
-      progress: percentage,
-      atStart: start <= 1,
-      atEnd: end >= totalPages,
-      chapterTitle: "",
-    });
-
-    callbacksRef.current.onProgressChange({
-      currentPosition: start - 1,
-      totalPositions: totalPages,
-      percentage,
-      locator: `cbz-page:${start}`,
-    });
-  }, [start, end, totalPages]);
+  }, [totalPages, nextPage, previousPage]);
 
   /* Com zoom ou ajuste que rola, cada página nova começa do começo. */
   useEffect(() => {
@@ -151,12 +86,11 @@ export default function ComicReader({
     return <ReaderLoading>Abrindo quadrinho...</ReaderLoading>;
   }
 
-  const shown = end > start ? [start, end] : [start];
   /* Direita para a esquerda: a primeira página da dupla fica à direita. */
   const ordered = direction === "rtl" ? [...shown].reverse() : shown;
   const isPair = ordered.length === 2;
-  const fit = comic.comicFit;
-  const next = pages[end];
+  const fit = pages.fit;
+  const next = files[end];
 
   /*
    * 100% = o ajuste escolhido. Acima disso a área cresce e o contêiner
@@ -193,8 +127,8 @@ export default function ComicReader({
           // Blob URL local: next/image não otimiza esse tipo de origem.
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            key={pages[page - 1]}
-            src={pages[page - 1]}
+            key={files[page - 1]}
+            src={files[page - 1]}
             alt={`Página ${page} de ${totalPages}`}
             className={`drop-shadow-2xl ${imageClass(index)}`}
           />
