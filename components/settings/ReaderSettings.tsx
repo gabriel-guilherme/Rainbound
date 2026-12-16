@@ -8,6 +8,7 @@ import SettingSwitch from "@/components/common/SettingSwitch";
 import { EPUB_PAGE_GROUPS, EPUB_TEXT_GROUPS, type EpubOptionGroup } from "@/components/reader/epubOptions";
 import { READER_THEMES } from "@/components/reader/hooks/useReaderSettings";
 import { isPageGroupDisabled, PAGE_GROUPS, type PageOptionGroup } from "@/components/reader/pageOptions";
+import { STRIP_GROUPS, type StripOptionGroup } from "@/components/reader/stripOptions";
 import {
   clampEpubTextSize,
   EPUB_TEXT_SIZE,
@@ -83,6 +84,19 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
     );
   }
 
+  function renderStripRow(group: StripOptionGroup) {
+    return (
+      <SettingsRow key={group.key} label={group.label} hint="Webtoons e quadrinhos em CBZ na rolagem.">
+        <SegmentedControl
+          label={group.label}
+          options={group.options}
+          value={value[group.key]}
+          onChange={(option: string) => update({ [group.key]: option })}
+        />
+      </SettingsRow>
+    );
+  }
+
   function renderEpubRow(group: EpubOptionGroup) {
     if (group.key === "epubSpread" && value.epubFlow === "scrolled") return null;
 
@@ -140,6 +154,12 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
       {PAGE_LAYOUT_SECTIONS.map(({ format, hint }) =>
         PAGE_GROUPS.map((group) => renderPageRow(format, hint, group)),
       )}
+
+      {/* Webtoon: só a leitura é dele (ajuste, páginas e sentido vêm do CBZ). */}
+      {PAGE_GROUPS.filter((group) => group.key === "flow").map((group) =>
+        renderPageRow("WEBTOON", "Só nos webtoons.", group),
+      )}
+      {STRIP_GROUPS.map(renderStripRow)}
 
       <fieldset className="px-5 py-4 sm:px-6">
         <legend className="sr-only">Mostrar no rodapé do leitor</legend>

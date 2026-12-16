@@ -9,10 +9,11 @@ import SlidingNumber from "@/components/common/SlidingNumber";
 import { READER_THEMES, type ZoomLimits } from "../hooks/useReaderSettings";
 import type { PageLayout } from "@/lib/preferences/rules";
 
-import type { EpubDisplay, ReaderTheme } from "../readerTypes";
+import type { EpubDisplay, ReaderTheme, StripDisplay } from "../readerTypes";
 import ChoiceGroup, { type Choice } from "./ChoiceGroup";
 import EpubDisplaySettings from "./EpubDisplaySettings";
 import PageLayoutSettings from "./PageLayoutSettings";
+import StripSettings from "./StripSettings";
 
 type SettingsPanelProps = {
   /* Sem motor ou formato sem zoom: o bloco de zoom some. */
@@ -34,6 +35,8 @@ type SettingsPanelProps = {
   epub?: { value: EpubDisplay; onChange: (next: Partial<EpubDisplay>) => void };
   /* PDF e quadrinhos em CBZ (não webtoon): ajuste, páginas, leitura e sentido. */
   pages?: { value: PageLayout; onChange: (next: Partial<PageLayout>) => void };
+  /* Rolagem de imagens (webtoon e CBZ em rolagem): largura, espaço e rolagem automática. */
+  strip?: { value: StripDisplay; onChange: (next: Partial<StripDisplay>) => void };
 };
 
 /* Tema da página: amostra das cores e o nome. */
@@ -95,6 +98,7 @@ export default function SettingsPanel({
   onShowStreakChange,
   epub,
   pages,
+  strip,
 }: SettingsPanelProps) {
   const zoomPercent = Math.round(zoom * 100);
 
@@ -172,6 +176,13 @@ export default function SettingsPanel({
                 <PageLayoutSettings value={pages.value} onChange={pages.onChange} />
               </div>,
               !zoomGroup,
+            )}
+          {strip &&
+            renderSection(
+              "Rolagem",
+              <div className={gridClass}>
+                <StripSettings value={strip.value} onChange={strip.onChange} />
+              </div>,
             )}
         </>
       )}

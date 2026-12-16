@@ -1,8 +1,10 @@
 "use client";
 
+import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import ScrollRail from "@/components/common/ScrollRail";
+import type { AutoScrollSpeed, StripGap } from "@/lib/preferences/rules";
 
 import FileError from "../FileError";
 import { comicErrorMessage, useComicPages } from "../hooks/useComicPages";
@@ -15,13 +17,19 @@ import ReaderLoading from "../ReaderLoading";
 const STRIP_WIDTH = 720;
 /* Páginas depois da salva que carregam logo, para a volta ao ponto não pular. */
 const EAGER_AFTER = 2;
+/* Espaço entre as páginas (px). */
+const GAPS: Record<StripGap, number> = { none: 0, small: 8, large: 24 };
+/* Rolagem automática (px por segundo). */
+const SPEEDS: Record<AutoScrollSpeed, number> = { slow: 40, medium: 80, fast: 160 };
 
 /*
  * Leitor em rolagem do CBZ (webtoon, e quadrinhos com "Rolagem"): as
- * páginas uma embaixo da outra, sem espaço, em rolagem vertical contínua
- * (posição, volta à página salva e controles em useScrollPages). O
- * locator é o mesmo do ComicReader (`cbz-page:N`), então dá para trocar o
- * tipo do livro ou o modo de leitura sem perder o progresso.
+ * páginas uma embaixo da outra em rolagem vertical contínua (posição, volta
+ * à página salva e controles em useScrollPages), na largura da tira ou da
+ * tela, com o espaço escolhido entre elas. O botão de play desce a tira
+ * sozinho na velocidade escolhida; rolar, tocar, usar o teclado ou chegar
+ * ao fim pausa. O locator é o mesmo do ComicReader (`cbz-page:N`), então dá
+ * para trocar o tipo do livro ou o modo de leitura sem perder o progresso.
  */
 export default function WebtoonReader({
   bookId,
@@ -31,6 +39,7 @@ export default function WebtoonReader({
   onPageChange,
   onProgressChange,
   zoom,
+  strip,
 }: ReaderEngineProps) {
   const { pages, status, errorKind, retry } = useComicPages(bookId, bookUrl);
   const totalPages = pages.length;
@@ -57,6 +66,43 @@ export default function WebtoonReader({
     callbacksRef,
   });
 
+  const [playing, setPlaying] = useState(false);
+  const speed = SPEEDS[strip.autoScrollSpeed];
+
+  useEffect(() => {
+    if (!playing || !scroller) return;
+
+    let frame = 0;
+    let last = performance.now();
+    /* Posição com fração: o navegador arredonda o scrollTop. */
+    let position = scroller.scrollTop;
+
+    const tick = (now: number) => {
+      position += (speed * (now - last)) / 1000;
+      last = now;
+      scroller.scrollTo({ top: position });
+
+      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) {
+        setPlaying(false);
+        return;
+      }
+
+      frame = requestAnimationFrame(tick);
+    };
+
+    const pause = () => setPlaying(false);
+
+    frame = requestAnimationFrame(tick);
+    scroller.addEventListener("wheel", pause, { passive: true });
+    window.addEventListener("keydown", pause);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      scroller.removeEventListener("wheel", pause);
+      window.removeEventListener("keydown", pause);
+    };
+  }, [playing, scroller, speed]);
+
   function handleLoad(index: number) {
     loadedRef.current.add(index);
     setLoaded(new Set(loadedRef.current));
@@ -75,10 +121,22 @@ export default function WebtoonReader({
 
   const eagerUntil = initialPage + EAGER_AFTER;
 
+  /* Tira: estreita (feita para celular) ou a largura da tela; o zoom multiplica. */
+  const width = strip.stripWidth === "full" ? `${zoom * 100}%` : `min(100%, ${STRIP_WIDTH * zoom}px)`;
+
   return (
-    <div className="group/overlay-scroll relative h-full w-full">
-      <div ref={attachScroller} className="h-full w-full overflow-y-auto overflow-x-hidden scrollbar-none">
-        <div className="relative mx-auto flex flex-col" style={{ width: `min(100%, ${STRIP_WIDTH * zoom}px)` }}>
+    <div
+      className="group/overlay-scroll relative h-full w-full"
+      /* Tocar ou arrastar (na tira ou na barra) pausa a rolagem automática. */
+      onPointerDownCapture={(event) => {
+        if (!(event.target as Element).closest("[data-auto-scroll]")) setPlaying(false);
+      }}
+    >
+      <div ref={attachScroller} className="h-full w-full overflow-y-auto overflow-x-auto scrollbar-none">
+        <div
+          className="relative mx-auto flex flex-col"
+          style={{ width, minWidth: strip.stripWidth === "full" ? "100%" : undefined, gap: GAPS[strip.stripGap] }}
+        >
           {pages.map((url, index) => (
             // Blob URL local: next/image não otimiza esse tipo de origem.
             // eslint-disable-next-line @next/next/no-img-element
@@ -100,6 +158,23 @@ export default function WebtoonReader({
 
       {/* A barra do app, na borda direita. */}
       <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
+
+      <button
+        type="button"
+        data-auto-scroll
+        onClick={() => setPlaying((value) => !value)}
+        aria-pressed={playing}
+        aria-label={playing ? "Pausar rolagem automática" : "Rolagem automática"}
+        title={playing ? "Pausar rolagem automática" : "Rolagem automática"}
+        className={[
+          "absolute bottom-4 right-5 z-20 flex size-11 cursor-pointer items-center justify-center border shadow-hard-sm backdrop-blur-sm transition-colors",
+          playing
+            ? "border-contrast bg-contrast text-primary"
+            : "border-contrast/15 bg-darkest/70 text-contrast/80 hover:text-contrast",
+        ].join(" ")}
+      >
+        {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+      </button>
     </div>
   );
 }

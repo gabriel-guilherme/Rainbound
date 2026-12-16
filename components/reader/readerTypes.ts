@@ -83,6 +83,9 @@ export type EpubDisplay = Pick<
   "epubFont" | "epubLineHeight" | "epubMargins" | "epubAlign" | "epubSpread" | "epubFlow"
 >;
 
+/* Rolagem de imagens (WebtoonReader): largura da tira, espaço e rolagem automática. */
+export type StripDisplay = Pick<ReaderPreferences, "stripWidth" | "stripGap" | "autoScrollSpeed">;
+
 /* Configurações visuais que o Reader repassa a todo motor. */
 export type ReaderDisplayProps = {
   /* PDF/CBZ: escala da página. EPUB: multiplicador do tamanho do texto. */
@@ -92,6 +95,8 @@ export type ReaderDisplayProps = {
   epub: EpubDisplay;
   /* Layout das páginas do formato aberto (PDF ou CBZ; nos outros, o padrão). */
   pages: PageLayout;
+  /* Só o WebtoonReader usa. */
+  strip: StripDisplay;
   /* Sentido da leitura (o Reader já resolve o "automático" do CBZ). */
   direction: ReadingDirection;
 };

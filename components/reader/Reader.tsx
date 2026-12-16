@@ -104,11 +104,11 @@ export default function Reader({
   nextVolume: NextVolume | null;
   offline?: boolean;
 }) {
-  const settings = useReaderSettings(format, preferences, offline);
-  const { theme, zoom, limits } = settings;
   const isWebtoon = format === "CBZ" && type === "WEBTOON";
-  const hasPageLayout = format === "PDF" || (format === "CBZ" && !isWebtoon);
-  const isVertical = isWebtoon || (hasPageLayout && settings.pages.flow === "scrolled");
+  const settings = useReaderSettings(format, preferences, offline, isWebtoon);
+  const { theme, zoom, limits } = settings;
+  const hasPageLayout = format === "PDF" || format === "CBZ";
+  const isVertical = hasPageLayout && settings.pages.flow === "scrolled";
   const Engine = isVertical ? (format === "PDF" ? PdfScrollEngine : WebtoonEngine) : engines[format];
   const isPaged = PAGED_FORMATS.includes(format);
   const direction = getReadingDirection(type, format, hasPageLayout ? settings.pages.direction : "auto");
@@ -301,6 +301,7 @@ export default function Reader({
             settings={settings}
             canZoom={canZoom}
             kind={format === "EPUB" ? "epub" : hasPageLayout ? "pages" : null}
+            showStrip={format === "CBZ" && isVertical}
           />
 
           {/* Celular: modo imersivo. A partir de sm: tela cheia do navegador. */}
@@ -360,6 +361,7 @@ export default function Reader({
                 theme={theme}
                 epub={settings.epub}
                 pages={settings.pages}
+                strip={settings.strip}
                 direction={direction}
               />
             </div>

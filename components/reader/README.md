@@ -26,6 +26,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 ├── readerUtils          progresso, locators e sumário do EPUB
 ├── epubOptions          rótulos das opções de texto e página do EPUB (painel e Configurações → Leitor)
 ├── pageOptions          rótulos do layout das páginas do PDF e do CBZ (ajuste, páginas, leitura, sentido)
+├── stripOptions         rótulos da rolagem de imagens (largura da tira, espaço, rolagem automática)
 ├── engines/             motores: implementam ReaderEngineProps
 │   ├── PdfReader        react-pdf: uma página ou duas lado a lado, ajuste página inteira/largura/altura
 │   ├── PdfScrollReader  PDF em rolagem: páginas empilhadas com a altura reservada, só as perto da atual desenhadas
@@ -39,7 +40,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 │   │   ├── epubUtils         tipos do epub-ts e dos hooks, teclado no iframe
 │   │   └── epubSanitize      limpeza de cada seção antes de virar HTML do iframe
 │   ├── ComicReader      CBZ (fflate): uma página ou duas lado a lado (capa sozinha), ajuste página inteira/largura/altura
-│   └── WebtoonReader    CBZ em rolagem (webtoon e "Rolagem"): páginas empilhadas, rolagem vertical (barra do app: ScrollRail), página atual pela linha de leitura
+│   └── WebtoonReader    CBZ em rolagem (webtoon e "Rolagem"): tira estreita ou tela toda, espaço entre páginas, rolagem automática (play/pausa), páginas empilhadas, rolagem vertical (barra do app: ScrollRail), página atual pela linha de leitura
 ├── panels/              janelas do cabeçalho
 │   ├── HeaderActionWindow  moldura comum dos painéis
 │   ├── NavigatorPanel   seletor de página (PDF/CBZ) ou sumário (EPUB)
@@ -47,6 +48,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 │   ├── ReaderSettingsWindow  botão "Configurações" ligado ao useReaderSettings; no celular abre como gaveta no pé da tela (HeaderActionWindow mobilePlacement="sheet"), com o livro visível em cima
 │   ├── SettingsPanel    "Configurações" em seções numa rolagem só: Texto (tamanho, fonte, entrelinha, alinhamento) ou Visualização (zoom), Página (margens, leitura; EPUB), Tema e Rodapé (chaves em components/common/SettingSwitch)
 │   ├── PageLayoutSettings  layout das páginas do PDF e do CBZ no painel (seção Página), em ícones
+│   ├── StripSettings    rolagem de imagens no painel (seção Rolagem): largura, espaço e velocidade da rolagem automática
 │   ├── EpubDisplaySettings  opções do EPUB no painel, em ícones, por seção (part="text": fonte, entrelinha, alinhamento; part="page": margens, leitura)
 │   └── ChoiceGroup      uma opção do painel: botões de ícone lado a lado (rótulo em cima, nome de cada escolha no title)
 └── hooks/
@@ -101,6 +103,15 @@ deitada, capa sozinha e depois pares, que avançam juntos), leitura
 atual) e sentido (automático pelo tipo, ou escolhido:
 `getReadingDirection` recebe a escolha; muda setas, teclado, arraste e a
 ordem da dupla). Seguem a conta, como as do EPUB.
+
+**Webtoon** usa o layout do CBZ (ajuste, páginas e sentido), mas guarda a
+própria leitura (`webtoonFlow`, formato `WEBTOON` em `readPageLayout`):
+Rolagem por padrão, ou Páginas no `ComicReader`. **Rolagem de imagens**
+(`strip`, `StripDisplay`; webtoon e quadrinhos em CBZ na rolagem, no
+`WebtoonReader`): largura (tira de 720 px ou tela toda, com o zoom por
+cima), espaço entre páginas (nenhum, pequeno, grande) e a velocidade da
+rolagem automática. O botão de play (no canto do leitor, não salvo) desce
+a tira sozinho; roda, toque, arraste, teclado ou chegar ao fim pausam.
 
 **Texto e página do EPUB** (`epub`, `EpubDisplay`): fonte (Serifa, Sem
 serifa; o padrão, Automático, usa a do livro), entrelinha, alinhamento (justificado com hifenização

@@ -13,6 +13,7 @@ type ReaderSettingsWindowProps = {
   canZoom: boolean;
   /* Opções do formato: texto e página (EPUB) ou layout das páginas (PDF e quadrinhos em CBZ). */
   kind: "epub" | "pages" | null;
+  showStrip: boolean;
 };
 
 /* Botão "Configurações" do cabeçalho do leitor e o painel ligado ao useReaderSettings. */
@@ -22,6 +23,7 @@ export default function ReaderSettingsWindow({
   settings,
   canZoom,
   kind,
+  showStrip,
 }: ReaderSettingsWindowProps) {
   return (
     <HeaderActionWindow
@@ -51,6 +53,7 @@ export default function ReaderSettingsWindow({
         onShowStreakChange={settings.setShowStreak}
         epub={kind === "epub" ? { value: settings.epub, onChange: settings.setEpub } : undefined}
         pages={kind === "pages" ? { value: settings.pages, onChange: settings.setPages } : undefined}
+        strip={showStrip ? { value: settings.strip, onChange: settings.setStrip } : undefined}
       />
     </HeaderActionWindow>
   );
