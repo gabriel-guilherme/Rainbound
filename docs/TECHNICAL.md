@@ -118,6 +118,12 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
 - **Prisma 7**
 - **Supabase**
 
+### API
+
+- **Hono** — HTTP API (`apps/api`), versioned under `/v1`
+- **Zod** + **@hono/zod-openapi** — request validation and the OpenAPI document, from the shared contracts (`packages/contracts`)
+- **Turborepo** + npm workspaces — monorepo tasks (lint, types, build) run only for what changed
+
 ### Infrastructure & Services
 
 - **Docker Compose** — local development environment
@@ -129,19 +135,42 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
 
 ## Architecture
 
-Rainbound uses different infrastructure for local development and production.
+Rainbound is a monorepo (npm workspaces + Turborepo) split into a web front end and an HTTP API that share the business rules:
+
+```text
+apps/
+├── web/        Next.js: pages, components, reader, PWA (the site)
+└── api/        Hono: REST API under /v1 (site and, later, the mobile app)
+packages/
+├── core/       Business rules shared by both (books, works, streak, notifications...), no Next.js inside
+├── contracts/  Zod schemas of the API: validate requests in the API and responses in the clients, generate OpenAPI
+└── db/         Prisma: schema, migrations and the generated client
+```
+
+The site never touches the database or the storage services: every read and write goes through the API.
+
+- **Writes**: Server Actions in `apps/web` only forward to the API (`apiAction`/`apiActionResult` in `apps/web/lib/api/server.ts`, which pass the person's cookie) and then refresh the pages (`revalidatePath("/", "layout")`). The rules live in `packages/core` as use cases (`*/commands.ts`, `books/bookCommands.ts`, `books/noteCommands.ts`...).
+- **Reads**: pages call the API from the server (`apiRequest`; `apiPageData` turns a 404 into the Next.js not-found page). Page data comes from `packages/core/src/views/*`; each widget has a loader in `packages/core/src/widgets/` served by `GET /v1/users/{id}/widgets/{widget}`. Responses are typed with the return type of the core function (`apiRequest<Awaited<ReturnType<typeof f>>>`, a type-only import), and ISO dates come back as `Date`.
+- **Browser routes** that must stay same-origin (sendBeacon progress and reading time, offline sync, catalog search, account export, notifications count) are Next.js route handlers that forward to the API (`apps/web/lib/api/route.ts`).
+- **Login**: `/api/auth/*` on the site is a pass-through to the API's Better Auth (`apps/web/lib/api/proxy.ts`), so the session cookie stays on the site's domain. `getCurrentUser` reads `/v1/me`. The daily access ping (`/api/acesso`) also renews the session cookie (the API's refreshed cookie would otherwise never reach the browser).
+- **Client IP** (rate limits, reports, access log; `apps/api/src/http/clientIp.ts`): a client-sent header is never trusted on its own. The site forwards the visitor's IP in `x-client-ip` together with `INTERNAL_API_SECRET`; behind Caddy (`API_TRUST_PROXY=true`) the API takes the last `x-forwarded-for` hop; otherwise the socket address. Better Auth reads only `x-client-ip`, which the API rewrites on every request.
+- **Boundary**: an ESLint rule in `apps/web` (`@typescript-eslint/no-restricted-imports`) rejects runtime imports of `@rainbound/db` and of the server modules of the core; `import type` is allowed.
+
+- **Sessions**: Better Auth is configured once (`createAuth` in `packages/core/src/auth/server.ts`). The web adds `nextCookies`; the API adds `bearer` (token in the `Authorization` header, for the mobile app). Same database, secret and cookie, so a session created on the site is valid in the API.
+- **Runtime** (`packages/core/src/runtime.ts`): background tasks run detached and catalog lookups are cached in memory in the API process. The adapters can be swapped (`configureRuntime`) if the core ever runs inside a serverless function again.
+- **API conventions**: every error is `{ error: { code, message } }`; core errors map to status codes (`NotFoundError` → 404, `RuleError` → 400, `StorageLimitError` → 413). A use case that refuses with `{ error }` goes through `rule()` (400) and one that returns `null` for something missing or not visible goes through `found()` (404); the site turns them back into `{ error }` and `null` (`apiActionResult`, `apiRequestOrNull`). Responses are described by schemas in `packages/contracts` (`resources.ts`, `books.ts`, `series.ts`): `endpoint()` makes the handler return type match the schema at compile time and, outside production, logs any response that does not match it. Responses that are still site-specific (page views, widgets, admin) are marked as such in the OpenAPI document. Cookie requests that change data from a browser must come from an allowed origin (CSRF guard); CORS allows only `API_CORS_ORIGINS`. The OpenAPI document is served at `/v1/openapi.json`.
 
 ### Local Development
 
 ```text
 Docker Compose
       │
-      ├── Next.js
-      │
-      └── PostgreSQL
+      ├── Next.js (web, :3000) ──► API (Hono, :4000)
+      │                               │
+      └───────────────────────────────┴──► PostgreSQL
 ```
 
-Docker provides an isolated development environment containing both the application and database.
+Docker provides an isolated development environment containing the web app, the API and the database.
 
 ### Production
 
@@ -162,6 +191,8 @@ The application source code is hosted on GitHub and automatically deployed to Ve
 
 Next.js handles the application, server-side rendering, and server actions. Prisma provides database access, while Supabase hosts the production PostgreSQL database.
 
+The API (`apps/api`) runs as a Docker container (`apps/api/Dockerfile`, built from the repository root). It is not deployed yet: it must run close to the database (São Paulo), and the Next.js app reaches it through `API_URL`.
+
 Cloudinary is used to store and manage uploaded book covers instead of storing image files directly in the application or database.
 
 Book files (EPUB, PDF, CBZ) live in Cloudflare R2. They never pass through the Next.js server: the browser uploads and downloads them directly with short-lived presigned URLs generated by the server.
@@ -181,6 +212,23 @@ Environment variables such as database credentials and Cloudinary API credential
 Serverless functions run in `gru1` (São Paulo), set in `vercel.json`, next to the Supabase database (`sa-east-1`, São Paulo). Every database query is a round trip from the function, so the two must stay in the same area; if the database ever moves, move the function region with it.
 
 Every response carries security headers (`headers()` in `next.config.ts`): `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` (no framing by other sites; the EPUB iframe is same-origin), `nosniff`, `Referrer-Policy`, a `Permissions-Policy` turning off camera, microphone and location, and HSTS in production.
+
+### API on the VPS
+
+The API runs on a VPS as a Docker container. The VPS is shared with another app, so HTTPS is handled by a single Caddy that lives outside this repository (`~/edge` on the server): it owns ports 80 and 443 and reaches the API over the Docker network `edge` at `rainbound-api:4000`. The API publishes no ports. The VPS never builds or clones this repository: it only pulls the image.
+
+- `deploy/vps/` holds what lives in `~/rainbound-api` on the server: `docker-compose.yml` (the API on the `edge` network and a one-off `migrate` service) and `.env.example` (the API variables; the real `.env` stays only on the VPS). The repository is the source of truth: every deploy copies `docker-compose.yml` to the server, so don't edit it there.
+- `.github/workflows/deploy-api.yml` runs on every push to `main` that touches the API, the packages it uses or `deploy/vps/`: it builds `apps/api/Dockerfile`, pushes it to the GitHub Container Registry (`ghcr.io/<owner>/rainbound-api`, tags `latest` and the commit SHA), then copies the server files over SSH, pulls the image, runs `docker compose run --rm migrate` (`prisma migrate deploy` with the VPS `.env`, so the database password never goes through GitHub) and restarts the API.
+- Repository secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` (a deploy key) and `VPS_KNOWN_HOSTS` (output of `ssh-keyscan <host>`). The job uses the `production` environment, so it can require approval in GitHub.
+- Migrations now run right after the merge, while Vercel deploys the site. Keep them backward compatible (add first, remove in a later release), since the old site and the new database overlap for a moment.
+- The site on Vercel uses Root Directory `apps/web`; `apps/web/vercel.json` builds only the site and skips deploys when a commit touches nothing under `apps/web` or `packages`.
+
+First deploy:
+1. On the VPS: the shared Caddy (`~/edge`) and the `edge` network must already exist (they are set up once for the whole server, outside this repository). Create `~/rainbound-api/.env` from `deploy/vps/.env.example` (the workflow copies the compose file) and, if the GHCR package is private, run `docker login ghcr.io` once with a token that has `read:packages`.
+2. Point the API domain (DNS `A` record) to the VPS and enable its site in the shared Caddy (`~/edge/sites/rainbound.caddy`, which proxies to `rainbound-api:4000`), then reload Caddy.
+3. Add the repository secrets and run the "Deploy da API" workflow by hand (`workflow_dispatch`); check `https://<API domain>/health`.
+4. On Vercel: set Root Directory to `apps/web` and the variables `API_URL`, `INTERNAL_API_SECRET` and `BETTER_AUTH_URL`; remove the database, storage and email secrets (they live only on the VPS now).
+5. Merge `develop` into `main`.
 
 ### Supabase
 
@@ -270,7 +318,15 @@ CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 
 METRON_API_TOKEN=     # optional: API token from a free metron.cloud account (account page), for comic search
+
+API_URL=              # where Next.js finds the API (http://localhost:4000 locally; Docker Compose sets it)
+API_CORS_ORIGINS=     # sites allowed to call the API from a browser, comma-separated (default: BETTER_AUTH_URL)
+PORT=                 # API port (default 4000)
+INTERNAL_API_SECRET=  # shared by the site and the API: lets the API trust the client IP the site forwards (x-client-ip)
+API_TRUST_PROXY=      # "true" when the API sits behind a reverse proxy that appends the client IP to x-forwarded-for (Caddy)
 ```
+
+The `.env` lives at the repository root; the web app (`next.config.ts`), the API (`src/env.ts`) and Prisma (`packages/db/prisma.config.ts`) all read it from there.
 
 For production, these variables should be configured through the hosting platform rather than committed to the repository.
 
@@ -302,25 +358,26 @@ docker compose up --build
 The application will be available at:
 
 ```text
-http://localhost:3000
+http://localhost:3000        site (Next.js)
+http://localhost:4000        API (OpenAPI document at /v1/openapi.json)
 ```
 
-Docker Compose starts both the Next.js application and the PostgreSQL database. On every start the app container installs any new dependencies, generates the Prisma Client and applies pending migrations, so after a `git pull` a plain `docker compose up` is enough.
+Docker Compose starts the Next.js application, the API and the PostgreSQL database (the API generates the Prisma Client; the site waits for it to be healthy). After a `git pull` that changes dependencies, rebuild with `docker compose up --build -V` (node_modules lives in an anonymous volume).
 
 Inside Docker, `DATABASE_URL` and `DIRECT_URL` always point to the container's PostgreSQL (set in `docker-compose.yml`); the values in `.env` are only used when running outside Docker.
 
 ### Database Commands
 
-Create and apply a migration after changing `prisma/schema.prisma`:
+Create and apply a migration after changing `packages/db/prisma/schema.prisma`:
 
 ```bash
-docker compose exec app npx prisma migrate dev --name describe-your-change
+docker compose exec api npm run db:migrate -- --name describe-your-change
 ```
 
 Regenerate the Prisma Client:
 
 ```bash
-docker compose exec app npx prisma generate
+docker compose exec api npm run db:generate
 ```
 
 Check running services:
@@ -343,24 +400,43 @@ docker compose down -v
 
 ## Available scripts
 
+Run from the repository root (Turborepo runs each task in the packages that have it, generating the Prisma Client first):
+
 ```bash
-npm run dev       # Start the development server
-npm run lint      # Run ESLint
-npm run build     # Generate Prisma Client and create a production build
-npm run start     # Start the production server
+npm run dev          # Site and API in watch mode
+npm run dev:web      # Only the site
+npm run dev:api      # Only the API
+npm run lint         # ESLint
+npm run typecheck    # TypeScript in every package (web runs next typegen first)
+npm run build        # Production build of the site
+npm run db:generate  # Generate the Prisma Client
+npm run db:migrate   # prisma migrate dev (only with permission)
+npm run db:deploy    # prisma migrate deploy
 ```
+
+On Vercel, the project's Root Directory is `apps/web`; `apps/web/vercel.json` builds with `turbo run build --filter=@rainbound/web` from the repository root.
 
 ## Continuous integration
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request to `develop` or `main`, on every push to them, and by hand (`workflow_dispatch`). Three jobs run in parallel:
 
-- **Lint e tipos**: `npm run lint`, then `next typegen` (creates `next-env.d.ts` and the route types, which are not versioned) and `tsc --noEmit`.
-- **Build**: `npm run build` with placeholder environment variables and a throwaway `BETTER_AUTH_SECRET`. The build needs no database or service credentials.
-- **Migrations**: applies every migration to an empty Postgres 16 (a service container in the runner) with `prisma migrate deploy`, then `prisma migrate diff --exit-code` fails if `schema.prisma` changed without a migration.
+- **Lint e tipos**: `turbo run lint typecheck` (generates the Prisma Client first; in the web app, `next typegen` creates `next-env.d.ts` and the route types, which are not versioned, before `tsc --noEmit`).
+- **Build**: `turbo run build` with placeholder environment variables and a throwaway `BETTER_AUTH_SECRET`. The build needs no database or service credentials.
+- **Migrations**: applies every migration to an empty Postgres 16 (a service container in the runner) with `npm run db:deploy`, then `prisma migrate diff --exit-code` (`npm run migrate:diff -w @rainbound/db`) fails if `schema.prisma` changed without a migration.
 
 The workflow uses no secrets and never touches production. Deployment stays with the Vercel Git integration; to block merges while CI is red, require the three checks in the GitHub branch protection rules for `develop` and `main`.
 
 ## Project structure
+
+```text
+apps/web/                Next.js site: app/, components/, lib/ (only what is tied to the browser or to Next.js), proxy.ts, public/
+apps/api/                Hono API: src/app.ts (middlewares, Better Auth, /v1 routes, OpenAPI), src/routes/ (one file per area; index.ts lists them), src/http/ (endpoint() helper: access, validation, OpenAPI; errors, session, CSRF, time zone), Dockerfile
+packages/core/src/       Business rules (the former lib/; listed under "lib/" below), plus runtime.ts, errors.ts, the use cases called by the API (*/commands.ts, books/*Commands.ts, reading/readerCommands.ts, admin/), views/ (page data) and widgets/ (one loader per widget, registry in index.ts)
+packages/contracts/src/  API schemas (common.ts: errors and ids; me.ts; books.ts)
+packages/db/             prisma/ (schema and migrations), generated/ (Prisma Client, not versioned), src/client.ts (the PrismaClient)
+```
+
+Paths below are relative to `apps/web/` (app/, components/) and to `packages/core/src/` (lib/). What stayed in `apps/web/lib/`: auth client and session helpers (through the API), browser-only book helpers (client upload, cache, comic compression, RAR worker, file cover), offline storage (IndexedDB, queue, install), theme application, `streak/timeZone.ts` (device time zone cookie), `api/` (server client, route forwarding, auth proxy, Explore sections), `swipe.ts` and `useNow.ts`.
 
 ```text
 app/
@@ -550,19 +626,19 @@ lib/
 ├── swipe.ts              Touch swipe gesture (reader and widget carousel)
 └── useNow.ts             Current time hook, one shared 1 s tick (clocks and reading session)
 
-prisma/
+packages/db/prisma/
 ├── schema.prisma        Database schema
 └── migrations/          Database migrations
 
-proxy.ts                 Redirects to /login when there is no session cookie
+apps/web/proxy.ts        Redirects to /login when there is no session cookie
 
-public/                  Static assets
+apps/web/public/         Static assets
 
-generated/
-└── prisma/              Generated Prisma Client
+packages/db/generated/
+└── prisma/              Generated Prisma Client (imported as @rainbound/db/client and @rainbound/db/enums)
 ```
 
-The Prisma Client inside `generated/prisma` is generated automatically during the build process and is not required to be committed to the repository.
+The Prisma Client inside `packages/db/generated/prisma` is generated automatically during the build process and is not required to be committed to the repository.
 
 ## Design & Prototyping
 
