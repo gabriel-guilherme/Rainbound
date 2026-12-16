@@ -1,18 +1,25 @@
-# Produção da API na VPS: a imagem publicada pelo GitHub Actions no GHCR.
-# Fica em ~/rainbound-api na VPS, junto do .env (deploy/vps/.env.example).
+# Produção da API na VPS. Fica em ~/rainbound-api, junto do .env
+# (deploy/vps/.env.example).
+#
+# A imagem não vem de registro nenhum: o workflow .github/workflows/deploy-api.yml
+# a constrói no GitHub, envia por SSH (docker load) com a tag do commit e a
+# marca como `latest`. Por isso `pull_policy: never`: o Docker nunca procura
+# `rainbound-api` fora da VPS. O workflow também copia este arquivo a cada
+# deploy (não editar na VPS: a próxima cópia sobrescreve).
 #
 # A VPS é compartilhada: quem atende as portas 80/443 e cuida do HTTPS é um
 # Caddy só (pasta ~/edge, fora deste repositório), que chega à API pela rede
 # Docker `edge` (criada uma vez: docker network create edge) no endereço
 # rainbound-api:4000. Esta API não publica portas.
 #
-# O workflow .github/workflows/deploy-api.yml copia este arquivo a cada deploy
-# (não editar na VPS: a próxima cópia sobrescreve), puxa a imagem nova, roda
-# as migrations (serviço `migrate`) e sobe a API.
+# Voltar para uma versão anterior (as 3 últimas ficam na VPS):
+#   docker image ls rainbound-api
+#   docker tag rainbound-api:<commit> rainbound-api:latest && docker compose up -d api
 
 services:
   api:
-    image: ${API_IMAGE:-ghcr.io/gabriel-guilherme/rainbound-api}:${API_TAG:-latest}
+    image: rainbound-api:${API_TAG:-latest}
+    pull_policy: never
     env_file: .env
     environment:
       - NODE_ENV=production
@@ -30,7 +37,8 @@ services:
   #   docker compose run --rm migrate
   # Fica fora do `up` (profile): não sobe sozinho.
   migrate:
-    image: ${API_IMAGE:-ghcr.io/gabriel-guilherme/rainbound-api}:${API_TAG:-latest}
+    image: rainbound-api:${API_TAG:-latest}
+    pull_policy: never
     env_file: .env
     working_dir: /app/packages/db
     command: ["npx", "prisma", "migrate", "deploy"]
