@@ -2,7 +2,8 @@
 #   docker build -f apps/api/Dockerfile -t rainbound-api .
 # As variáveis (DATABASE_URL, BETTER_AUTH_SECRET, R2_*, ...) vêm do ambiente
 # do contêiner, nunca da imagem.
-FROM node:24-alpine
+# Espelho oficial no ECR Public (a mesma imagem do Docker Hub, sem o limite de downloads).
+FROM public.ecr.aws/docker/library/node:24-alpine
 
 # Necessário para o Prisma no Alpine
 RUN apk add --no-cache libc6-compat openssl
