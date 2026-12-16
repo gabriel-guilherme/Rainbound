@@ -1,0 +1,41 @@
+# Produção da API na VPS: a imagem publicada pelo GitHub Actions no GHCR.
+# Fica em ~/rainbound-api na VPS, junto do .env (deploy/vps/.env.example).
+#
+# A VPS é compartilhada: quem atende as portas 80/443 e cuida do HTTPS é um
+# Caddy só (pasta ~/edge, fora deste repositório), que chega à API pela rede
+# Docker `edge` (criada uma vez: docker network create edge) no endereço
+# rainbound-api:4000. Esta API não publica portas.
+#
+# O workflow .github/workflows/deploy-api.yml copia este arquivo a cada deploy
+# (não editar na VPS: a próxima cópia sobrescreve), puxa a imagem nova, roda
+# as migrations (serviço `migrate`) e sobe a API.
+
+services:
+  api:
+    image: ${API_IMAGE:-ghcr.io/gabriel-guilherme/rainbound-api}:${API_TAG:-latest}
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      # Atrás do Caddy: o IP de quem conectou é a última entrada do x-forwarded-for.
+      - API_TRUST_PROXY=true
+    restart: unless-stopped
+    networks:
+      edge:
+        aliases:
+          - rainbound-api
+    mem_limit: 768m
+
+  # Migrations do Prisma, rodadas pelo deploy antes de subir a API nova:
+  #   docker compose run --rm migrate
+  # Fica fora do `up` (profile): não sobe sozinho.
+  migrate:
+    image: ${API_IMAGE:-ghcr.io/gabriel-guilherme/rainbound-api}:${API_TAG:-latest}
+    env_file: .env
+    working_dir: /app/packages/db
+    command: ["npx", "prisma", "migrate", "deploy"]
+    profiles: ["tools"]
+
+networks:
+  edge:
+    external: true
