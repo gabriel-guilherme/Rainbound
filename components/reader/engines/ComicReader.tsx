@@ -4,15 +4,18 @@ import { useEffect, useRef, useState } from "react";
 
 import FileError from "../FileError";
 import { comicErrorMessage, useComicPages } from "../hooks/useComicPages";
-import { calculateProgress, getComicPage } from "../readerUtils";
+import { usePageSpread } from "../hooks/usePageSpread";
+import { getComicPage } from "../readerUtils";
 import type { ReaderEngineProps } from "../readerTypes";
+import ReaderLoading from "../ReaderLoading";
 
 /*
- * Leitor de CBZ: o arquivo é um ZIP de imagens (aberto por useComicPages)
- * e mostra uma imagem por página. Webtoon em CBZ usa o WebtoonReader,
- * em rolagem vertical.
+ * Leitor de CBZ: o arquivo é um ZIP de imagens (aberto por useComicPages).
+ * Mostra uma página ou duas lado a lado (usePageSpread), na ordem do
+ * sentido de leitura, com o ajuste escolhido (página inteira, largura ou
+ * altura) e o zoom por cima. Na Rolagem e no webtoon, o Reader usa o
+ * WebtoonReader.
  */
-
 export default function ComicReader({
   bookId,
   bookUrl,
@@ -21,11 +24,17 @@ export default function ComicReader({
   onPageChange,
   onProgressChange,
   zoom,
+  pages,
+  direction,
 }: ReaderEngineProps) {
-  const { pages, status, errorKind, retry } = useComicPages(bookId, bookUrl);
+  /* `files`: uma URL local por página do arquivo. */
+  const { pages: files, status, errorKind, retry } = useComicPages(bookId, bookUrl);
   const [pageNumber, setPageNumber] = useState(() => getComicPage(locator));
 
-  const viewerRef = useRef<HTMLDivElement>(null);
+  /* A área, em estado: mede se cabem duas páginas. */
+  const [viewer, setViewer] = useState<HTMLDivElement | null>(null);
+
+  const totalPages = files.length;
 
   const callbacksRef = useRef({ onReady, onPageChange, onProgressChange });
 
@@ -33,52 +42,35 @@ export default function ComicReader({
     callbacksRef.current = { onReady, onPageChange, onProgressChange };
   });
 
-  const totalPages = pages.length;
+  const { start, end, shown, nextPage, previousPage } = usePageSpread({
+    viewer,
+    spread: pages.spread,
+    totalPages,
+    pageNumber,
+    locatorPrefix: "cbz-page",
+    callbacksRef,
+  });
 
-  /*
-   * Entrega o controle ao Reader quando as páginas estão prontas.
-   */
+  /* Entrega o controle ao Reader quando as páginas estão prontas. */
   useEffect(() => {
     if (!totalPages) return;
 
     const clamp = (page: number) => Math.min(Math.max(page, 1), totalPages);
 
     callbacksRef.current.onReady({
-      previous: () => setPageNumber((page) => clamp(page - 1)),
-      next: () => setPageNumber((page) => clamp(page + 1)),
+      previous: () => setPageNumber(previousPage),
+      next: () => setPageNumber(nextPage),
       goToPage: (page) => setPageNumber(clamp(page)),
       goToLocator: (locator) => setPageNumber(clamp(getComicPage(locator))),
     });
 
     setPageNumber((page) => clamp(page));
-  }, [totalPages]);
+  }, [totalPages, nextPage, previousPage]);
 
+  /* Com zoom ou ajuste que rola, cada página nova começa do começo. */
   useEffect(() => {
-    if (!totalPages || pageNumber > totalPages) return;
-
-    const percentage = calculateProgress(pageNumber, totalPages);
-
-    callbacksRef.current.onPageChange({
-      currentPage: pageNumber,
-      totalPages,
-      progress: percentage,
-      atStart: pageNumber <= 1,
-      atEnd: pageNumber >= totalPages,
-      chapterTitle: "",
-    });
-
-    callbacksRef.current.onProgressChange({
-      currentPosition: pageNumber - 1,
-      totalPositions: totalPages,
-      percentage,
-      locator: `cbz-page:${pageNumber}`,
-    });
-  }, [pageNumber, totalPages]);
-
-  /* Com zoom, cada página nova começa do topo. */
-  useEffect(() => {
-    viewerRef.current?.scrollTo({ top: 0, left: 0 });
-  }, [pageNumber]);
+    viewer?.scrollTo({ top: 0, left: 0 });
+  }, [viewer, start]);
 
   if (status === "error") {
     return (
@@ -91,36 +83,56 @@ export default function ComicReader({
   }
 
   if (status === "loading") {
-    return (
-      <div className="flex h-full items-center justify-center text-sm text-contrast/50">
-        Abrindo quadrinho...
-      </div>
-    );
+    return <ReaderLoading>Abrindo quadrinho...</ReaderLoading>;
   }
 
-  const current = pages[pageNumber - 1];
-  const next = pages[pageNumber];
+  /* Direita para a esquerda: a primeira página da dupla fica à direita. */
+  const ordered = direction === "rtl" ? [...shown].reverse() : shown;
+  const isPair = ordered.length === 2;
+  const fit = pages.fit;
+  const next = files[end];
+
+  /*
+   * 100% = o ajuste escolhido. Acima disso a área cresce e o contêiner
+   * rola (centralizar com flex cortaria a borda esquerda).
+   */
+  const frameStyle =
+    fit === "page"
+      ? { width: `${zoom * 100}%`, height: `${zoom * 100}%` }
+      : fit === "width"
+        ? { width: `${zoom * 100}%` }
+        : { height: `${zoom * 100}%` };
+
+  const frameClass = [
+    "flex justify-center p-2 sm:p-4",
+    fit === "page" ? "min-h-full min-w-full" : "",
+    fit === "width" ? "min-w-full items-start" : "",
+    fit === "height" ? "w-max min-w-full items-stretch" : "",
+  ].join(" ");
+
+  /* Na dupla, as páginas se encostam no meio, como o livro aberto. */
+  function imageClass(index: number) {
+    if (fit === "width") return isPair ? "h-fit w-1/2" : "h-fit w-full";
+    if (fit === "height") return "h-full w-auto max-w-none";
+
+    const side = !isPair ? "" : index === 0 ? "object-right" : "object-left";
+
+    return `h-full min-w-0 object-contain ${isPair ? "w-1/2" : "w-full"} ${side}`;
+  }
 
   return (
-    <div ref={viewerRef} className="h-full w-full overflow-auto scrollbar-thin">
-      {/*
-        * 100% = página inteira na tela. Acima disso a área cresce e o
-        * contêiner rola (centralizar com flex cortaria a borda esquerda).
-        */}
-      <div
-        className="flex min-h-full min-w-full p-2 sm:p-4"
-        style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
-      >
-      {current && (
-        // Blob URL local: next/image não otimiza esse tipo de origem.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={current}
-          src={current}
-          alt={`Página ${pageNumber} de ${totalPages}`}
-          className="m-auto h-full w-full object-contain drop-shadow-2xl"
-        />
-      )}
+    <div ref={setViewer} className="h-full w-full overflow-auto scrollbar-thin">
+      <div className={frameClass} style={frameStyle}>
+        {ordered.map((page, index) => (
+          // Blob URL local: next/image não otimiza esse tipo de origem.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={files[page - 1]}
+            src={files[page - 1]}
+            alt={`Página ${page} de ${totalPages}`}
+            className={`drop-shadow-2xl ${imageClass(index)}`}
+          />
+        ))}
       </div>
 
       {/* Pré-carrega a próxima página. */}

@@ -1,18 +1,24 @@
 import type ePub from "@likecoin/epub-ts";
 
 import { ContentType, FileFormat } from "@/generated/prisma/enums";
+import type { PageDirection } from "@/lib/preferences/rules";
 
 import type { ReadingDirection } from "./readerTypes";
 
 /*
- * Mangá em PDF/CBZ lê da direita para a esquerda. O EPUB fica de fora:
- * o próprio arquivo declara o sentido (page-progression-direction).
+ * Mangá em PDF/CBZ lê da direita para a esquerda, salvo quando a pessoa
+ * escolhe o sentido (Configurações do leitor; "auto" segue o tipo). O EPUB
+ * fica de fora: o próprio arquivo declara o sentido
+ * (page-progression-direction).
  */
 export function getReadingDirection(
   type: ContentType,
   format: FileFormat,
+  chosen: PageDirection = "auto",
 ): ReadingDirection {
   const isPaged = format === FileFormat.PDF || format === FileFormat.CBZ;
+
+  if (isPaged && chosen !== "auto") return chosen;
 
   return type === ContentType.MANGA && isPaged ? "rtl" : "ltr";
 }

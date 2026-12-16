@@ -1,4 +1,3 @@
-import type ePub from "@likecoin/epub-ts";
 import type { Contents, EpubCFI } from "@likecoin/epub-ts";
 
 import {
@@ -6,126 +5,15 @@ import {
   findCurrentChapter,
   getEpubPosition,
   type TocEntry,
-} from "../readerUtils";
-import type { PageInfo, ReaderProgress, ReaderTheme } from "../readerTypes";
+} from "../../readerUtils";
+import type { PageInfo, ReaderProgress } from "../../readerTypes";
+
+import type { EpubBook, EpubLocation, Rendition } from "./epubUtils";
 
 /*
- * Peças do leitor de EPUB (EpubReader.tsx) que não dependem do React:
- * tema do livro, cache das locations, teclado dentro do iframe e a
- * leitura da posição atual.
+ * Locations (as posições que dão o progresso em %), com cache no
+ * navegador, e a leitura da posição atual (página, progresso, capítulo).
  */
-
-export type EpubBook = ReturnType<typeof ePub>;
-export type Rendition = ReturnType<EpubBook["renderTo"]>;
-
-/*
- * O tipo `Location` do @likecoin/epub-ts aponta para um `types.d.ts`
- * que não é publicado no pacote; por isso definimos só o que usamos.
- */
-type EpubLocationPoint = {
-  cfi: string;
-  index: number;
-  displayed: { page: number; total: number };
-};
-
-export type EpubLocation = {
-  start: EpubLocationPoint;
-  end: EpubLocationPoint;
-  atStart?: boolean;
-  atEnd?: boolean;
-};
-
-/// Teclado
-
-/*
- * O teclado dentro do iframe do livro não chega ao window do Reader;
- * repassamos a tecla para ele tratar setas, zoom e Esc como nos outros
- * formatos. Campos de texto do próprio livro ficam com a tecla.
- */
-export function forwardKeyToReader(event: KeyboardEvent) {
-  const target = event.target as HTMLElement | null;
-
-  if (
-    target &&
-    (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
-      target.isContentEditable)
-  ) {
-    return;
-  }
-
-  window.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: event.key,
-      code: event.code,
-      ctrlKey: event.ctrlKey,
-      metaKey: event.metaKey,
-      altKey: event.altKey,
-      shiftKey: event.shiftKey,
-    }),
-  );
-}
-
-/// Tema
-
-/* Tamanho do texto em 100% de zoom. */
-export const BASE_FONT_SIZE = 18;
-
-/*
- * Estilos do livro. As cores vêm das variáveis do tema do leitor
- * (data-reader-theme no Reader), lidas do elemento que contém o iframe.
- *
- * O site usa `color-scheme: dark`; se o documento do livro ficar com o
- * esquema claro padrão, o navegador pinta o iframe de branco opaco. Por
- * isso o livro recebe o esquema do tema e o fundo do leitor explícito.
- */
-export function buildBookTheme(element: HTMLElement, theme: ReaderTheme) {
-  const styles = getComputedStyle(element);
-  const background =
-    styles.getPropertyValue("--color-darkest").trim() || "#080c0d";
-  const text = styles.getPropertyValue("--color-contrast").trim() || "#e0e4ce";
-  const link = styles.getPropertyValue("--color-danger").trim() || "#d4a09a";
-
-  return {
-    html: {
-      "color-scheme": theme === "night" ? "dark" : "light",
-      background: `${background} !important`,
-    },
-    /*
-     * Muitos EPUBs fixam texto preto e fundos brancos no próprio CSS;
-     * sem isso o texto some no tema noite.
-     */
-    "body *": {
-      color: "inherit !important",
-      "background-color": "transparent !important",
-    },
-    body: {
-      "font-family": "Georgia, serif",
-      "font-size": `${BASE_FONT_SIZE}px`,
-      "line-height": "1.7",
-      color: `${text} !important`,
-      background: "none !important",
-      margin: "0",
-      padding: "40px",
-    },
-    p: {
-      "text-align": "justify",
-      "margin-bottom": "1em",
-    },
-    h1: {
-      "font-family": "Georgia, serif",
-      "margin-bottom": "1em",
-    },
-    /*
-     * Mesma cor de destaque do site (--color-danger). Seletores mais
-     * específicos que `body *` para não herdarem a cor do texto.
-     */
-    "html body a, html body a *": {
-      color: `${link} !important`,
-    },
-  };
-}
-
-/// Locations (posições usadas no progresso)
 
 /* Tamanho (em caracteres) de cada "posição" usada no progresso. */
 const LOCATION_CHARS = 1024;
@@ -140,10 +28,8 @@ function locationsCacheKey(bookId: number, bookUrl: string) {
   try {
     path = new URL(bookUrl).pathname;
   } catch {
-    /* URL relativa: usa como está. */
   }
 
-  /* "v2": as de antes podiam ter posições erradas (ver loadLocations). */
   return `rainbound:epub-locations:v2:${bookId}:${path}:${LOCATION_CHARS}`;
 }
 
@@ -159,7 +45,6 @@ function writeCachedLocations(key: string, value: string) {
   try {
     localStorage.setItem(key, value);
   } catch {
-    /* Sem espaço ou storage bloqueado: só não guarda o cache. */
   }
 }
 
@@ -184,8 +69,6 @@ export async function loadLocations(book: EpubBook, bookId: number, bookUrl: str
     writeCachedLocations(cacheKey, book.locations.save());
   }
 }
-
-/// Posição atual
 
 /*
  * Página, progresso e capítulo de uma posição do epub-ts (evento
@@ -229,7 +112,6 @@ export function readLocation(
     );
     const anchor = contents?.document.getElementById(fragment);
 
-    /* Sem como conferir: considera que o capítulo começou. */
     if (!contents || !anchor || !endCfi) return true;
 
     try {

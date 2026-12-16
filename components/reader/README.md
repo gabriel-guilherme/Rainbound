@@ -4,8 +4,8 @@
 
 | Formato | Motor | Locator salvo |
 | --- | --- | --- |
-| PDF | `react-pdf` (`PdfReader.tsx`) | `pdf-page:<página>` |
-| EPUB | `@likecoin/epub-ts` (`EpubReader.tsx`) | CFI do EPUB (`epubcfi(...)`) |
+| PDF | `react-pdf` (`PdfReader.tsx`; em rolagem, `PdfScrollReader.tsx`) | `pdf-page:<página>` |
+| EPUB | `@likecoin/epub-ts` (`epub/EpubReader.tsx`) | CFI do EPUB (`epubcfi(...)`) |
 | CBZ | leitor próprio com `fflate` (`ComicReader.tsx`) | `cbz-page:<página>` |
 | CBZ de webtoon | rolagem vertical contínua (`WebtoonReader.tsx`) | `cbz-page:<página>` (o mesmo: trocar o tipo não perde o progresso) |
 | CBR | não suportado — converter para CBZ | — |
@@ -18,27 +18,49 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 ├── ReaderNavigation     setas laterais + arraste para o lado (lib/swipe.ts)
 ├── FullScreenButton     tela cheia do navegador (a partir de sm)
 ├── FileError            tela de erro dos motores (com "Tentar de novo")
+├── ReaderLoading        aviso "Abrindo..." enquanto o motor abre o arquivo
+├── ReaderBackLinks      voltar para a estante e o início (offline: livros no aparelho)
+├── UnsupportedFormat    aviso de formato sem motor (CBR)
 ├── NextVolumePrompt     livro de série: na última página, sugere o próximo volume (components/series/NextVolumeCard)
 ├── readerTypes          tipos compartilhados (ReaderEngineProps, PageInfo...)
 ├── readerUtils          progresso, locators e sumário do EPUB
+├── epubOptions          rótulos das opções de texto e página do EPUB (painel e Configurações → Leitor)
+├── pageOptions          rótulos do layout das páginas do PDF e do CBZ (ajuste, páginas, leitura, sentido)
+├── stripOptions         rótulos da rolagem de imagens (largura da tira, espaço, rolagem automática)
 ├── engines/             motores: implementam ReaderEngineProps
-│   ├── PdfReader        react-pdf
-│   ├── EpubReader       @likecoin/epub-ts
-│   │   ├── epubUtils    tema do livro, cache das locations, teclado no iframe e posição atual
-│   │   └── epubSanitize limpeza de cada seção antes de virar HTML do iframe
-│   ├── ComicReader      CBZ (fflate), uma página por vez
-│   └── WebtoonReader    CBZ de webtoon: páginas empilhadas, rolagem vertical, página atual pela linha de leitura
+│   ├── PdfReader        react-pdf: uma página ou duas lado a lado, ajuste página inteira/largura/altura
+│   ├── PdfScrollReader  PDF em rolagem: páginas empilhadas com a altura reservada, só as perto da atual desenhadas
+│   ├── epub/            EPUB (@likecoin/epub-ts)
+│   │   ├── EpubReader        junta as peças abaixo, estado de carregando/erro
+│   │   ├── useEpubBook       baixa e abre o livro uma vez (locations, sumário)
+│   │   ├── useEpubRendition  desenha o livro; refeito ao trocar Páginas/Rolagem, volta ao trecho
+│   │   ├── useEpubAppearance tema, texto, margens e tamanho da área na rendition montada (ResizeObserver)
+│   │   ├── epubTheme         tema e moldura (fonte, entrelinha, alinhamento, margens, largura da linha)
+│   │   ├── epubLocations     cache das locations e posição atual (readLocation)
+│   │   ├── epubUtils         tipos do epub-ts e dos hooks, teclado no iframe
+│   │   └── epubSanitize      limpeza de cada seção antes de virar HTML do iframe
+│   ├── ComicReader      CBZ (fflate): uma página ou duas lado a lado (capa sozinha), ajuste página inteira/largura/altura
+│   └── WebtoonReader    CBZ em rolagem (webtoon e "Rolagem"): tira estreita ou tela toda, espaço entre páginas, rolagem automática (play/pausa), páginas empilhadas, rolagem vertical (barra do app: ScrollRail), página atual pela linha de leitura
 ├── panels/              janelas do cabeçalho
 │   ├── HeaderActionWindow  moldura comum dos painéis
 │   ├── NavigatorPanel   seletor de página (PDF/CBZ) ou sumário (EPUB)
 │   ├── BookmarksPanel   "Marcadores" ("Onde parei" + marcadores com nome)
-│   └── SettingsPanel    "Configurações" (zoom, tema, mostrar hora/sequência/sessão; chaves em components/common/SettingSwitch)
+│   ├── ReaderSettingsWindow  botão "Configurações" ligado ao useReaderSettings; no celular abre como gaveta no pé da tela (HeaderActionWindow mobilePlacement="sheet"), com o livro visível em cima
+│   ├── SettingsPanel    "Configurações" em seções numa rolagem só: Texto (tamanho, fonte, entrelinha, alinhamento) ou Visualização (zoom), Página (margens, leitura; EPUB), Tema e Rodapé (chaves em components/common/SettingSwitch)
+│   ├── PageLayoutSettings  layout das páginas do PDF e do CBZ no painel (seção Página), em ícones
+│   ├── StripSettings    rolagem de imagens no painel (seção Rolagem): largura, espaço e velocidade da rolagem automática
+│   ├── EpubDisplaySettings  opções do EPUB no painel, em ícones, por seção (part="text": fonte, entrelinha, alinhamento; part="page": margens, leitura)
+│   └── ChoiceGroup      uma opção do painel: botões de ícone lado a lado (rótulo em cima, nome de cada escolha no title)
 └── hooks/
     ├── usePageTurn       virar página com animação (turnPage estável para o motor)
     ├── useReaderKeyboard atalhos ← → + − 0 Esc
     ├── useBookmarks      lista de marcadores e criar/renomear/apagar
     ├── useReaderProgress salvamento de progresso (só avança; debounce + ao sair/fechar)
     ├── useComicPages     baixa e descompacta o CBZ (ComicReader e WebtoonReader)
+    ├── usePdfFile        baixa o PDF, configura o worker do pdf.js e lê a proporção da 1ª página (PdfReader e PdfScrollReader)
+    ├── useAreaSize       tamanho da área, medido de novo só quando o redimensionamento para (motores de PDF, usePageSpread)
+    ├── usePageSpread     uma ou duas páginas lado a lado, passos de dupla em dupla e a posição (ComicReader e PdfReader)
+    ├── useScrollPages    leitura em rolagem: página atual, volta à salva, controles e posição (WebtoonReader e PdfScrollReader)
     └── useReaderSettings zoom, tema e o que mostrar (na conta; zoom do PDF/CBZ no navegador)
 ```
 
@@ -61,13 +83,52 @@ A porcentagem conta a página atual como lida (`calculateProgress`), então a
 (`book.locations`): não muda com o tamanho do texto nem com a tela, mas não
 é a página exibida. Na última tela (`atEnd`), conta como a última posição.
 
-Além disso, todo motor recebe `zoom` e `theme` (`ReaderDisplayProps`):
+Além disso, todo motor recebe `zoom`, `theme` e `epub` (`ReaderDisplayProps`;
+`epub`, a aparência do texto do EPUB, só o motor de EPUB usa):
 
 | Motor | `zoom` | `theme` |
 | --- | --- | --- |
 | PDF | escala da página (50%–300%) | sépia aplica filtro no papel |
 | EPUB | tamanho do texto (75%–200% de 18 px); volta ao mesmo trecho após repaginar | fundo, texto e links lidos das variáveis do tema; sobrepõe cores e fundos do CSS do livro e acerta o `color-scheme` do iframe (senão ele fica branco) |
 | CBZ | ampliação com rolagem (100%–300%) | só o fundo |
+
+**Layout das páginas do PDF e do CBZ** (`pages`, `PageLayout`; cada
+formato guarda o seu na conta: `pdf*` e `comic*`, lidos por
+`readPageLayout` e gravados por `pageLayoutPatch` em
+`lib/preferences/rules.ts`; webtoon fica de fora e é sempre rolagem): ajuste (página inteira, largura ou altura, com o zoom por
+cima), páginas na tela (uma ou "duas se couber": área de 800 px ou mais e
+deitada, capa sozinha e depois pares, que avançam juntos), leitura
+(Páginas no `ComicReader`/`PdfReader` ou Rolagem no
+`WebtoonReader`/`PdfScrollReader`; ao trocar, o motor novo abre na página
+atual) e sentido (automático pelo tipo, ou escolhido:
+`getReadingDirection` recebe a escolha; muda setas, teclado, arraste e a
+ordem da dupla). Seguem a conta, como as do EPUB.
+
+**Webtoon** usa o layout do CBZ (ajuste, páginas e sentido), mas guarda a
+própria leitura (`webtoonFlow`, formato `WEBTOON` em `readPageLayout`):
+Rolagem por padrão, ou Páginas no `ComicReader`. **Rolagem de imagens**
+(`strip`, `StripDisplay`; webtoon e quadrinhos em CBZ na rolagem, no
+`WebtoonReader`): largura (tira de 720 px ou tela toda, com o zoom por
+cima), espaço entre páginas (nenhum, pequeno, grande) e a velocidade da
+rolagem automática. O botão de play (no canto do leitor, não salvo) desce
+a tira sozinho; roda, toque, arraste, teclado ou chegar ao fim pausam.
+
+**Texto e página do EPUB** (`epub`, `EpubDisplay`): fonte (Serifa, Sem
+serifa; o padrão, Automático, usa a do livro), entrelinha, alinhamento (justificado com hifenização
+ou à esquerda; parágrafos que o livro centraliza ou alinha à direita ficam
+como estão, marcados por `markAlignedParagraphs`), margens, Páginas ou
+Rolagem e, nas Páginas, duas lado a lado a partir de 800 px ou sempre uma.
+Fonte, entrelinha e alinhamento passam por cima do CSS do livro. A linha
+nunca passa de ~34 em (perto de 70 caracteres): em telas largas a área do
+livro encolhe e fica centralizada (`computeEpubFrame`; na Rolagem, a coluna
+fica no CSS do corpo). O `EpubReader` carrega o livro uma vez e refaz só a
+rendition ao trocar Páginas/Rolagem (gerenciador `continuous` na rolagem),
+voltando ao último trecho; o resto repagina na mesma rendition. Na Rolagem,
+como no webtoon, somem as setas dos lados e o arraste para o lado (o
+`ReaderNavigation` fica `vertical`); o teclado rola uma tela, sem a
+animação de página, e a
+área que rola (do epub-ts) troca a barra do navegador pela do app
+(`ScrollRail`, a mesma das fileiras do Explorar).
 
 ## Cabeçalho
 
@@ -79,14 +140,14 @@ Além disso, todo motor recebe `zoom` e `theme` (`ReaderDisplayProps`):
 
 No EPUB, o título do cabeçalho é o do capítulo atual
 (`buildTocEntries` + `findCurrentChapter` em `readerUtils.ts`; o
-capítulo é calculado em `readLocation`, no `epubUtils.ts`): a última
+capítulo é calculado em `readLocation`, no `epub/epubLocations.ts`): a última
 entrada do sumário que começa até a última posição visível. Seções sem
 entrada própria herdam o capítulo anterior; entradas com âncora (`#id`,
 vários capítulos num arquivo) só contam depois que a âncora aparece. Antes
 do primeiro capítulo (capa), mostra o título do livro.
 - **Configurações**: zoom (PDF/CBZ) ou tamanho do texto (EPUB), tema
-  (Noite, Sépia, Claro) e "Mostrar no leitor" (relógio; cronômetro e
-  timer; sequência). Tema, tamanho do texto do EPUB e o que mostrar seguem
+  (Noite, Sépia, Claro), texto e página (EPUB) e "Mostrar no leitor"
+  (relógio; cronômetro e timer; sequência). Tema, tudo do EPUB e o que mostrar seguem
   a conta (`User.preferences`, `lib/preferences/`; gravados 600 ms depois
   da última mudança). O zoom do PDF e do CBZ depende da tela e fica no
   `localStorage` do navegador. Quem ainda não tinha nada na conta leva o
