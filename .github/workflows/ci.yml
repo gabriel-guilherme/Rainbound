@@ -26,7 +26,7 @@ permissions:
 env:
   NODE_VERSION: 24
   NEXT_TELEMETRY_DISABLED: 1
-  # O prisma.config.ts exige DIRECT_URL; nenhum destes jobs conecta nela
+  # O packages/db/prisma.config.ts exige DIRECT_URL; nenhum destes jobs conecta nela
   # (o de migrations troca pelo Postgres do runner).
   DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
   DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
@@ -43,12 +43,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - run: npx prisma generate
-      - run: npm run lint
-      # O next-env.d.ts e os tipos das rotas não são versionados: o typegen
-      # gera os dois sem precisar do build.
-      - run: npx next typegen
-      - run: npx tsc --noEmit
+      # Turborepo: gera o client do Prisma antes e roda lint e tipos de cada
+      # pacote (no web, o typecheck roda o next typegen antes do tsc).
+      - run: npx turbo run lint typecheck
 
   build:
     name: Build
@@ -66,7 +63,7 @@ jobs:
       # Segredo descartável: o Better Auth avisa quando o valor é fraco.
       - name: Gerar segredo do Better Auth
         run: echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
-      - run: npm run build
+      - run: npx turbo run build
 
   migrations:
     name: Migrations
@@ -94,7 +91,7 @@ jobs:
           cache: npm
       - run: npm ci
       # Todas as migrations aplicam num banco vazio, como no Supabase.
-      - run: npx prisma migrate deploy
+      - run: npm run db:deploy
       # Schema mudou sem migration: o diff encontra diferença e sai com 2.
       - name: Conferir schema e migrations
-        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+        run: npm run migrate:diff -w @rainbound/db

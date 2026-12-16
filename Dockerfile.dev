@@ -5,13 +5,20 @@ RUN apk add --no-cache libc6-compat openssl
 
 WORKDIR /app
 
-# Instala dependências primeiro (cache de layer)
+# Monorepo (npm workspaces): instala com os package.json de todos os pacotes
+# primeiro, para o cache de layer só cair quando alguma dependência mudar.
 COPY package.json package-lock.json* ./
+COPY apps/web/package.json apps/web/
+COPY apps/api/package.json apps/api/
+COPY packages/db/package.json packages/db/
+COPY packages/core/package.json packages/core/
+COPY packages/contracts/package.json packages/contracts/
 RUN npm install
 
 # Copia o restante do código (será sobrescrito pelo volume em dev)
 COPY . .
 
-EXPOSE 3000
+EXPOSE 3000 4000
 
-CMD ["npm", "run", "dev"]
+# O docker-compose.yml escolhe o comando de cada serviço (web ou api).
+CMD ["npm", "run", "dev", "-w", "@rainbound/web"]

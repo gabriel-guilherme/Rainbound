@@ -12,17 +12,49 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - /app/.next
+      - /app/apps/web/.next
     environment:
       - NODE_ENV=development
       - WATCHPACK_POLLING=true
       - NODE_OPTIONS=--max-old-space-size=2048
+      # O site não fala com o banco: tudo passa pela API.
+      - API_URL=http://api:4000
+    depends_on:
+      # A API gera o client do Prisma antes de subir: o Next espera ela ficar saudável.
+      api:
+        condition: service_healthy
+    command: npm run dev -w @rainbound/web
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: rainbound_api
+    mem_limit: 768m
+    memswap_limit: 768m
+    ports:
+      - "4000:4000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      # tsx watch: a pasta do Windows montada no contêiner não avisa mudanças.
+      - CHOKIDAR_USEPOLLING=true
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/mydb?schema=public
       - DIRECT_URL=postgresql://postgres:postgres@db:5432/mydb?schema=public
+      - API_CORS_ORIGINS=http://localhost:3000
     depends_on:
       db:
         condition: service_healthy
-    command: sh -c "npx prisma generate && npm run dev"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    command: sh -c "npm run db:generate && npm run dev -w @rainbound/api"
 
   db:
     image: postgres:16-alpine
