@@ -57,14 +57,29 @@ jobs:
       - name: Imagem da API
         run: docker build -f apps/api/Dockerfile -t "$IMAGE" .
 
+      # Segredos colados do Windows chegam com \r no fim das linhas, e o
+      # known_hosts só vale para o nome exato do VPS_HOST: limpa os dois e
+      # anota as chaves com o próprio VPS_HOST (as chaves continuam conferidas).
       - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          HOST: ${{ secrets.VPS_HOST }}
+          USER_NAME: ${{ secrets.VPS_USER }}
         run: |
+          host=$(printf '%s' "$HOST" | tr -d '\r\n[:space:]')
+          user=$(printf '%s' "$USER_NAME" | tr -d '\r\n[:space:]')
           install -m 700 -d ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-          printf 'Host vps\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  ServerAliveInterval 30\n' \
-            "${{ secrets.VPS_HOST }}" "${{ secrets.VPS_USER }}" > ~/.ssh/config
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' | awk -v h="$host" 'NF >= 3 && $1 !~ /^#/ { print h, $2, $3 }' > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' \
+            "$host" "$user" > ~/.ssh/config
+          echo "Chaves esperadas (VPS_KNOWN_HOSTS):"
+          ssh-keygen -lf ~/.ssh/known_hosts
+          echo "Chaves que o servidor apresenta:"
+          ssh-keyscan -t ed25519,ecdsa,rsa "$host" 2>/dev/null | ssh-keygen -lf -
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null && echo "Chave de deploy: formato ok"
 
       - name: Copiar a configuração do servidor
         run: |
