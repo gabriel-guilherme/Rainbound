@@ -6,6 +6,7 @@ import FileError from "../FileError";
 import { comicErrorMessage, useComicPages } from "../hooks/useComicPages";
 import { calculateProgress, getComicPage } from "../readerUtils";
 import type { ReaderEngineProps } from "../readerTypes";
+import ReaderLoading from "../ReaderLoading";
 
 /*
  * Leitor de CBZ: o arquivo é um ZIP de imagens (aberto por useComicPages)
@@ -92,9 +93,7 @@ export default function ComicReader({
 
   if (status === "loading") {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-contrast/50">
-        Abrindo quadrinho...
-      </div>
+      <ReaderLoading>Abrindo quadrinho...</ReaderLoading>
     );
   }
 

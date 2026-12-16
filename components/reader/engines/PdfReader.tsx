@@ -11,6 +11,7 @@ import { fetchBookFile } from "@/lib/books/cache";
 import FileError from "../FileError";
 import { calculateProgress, getPdfPage } from "../readerUtils";
 import type { ReaderEngineProps } from "../readerTypes";
+import ReaderLoading from "../ReaderLoading";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -176,9 +177,7 @@ export default function PdfReader({
       >
         <div className="flex min-h-full w-max min-w-full shrink-0 items-center justify-center p-4">
           {!file ? (
-            <div className="flex h-[60vh] items-center justify-center text-sm text-contrast/50">
-              Abrindo PDF...
-            </div>
+            <ReaderLoading className="h-[60vh]">Abrindo PDF...</ReaderLoading>
           ) : (
           <Document
             key={retryKey}
@@ -191,9 +190,7 @@ export default function PdfReader({
               setLoadError("file");
             }}
             loading={
-              <div className="flex h-[60vh] items-center justify-center text-sm text-contrast/50">
-                Abrindo PDF...
-              </div>
+              <ReaderLoading className="h-[60vh]">Abrindo PDF...</ReaderLoading>
             }
           >
             <Page
