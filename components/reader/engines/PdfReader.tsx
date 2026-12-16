@@ -1,22 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Document, Page, pdfjs } from "react-pdf";
+import { Document, Page } from "react-pdf";
 
 import "react-pdf/dist/Page/TextLayer.css";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 
-import { fetchBookFile } from "@/lib/books/cache";
-
 import FileError from "../FileError";
-import { calculateProgress, getPdfPage } from "../readerUtils";
+import { usePageSpread } from "../hooks/usePageSpread";
+import { useAreaSize } from "../hooks/useAreaSize";
+import { DEFAULT_PDF_ASPECT, firstPageAspect, pdfErrorMessage, usePdfFile } from "../hooks/usePdfFile";
+import { getPdfPage } from "../readerUtils";
 import type { ReaderEngineProps } from "../readerTypes";
+import ReaderLoading from "../ReaderLoading";
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url,
-).toString();
+/* Espaço em volta das páginas (p-4), descontado da área. */
+const FRAME_PADDING = 32;
+const MIN_PAGE_WIDTH = 120;
 
+/*
+ * Leitor de PDF (react-pdf): uma página ou duas lado a lado
+ * (usePageSpread), na ordem do sentido de leitura, com o ajuste escolhido
+ * (página inteira, largura ou altura, pela proporção das páginas do
+ * arquivo) e o zoom por cima. Na Rolagem, o Reader usa o PdfScrollReader.
+ */
 export default function PdfReader({
   bookId,
   bookUrl,
@@ -25,8 +32,22 @@ export default function PdfReader({
   onPageChange,
   onProgressChange,
   zoom,
+  pages,
+  direction,
 }: ReaderEngineProps) {
+  const { file, loadError, setLoadError, retryKey, retry } = usePdfFile(bookId, bookUrl);
+  const [numPages, setNumPages] = useState(0);
+  /*
+   * Largura / altura da primeira página; null até chegar. As páginas só são
+   * desenhadas com ela (desenhar antes com outra proporção faria o pdf.js
+   * desenhar de novo, cancelando o primeiro).
+   */
+  const [aspect, setAspect] = useState<number | null>(null);
   const [pageNumber, setPageNumber] = useState(() => getPdfPage(locator));
+
+  /* A área, em estado: mede o tamanho e se cabem duas páginas. */
+  const [viewer, setViewer] = useState<HTMLDivElement | null>(null);
+  const area = useAreaSize(viewer);
 
   /*
    * Callbacks em ref: o Reader pode recriá-los a cada render sem
@@ -37,173 +58,100 @@ export default function PdfReader({
   useEffect(() => {
     callbacksRef.current = { onReady, onPageChange, onProgressChange };
   });
-  const [numPages, setNumPages] = useState<number>(0);
-  const [pageWidth, setPageWidth] = useState<number>(600);
 
-  const viewerRef = useRef<HTMLDivElement>(null);
-
-  /* Falha ao baixar (rede) ou ao abrir (arquivo inválido). */
-  const [loadError, setLoadError] = useState<"download" | "file" | null>(
-    null,
-  );
-  const [retryKey, setRetryKey] = useState<number>(0);
-
-  /*
-   * Arquivo pelo cache do navegador (lib/books/cache.ts), como EPUB e CBZ.
-   * O objeto fica em estado para o react-pdf não recarregar a cada
-   * render. O pdf.js transfere o buffer para o worker (ele fica
-   * inutilizável aqui), então cada tentativa busca uma cópia nova.
-   */
-  const [file, setFile] = useState<{ data: Uint8Array } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    setFile(null);
-
-    fetchBookFile(bookId, bookUrl)
-      .then((data) => {
-        if (!cancelled) setFile({ data: new Uint8Array(data) });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          console.error("Erro ao baixar PDF:", error);
-          setLoadError("download");
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [bookId, bookUrl, retryKey]);
-
-  useEffect(() => {
-    const viewer = viewerRef.current;
-
-    if (!viewer) {
-      return;
-    }
-
-    const updatePageWidth = () => {
-      const availableWidth = viewer.clientWidth;
-
-      const width = Math.min(Math.floor(availableWidth * 0.8), 900);
-
-      setPageWidth(Math.max(width, 300));
-    };
-
-    const resizeObserver = new ResizeObserver(updatePageWidth);
-
-    updatePageWidth();
-    resizeObserver.observe(viewer);
-
-    return () => resizeObserver.disconnect();
-  }, []);
+  const { start, shown, nextPage, previousPage } = usePageSpread({
+    viewer,
+    spread: pages.spread,
+    totalPages: numPages,
+    pageNumber,
+    locatorPrefix: "pdf-page",
+    callbacksRef,
+  });
 
   /*
    * Entrega o controle ao Reader quando o documento carrega.
    */
   useEffect(() => {
-    if (!numPages) {
-      return;
-    }
+    if (!numPages) return;
 
     const clamp = (page: number) => Math.min(Math.max(page, 1), numPages);
 
     callbacksRef.current.onReady({
-      previous: () => setPageNumber((page) => clamp(page - 1)),
-      next: () => setPageNumber((page) => clamp(page + 1)),
+      previous: () => setPageNumber(previousPage),
+      next: () => setPageNumber(nextPage),
       goToPage: (page) => setPageNumber(clamp(page)),
       goToLocator: (locator) => setPageNumber(clamp(getPdfPage(locator))),
     });
 
     /* Locator salvo pode apontar além do fim (arquivo trocado). */
     setPageNumber((page) => clamp(page));
-  }, [numPages]);
+  }, [numPages, nextPage, previousPage]);
 
-  /* Com zoom, cada página nova começa do topo. */
+  /* Com zoom ou ajuste que rola, cada página nova começa do começo. */
   useEffect(() => {
-    viewerRef.current?.scrollTo({ top: 0, left: 0 });
-  }, [pageNumber]);
-
-  useEffect(() => {
-    if (!numPages || pageNumber > numPages) {
-      return;
-    }
-
-    const percentage = calculateProgress(pageNumber, numPages);
-
-    callbacksRef.current.onPageChange({
-      currentPage: pageNumber,
-      totalPages: numPages,
-      progress: percentage,
-      atStart: pageNumber <= 1,
-      atEnd: pageNumber >= numPages,
-      chapterTitle: "",
-    });
-
-    callbacksRef.current.onProgressChange({
-      currentPosition: pageNumber - 1,
-      totalPositions: numPages,
-      percentage,
-      locator: `pdf-page:${pageNumber}`,
-    });
-  }, [numPages, pageNumber]);
+    viewer?.scrollTo({ top: 0, left: 0 });
+  }, [viewer, start]);
 
   if (loadError) {
-    return (
-      <FileError
-        title="Não foi possível abrir o PDF."
-        message={
-          loadError === "download"
-            ? "Não foi possível baixar o arquivo. Verifique a conexão."
-            : "O arquivo pode estar corrompido ou fora do padrão PDF."
-        }
-        onRetry={() => {
-          setLoadError(null);
-          setRetryKey((previous) => previous + 1);
-        }}
-      />
-    );
+    return <FileError title="Não foi possível abrir o PDF." message={pdfErrorMessage(loadError)} onRetry={retry} />;
   }
+
+  /* Direita para a esquerda: a primeira página da dupla fica à direita. */
+  const ordered = direction === "rtl" ? [...shown].reverse() : shown;
+
+  /* Largura de cada página no ajuste escolhido (o zoom multiplica por cima). */
+  const availableWidth = (area.width - FRAME_PADDING) / ordered.length;
+  const availableHeight = area.height - FRAME_PADDING;
+  const fitted =
+    pages.fit === "width"
+      ? availableWidth
+      : pages.fit === "height"
+        ? availableHeight * (aspect ?? DEFAULT_PDF_ASPECT)
+        : Math.min(availableWidth, availableHeight * (aspect ?? DEFAULT_PDF_ASPECT));
+  const pageWidth = Math.max(Math.floor(fitted), MIN_PAGE_WIDTH);
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      {/* PDF */}
       <div
-        ref={viewerRef}
+        ref={setViewer}
         className="z-0 flex min-h-0 min-w-0 flex-1 items-start justify-start overflow-auto scrollbar-thin"
       >
         <div className="flex min-h-full w-max min-w-full shrink-0 items-center justify-center p-4">
           {!file ? (
-            <div className="flex h-[60vh] items-center justify-center text-sm text-contrast/50">
-              Abrindo PDF...
-            </div>
+            <ReaderLoading className="h-[60vh]">Abrindo PDF...</ReaderLoading>
           ) : (
-          <Document
-            key={retryKey}
-            file={file}
-            onLoadSuccess={({ numPages }) => {
-              setNumPages(numPages);
-            }}
-            onLoadError={(error) => {
-              console.error("Erro ao abrir PDF:", error);
-              setLoadError("file");
-            }}
-            loading={
-              <div className="flex h-[60vh] items-center justify-center text-sm text-contrast/50">
-                Abrindo PDF...
-              </div>
-            }
-          >
-            <Page
-              pageNumber={pageNumber}
-              scale={zoom}
-              width={pageWidth}
-              className="reader-pdf-page shadow-2xl shadow-black/60"
-              loading={null}
-            />
-          </Document>
+            <Document
+              key={retryKey}
+              file={file}
+              onLoadSuccess={(pdf) => {
+                setNumPages(pdf.numPages);
+                void firstPageAspect(pdf).then(setAspect);
+              }}
+              onLoadError={(error) => {
+                console.error("Erro ao abrir PDF:", error);
+                setLoadError("file");
+              }}
+              loading={<ReaderLoading className="h-[60vh]">Abrindo PDF...</ReaderLoading>}
+              className="flex"
+            >
+              {/*
+                * Na dupla, as páginas se encostam no meio, como o livro aberto.
+                * Só depois de medir a área e saber a proporção (senão a página
+                * nasceria com outro tamanho e seria desenhada de novo).
+                */}
+              {area.width > 0 &&
+                aspect !== null &&
+                ordered.map((page) => (
+                <Page
+                  key={page}
+                  pageNumber={page}
+                  scale={zoom}
+                  width={pageWidth}
+                  className="reader-pdf-page shadow-2xl shadow-black/60"
+                  loading={null}
+                />
+                ))}
+            </Document>
           )}
         </div>
       </div>
