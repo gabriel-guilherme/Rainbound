@@ -36,6 +36,7 @@ export default function WebtoonReader({
   onProgressChange,
   zoom,
   strip,
+  controlsHidden = false,
 }: ReaderEngineProps) {
   const { pages, status, errorKind, retry } = useComicPages(bookId, bookUrl);
   const totalPages = pages.length;
@@ -161,7 +162,9 @@ export default function WebtoonReader({
         aria-label={playing ? "Pausar rolagem automática" : "Rolagem automática"}
         title={playing ? "Pausar rolagem automática" : "Rolagem automática"}
         className={[
-          "absolute bottom-4 right-5 z-20 flex size-11 cursor-pointer items-center justify-center border shadow-hard-sm backdrop-blur-sm transition-colors",
+          "reader-float-bottom absolute bottom-4 right-5 z-20 flex size-11 cursor-pointer items-center justify-center border shadow-hard-sm backdrop-blur-sm transition duration-200",
+          /* Tela cheia do celular: some junto com o botão de sair, até um toque. */
+          controlsHidden ? "pointer-events-none opacity-0" : "",
           playing
             ? "border-contrast bg-contrast text-primary"
             : "border-contrast/15 bg-darkest/70 text-contrast/80 hover:text-contrast",

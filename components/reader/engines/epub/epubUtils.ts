@@ -71,7 +71,7 @@ export type AppliedDisplay = { zoom: number; frame: EpubFrame; typography: strin
  */
 export type EpubCallbacks = Pick<
   ReaderEngineProps,
-  "onReady" | "onPageChange" | "onProgressChange" | "onContentsChange" | "onTurnPage"
+  "onReady" | "onPageChange" | "onProgressChange" | "onContentsChange" | "onTurnPage" | "onTap"
 > & {
   onShown: () => void;
   onError: (kind: EpubErrorKind) => void;

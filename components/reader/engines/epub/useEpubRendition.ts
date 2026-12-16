@@ -6,6 +6,8 @@ import { EpubCFI } from "@likecoin/epub-ts";
 import type { EpubFlow } from "@/lib/preferences/rules";
 import { attachSwipe } from "@/lib/swipe";
 
+import { isPageTap } from "../../hooks/useImmersiveControls";
+
 import { getEpubPosition, isValidEpubLocator } from "../../readerUtils";
 import type { ReaderProgress, TurnDirection } from "../../readerTypes";
 import { readLocation } from "./epubLocations";
@@ -104,6 +106,10 @@ export function useEpubRendition(
     rendition.hooks.content.register((contents: { document: Document }) => {
       markAlignedParagraphs(contents.document);
       contents.document.addEventListener("keydown", forwardKeyToReader);
+      /* Toque no texto (não em link): o Reader mostra os botões do modo imersivo. */
+      contents.document.addEventListener("click", (event) => {
+        if (isPageTap(event.target)) callbacksRef.current.onTap?.();
+      });
 
       if (!scrolled) {
         attachSwipe(contents.document, () => ({

@@ -52,6 +52,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 │   ├── EpubDisplaySettings  opções do EPUB no painel, em ícones, por seção (part="text": fonte, entrelinha, alinhamento; part="page": margens, leitura)
 │   └── ChoiceGroup      uma opção do painel: botões de ícone lado a lado (rótulo em cima, nome de cada escolha no title)
 └── hooks/
+    ├── useImmersiveControls  modo imersivo do celular: botões por cima da leitura aparecem com um toque
     ├── usePageTurn       virar página empurrando (sai a atual, entra a nova; turnPage estável para o motor)
     ├── useReaderKeyboard atalhos ← → + − 0 Esc
     ├── useBookmarks      lista de marcadores e criar/renomear/apagar
@@ -156,7 +157,11 @@ do primeiro capítulo (capa), mostra o título do livro.
   (`FullScreenButton`). No celular, o mesmo ícone liga o **modo imersivo**:
   cabeçalho, rodapé e setas somem e o conteúdo ocupa a tela toda
   (respeitando o entalhe/barra de gestos). Um botão discreto no canto
-  superior direito, ou Esc, volta ao normal.
+  superior direito, ou Esc, volta ao normal. Os botões por cima da leitura
+  (sair da tela cheia e o play da rolagem automática) aparecem ao entrar e
+  a cada toque na página, por 3 s; outro toque esconde antes
+  (`useImmersiveControls`; no EPUB o toque vem do iframe por `onTap`).
+  Arrastar, rolar e tocar em botões ou links não contam.
 
 Teclado: ← → viram a página; + e − mudam o zoom; 0 volta a 100%. No EPUB,
 o motor repassa ao `Reader` as teclas pressionadas dentro do iframe do livro.

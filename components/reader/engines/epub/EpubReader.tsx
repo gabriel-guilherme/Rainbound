@@ -26,6 +26,7 @@ export default function EpubReader({
   onProgressChange,
   onContentsChange,
   onTurnPage,
+  onTap,
   zoom,
   theme,
   epub,
@@ -40,6 +41,7 @@ export default function EpubReader({
     onProgressChange,
     onContentsChange,
     onTurnPage,
+    onTap,
     onShown: () => setStatus("ready"),
     onError: (kind) => {
       setErrorKind(kind);

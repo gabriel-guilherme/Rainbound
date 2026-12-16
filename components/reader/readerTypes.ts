@@ -73,6 +73,10 @@ export type ReaderEngineProps = {
    * do iframe) pedem a virada ao Reader, que anima e chama o controller.
    */
   onTurnPage?: (direction: TurnDirection) => void;
+  /* Toque na página dentro do iframe (EPUB), que não chega ao Reader: mostra os botões do modo imersivo. */
+  onTap?: () => void;
+  /* Modo imersivo do celular sem toque recente: botões por cima da leitura somem. */
+  controlsHidden?: boolean;
 } & ReaderDisplayProps;
 
 /* Tema da área de leitura (Configurações do leitor). */
