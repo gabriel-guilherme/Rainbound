@@ -1,13 +1,17 @@
 # Deploy da API na VPS a cada push na main que mexe na API (ou no que ela usa)
-# ou na configuração do servidor (deploy/vps).
+# ou na configuração do servidor (deploy/vps). Sem registro de imagens: o
+# runner constrói a imagem e a manda direto para a VPS por SSH.
 #
-# 1. Builda a imagem (apps/api/Dockerfile) e publica no GitHub Container
-#    Registry (ghcr.io/<dono>/rainbound-api, tags `latest` e o commit).
+# 1. Builda a imagem (apps/api/Dockerfile) com o Docker do próprio runner,
+#    com a tag do commit (rainbound-api:<sha>).
 # 2. Copia deploy/vps/docker-compose.yml para ~/rainbound-api na VPS: o
 #    repositório manda nele; só o .env vive lá, com os segredos.
-# 3. Por SSH: puxa a imagem, roda as migrations do Prisma (serviço `migrate`,
-#    com o .env da VPS: a senha do banco não passa pelo GitHub) e sobe a API
-#    nova. O HTTPS fica com o Caddy compartilhado da VPS (~/edge), fora daqui.
+# 3. Envia a imagem compactada por SSH (docker save | docker load) e a marca
+#    também como `latest`, a que o compose usa.
+# 4. Roda as migrations do Prisma (serviço `migrate`, com o .env da VPS: a
+#    senha do banco não passa pelo GitHub), sobe a API nova e guarda só as 3
+#    versões mais recentes (para voltar atrás, ver deploy/vps/docker-compose.yml).
+# O HTTPS fica com o Caddy compartilhado da VPS (~/edge), fora daqui.
 #
 # Segredos do repositório (Settings → Secrets and variables → Actions):
 #   VPS_HOST, VPS_USER, VPS_SSH_KEY (chave privada de deploy), VPS_KNOWN_HOSTS
@@ -35,67 +39,51 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
-
-env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/rainbound-api
 
 jobs:
-  image:
-    name: Imagem da API
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      # BuildKit do espelho oficial no ECR Public: o Docker Hub recusa os
-      # downloads anônimos dos runners do GitHub (429 ou "authentication required").
-      - uses: docker/setup-buildx-action@v3
-        with:
-          driver-opts: image=public.ecr.aws/vend/moby/buildkit:buildx-stable-1
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: apps/api/Dockerfile
-          push: true
-          tags: |
-            ${{ env.IMAGE }}:latest
-            ${{ env.IMAGE }}:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
   deploy:
     name: Deploy na VPS
-    needs: image
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment: production
+    env:
+      IMAGE: rainbound-api:${{ github.sha }}
+      VPS: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
     steps:
       - uses: actions/checkout@v5
-        with:
-          sparse-checkout: deploy/vps
+
+      # Docker do runner (já com BuildKit): nada de setup-buildx, que baixaria
+      # o BuildKit do Docker Hub. A base do Dockerfile vem do espelho do ECR Public.
+      - name: Imagem da API
+        run: docker build -f apps/api/Dockerfile -t "$IMAGE" .
+
       - name: Configurar SSH
         run: |
           install -m 700 -d ~/.ssh
           echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  ServerAliveInterval 30\n' \
+            "${{ secrets.VPS_HOST }}" "${{ secrets.VPS_USER }}" > ~/.ssh/config
+
       - name: Copiar a configuração do servidor
         run: |
-          ssh -i ~/.ssh/deploy_key "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p ~/rainbound-api"
-          scp -i ~/.ssh/deploy_key deploy/vps/docker-compose.yml \
-            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:rainbound-api/"
-      - name: Migrations e API nova
-        env:
-          TAG: ${{ github.sha }}
+          ssh vps "mkdir -p ~/rainbound-api"
+          scp deploy/vps/docker-compose.yml vps:rainbound-api/
+
+      - name: Enviar a imagem
         run: |
-          ssh -i ~/.ssh/deploy_key "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-            "cd ~/rainbound-api && export API_TAG=$TAG && \
-             docker compose pull api migrate && \
-             docker compose run --rm migrate && \
-             docker compose up -d api && \
-             docker image prune -f"
+          docker save "$IMAGE" | gzip -1 | ssh vps "gunzip | docker load"
+          ssh vps "docker tag '$IMAGE' rainbound-api:latest"
+
+      - name: Migrations e API nova
+        run: |
+          ssh vps 'set -e
+            cd ~/rainbound-api
+            docker compose run --rm migrate
+            docker compose up -d api
+            # Guarda as 3 versões mais recentes (a do `latest` é uma delas).
+            docker image ls rainbound-api --format "{{.CreatedAt}}|{{.Tag}}" \
+              | grep -v "|latest$" | sort -r | tail -n +4 | cut -d"|" -f2 \
+              | xargs -r -I{} docker image rm "rainbound-api:{}" || true
+            docker image prune -f || true'
