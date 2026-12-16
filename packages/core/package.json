@@ -1,0 +1,23 @@
+{
+  "name": "@rainbound/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@rainbound/db": "*",
+    "aws4fetch": "^1.0.20",
+    "better-auth": "^1.7.30",
+    "cloudinary": "^2.11.0",
+    "fflate": "^0.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^5"
+  }
+}
