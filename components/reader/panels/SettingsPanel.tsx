@@ -39,7 +39,6 @@ type SettingsPanelProps = {
   strip?: { value: StripDisplay; onChange: (next: Partial<StripDisplay>) => void };
 };
 
-/* Tema da página: amostra das cores e o nome. */
 const THEME_CHOICES: Choice<ReaderTheme>[] = READER_THEMES.map((option) => ({
   value: option.value,
   label: `Tema ${option.label}`,
@@ -55,7 +54,6 @@ const THEME_CHOICES: Choice<ReaderTheme>[] = READER_THEMES.map((option) => ({
   ),
 }));
 
-/* Uma seção do painel: título pequeno e, abaixo, o conteúdo. */
 function renderSection(title: string, content: ReactNode, first = false) {
   return (
     <section
@@ -74,12 +72,9 @@ const sizeButtonClass =
   "flex h-9 cursor-pointer items-center justify-center text-contrast transition-colors hover:bg-contrast/10 disabled:cursor-not-allowed disabled:opacity-30 sm:h-8";
 
 /*
- * Painel "Configurações" do cabeçalho do leitor: seções numa rolagem só
- * (Texto ou Visualização, Página no EPUB, no PDF e no CBZ, Tema e Rodapé), cada uma com as
- * opções em ícones numa grade de duas colunas. No celular é uma gaveta
- * baixa (o livro fica visível em cima, mudando); no computador, um menu
- * preso ao botão. Tudo vem de useReaderSettings: segue a conta, menos o
- * zoom do PDF e do CBZ, que fica no navegador.
+ * Painel "Configurações" do leitor: seções numa rolagem só, com as opções
+ * em ícones. No celular é uma gaveta baixa (o livro fica visível em cima,
+ * mudando); no computador, um menu preso ao botão.
  */
 export default function SettingsPanel({
   canZoom,

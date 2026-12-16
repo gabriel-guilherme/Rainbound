@@ -10,7 +10,6 @@ import type { EpubDisplay } from "../readerTypes";
 import ChoiceGroup, { type Choice } from "./ChoiceGroup";
 
 type EpubDisplaySettingsProps = {
-  /* Seção do painel: texto (fonte, entrelinha, alinhamento) ou página (margens, leitura). */
   part: "text" | "page";
   value: EpubDisplay;
   onChange: (next: Partial<EpubDisplay>) => void;
@@ -21,7 +20,6 @@ type ReadingMode = "single" | "auto" | "scrolled";
 
 const ICON_SIZE = 18;
 
-/* Nome de uma opção, o mesmo de Configurações → Leitor (epubOptions). */
 function optionLabel(key: keyof EpubDisplay, value: string) {
   const group = [...EPUB_TEXT_GROUPS, ...EPUB_PAGE_GROUPS].find((item) => item.key === key);
 
@@ -85,10 +83,8 @@ const READING_CHOICES: Choice<ReadingMode>[] = [
 ];
 
 /*
- * Opções do EPUB no painel de Configurações do leitor, em ícones: na
- * seção Texto, fonte, entrelinha e alinhamento; na Página, margens e
- * leitura (uma página, duas ou rolagem). Cada uma é uma célula da grade
- * da seção no SettingsPanel. Segue a conta (useReaderSettings).
+ * Opções do EPUB no painel, em ícones: Texto (fonte, entrelinha,
+ * alinhamento) ou Página (margens, leitura).
  */
 export default function EpubDisplaySettings({ part, value, onChange }: EpubDisplaySettingsProps) {
   const reading: ReadingMode = value.epubFlow === "scrolled" ? "scrolled" : value.epubSpread;

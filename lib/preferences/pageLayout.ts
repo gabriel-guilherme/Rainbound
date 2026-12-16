@@ -27,7 +27,6 @@ export type PageLayout = {
   direction: PageDirection;
 };
 
-/* WEBTOON: divide ajuste, páginas e sentido com o CBZ; a leitura é a dele (rolagem por padrão). */
 export type PageLayoutFormat = "CBZ" | "PDF" | "WEBTOON";
 
 /*
@@ -44,14 +43,12 @@ export type StripWidth = (typeof STRIP_WIDTH_VALUES)[number];
 export type StripGap = (typeof STRIP_GAP_VALUES)[number];
 export type AutoScrollSpeed = (typeof AUTO_SCROLL_VALUES)[number];
 
-/* Campos de cada formato em ReaderPreferences. */
 const PAGE_LAYOUT_FIELDS = {
   CBZ: { fit: "comicFit", spread: "comicSpread", flow: "comicFlow", direction: "comicDirection" },
   PDF: { fit: "pdfFit", spread: "pdfSpread", flow: "pdfFlow", direction: "pdfDirection" },
   WEBTOON: { fit: "comicFit", spread: "comicSpread", flow: "webtoonFlow", direction: "comicDirection" },
 } as const satisfies Record<PageLayoutFormat, Record<keyof PageLayout, keyof ReaderPreferences>>;
 
-/* O layout das páginas de um formato (PDF, CBZ ou webtoon). */
 export function readPageLayout(preferences: ReaderPreferences, format: PageLayoutFormat): PageLayout {
   const fields = PAGE_LAYOUT_FIELDS[format];
 

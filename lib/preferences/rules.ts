@@ -12,12 +12,8 @@ export * from "./reader";
 
 /*
  * Preferências que seguem a conta (User.preferences, JSON), uma parte por
- * arquivo: aparência do site (appearance.ts), leitor (reader.ts, com o
- * EPUB em epub.ts e o layout das páginas em pageLayout.ts), estante
- * (library.ts) e, aqui, o conjunto com os avisos já vistos. Importe daqui:
- * este arquivo reexporta os outros. Funções puras, usadas no servidor
- * (lib/preferences/server.ts) e no navegador. Tudo que vem do banco ou do
- * navegador passa por elas: valor inválido vira o padrão (parse.ts).
+ * arquivo (aparência, leitor, EPUB, layout das páginas, estante); este
+ * reexporta todas. Valor inválido vira o padrão.
  *
  * Ficam no aparelho, de propósito: o zoom do PDF e do CBZ (depende da
  * tela) e a arrumação dos widgets (lib/dashboardLayout.ts).
@@ -36,7 +32,6 @@ export type UserPreferences = {
   tutorialIntroSeen: boolean;
 };
 
-/* O que está no banco, como as telas usam. */
 export function parseUserPreferences(value: unknown): UserPreferences {
   const object = asObject(value) ?? {};
 

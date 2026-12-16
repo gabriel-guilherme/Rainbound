@@ -28,12 +28,9 @@ function spreadEnd(start: number, twoPages: boolean, totalPages: number) {
 type PagedCallbacks = Pick<ReaderEngineProps, "onPageChange" | "onProgressChange">;
 
 /*
- * Páginas lado a lado dos motores paginados (ComicReader, PdfReader):
- * mede se cabem duas (área larga e deitada, com "Duas se couber"), diz
- * quais páginas mostrar (`start`..`end`), dá os passos de dupla em dupla
- * para os controles e avisa o Reader da posição: a primeira página da
- * dupla, com o progresso contado até a última. `locatorPrefix` monta o
- * locator salvo ("cbz-page", "pdf-page").
+ * Uma ou duas páginas lado a lado (ComicReader, PdfReader): quais mostrar,
+ * os passos de dupla em dupla e a posição para o Reader (a primeira página
+ * da dupla, com o progresso contado até a última).
  */
 export function usePageSpread({
   viewer,
@@ -43,7 +40,6 @@ export function usePageSpread({
   locatorPrefix,
   callbacksRef,
 }: {
-  /* A área que mostra as páginas (em estado, para medir quando aparece). */
   viewer: HTMLElement | null;
   spread: PageSpread;
   totalPages: number;
@@ -65,7 +61,6 @@ export function usePageSpread({
     layoutRef.current = { twoPages, totalPages };
   });
 
-  /* Próxima e anterior a partir de `page`, de dupla em dupla (sem passar das pontas). */
   const nextPage = useCallback((page: number) => {
     const { twoPages, totalPages } = layoutRef.current;
 
@@ -100,7 +95,6 @@ export function usePageSpread({
     });
   }, [start, end, totalPages, locatorPrefix, callbacksRef]);
 
-  /* Páginas na tela, na ordem de leitura. */
   const shown = end > start ? [start, end] : [start];
 
   return { start, end, shown, nextPage, previousPage };

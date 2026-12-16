@@ -16,7 +16,6 @@ type ReaderSettingsWindowProps = {
   showStrip: boolean;
 };
 
-/* Botão "Configurações" do cabeçalho do leitor e o painel ligado ao useReaderSettings. */
 export default function ReaderSettingsWindow({
   isOpen,
   onOpenChange,

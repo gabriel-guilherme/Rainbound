@@ -6,14 +6,11 @@ import { BASE_FONT_SIZE, MIN_SPREAD_WIDTH, buildBookTheme, computeEpubFrame } fr
 import { spreadMode, typographyKey, type EpubDisplayValues, type EpubRefs } from "./epubUtils";
 
 /*
- * Aparência na rendition já montada: tema, fonte, entrelinha,
- * alinhamento, margens, tamanho do texto e largura da área. Cores só
- * trocam o CSS; o resto muda a paginação, e o livro volta para o mesmo
- * trecho.
+ * Tema, texto, margens e tamanho da área na rendition montada: cores só
+ * trocam o CSS; o resto repagina e volta ao mesmo trecho.
  *
  * O epub-ts só repagina no `resize` da janela; aqui a área também muda
- * sem a janela mudar (modo tela cheia do celular esconde cabeçalho,
- * rodapé e setas), por isso o ResizeObserver.
+ * sem a janela mudar (modo imersivo), por isso o ResizeObserver.
  */
 export function useEpubAppearance(
   active: boolean,
@@ -54,7 +51,6 @@ export function useEpubAppearance(
 
       viewer.style.width = `${frame.width}px`;
       rendition.manager.settings.gap = frame.gap;
-      /* Recalcula colunas e páginas com o tamanho e o espaço novos. */
       rendition.spread(spreadMode(epub), MIN_SPREAD_WIDTH);
       rendition.manager.updateLayout();
       rendition.clear();

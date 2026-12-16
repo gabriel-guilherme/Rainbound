@@ -31,11 +31,6 @@ import {
 } from "./pageLayout";
 import { asObject, pickOption } from "./parse";
 
-/*
- * Preferências do leitor (User.preferences.reader): tema, texto e página
- * do EPUB (epub.ts), layout das páginas do PDF, CBZ e webtoon e rolagem
- * de imagens (pageLayout.ts) e o que mostrar no rodapé.
- */
 
 export const READER_THEME_VALUES = ["night", "sepia", "light"] as const;
 

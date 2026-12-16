@@ -156,10 +156,7 @@ export default function Reader({
   const { currentPage, totalPages } = pageInfo;
   const canNavigate = isReady && totalPages > 0;
 
-  /*
-   * Webtoon e EPUB em rolagem: sem as setas dos lados nem o arraste, e a
-   * "virada" (teclado) rola uma tela, sem a animação de página.
-   */
+  /* Rolagens: sem as setas dos lados nem o arraste; o teclado rola uma tela. */
   const isScrolling = isVertical || (format === "EPUB" && settings.epub.epubFlow === "scrolled");
 
   const { pageRef, turnPage, goToPrevious, goToNext, cancelTurn } = usePageTurn(

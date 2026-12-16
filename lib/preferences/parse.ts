@@ -8,7 +8,6 @@ export function pickOption<T extends string>(values: readonly T[], value: unknow
   return values.includes(value as T) ? (value as T) : fallback;
 }
 
-/* O valor como objeto simples (não array nem null), ou null. */
 export function asObject(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)

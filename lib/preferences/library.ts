@@ -9,7 +9,6 @@ import {
 } from "../books/library";
 import { asObject } from "./parse";
 
-/* Preferências da estante (User.preferences.library). */
 
 /*
  * Arrumação das prateleiras na estante: a ordem e as minimizadas (só o

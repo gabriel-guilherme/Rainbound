@@ -24,7 +24,6 @@ export type PdfLoadError = "download" | "file";
  */
 export function usePdfFile(bookId: number, bookUrl: string) {
   const [file, setFile] = useState<{ data: Uint8Array } | null>(null);
-  /* Falha ao baixar (rede) ou ao abrir (arquivo inválido; o <Document> avisa). */
   const [loadError, setLoadError] = useState<PdfLoadError | null>(null);
   const [retryKey, setRetryKey] = useState(0);
 
@@ -76,7 +75,6 @@ export async function firstPageAspect(pdf: PdfPageSource) {
   }
 }
 
-/* Texto da tela de erro do PDF. */
 export function pdfErrorMessage(kind: PdfLoadError) {
   return kind === "download"
     ? "Não foi possível baixar o arquivo. Verifique a conexão."

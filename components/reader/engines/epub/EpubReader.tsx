@@ -13,13 +13,9 @@ import { useEpubBook } from "./useEpubBook";
 import { useEpubRendition } from "./useEpubRendition";
 
 /*
- * Leitor de EPUB (@likecoin/epub-ts), em três partes:
- * - useEpubBook: baixa e abre o livro uma vez (locations, sumário);
- * - useEpubRendition: desenha o livro, refeito ao trocar Páginas/Rolagem;
- * - useEpubAppearance: tema, texto, margens e tamanho da área na
- *   rendition já montada.
- * Regras do tema e da moldura em epubTheme.ts; locations e posição atual
- * em epubLocations.ts.
+ * EPUB (@likecoin/epub-ts): useEpubBook abre o livro uma vez,
+ * useEpubRendition o desenha (refeito ao trocar Páginas/Rolagem) e
+ * useEpubAppearance aplica tema, texto e margens.
  */
 export default function EpubReader({
   bookId,
@@ -36,7 +32,6 @@ export default function EpubReader({
 }: ReaderEngineProps) {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorKind, setErrorKind] = useState<EpubErrorKind>("file");
-  /* Área que rola no modo Rolagem, para a barra do app. */
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
 
   const callbacks: EpubCallbacks = {
@@ -91,7 +86,6 @@ export default function EpubReader({
     <div ref={areaRef} className="group/overlay-scroll relative flex h-full w-full min-w-0 justify-center">
       <div ref={viewerRef} className="h-full max-w-full overflow-hidden" />
 
-      {/* Rolagem: a barra do app, na borda direita da área. */}
       <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
 
       {status === "loading" && (

@@ -26,11 +26,9 @@ import {
 } from "./epubUtils";
 
 /*
- * Rendition (a parte do epub-ts que desenha o livro): montada quando o
- * livro abre e refeita ao trocar entre Páginas e Rolagem (o epub-ts usa um
- * gerenciador diferente para cada um). Abre onde estava (troca de modo)
- * ou na posição salva (`initialLocator`), liga teclado e arraste dentro
- * do iframe e avisa o Reader a cada mudança de posição.
+ * Rendition (a parte do epub-ts que desenha): refeita ao trocar entre
+ * Páginas e Rolagem (gerenciadores diferentes), abrindo onde estava ou na
+ * posição salva.
  */
 export function useEpubRendition(
   loaded: LoadedBook | null,
@@ -72,7 +70,6 @@ export function useEpubRendition(
       spread: spreadMode(epub),
       minSpreadWidth: MIN_SPREAD_WIDTH,
       flow: scrolled ? "scrolled" : "paginated",
-      /* Rolagem contínua: um capítulo emenda no outro. */
       manager: scrolled ? "continuous" : "default",
       gap: frame.gap,
       /*
@@ -108,7 +105,6 @@ export function useEpubRendition(
       markAlignedParagraphs(contents.document);
       contents.document.addEventListener("keydown", forwardKeyToReader);
 
-      /* Na rolagem o dedo rola o texto; arrastar para o lado não vira nada. */
       if (!scrolled) {
         attachSwipe(contents.document, () => ({
           onPrevious: () => turn("previous"),

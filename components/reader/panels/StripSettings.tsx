@@ -52,12 +52,7 @@ const SPEED_CHOICES: Choice<AutoScrollSpeed>[] = (["slow", "medium", "fast"] as 
   content: <span className="text-[11px]">{stripOptionLabel("autoScrollSpeed", value)}</span>,
 }));
 
-/*
- * Leitura em rolagem de imagens (webtoon e quadrinhos em CBZ com
- * "Rolagem") no painel de Configurações do leitor (seção Rolagem): largura
- * da tira, espaço entre as páginas e a velocidade da rolagem automática
- * (que o botão de play no leitor liga). Segue a conta (useReaderSettings).
- */
+/* Rolagem de imagens (webtoon e CBZ em rolagem) no painel, em ícones. */
 export default function StripSettings({ value, onChange }: StripSettingsProps) {
   return (
     <>

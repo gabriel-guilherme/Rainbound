@@ -24,12 +24,8 @@ const SIDE_PADDING = 32;
 const RENDER_AROUND = 2;
 
 /*
- * Leitor de PDF em rolagem ("Rolagem" nas Configurações): as páginas uma
- * embaixo da outra, em rolagem vertical contínua (posição, volta à página
- * salva e controles em useScrollPages). Todas ocupam a altura certa desde
- * o início (pela proporção da primeira página), mas só as perto da atual
- * são desenhadas pelo pdf.js. O locator é o mesmo do PdfReader
- * (`pdf-page:N`): trocar de modo não perde o lugar.
+ * PDF em rolagem: todas as páginas reservam a altura certa desde o início
+ * (pela proporção da primeira), mas só as perto da atual são desenhadas.
  */
 export default function PdfScrollReader({
   bookId,
@@ -53,7 +49,6 @@ export default function PdfScrollReader({
     callbacksRef.current = { onReady, onPageChange, onProgressChange };
   });
 
-  /* Com a proporção, todas as páginas já têm a altura final. */
   const isSized = useCallback(() => aspect !== null, [aspect]);
 
   const { attachScroller, scroller, pageRefs, currentPage } = useScrollPages({
@@ -119,7 +114,6 @@ export default function PdfScrollReader({
         )}
       </div>
 
-      {/* A barra do app, na borda direita. */}
       <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
     </div>
   );
