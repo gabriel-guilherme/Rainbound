@@ -63,8 +63,13 @@ export default function ScrollRail({
       }
 
       const size = visible / total;
+      const offset = (position / (total - visible)) * (1 - size);
 
-      setThumb({ size, offset: (position / (total - visible)) * (1 - size) });
+      setThumb((previous) =>
+        previous && Math.abs(previous.size - size) < 0.0005 && Math.abs(previous.offset - offset) < 0.0005
+          ? previous
+          : { size, offset },
+      );
     }
 
     function handleScroll() {

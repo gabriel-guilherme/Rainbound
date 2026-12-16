@@ -84,7 +84,17 @@ export function useScrollPages({
     const atTop = element.scrollTop <= 4;
     const atBottom = element.scrollTop + element.clientHeight >= element.scrollHeight - 4;
 
-    setPosition({ page: atBottom ? totalPages : page, atTop, atBottom });
+    const next = { page: atBottom ? totalPages : page, atTop, atBottom };
+
+    /*
+     * Só grava se mudou: medir a cada quadro (rolagem automática) com um
+     * objeto novo avisaria o Reader sem parar.
+     */
+    setPosition((previous) =>
+      previous.page === next.page && previous.atTop === next.atTop && previous.atBottom === next.atBottom
+        ? previous
+        : next,
+    );
   }, [totalPages]);
 
   /* Volta à página salva quando as de cima já têm altura. */
