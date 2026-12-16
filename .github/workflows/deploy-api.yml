@@ -77,9 +77,12 @@ jobs:
             "$host" "$user" > ~/.ssh/config
           echo "Chaves esperadas (VPS_KNOWN_HOSTS):"
           ssh-keygen -lf ~/.ssh/known_hosts
+          # Só diagnóstico: a conexão de verdade confere as chaves (StrictHostKeyChecking).
           echo "Chaves que o servidor apresenta:"
-          ssh-keyscan -t ed25519,ecdsa,rsa "$host" 2>/dev/null | ssh-keygen -lf -
+          ssh-keyscan -T 20 -t ed25519,ecdsa,rsa "$host" > /tmp/scan 2>/tmp/scan.err || true
+          ssh-keygen -lf /tmp/scan || { echo "(não deu para ler)"; cat /tmp/scan.err; }
           ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null && echo "Chave de deploy: formato ok"
+          ssh -o ConnectTimeout=20 vps 'echo "Conexão com a VPS: ok, como $(whoami)"'
 
       - name: Copiar a configuração do servidor
         run: |
