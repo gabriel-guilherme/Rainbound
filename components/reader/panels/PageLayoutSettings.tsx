@@ -67,10 +67,8 @@ const DIRECTION_CHOICES: Choice<PageDirection>[] = [
 ];
 
 /*
- * Layout das páginas (PDF e quadrinhos em CBZ) no painel de Configurações
- * do leitor (seção Página), em ícones: ajuste, páginas na tela, leitura e
- * sentido. Na Rolagem só a própria escolha de leitura vale (as outras
- * ficam apagadas). Cada formato guarda o seu na conta (useReaderSettings).
+ * Layout das páginas (PDF e CBZ) no painel, em ícones. Na rolagem só a
+ * leitura vale (as outras ficam apagadas).
  */
 export default function PageLayoutSettings({ value, onChange }: PageLayoutSettingsProps) {
   return (

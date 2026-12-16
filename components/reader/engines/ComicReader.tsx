@@ -10,11 +10,8 @@ import type { ReaderEngineProps } from "../readerTypes";
 import ReaderLoading from "../ReaderLoading";
 
 /*
- * Leitor de CBZ: o arquivo é um ZIP de imagens (aberto por useComicPages).
- * Mostra uma página ou duas lado a lado (usePageSpread), na ordem do
- * sentido de leitura, com o ajuste escolhido (página inteira, largura ou
- * altura) e o zoom por cima. Na Rolagem e no webtoon, o Reader usa o
- * WebtoonReader.
+ * CBZ paginado: uma página ou duas lado a lado, com o ajuste escolhido e o
+ * zoom por cima. Na rolagem (e no webtoon), o Reader usa o WebtoonReader.
  */
 export default function ComicReader({
   bookId,
@@ -31,7 +28,6 @@ export default function ComicReader({
   const { pages: files, status, errorKind, retry } = useComicPages(bookId, bookUrl);
   const [pageNumber, setPageNumber] = useState(() => getComicPage(locator));
 
-  /* A área, em estado: mede se cabem duas páginas. */
   const [viewer, setViewer] = useState<HTMLDivElement | null>(null);
 
   const totalPages = files.length;
@@ -51,7 +47,6 @@ export default function ComicReader({
     callbacksRef,
   });
 
-  /* Entrega o controle ao Reader quando as páginas estão prontas. */
   useEffect(() => {
     if (!totalPages) return;
 

@@ -13,14 +13,9 @@ const SCROLL_STEP = 0.85;
 type ScrollCallbacks = Pick<ReaderEngineProps, "onReady" | "onPageChange" | "onProgressChange">;
 
 /*
- * Leitura em rolagem vertical (WebtoonReader e PdfScrollReader): as
- * páginas uma embaixo da outra, num elemento que rola. Lê a página atual
- * (a que cruza a linha de leitura; a última no fim), volta à página salva
- * quando as de cima já têm altura (`isSized`), entrega os controles ao
- * Reader (setas e teclado rolam uma tela; saltos vão à página) e avisa a
- * posição com o locator do formato (`locatorPrefix`: "cbz-page",
- * "pdf-page"). Até voltar à página salva, nada é informado (não salvar a
- * página 1 por engano).
+ * Leitura em rolagem vertical (WebtoonReader, PdfScrollReader): página atual,
+ * volta à salva, controles e posição. Até voltar à página salva, nada é
+ * informado (não salvar a página 1 por engano).
  */
 export function useScrollPages({
   totalPages,
@@ -97,7 +92,6 @@ export function useScrollPages({
     );
   }, [totalPages]);
 
-  /* Volta à página salva quando as de cima já têm altura. */
   const tryRestore = useCallback(() => {
     if (restored || !totalPages) return;
 
@@ -116,7 +110,6 @@ export function useScrollPages({
     tryRestore();
   }, [tryRestore]);
 
-  /* Entrega o controle ao Reader quando as páginas estão prontas. */
   useEffect(() => {
     if (!totalPages) return;
 

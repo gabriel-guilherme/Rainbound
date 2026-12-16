@@ -19,10 +19,8 @@ const FRAME_PADDING = 32;
 const MIN_PAGE_WIDTH = 120;
 
 /*
- * Leitor de PDF (react-pdf): uma página ou duas lado a lado
- * (usePageSpread), na ordem do sentido de leitura, com o ajuste escolhido
- * (página inteira, largura ou altura, pela proporção das páginas do
- * arquivo) e o zoom por cima. Na Rolagem, o Reader usa o PdfScrollReader.
+ * PDF paginado: uma página ou duas lado a lado, com o ajuste escolhido
+ * (pela proporção das páginas do arquivo) e o zoom por cima.
  */
 export default function PdfReader({
   bookId,
@@ -45,14 +43,10 @@ export default function PdfReader({
   const [aspect, setAspect] = useState<number | null>(null);
   const [pageNumber, setPageNumber] = useState(() => getPdfPage(locator));
 
-  /* A área, em estado: mede o tamanho e se cabem duas páginas. */
   const [viewer, setViewer] = useState<HTMLDivElement | null>(null);
   const area = useAreaSize(viewer);
 
-  /*
-   * Callbacks em ref: o Reader pode recriá-los a cada render sem
-   * disparar os efeitos de novo.
-   */
+  /* Callbacks em ref: o Reader os recria a cada render. */
   const callbacksRef = useRef({ onReady, onPageChange, onProgressChange });
 
   useEffect(() => {
@@ -68,9 +62,6 @@ export default function PdfReader({
     callbacksRef,
   });
 
-  /*
-   * Entrega o controle ao Reader quando o documento carrega.
-   */
   useEffect(() => {
     if (!numPages) return;
 
@@ -99,7 +90,6 @@ export default function PdfReader({
   /* Direita para a esquerda: a primeira página da dupla fica à direita. */
   const ordered = direction === "rtl" ? [...shown].reverse() : shown;
 
-  /* Largura de cada página no ajuste escolhido (o zoom multiplica por cima). */
   const availableWidth = (area.width - FRAME_PADDING) / ordered.length;
   const availableHeight = area.height - FRAME_PADDING;
   const fitted =

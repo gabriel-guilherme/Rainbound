@@ -73,6 +73,10 @@ export type ReaderEngineProps = {
    * do iframe) pedem a virada ao Reader, que anima e chama o controller.
    */
   onTurnPage?: (direction: TurnDirection) => void;
+  /* Toque na página dentro do iframe (EPUB), que não chega ao Reader: mostra os botões do modo imersivo. */
+  onTap?: () => void;
+  /* Modo imersivo do celular sem toque recente: botões por cima da leitura somem. */
+  controlsHidden?: boolean;
 } & ReaderDisplayProps;
 
 /* Tema da área de leitura (Configurações do leitor). */
@@ -83,7 +87,6 @@ export type EpubDisplay = Pick<
   "epubFont" | "epubLineHeight" | "epubMargins" | "epubAlign" | "epubSpread" | "epubFlow"
 >;
 
-/* Rolagem de imagens (WebtoonReader): largura da tira, espaço e rolagem automática. */
 export type StripDisplay = Pick<ReaderPreferences, "stripWidth" | "stripGap" | "autoScrollSpeed">;
 
 /* Configurações visuais que o Reader repassa a todo motor. */
@@ -91,11 +94,9 @@ export type ReaderDisplayProps = {
   /* PDF/CBZ: escala da página. EPUB: multiplicador do tamanho do texto. */
   zoom: number;
   theme: ReaderTheme;
-  /* Só o motor de EPUB usa. */
   epub: EpubDisplay;
   /* Layout das páginas do formato aberto (PDF ou CBZ; nos outros, o padrão). */
   pages: PageLayout;
-  /* Só o WebtoonReader usa. */
   strip: StripDisplay;
   /* Sentido da leitura (o Reader já resolve o "automático" do CBZ). */
   direction: ReadingDirection;

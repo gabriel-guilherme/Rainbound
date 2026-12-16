@@ -23,13 +23,9 @@ const GAPS: Record<StripGap, number> = { none: 0, small: 8, large: 24 };
 const SPEEDS: Record<AutoScrollSpeed, number> = { slow: 40, medium: 80, fast: 160 };
 
 /*
- * Leitor em rolagem do CBZ (webtoon, e quadrinhos com "Rolagem"): as
- * páginas uma embaixo da outra em rolagem vertical contínua (posição, volta
- * à página salva e controles em useScrollPages), na largura da tira ou da
- * tela, com o espaço escolhido entre elas. O botão de play desce a tira
- * sozinho na velocidade escolhida; rolar, tocar, usar o teclado ou chegar
- * ao fim pausa. O locator é o mesmo do ComicReader (`cbz-page:N`), então dá
- * para trocar o tipo do livro ou o modo de leitura sem perder o progresso.
+ * CBZ em rolagem (webtoon e quadrinhos com "Rolagem"), com largura da tira,
+ * espaço entre páginas e rolagem automática (rolar, tocar, teclado ou o fim
+ * pausam). Mesmo locator do ComicReader (`cbz-page:N`).
  */
 export default function WebtoonReader({
   bookId,
@@ -40,6 +36,7 @@ export default function WebtoonReader({
   onProgressChange,
   zoom,
   strip,
+  controlsHidden = false,
 }: ReaderEngineProps) {
   const { pages, status, errorKind, retry } = useComicPages(bookId, bookUrl);
   const totalPages = pages.length;
@@ -121,7 +118,6 @@ export default function WebtoonReader({
 
   const eagerUntil = initialPage + EAGER_AFTER;
 
-  /* Tira: estreita (feita para celular) ou a largura da tela; o zoom multiplica. */
   const width = strip.stripWidth === "full" ? `${zoom * 100}%` : `min(100%, ${STRIP_WIDTH * zoom}px)`;
 
   return (
@@ -156,7 +152,6 @@ export default function WebtoonReader({
         </div>
       </div>
 
-      {/* A barra do app, na borda direita. */}
       <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
 
       <button
@@ -167,7 +162,9 @@ export default function WebtoonReader({
         aria-label={playing ? "Pausar rolagem automática" : "Rolagem automática"}
         title={playing ? "Pausar rolagem automática" : "Rolagem automática"}
         className={[
-          "absolute bottom-4 right-5 z-20 flex size-11 cursor-pointer items-center justify-center border shadow-hard-sm backdrop-blur-sm transition-colors",
+          "reader-float-bottom absolute bottom-4 right-5 z-20 flex size-11 cursor-pointer items-center justify-center border shadow-hard-sm backdrop-blur-sm transition duration-200",
+          /* Tela cheia do celular: some junto com o botão de sair, até um toque. */
+          controlsHidden ? "pointer-events-none opacity-0" : "",
           playing
             ? "border-contrast bg-contrast text-primary"
             : "border-contrast/15 bg-darkest/70 text-contrast/80 hover:text-contrast",

@@ -2,12 +2,7 @@ import type { AutoScrollSpeed, StripGap, StripWidth } from "@/lib/preferences/ru
 
 import type { StripDisplay } from "./readerTypes";
 
-/*
- * Rótulos das opções da leitura em rolagem de imagens (webtoon e
- * quadrinhos em CBZ com "Rolagem"), usados no painel do leitor
- * (StripSettings, com ícones) e em Configurações → Leitor. O efeito fica
- * no WebtoonReader.
- */
+/* Rótulos da rolagem de imagens: painel e Configurações → Leitor. */
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -42,7 +37,6 @@ export const STRIP_GROUPS: StripOptionGroup[] = [
   { key: "autoScrollSpeed", label: "Rolagem automática", options: SPEED_OPTIONS },
 ];
 
-/* Nome de uma opção (o mesmo no painel e em Configurações → Leitor). */
 export function stripOptionLabel(key: keyof StripDisplay, value: string) {
   const group = STRIP_GROUPS.find((item) => item.key === key);
 

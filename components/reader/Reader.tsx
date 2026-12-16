@@ -11,6 +11,7 @@ import ReaderSettingsWindow from "@/components/reader/panels/ReaderSettingsWindo
 import UnsupportedFormat from "@/components/reader/UnsupportedFormat";
 import NextVolumePrompt from "@/components/reader/NextVolumePrompt";
 import { useBookmarks } from "@/components/reader/hooks/useBookmarks";
+import { isPageTap, useImmersiveControls } from "@/components/reader/hooks/useImmersiveControls";
 import { usePageTurn } from "@/components/reader/hooks/usePageTurn";
 import { useReaderKeyboard } from "@/components/reader/hooks/useReaderKeyboard";
 import { useReaderProgress } from "@/components/reader/hooks/useReaderProgress";
@@ -129,9 +130,10 @@ export default function Reader({
   /*
    * Celular: esconde cabeçalho, rodapé e setas para o conteúdo ocupar
    * a tela toda (no lugar da tela cheia do navegador, que o Safari do
-   * iPhone não oferece). As páginas viram arrastando para o lado.
+   * iPhone não oferece). As páginas viram arrastando para o lado; os
+   * botões por cima da leitura aparecem com um toque.
    */
-  const [isImmersive, setIsImmersive] = useState(false);
+  const { isImmersive, enterImmersive, exitImmersive, handleTap, controlsHidden } = useImmersiveControls();
 
   const canZoom = Boolean(Engine) && limits.max > limits.min;
 
@@ -156,10 +158,7 @@ export default function Reader({
   const { currentPage, totalPages } = pageInfo;
   const canNavigate = isReady && totalPages > 0;
 
-  /*
-   * Webtoon e EPUB em rolagem: sem as setas dos lados nem o arraste, e a
-   * "virada" (teclado) rola uma tela, sem a animação de página.
-   */
+  /* Rolagens: sem as setas dos lados nem o arraste; o teclado rola uma tela. */
   const isScrolling = isVertical || (format === "EPUB" && settings.epub.epubFlow === "scrolled");
 
   const { pageRef, turnPage, goToPrevious, goToNext, cancelTurn } = usePageTurn(
@@ -168,8 +167,6 @@ export default function Reader({
     direction,
     !isScrolling,
   );
-
-  const exitImmersive = useCallback(() => setIsImmersive(false), []);
 
   useReaderKeyboard({
     canNavigate,
@@ -224,7 +221,7 @@ export default function Reader({
     >
       <header
         className={[
-          "reader-header relative z-10 flex shrink-0 items-center justify-between border-b border-contrast/10 px-3 sm:px-5",
+          "reader-header relative z-10 flex shrink-0 items-center justify-between px-3 sm:px-5",
           isImmersive ? "max-sm:hidden" : "",
         ].join(" ")}
       >
@@ -307,7 +304,7 @@ export default function Reader({
           {/* Celular: modo imersivo. A partir de sm: tela cheia do navegador. */}
           <button
             type="button"
-            onClick={() => setIsImmersive(true)}
+            onClick={enterImmersive}
             aria-label="Tela cheia"
             title="Tela cheia"
             className="flex h-10 w-10 cursor-pointer items-center justify-center text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast sm:hidden"
@@ -323,7 +320,11 @@ export default function Reader({
         className={[
           "relative min-h-0 flex-1",
           isImmersive ? "reader-immersive" : "",
+          isImmersive && isScrolling ? "reader-flush" : "",
         ].join(" ")}
+        onClick={(event) => {
+          if (isPageTap(event.target)) handleTap();
+        }}
       >
         {isImmersive && (
           <button
@@ -331,7 +332,10 @@ export default function Reader({
             onClick={exitImmersive}
             aria-label="Sair da tela cheia"
             title="Sair da tela cheia"
-            className="reader-immersive-exit absolute right-2 z-20 flex size-9 cursor-pointer items-center justify-center bg-darkest/60 text-contrast/60 backdrop-blur-sm transition-colors hover:text-contrast sm:hidden"
+            className={[
+              "reader-immersive-exit absolute right-2 z-20 flex size-9 cursor-pointer items-center justify-center bg-darkest/60 text-contrast/60 backdrop-blur-sm transition duration-200 hover:text-contrast sm:hidden",
+              controlsHidden ? "pointer-events-none opacity-0" : "",
+            ].join(" ")}
           >
             <Minimize size={18} strokeWidth={1.8} />
           </button>
@@ -357,6 +361,8 @@ export default function Reader({
                 onProgressChange={setReaderProgress}
                 onContentsChange={setChapters}
                 onTurnPage={turnPage}
+                onTap={handleTap}
+                controlsHidden={controlsHidden}
                 zoom={zoom}
                 theme={theme}
                 epub={settings.epub}

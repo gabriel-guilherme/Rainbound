@@ -11,12 +11,7 @@
 .reader-header {
    padding-top: env(safe-area-inset-top);
    height: calc(4rem + env(safe-area-inset-top));
-   /* Mesma sombra do cabeçalho do site; mais fraca nos temas claros. */
-   box-shadow: var(
-      --reader-header-shadow,
-      0 3px 0 -1px rgb(0 0 0 / 0.35),
-      0 12px 26px -8px rgb(0 0 0 / 0.8)
-   );
+   box-shadow: var(--reader-header-shadow, 0 6px 12px -6px rgb(0 0 0 / 0.45));
 }
 
 /*
@@ -37,12 +32,20 @@
 
 /*
  * Modo imersivo (celular): sem cabeçalho e rodapé, o conteúdo respeita
- * o entalhe e a barra de gestos do aparelho.
+ * o entalhe e a barra de gestos do aparelho. Nas rolagens (.reader-flush)
+ * ele vai até as bordas, por baixo da barra de status, como num app: o
+ * que fica atrás dela aparece ao rolar. Nos modos paginados não dá para
+ * rolar, então o espaço fica reservado.
  */
 @media (max-width: 639px) {
-   .reader-immersive {
+   .reader-immersive:not(.reader-flush) {
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
+   }
+
+   /* Botões no pé da leitura (play da rolagem automática) ficam acima da barra de gestos. */
+   .reader-immersive.reader-flush .reader-float-bottom {
+      bottom: calc(1rem + env(safe-area-inset-bottom));
    }
 }
 
@@ -105,8 +108,7 @@
    --color-shadow: rgb(39 25 28 / 0.35);
    --color-scrim: rgb(39 25 28 / 0.45);
    color-scheme: light;
-   --reader-header-shadow: 0 2px 0 -1px rgb(0 0 0 / 0.08),
-      0 10px 22px -10px rgb(0 0 0 / 0.25);
+   --reader-header-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.18);
 }
 
 /* Amostra do tema: fundo da página com uma faixa da cor do texto. */

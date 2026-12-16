@@ -24,12 +24,9 @@ type ScrollRailProps = {
 };
 
 /*
- * Barra de rolagem do app, por cima do conteúdo, no lugar da do navegador:
- * fina, reta, só aparece com o mouse em cima do pai (`group/overlay-scroll`)
- * ou enquanto rola (dedo, roda, teclado), fica na cor de destaque ao passar
- * o mouse e pode ser arrastada; clicar no trilho anda uma tela. Usada nas
- * fileiras do Explorar (OverlayScroller, na horizontal) e nas leituras em
- * rolagem do leitor (EPUB em Rolagem e webtoon, na vertical).
+ * Barra de rolagem do app, por cima do conteúdo e no lugar da do navegador:
+ * aparece com o mouse em cima do pai (`group/overlay-scroll`) ou enquanto
+ * rola, pode ser arrastada e clicar no trilho anda uma tela.
  */
 export default function ScrollRail({
   target,
@@ -141,7 +138,6 @@ export default function ScrollRail({
     setIsDragging(false);
   }
 
-  /* Clique no trilho: anda uma tela para aquele lado. */
   function jump(event: ReactPointerEvent<HTMLDivElement>) {
     if (!target || !thumb) return;
 

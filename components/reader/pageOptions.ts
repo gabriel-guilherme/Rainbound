@@ -6,13 +6,7 @@ import type {
   PageSpread,
 } from "@/lib/preferences/rules";
 
-/*
- * Rótulos das opções de layout das páginas (PDF e quadrinhos em CBZ),
- * usados no painel do leitor (PageLayoutSettings, com ícones) e em
- * Configurações → Leitor. O efeito de cada uma fica nos motores
- * (ComicReader, PdfReader e, na rolagem, WebtoonReader e
- * PdfScrollReader) e no Reader (sentido).
- */
+/* Rótulos do layout das páginas (PDF e CBZ): painel e Configurações → Leitor. */
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -53,7 +47,6 @@ export const PAGE_GROUPS: PageOptionGroup[] = [
   { key: "direction", label: "Sentido", options: DIRECTION_OPTIONS },
 ];
 
-/* Nome de uma opção (o mesmo no painel e em Configurações → Leitor). */
 export function pageOptionLabel(key: keyof PageLayout, value: string) {
   const group = PAGE_GROUPS.find((item) => item.key === key);
 

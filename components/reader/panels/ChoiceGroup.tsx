@@ -22,9 +22,8 @@ type ChoiceGroupProps<T extends string> = {
 };
 
 /*
- * Uma opção do painel de Configurações do leitor: botões lado a lado com
- * ícone ou amostra, com o rótulo em cima. Cada botão diz o nome da
- * escolha no `title` (ao passar o mouse) e para o leitor de tela.
+ * Uma opção do painel do leitor: botões lado a lado com o rótulo em cima;
+ * o nome de cada escolha vai no `title` e para o leitor de tela.
  */
 export default function ChoiceGroup<T extends string>({
   label,

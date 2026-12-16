@@ -9,11 +9,7 @@ import type {
 
 import type { EpubDisplay } from "./readerTypes";
 
-/*
- * Rótulos das opções do texto do EPUB, usados no painel do leitor
- * (SettingsPanel) e em Configurações → Leitor. O efeito de cada uma no
- * livro fica em engines/epub/epubTheme.ts.
- */
+/* Rótulos das opções do EPUB: painel e Configurações → Leitor. */
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -58,14 +54,12 @@ const FLOW_OPTIONS: readonly Option<EpubFlow>[] = [
   { value: "scrolled", label: "Rolagem" },
 ];
 
-/* Texto: como as letras aparecem. */
 export const EPUB_TEXT_GROUPS: EpubOptionGroup[] = [
   { key: "epubFont", label: "Fonte", options: FONT_OPTIONS },
   { key: "epubLineHeight", label: "Entrelinha", options: LINE_HEIGHT_OPTIONS },
   { key: "epubAlign", label: "Alinhamento", options: ALIGN_OPTIONS },
 ];
 
-/* Página: margens e como o livro se divide na tela. */
 export const EPUB_PAGE_GROUPS: EpubOptionGroup[] = [
   { key: "epubMargins", label: "Margens", options: MARGIN_OPTIONS },
   { key: "epubFlow", label: "Leitura", options: FLOW_OPTIONS },

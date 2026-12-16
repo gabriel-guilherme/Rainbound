@@ -18,7 +18,6 @@ const SHEET_MOTION = {
   transition: { duration: 0.2, ease: [0.2, 0.8, 0.2, 1] },
 } as const;
 
-/* Mesmo corte do `sm:` do Tailwind. */
 const WIDE_QUERY = "(min-width: 40rem)";
 
 type HeaderActionWindowProps = {
@@ -144,7 +143,6 @@ export default function HeaderActionWindow({
           .join(" ")}
       >
         {icon}
-        {/* Aberto: fundo aceso e um traço na cor de destaque embaixo do ícone. */}
         <span
           aria-hidden="true"
           className={[

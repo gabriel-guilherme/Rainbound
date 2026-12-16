@@ -52,7 +52,8 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 │   ├── EpubDisplaySettings  opções do EPUB no painel, em ícones, por seção (part="text": fonte, entrelinha, alinhamento; part="page": margens, leitura)
 │   └── ChoiceGroup      uma opção do painel: botões de ícone lado a lado (rótulo em cima, nome de cada escolha no title)
 └── hooks/
-    ├── usePageTurn       virar página com animação (turnPage estável para o motor)
+    ├── useImmersiveControls  modo imersivo do celular: botões por cima da leitura aparecem com um toque
+    ├── usePageTurn       virar página empurrando (sai a atual, entra a nova; turnPage estável para o motor)
     ├── useReaderKeyboard atalhos ← → + − 0 Esc
     ├── useBookmarks      lista de marcadores e criar/renomear/apagar
     ├── useReaderProgress salvamento de progresso (só avança; debounce + ao sair/fechar)
@@ -156,7 +157,11 @@ do primeiro capítulo (capa), mostra o título do livro.
   (`FullScreenButton`). No celular, o mesmo ícone liga o **modo imersivo**:
   cabeçalho, rodapé e setas somem e o conteúdo ocupa a tela toda
   (respeitando o entalhe/barra de gestos). Um botão discreto no canto
-  superior direito, ou Esc, volta ao normal.
+  superior direito, ou Esc, volta ao normal. Os botões por cima da leitura
+  (sair da tela cheia e o play da rolagem automática) aparecem ao entrar e
+  a cada toque na página, por 3 s; outro toque esconde antes
+  (`useImmersiveControls`; no EPUB o toque vem do iframe por `onTap`).
+  Arrastar, rolar e tocar em botões ou links não contam.
 
 Teclado: ← → viram a página; + e − mudam o zoom; 0 volta a 100%. No EPUB,
 o motor repassa ao `Reader` as teclas pressionadas dentro do iframe do livro.
@@ -181,12 +186,16 @@ estilo e `epub:type`; `http-equiv` e folhas XSLT saem. Se o DOMPurify não
 for suportado ou falhar, o capítulo sai vazio. Com scripts liberados o
 sandbox não protege mais: qualquer mudança aqui precisa manter essa limpeza.
 
-Ao virar a página (setas, teclado ou arraste), a página nova entra
-deslizando do lado da direção (Web Animations API, 280 ms). O `Reader`
-guarda o pedido e só anima quando o motor avisa a nova posição em
-`onPageChange`; o EPUB pede a virada por `onTurnPage` para passar pelo
-mesmo caminho. Saltos pelo seletor de página/sumário não animam, e
-`prefers-reduced-motion` desliga a animação.
+Ao virar a página (setas, teclado ou arraste), a página empurra
+(`usePageTurn`, Web Animations API): a atual sai inteira pelo lado da
+leitura (140 ms, acelerando) e só então o motor troca; a nova entra pelo
+outro lado (220 ms, assentando) quando o motor avisa a nova posição em
+`onPageChange`. Os motores só desenham a página atual (EPUB em iframe, PDF
+em canvas), por isso as duas etapas não acontecem juntas. O EPUB pede a
+virada por `onTurnPage` para passar pelo mesmo caminho. Virada no meio de
+outra corta a saída e troca na hora; sem mudança em 1,5 s (fim do livro),
+a área volta ao lugar. Saltos pelo seletor de página/sumário não animam,
+nem as rolagens, e `prefers-reduced-motion` desliga a animação.
 
 **Mangá (direita para a esquerda):** livro do tipo `MANGA` em PDF/CBZ lê
 com o início à direita (`getReadingDirection` em `readerUtils.ts`). A seta

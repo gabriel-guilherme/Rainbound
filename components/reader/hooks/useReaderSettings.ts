@@ -247,7 +247,6 @@ export function useReaderSettings(
     epubFlow: synced.epubFlow,
   };
 
-  /* Layout das páginas: cada formato (PDF, CBZ, webtoon) guarda o seu. */
   const layoutFormat: PageLayoutFormat = format === "PDF" ? "PDF" : isWebtoon ? "WEBTOON" : "CBZ";
 
   const strip: StripDisplay = {
