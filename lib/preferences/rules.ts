@@ -52,7 +52,8 @@ export const EPUB_TEXT_SIZE = { min: 0.75, max: 2, step: 0.125 } as const;
 /*
  * Aparência do texto do EPUB (o que cada valor vira no livro fica em
  * components/reader/engines/epub/epubTheme.ts; rótulos, em epubOptions.ts).
- * "original" na fonte: a do próprio livro.
+ * "original" na fonte (Automático, o padrão): a do próprio livro, ou a
+ * serifa onde ele não escolhe nenhuma.
  */
 export const EPUB_FONT_VALUES = ["original", "serif", "sans"] as const;
 export const EPUB_LINE_HEIGHT_VALUES = ["compact", "normal", "relaxed"] as const;
@@ -69,6 +70,25 @@ export type EpubAlign = (typeof EPUB_ALIGN_VALUES)[number];
 export type EpubSpread = (typeof EPUB_SPREAD_VALUES)[number];
 export type EpubFlow = (typeof EPUB_FLOW_VALUES)[number];
 
+/*
+ * Quadrinhos e mangás em CBZ (o que cada valor vira na tela fica no
+ * ComicReader; rótulos, em components/reader/comicOptions.ts). Webtoon
+ * não usa: é sempre rolagem.
+ * - ajuste: página inteira na tela, largura toda (rola para baixo) ou
+ *   altura toda (rola para o lado);
+ * - "auto" nas páginas: duas lado a lado em telas largas (capa sozinha);
+ * - "auto" no sentido: pelo tipo (mangá da direita para a esquerda).
+ */
+export const COMIC_FIT_VALUES = ["page", "width", "height"] as const;
+export const COMIC_SPREAD_VALUES = ["single", "auto"] as const;
+export const COMIC_FLOW_VALUES = ["paginated", "scrolled"] as const;
+export const COMIC_DIRECTION_VALUES = ["auto", "ltr", "rtl"] as const;
+
+export type ComicFit = (typeof COMIC_FIT_VALUES)[number];
+export type ComicSpread = (typeof COMIC_SPREAD_VALUES)[number];
+export type ComicFlow = (typeof COMIC_FLOW_VALUES)[number];
+export type ComicDirection = (typeof COMIC_DIRECTION_VALUES)[number];
+
 export type ReaderPreferences = {
   theme: ReaderThemeValue;
   epubTextSize: number;
@@ -78,6 +98,10 @@ export type ReaderPreferences = {
   epubAlign: EpubAlign;
   epubSpread: EpubSpread;
   epubFlow: EpubFlow;
+  comicFit: ComicFit;
+  comicSpread: ComicSpread;
+  comicFlow: ComicFlow;
+  comicDirection: ComicDirection;
   /* Hora no rodapé. */
   showClock: boolean;
   /* Botão de cronômetro e timer no rodapé. */
@@ -124,12 +148,16 @@ export type UserPreferences = {
 export const DEFAULT_READER_PREFERENCES: ReaderPreferences = {
   theme: "night",
   epubTextSize: 1,
-  epubFont: "serif",
+  epubFont: "original",
   epubLineHeight: "normal",
   epubMargins: "normal",
   epubAlign: "justify",
   epubSpread: "auto",
   epubFlow: "paginated",
+  comicFit: "page",
+  comicSpread: "single",
+  comicFlow: "paginated",
+  comicDirection: "auto",
   showClock: true,
   showSession: true,
   showStreak: true,
@@ -216,6 +244,14 @@ export function parseReaderPreferences(value: unknown): ReaderPreferences | null
     epubAlign: pickOption(EPUB_ALIGN_VALUES, object.epubAlign, DEFAULT_READER_PREFERENCES.epubAlign),
     epubSpread: pickOption(EPUB_SPREAD_VALUES, object.epubSpread, DEFAULT_READER_PREFERENCES.epubSpread),
     epubFlow: pickOption(EPUB_FLOW_VALUES, object.epubFlow, DEFAULT_READER_PREFERENCES.epubFlow),
+    comicFit: pickOption(COMIC_FIT_VALUES, object.comicFit, DEFAULT_READER_PREFERENCES.comicFit),
+    comicSpread: pickOption(COMIC_SPREAD_VALUES, object.comicSpread, DEFAULT_READER_PREFERENCES.comicSpread),
+    comicFlow: pickOption(COMIC_FLOW_VALUES, object.comicFlow, DEFAULT_READER_PREFERENCES.comicFlow),
+    comicDirection: pickOption(
+      COMIC_DIRECTION_VALUES,
+      object.comicDirection,
+      DEFAULT_READER_PREFERENCES.comicDirection,
+    ),
     showClock: flag("showClock"),
     showSession: flag("showSession"),
     showStreak: flag("showStreak"),

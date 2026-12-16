@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { saveReaderPreferences } from "@/app/preferences/actions";
 import SettingSwitch from "@/components/common/SettingSwitch";
+import { COMIC_GROUPS, isComicGroupDisabled, type ComicOptionGroup } from "@/components/reader/comicOptions";
 import { EPUB_PAGE_GROUPS, EPUB_TEXT_GROUPS, type EpubOptionGroup } from "@/components/reader/epubOptions";
 import { READER_THEMES } from "@/components/reader/hooks/useReaderSettings";
 import {
@@ -23,8 +24,9 @@ const stepButtonClass =
 
 /*
  * As mesmas preferências do painel do leitor (tema, tamanho do texto, fonte,
- * entrelinha, margens e paginação do EPUB, itens do rodapé), gravadas na
- * conta com saveReaderPreferences.
+ * entrelinha, margens e paginação do EPUB, ajuste, páginas, leitura e
+ * sentido dos quadrinhos em CBZ, itens do rodapé), gravadas na conta com
+ * saveReaderPreferences.
  */
 export default function ReaderSettings({ initial }: { initial: ReaderPreferences }) {
   const [value, setValue] = useState(initial);
@@ -57,6 +59,21 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
   const textPercent = Math.round(value.epubTextSize * 100);
 
   /* Fonte, entrelinha, margens... (só EPUB). */
+  function renderComicRow(group: ComicOptionGroup) {
+    if (isComicGroupDisabled(group.key, value)) return null;
+
+    return (
+      <SettingsRow key={group.key} label={group.label} hint="Só nos quadrinhos e mangás em CBZ.">
+        <SegmentedControl
+          label={group.label}
+          options={group.options}
+          value={value[group.key]}
+          onChange={(option: string) => update({ [group.key]: option })}
+        />
+      </SettingsRow>
+    );
+  }
+
   function renderEpubRow(group: EpubOptionGroup) {
     if (group.key === "epubSpread" && value.epubFlow === "scrolled") return null;
 
@@ -111,6 +128,7 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
 
       {EPUB_TEXT_GROUPS.map(renderEpubRow)}
       {EPUB_PAGE_GROUPS.map(renderEpubRow)}
+      {COMIC_GROUPS.map(renderComicRow)}
 
       <fieldset className="px-5 py-4 sm:px-6">
         <legend className="sr-only">Mostrar no rodapé do leitor</legend>

@@ -7,8 +7,9 @@ import SettingSwitch from "@/components/common/SettingSwitch";
 import SlidingNumber from "@/components/common/SlidingNumber";
 
 import { READER_THEMES, type ZoomLimits } from "../hooks/useReaderSettings";
-import type { EpubDisplay, ReaderTheme } from "../readerTypes";
+import type { ComicDisplay, EpubDisplay, ReaderTheme } from "../readerTypes";
 import ChoiceGroup, { type Choice } from "./ChoiceGroup";
+import ComicDisplaySettings from "./ComicDisplaySettings";
 import EpubDisplaySettings from "./EpubDisplaySettings";
 
 type SettingsPanelProps = {
@@ -29,6 +30,8 @@ type SettingsPanelProps = {
   onShowStreakChange: (show: boolean) => void;
   /* Só no EPUB: fonte, entrelinha, margens, alinhamento e leitura. */
   epub?: { value: EpubDisplay; onChange: (next: Partial<EpubDisplay>) => void };
+  /* Só nos quadrinhos em CBZ (não webtoon): ajuste, páginas, leitura e sentido. */
+  comic?: { value: ComicDisplay; onChange: (next: Partial<ComicDisplay>) => void };
 };
 
 /* Tema da página: amostra das cores e o nome. */
@@ -67,7 +70,7 @@ const sizeButtonClass =
 
 /*
  * Painel "Configurações" do cabeçalho do leitor: seções numa rolagem só
- * (Texto ou Visualização, Página no EPUB, Tema e Rodapé), cada uma com as
+ * (Texto ou Visualização, Página no EPUB e no CBZ, Tema e Rodapé), cada uma com as
  * opções em ícones numa grade de duas colunas. No celular é uma gaveta
  * baixa (o livro fica visível em cima, mudando); no computador, um menu
  * preso ao botão. Tudo vem de useReaderSettings: segue a conta, menos o
@@ -89,6 +92,7 @@ export default function SettingsPanel({
   showStreak,
   onShowStreakChange,
   epub,
+  comic,
 }: SettingsPanelProps) {
   const zoomPercent = Math.round(zoom * 100);
 
@@ -157,7 +161,17 @@ export default function SettingsPanel({
           )}
         </>
       ) : (
-        zoomGroup && renderSection("Visualização", <div className={gridClass}>{zoomGroup}</div>, true)
+        <>
+          {zoomGroup && renderSection("Visualização", <div className={gridClass}>{zoomGroup}</div>, true)}
+          {comic &&
+            renderSection(
+              "Página",
+              <div className={gridClass}>
+                <ComicDisplaySettings value={comic.value} onChange={comic.onChange} />
+              </div>,
+              !zoomGroup,
+            )}
+        </>
       )}
 
       {renderSection(
@@ -169,7 +183,7 @@ export default function SettingsPanel({
           value={theme}
           onChange={onThemeChange}
         />,
-        !epub && !zoomGroup,
+        !epub && !comic && !zoomGroup,
       )}
 
       {renderSection(

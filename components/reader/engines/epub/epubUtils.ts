@@ -86,6 +86,9 @@ export type EpubCallbacks = Pick<
   onScroller: (element: HTMLElement | null) => void;
 };
 
+/* O que o EPUB usa das configurações visuais do Reader. */
+export type EpubDisplayValues = Pick<ReaderDisplayProps, "zoom" | "theme" | "epub">;
+
 /* Refs que o EpubReader cria e os hooks dividem. */
 export type EpubRefs = {
   /* Área que o leitor dá ao livro; o viewer fica centralizado nela. */
@@ -96,7 +99,7 @@ export type EpubRefs = {
   /* Última posição mostrada: ao refazer a rendition ou a paginação, volta para ela. */
   lastCfiRef: RefObject<string | null>;
   /* Valores atuais, para quem roda fora do render (rendition, observer). */
-  displayRef: RefObject<ReaderDisplayProps>;
+  displayRef: RefObject<EpubDisplayValues>;
   callbacksRef: RefObject<EpubCallbacks>;
 };
 

@@ -103,10 +103,14 @@ export default function Reader({
   nextVolume: NextVolume | null;
   offline?: boolean;
 }) {
-  const isVertical = format === "CBZ" && type === "WEBTOON";
+  const settings = useReaderSettings(format, preferences, offline);
+  const { theme, zoom, limits } = settings;
+  const isWebtoon = format === "CBZ" && type === "WEBTOON";
+  const isComic = format === "CBZ" && !isWebtoon;
+  const isVertical = isWebtoon || (isComic && settings.comic.comicFlow === "scrolled");
   const Engine = isVertical ? WebtoonEngine : engines[format];
   const isPaged = PAGED_FORMATS.includes(format);
-  const direction = getReadingDirection(type, format);
+  const direction = getReadingDirection(type, format, settings.comic.comicDirection);
 
   const controllerRef = useRef<ReaderController | null>(null);
 
@@ -128,8 +132,6 @@ export default function Reader({
    */
   const [isImmersive, setIsImmersive] = useState(false);
 
-  const settings = useReaderSettings(format, preferences, offline);
-  const { theme, zoom, limits } = settings;
   const canZoom = Boolean(Engine) && limits.max > limits.min;
 
   const { saved, forceSave } = useReaderProgress({
@@ -297,7 +299,7 @@ export default function Reader({
             onOpenChange={setIsSettingsOpen}
             settings={settings}
             canZoom={canZoom}
-            isEpub={format === "EPUB"}
+            kind={format === "EPUB" ? "epub" : isComic ? "comic" : null}
           />
 
           {/* Celular: modo imersivo. A partir de sm: tela cheia do navegador. */}
@@ -347,7 +349,7 @@ export default function Reader({
               <Engine
                 bookId={bookId}
                 bookUrl={initialBookUrl}
-                locator={locator}
+                locator={readerProgress?.locator ?? locator}
                 onReady={handleReady}
                 onPageChange={setPageInfo}
                 onProgressChange={setReaderProgress}
@@ -356,6 +358,8 @@ export default function Reader({
                 zoom={zoom}
                 theme={theme}
                 epub={settings.epub}
+                comic={settings.comic}
+                direction={direction}
               />
             </div>
           </ReaderNavigation>

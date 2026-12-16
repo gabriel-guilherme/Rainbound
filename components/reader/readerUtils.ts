@@ -1,6 +1,7 @@
 import type ePub from "@likecoin/epub-ts";
 
 import { ContentType, FileFormat } from "@/generated/prisma/enums";
+import type { ComicDirection } from "@/lib/preferences/rules";
 
 import type { ReadingDirection } from "./readerTypes";
 
@@ -11,7 +12,10 @@ import type { ReadingDirection } from "./readerTypes";
 export function getReadingDirection(
   type: ContentType,
   format: FileFormat,
+  comicDirection: ComicDirection = "auto",
 ): ReadingDirection {
+  if (format === FileFormat.CBZ && comicDirection !== "auto") return comicDirection;
+
   const isPaged = format === FileFormat.PDF || format === FileFormat.CBZ;
 
   return type === ContentType.MANGA && isPaged ? "rtl" : "ltr";

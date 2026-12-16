@@ -11,8 +11,8 @@ type ReaderSettingsWindowProps = {
   onOpenChange: (open: boolean) => void;
   settings: ReaderSettings;
   canZoom: boolean;
-  /* Mostra as opções de texto e página. */
-  isEpub: boolean;
+  /* Opções do formato: texto e página (EPUB) ou página (quadrinhos em CBZ). */
+  kind: "epub" | "comic" | null;
 };
 
 /* Botão "Configurações" do cabeçalho do leitor e o painel ligado ao useReaderSettings. */
@@ -21,7 +21,7 @@ export default function ReaderSettingsWindow({
   onOpenChange,
   settings,
   canZoom,
-  isEpub,
+  kind,
 }: ReaderSettingsWindowProps) {
   return (
     <HeaderActionWindow
@@ -49,7 +49,8 @@ export default function ReaderSettingsWindow({
         onShowSessionChange={settings.setShowSession}
         showStreak={settings.showStreak}
         onShowStreakChange={settings.setShowStreak}
-        epub={isEpub ? { value: settings.epub, onChange: settings.setEpub } : undefined}
+        epub={kind === "epub" ? { value: settings.epub, onChange: settings.setEpub } : undefined}
+        comic={kind === "comic" ? { value: settings.comic, onChange: settings.setComic } : undefined}
       />
     </HeaderActionWindow>
   );

@@ -11,7 +11,7 @@ import {
   type ReaderPreferences,
 } from "@/lib/preferences/rules";
 
-import type { EpubDisplay, ReaderTheme } from "../readerTypes";
+import type { ComicDisplay, EpubDisplay, ReaderTheme } from "../readerTypes";
 
 export const READER_THEMES: { value: ReaderTheme; label: string }[] = [
   { value: "night", label: "Noite" },
@@ -241,6 +241,13 @@ export function useReaderSettings(
     epubFlow: synced.epubFlow,
   };
 
+  const comic: ComicDisplay = {
+    comicFit: synced.comicFit,
+    comicSpread: synced.comicSpread,
+    comicFlow: synced.comicFlow,
+    comicDirection: synced.comicDirection,
+  };
+
   return {
     theme: synced.theme,
     zoom,
@@ -249,6 +256,8 @@ export function useReaderSettings(
     resetZoom: () => setZoom(1),
     epub,
     setEpub: (next: Partial<EpubDisplay>) => update(next),
+    comic,
+    setComic: (next: Partial<ComicDisplay>) => update(next),
     limits,
     showClock: synced.showClock,
     showSession: synced.showSession,

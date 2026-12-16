@@ -2,9 +2,8 @@
 
 import { useEffect } from "react";
 
-import type { ReaderDisplayProps } from "../../readerTypes";
 import { BASE_FONT_SIZE, MIN_SPREAD_WIDTH, buildBookTheme, computeEpubFrame } from "./epubTheme";
-import { spreadMode, typographyKey, type EpubRefs } from "./epubUtils";
+import { spreadMode, typographyKey, type EpubDisplayValues, type EpubRefs } from "./epubUtils";
 
 /*
  * Aparência na rendition já montada: tema, fonte, entrelinha,
@@ -18,7 +17,7 @@ import { spreadMode, typographyKey, type EpubRefs } from "./epubUtils";
  */
 export function useEpubAppearance(
   active: boolean,
-  { zoom, theme, epub }: ReaderDisplayProps,
+  { zoom, theme, epub }: EpubDisplayValues,
   refs: EpubRefs,
 ) {
   const { areaRef, viewerRef, renditionRef, appliedRef, lastCfiRef, displayRef } = refs;
