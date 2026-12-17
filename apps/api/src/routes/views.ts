@@ -94,7 +94,7 @@ endpoint(viewRoutes, {
 
 endpoint(viewRoutes, {
   method: "get",
-  path: "/books/recent-spines",
+  path: "/library/recent-spines",
   tags: ["Estante"],
   summary: "Os últimos livros cadastrados, como lombadas",
   query: z.object({ take: z.coerce.number().int().min(1).max(48).optional() }),

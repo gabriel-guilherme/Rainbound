@@ -54,7 +54,7 @@ export default async function NewBookPage({
   if (modo !== "obra") return <AddChooser />;
 
   const [neighbors, prefill] = await Promise.all([
-    apiRequest<Awaited<ReturnType<typeof getRecentSpines>>>("/v1/books/recent-spines", {
+    apiRequest<Awaited<ReturnType<typeof getRecentSpines>>>("/v1/library/recent-spines", {
       query: { take: NEIGHBOR_COUNT },
     }),
     exploreId !== null
