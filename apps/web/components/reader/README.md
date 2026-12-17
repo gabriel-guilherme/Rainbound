@@ -34,7 +34,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 │   │   ├── EpubReader        junta as peças abaixo, estado de carregando/erro
 │   │   ├── useEpubBook       baixa e abre o livro uma vez (locations, sumário)
 │   │   ├── useEpubRendition  desenha o livro; refeito ao trocar Páginas/Rolagem, volta ao trecho
-│   │   ├── useEpubAppearance tema, texto, margens e tamanho da área na rendition montada (ResizeObserver)
+│   │   ├── useEpubAppearance tema, texto, margens e tamanho da área na rendition montada; repagina na âncora
 │   │   ├── epubTheme         tema e moldura (fonte, entrelinha, alinhamento, margens, largura da linha)
 │   │   ├── epubLocations     cache das locations e posição atual (readLocation)
 │   │   ├── epubUtils         tipos do epub-ts e dos hooks, teclado no iframe
@@ -83,6 +83,17 @@ A porcentagem conta a página atual como lida (`calculateProgress`), então a
 última página dá 100%. No EPUB, "página" é uma posição de ~1024 caracteres
 (`book.locations`): não muda com o tamanho do texto nem com a tela, mas não
 é a página exibida. Na última tela (`atEnd`), conta como a última posição.
+
+No EPUB, a posição para onde o leitor volta ao repaginar é uma âncora
+(`lastCfiRef`) que só anda quando a página mostrada deixa de contê-la: girar
+a tela, entrar em tela cheia ou mudar o texto e voltar devolve a mesma
+página. Do primeiro sinal de mudança de tamanho até a área assentar
+(`relayoutRef`), as posições que o epub-ts informa são ignoradas (são de
+telas intermediárias), e no fim a página é refeita na âncora
+(`useEpubAppearance`). A trava só sai depois de esvaziar a fila do epub-ts e
+esperar dois quadros: ele lê a posição num `requestAnimationFrame` depois de
+cada display, e essas leituras atrasadas trocavam a âncora (cada giro
+recuava uma página).
 
 Além disso, todo motor recebe `zoom`, `theme` e `epub` (`ReaderDisplayProps`;
 `epub`, a aparência do texto do EPUB, só o motor de EPUB usa):

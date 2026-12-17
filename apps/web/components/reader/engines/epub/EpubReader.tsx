@@ -55,6 +55,7 @@ export default function EpubReader({
   const renditionRef = useRef<Rendition | null>(null);
   const appliedRef = useRef<AppliedDisplay | null>(null);
   const lastCfiRef = useRef<string | null>(null);
+  const relayoutRef = useRef(0);
   const displayRef = useRef({ zoom, theme, epub });
   const callbacksRef = useRef(callbacks);
 
@@ -64,6 +65,7 @@ export default function EpubReader({
     renditionRef,
     appliedRef,
     lastCfiRef,
+    relayoutRef,
     displayRef,
     callbacksRef,
   };
@@ -86,7 +88,10 @@ export default function EpubReader({
 
   return (
     <div ref={areaRef} className="group/overlay-scroll relative flex h-full w-full min-w-0 justify-center">
-      <div ref={viewerRef} className="h-full max-w-full overflow-hidden" />
+      <div
+        ref={viewerRef}
+        className="h-full max-w-full overflow-hidden transition-opacity ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
+      />
 
       <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
 

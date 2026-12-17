@@ -10,7 +10,7 @@ import { isPageTap } from "../../hooks/useImmersiveControls";
 
 import { getEpubPosition, isValidEpubLocator } from "../../readerUtils";
 import type { ReaderProgress, TurnDirection } from "../../readerTypes";
-import { readLocation } from "./epubLocations";
+import { locationContains, readLocation } from "./epubLocations";
 import {
   BASE_FONT_SIZE,
   MIN_SPREAD_WIDTH,
@@ -44,6 +44,7 @@ export function useEpubRendition(
     renditionRef,
     appliedRef,
     lastCfiRef,
+    relayoutRef,
     displayRef,
     callbacksRef,
   } = refs;
@@ -120,11 +121,19 @@ export function useEpubRendition(
     });
 
     rendition.on("relocated", (location: EpubLocation) => {
+      if (relayoutRef.current > 0) return;
+
       const position = readLocation(book, rendition, tocEntries, epubCfi, location);
 
       if (!position) return;
 
-      lastCfiRef.current = position.progress.locator;
+      /* A âncora só anda quando sai da tela: redesenhar a mesma página não a muda. */
+      const anchor = lastCfiRef.current;
+
+      if (!anchor || !locationContains(epubCfi, location, anchor)) {
+        lastCfiRef.current = position.progress.locator;
+      }
+
       callbacksRef.current.onPageChange(position.pageInfo);
 
       /*
@@ -219,6 +228,7 @@ export function useEpubRendition(
     renditionRef,
     appliedRef,
     lastCfiRef,
+    relayoutRef,
     displayRef,
     callbacksRef,
   ]);
