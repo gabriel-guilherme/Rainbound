@@ -13,6 +13,7 @@ const SHOW_FOR = 3000;
  */
 export function useImmersiveControls() {
   const [isImmersive, setIsImmersive] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
   const [controlsShown, setControlsShown] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
   const stateRef = useRef({ isImmersive, controlsShown });
@@ -31,6 +32,7 @@ export function useImmersiveControls() {
 
   const enterImmersive = useCallback(() => {
     setIsImmersive(true);
+    setHasEntered(true);
     showControls();
   }, [showControls]);
 
@@ -56,6 +58,12 @@ export function useImmersiveControls() {
 
   return {
     isImmersive,
+    /* Classes de cabeçalho, rodapé e setas: no modo imersivo somem com fade e saem do layout. */
+    chromeClassName: [
+      "transition-[color,opacity,display] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] transition-discrete motion-reduce:transition-none",
+      hasEntered ? "max-sm:starting:opacity-0" : "",
+      isImmersive ? "max-sm:hidden max-sm:opacity-0" : "",
+    ].join(" "),
     enterImmersive,
     exitImmersive,
     handleTap,

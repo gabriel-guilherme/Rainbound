@@ -87,8 +87,10 @@ export type EpubRefs = {
   viewerRef: RefObject<HTMLDivElement | null>;
   renditionRef: RefObject<Rendition | null>;
   appliedRef: RefObject<AppliedDisplay | null>;
-  /* Última posição mostrada: ao refazer a rendition ou a paginação, volta para ela. */
+  /* Âncora: ao refazer a rendition ou a paginação, volta para ela. */
   lastCfiRef: RefObject<string | null>;
+  /* Mudanças de tamanho em andamento: enquanto > 0, as posições do epub-ts são ignoradas. */
+  relayoutRef: RefObject<number>;
   /* Valores atuais, para quem roda fora do render (rendition, observer). */
   displayRef: RefObject<EpubDisplayValues>;
   callbacksRef: RefObject<EpubCallbacks>;

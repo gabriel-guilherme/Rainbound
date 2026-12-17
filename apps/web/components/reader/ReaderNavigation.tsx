@@ -13,8 +13,7 @@ type ReaderNavigationProps = {
   onNext: () => void;
   previousDisabled?: boolean;
   nextDisabled?: boolean;
-  /* Modo imersivo do celular: esconde as setas (o gesto continua). */
-  hideArrowsOnMobile?: boolean;
+  arrowClassName?: string;
   direction?: ReadingDirection;
   vertical?: boolean;
 };
@@ -25,7 +24,7 @@ export default function ReaderNavigation({
   onNext,
   previousDisabled = false,
   nextDisabled = false,
-  hideArrowsOnMobile = false,
+  arrowClassName: chromeClassName = "",
   direction = "ltr",
   vertical = false,
 }: ReaderNavigationProps) {
@@ -72,8 +71,8 @@ export default function ReaderNavigation({
   }
 
   const arrowClassName = [
-    "flex w-7 shrink-0 cursor-pointer items-center justify-center self-stretch p-0 text-contrast/40 transition-colors hover:text-contrast disabled:pointer-events-none disabled:opacity-0 sm:w-auto sm:p-2",
-    hideArrowsOnMobile ? "max-sm:hidden" : "",
+    "flex w-7 shrink-0 cursor-pointer items-center justify-center self-stretch p-0 text-contrast/40 hover:text-contrast disabled:pointer-events-none disabled:opacity-0 sm:w-auto sm:p-2",
+    chromeClassName || "transition-colors",
   ].join(" ");
 
   const isRtl = direction === "rtl";

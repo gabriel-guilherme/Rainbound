@@ -86,7 +86,15 @@ export default function ReaderSettings({ initial }: { initial: ReaderPreferences
 
   function renderStripRow(group: StripOptionGroup) {
     return (
-      <SettingsRow key={group.key} label={group.label} hint="Webtoons e quadrinhos em CBZ na rolagem.">
+      <SettingsRow
+        key={group.key}
+        label={group.label}
+        hint={
+          group.key === "autoScrollSpeed"
+            ? "Na rolagem: webtoons, CBZ, PDF e EPUB."
+            : "Na rolagem: webtoons, CBZ e PDF."
+        }
+      >
         <SegmentedControl
           label={group.label}
           options={group.options}

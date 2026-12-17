@@ -35,8 +35,12 @@ type SettingsPanelProps = {
   epub?: { value: EpubDisplay; onChange: (next: Partial<EpubDisplay>) => void };
   /* PDF e quadrinhos em CBZ (não webtoon): ajuste, páginas, leitura e sentido. */
   pages?: { value: PageLayout; onChange: (next: Partial<PageLayout>) => void };
-  /* Rolagem de imagens (webtoon e CBZ em rolagem): largura, espaço e rolagem automática. */
-  strip?: { value: StripDisplay; onChange: (next: Partial<StripDisplay>) => void };
+  /* Rolagens: largura, espaço e rolagem automática (`parts`: no EPUB, só a velocidade). */
+  strip?: {
+    value: StripDisplay;
+    onChange: (next: Partial<StripDisplay>) => void;
+    parts?: readonly (keyof StripDisplay)[];
+  };
 };
 
 const THEME_CHOICES: Choice<ReaderTheme>[] = READER_THEMES.map((option) => ({
@@ -160,6 +164,13 @@ export default function SettingsPanel({
               <EpubDisplaySettings part="page" value={epub.value} onChange={epub.onChange} />
             </div>,
           )}
+          {strip &&
+            renderSection(
+              "Rolagem",
+              <div className={gridClass}>
+                <StripSettings value={strip.value} onChange={strip.onChange} parts={strip.parts} />
+              </div>,
+            )}
         </>
       ) : (
         <>
@@ -176,7 +187,7 @@ export default function SettingsPanel({
             renderSection(
               "Rolagem",
               <div className={gridClass}>
-                <StripSettings value={strip.value} onChange={strip.onChange} />
+                <StripSettings value={strip.value} onChange={strip.onChange} parts={strip.parts} />
               </div>,
             )}
         </>

@@ -3,6 +3,7 @@
 import { Settings } from "lucide-react";
 
 import type { ReaderSettings } from "../hooks/useReaderSettings";
+import type { StripDisplay } from "../readerTypes";
 import HeaderActionWindow from "./HeaderActionWindow";
 import SettingsPanel from "./SettingsPanel";
 
@@ -13,7 +14,7 @@ type ReaderSettingsWindowProps = {
   canZoom: boolean;
   /* Opções do formato: texto e página (EPUB) ou layout das páginas (PDF e quadrinhos em CBZ). */
   kind: "epub" | "pages" | null;
-  showStrip: boolean;
+  stripParts: readonly (keyof StripDisplay)[] | null;
 };
 
 export default function ReaderSettingsWindow({
@@ -22,7 +23,7 @@ export default function ReaderSettingsWindow({
   settings,
   canZoom,
   kind,
-  showStrip,
+  stripParts,
 }: ReaderSettingsWindowProps) {
   return (
     <HeaderActionWindow
@@ -52,7 +53,7 @@ export default function ReaderSettingsWindow({
         onShowStreakChange={settings.setShowStreak}
         epub={kind === "epub" ? { value: settings.epub, onChange: settings.setEpub } : undefined}
         pages={kind === "pages" ? { value: settings.pages, onChange: settings.setPages } : undefined}
-        strip={showStrip ? { value: settings.strip, onChange: settings.setStrip } : undefined}
+        strip={stripParts ? { value: settings.strip, onChange: settings.setStrip, parts: stripParts } : undefined}
       />
     </HeaderActionWindow>
   );

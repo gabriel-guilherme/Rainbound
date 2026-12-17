@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import ScrollRail from "@/components/common/ScrollRail";
+
 import FileError from "../FileError";
 import { comicErrorMessage, useComicPages } from "../hooks/useComicPages";
 import { usePageSpread } from "../hooks/usePageSpread";
@@ -11,7 +13,8 @@ import ReaderLoading from "../ReaderLoading";
 
 /*
  * CBZ paginado: uma página ou duas lado a lado, com o ajuste escolhido e o
- * zoom por cima. Na rolagem (e no webtoon), o Reader usa o WebtoonReader.
+ * zoom por cima (rola com a barra do app). Na rolagem (e no webtoon), o
+ * Reader usa o WebtoonReader.
  */
 export default function ComicReader({
   bookId,
@@ -78,7 +81,7 @@ export default function ComicReader({
   }
 
   if (status === "loading") {
-    return <ReaderLoading>Abrindo quadrinho...</ReaderLoading>;
+    return <ReaderLoading>Abrindo CBZ...</ReaderLoading>;
   }
 
   /* Direita para a esquerda: a primeira página da dupla fica à direita. */
@@ -99,7 +102,7 @@ export default function ComicReader({
         : { height: `${zoom * 100}%` };
 
   const frameClass = [
-    "flex justify-center p-2 sm:p-4",
+    "reader-page-in flex justify-center p-2 sm:p-4",
     fit === "page" ? "min-h-full min-w-full" : "",
     fit === "width" ? "min-w-full items-start" : "",
     fit === "height" ? "w-max min-w-full items-stretch" : "",
@@ -116,25 +119,30 @@ export default function ComicReader({
   }
 
   return (
-    <div ref={setViewer} className="h-full w-full overflow-auto scrollbar-thin">
-      <div className={frameClass} style={frameStyle}>
-        {ordered.map((page, index) => (
-          // Blob URL local: next/image não otimiza esse tipo de origem.
+    <div className="group/overlay-scroll relative h-full w-full">
+      <div ref={setViewer} className="h-full w-full overflow-auto scrollbar-none">
+        <div className={frameClass} style={frameStyle}>
+          {ordered.map((page, index) => (
+            // Blob URL local: next/image não otimiza esse tipo de origem.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={files[page - 1]}
+              src={files[page - 1]}
+              alt={`Página ${page} de ${totalPages}`}
+              className={`reader-page-shadow ${imageClass(index)}`}
+            />
+          ))}
+        </div>
+
+        {/* Pré-carrega a próxima página. */}
+        {next && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={files[page - 1]}
-            src={files[page - 1]}
-            alt={`Página ${page} de ${totalPages}`}
-            className={`drop-shadow-2xl ${imageClass(index)}`}
-          />
-        ))}
+          <img src={next} alt="" aria-hidden="true" className="hidden" />
+        )}
       </div>
 
-      {/* Pré-carrega a próxima página. */}
-      {next && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={next} alt="" aria-hidden="true" className="hidden" />
-      )}
+      <ScrollRail target={viewer} axis="y" thickness={8} className="inset-y-1 right-1" />
+      <ScrollRail target={viewer} axis="x" thickness={8} className="inset-x-1 bottom-1" />
     </div>
   );
 }

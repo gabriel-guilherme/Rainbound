@@ -139,3 +139,15 @@ export function readLocation(
     },
   };
 }
+
+export function locationContains(epubCfi: EpubCFI, location: EpubLocation, cfi: string) {
+  const { start, end } = location;
+
+  if (!start.cfi || !end.cfi) return false;
+
+  try {
+    return epubCfi.compare(start.cfi, cfi) <= 0 && epubCfi.compare(cfi, end.cfi) <= 0;
+  } catch {
+    return false;
+  }
+}

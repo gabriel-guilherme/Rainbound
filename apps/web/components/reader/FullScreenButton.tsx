@@ -50,9 +50,9 @@ export default function FullscreenButton({
       className={`flex h-10 w-10 cursor-pointer items-center justify-center text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast ${className}`}
     >
       {isFullscreen ? (
-        <Minimize size={20} strokeWidth={1.8} />
+        <Minimize size={18} strokeWidth={2} />
       ) : (
-        <Expand size={20} strokeWidth={1.8} />
+        <Expand size={18} strokeWidth={2} />
       )}
     </button>
   );

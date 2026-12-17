@@ -108,6 +108,10 @@
   }
 }
 
+.reader-page-in {
+  animation: fade-in 250ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
 /* Cartão de uma fileira do Explorar chegando na tela (RevealOnView): igual ao shelf-item-in, com outro nome para recomeçar. */
 @keyframes row-item-in {
   from {
