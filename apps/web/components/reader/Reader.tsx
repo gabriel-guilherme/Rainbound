@@ -133,7 +133,8 @@ export default function Reader({
    * iPhone não oferece). As páginas viram arrastando para o lado; os
    * botões por cima da leitura aparecem com um toque.
    */
-  const { isImmersive, enterImmersive, exitImmersive, handleTap, controlsHidden } = useImmersiveControls();
+  const { isImmersive, chromeClassName, enterImmersive, exitImmersive, handleTap, controlsHidden } =
+    useImmersiveControls();
 
   const canZoom = Boolean(Engine) && limits.max > limits.min;
 
@@ -217,12 +218,12 @@ export default function Reader({
   return (
     <div
       data-reader-theme={theme}
-      className="reader-shell relative flex w-full flex-col bg-darkest font-sans text-contrast transition-colors"
+      className="reader-shell relative flex w-full flex-col bg-darkest font-sans text-contrast transition-colors ease-[cubic-bezier(0.2,0.8,0.2,1)]"
     >
       <header
         className={[
           "reader-header relative z-10 flex shrink-0 items-center justify-between px-3 sm:px-5",
-          isImmersive ? "max-sm:hidden" : "",
+          chromeClassName,
         ].join(" ")}
       >
         <div className="flex shrink-0 items-center gap-3">
@@ -333,7 +334,7 @@ export default function Reader({
             aria-label="Sair da tela cheia"
             title="Sair da tela cheia"
             className={[
-              "reader-immersive-exit absolute right-2 z-20 flex size-9 cursor-pointer items-center justify-center bg-darkest/60 text-contrast/60 backdrop-blur-sm transition duration-200 hover:text-contrast sm:hidden",
+              "reader-immersive-exit absolute right-2 z-20 flex size-9 cursor-pointer items-center justify-center bg-darkest/60 text-contrast/60 backdrop-blur-sm transition duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-contrast sm:hidden",
               controlsHidden ? "pointer-events-none opacity-0" : "",
             ].join(" ")}
           >
@@ -343,7 +344,7 @@ export default function Reader({
 
         {Engine ? (
           <ReaderNavigation
-            hideArrowsOnMobile={isImmersive}
+            arrowClassName={chromeClassName}
             vertical={isScrolling}
             direction={direction}
             onPrevious={goToPrevious}
@@ -385,7 +386,7 @@ export default function Reader({
         showSession={settings.showSession}
         showStreak={settings.showStreak}
         streak={streak}
-        isImmersive={isImmersive}
+        className={chromeClassName}
       />
 
       {/* Conta o tempo de leitura (leitor em uso + Sessão) para a sequência. */}

@@ -9,3 +9,9 @@ export const DROPDOWN_MOTION = {
   exit: { opacity: 0, y: -6 },
   transition: { duration: 0.16, ease: [0.2, 0.8, 0.2, 1] },
 } as const;
+
+export const DROPUP_MOTION = {
+  ...DROPDOWN_MOTION,
+  initial: { opacity: 0, y: 6 },
+  exit: { opacity: 0, y: 6 },
+} as const;

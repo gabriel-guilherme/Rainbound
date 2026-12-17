@@ -16,8 +16,7 @@ type ReaderFooterProps = {
   showSession: boolean;
   showStreak: boolean;
   streak: StreakSummary;
-  /* Modo imersivo do celular: o rodapé some. */
-  isImmersive: boolean;
+  className: string;
 };
 
 /*
@@ -34,7 +33,7 @@ export default function ReaderFooter({
   showSession,
   showStreak,
   streak,
-  isImmersive,
+  className,
 }: ReaderFooterProps) {
   const { currentPage, totalPages, progress } = pageInfo;
 
@@ -43,7 +42,7 @@ export default function ReaderFooter({
       data-tour="reader-footer"
       className={[
         "reader-footer relative flex shrink-0 items-center justify-between gap-2 border-t border-contrast/10 px-3 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)] sm:px-4",
-        isImmersive ? "max-sm:hidden" : "",
+        className,
       ].join(" ")}
     >
       <div className="flex justify-start">
@@ -76,7 +75,7 @@ export default function ReaderFooter({
             >
               <div
                 className={[
-                  "h-full bg-danger transition-[width] duration-300",
+                  "h-full bg-danger transition-[width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
                   direction === "rtl" ? "ml-auto" : "",
                 ].join(" ")}
                 style={{ width: `${progress}%` }}

@@ -162,7 +162,7 @@ export default function WebtoonReader({
         aria-label={playing ? "Pausar rolagem automática" : "Rolagem automática"}
         title={playing ? "Pausar rolagem automática" : "Rolagem automática"}
         className={[
-          "reader-float-bottom absolute bottom-4 right-5 z-20 flex size-11 cursor-pointer items-center justify-center border shadow-hard-sm backdrop-blur-sm transition duration-200",
+          "reader-float-bottom absolute bottom-4 right-5 z-20 flex size-11 cursor-pointer items-center justify-center border shadow-hard-sm backdrop-blur-sm transition duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
           /* Tela cheia do celular: some junto com o botão de sair, até um toque. */
           controlsHidden ? "pointer-events-none opacity-0" : "",
           playing
