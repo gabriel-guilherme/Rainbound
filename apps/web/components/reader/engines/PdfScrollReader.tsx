@@ -73,7 +73,7 @@ export default function PdfScrollReader({
     <div className="group/overlay-scroll relative h-full w-full">
       <div ref={attachScroller} className="h-full w-full overflow-auto scrollbar-none">
         {!file ? (
-          <ReaderLoading>Abrindo PDF...</ReaderLoading>
+          <ReaderLoading className="absolute inset-0">Abrindo PDF...</ReaderLoading>
         ) : (
           <Document
             key={retryKey}
@@ -86,7 +86,7 @@ export default function PdfScrollReader({
               console.error("Erro ao abrir PDF:", error);
               setLoadError("file");
             }}
-            loading={<ReaderLoading>Abrindo PDF...</ReaderLoading>}
+            loading={<ReaderLoading className="absolute inset-0">Abrindo PDF...</ReaderLoading>}
             className="mx-auto flex w-max min-w-full flex-col items-center gap-4 py-4"
           >
             {aspect !== null &&
@@ -104,7 +104,7 @@ export default function PdfScrollReader({
                     <Page
                       pageNumber={index + 1}
                       width={pageWidth}
-                      className="reader-pdf-page shadow-2xl shadow-black/60"
+                      className="reader-pdf-page reader-page-shadow"
                       loading={null}
                     />
                   )}

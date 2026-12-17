@@ -52,12 +52,6 @@ export default function ReaderFooter({
       </div>
 
       <div className="flex min-w-0 flex-col justify-center gap-1.5 max-sm:absolute max-sm:left-1/2 max-sm:top-0 max-sm:h-10 max-sm:w-max max-sm:-translate-x-1/2">
-        {hasEngine && totalPages === 0 && (
-          <span className="text-center text-xs text-contrast/40">
-            Carregando...
-          </span>
-        )}
-
         {hasEngine && totalPages > 0 && (
           <>
             {/* EPUB: "página" é uma posição de ~1024 caracteres (estável com o zoom). */}

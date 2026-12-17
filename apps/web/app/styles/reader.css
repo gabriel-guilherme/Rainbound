@@ -109,6 +109,7 @@
    --color-scrim: rgb(39 25 28 / 0.45);
    color-scheme: light;
    --reader-header-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.18);
+   --reader-page-shadow: rgb(0 0 0 / 0.22);
 }
 
 /* Amostra do tema: fundo da página com uma faixa da cor do texto. */
@@ -118,6 +119,10 @@
       var(--color-darkest) 65%,
       var(--color-contrast) 65%
    );
+}
+
+.reader-page-shadow {
+   filter: drop-shadow(0 16px 24px var(--reader-page-shadow, rgb(0 0 0 / 0.6)));
 }
 
 /* PDF em sépia: o papel branco ganha o tom do tema. */

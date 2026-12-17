@@ -96,7 +96,7 @@ export default function EpubReader({
       <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
 
       {status === "loading" && (
-        <ReaderLoading className="absolute inset-0">Abrindo livro...</ReaderLoading>
+        <ReaderLoading className="absolute inset-0">Abrindo EPUB...</ReaderLoading>
       )}
 
       {status === "error" && (

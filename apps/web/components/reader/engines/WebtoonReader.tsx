@@ -108,12 +108,12 @@ export default function WebtoonReader({
 
   if (status === "error") {
     return (
-      <FileError title="Não foi possível abrir o webtoon." message={comicErrorMessage(errorKind)} onRetry={retry} />
+      <FileError title="Não foi possível abrir o CBZ." message={comicErrorMessage(errorKind)} onRetry={retry} />
     );
   }
 
   if (status === "loading") {
-    return <ReaderLoading>Abrindo webtoon...</ReaderLoading>;
+    return <ReaderLoading>Abrindo CBZ...</ReaderLoading>;
   }
 
   const eagerUntil = initialPage + EAGER_AFTER;

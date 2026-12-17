@@ -101,14 +101,14 @@ export default function PdfReader({
   const pageWidth = Math.max(Math.floor(fitted), MIN_PAGE_WIDTH);
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col">
+    <div className="relative flex h-full min-h-0 w-full flex-col">
       <div
         ref={setViewer}
         className="z-0 flex min-h-0 min-w-0 flex-1 items-start justify-start overflow-auto scrollbar-thin"
       >
         <div className="flex min-h-full w-max min-w-full shrink-0 items-center justify-center p-4">
           {!file ? (
-            <ReaderLoading className="h-[60vh]">Abrindo PDF...</ReaderLoading>
+            <ReaderLoading className="absolute inset-0">Abrindo PDF...</ReaderLoading>
           ) : (
             <Document
               key={retryKey}
@@ -121,7 +121,7 @@ export default function PdfReader({
                 console.error("Erro ao abrir PDF:", error);
                 setLoadError("file");
               }}
-              loading={<ReaderLoading className="h-[60vh]">Abrindo PDF...</ReaderLoading>}
+              loading={<ReaderLoading className="absolute inset-0">Abrindo PDF...</ReaderLoading>}
               className="flex"
             >
               {/*
@@ -137,7 +137,7 @@ export default function PdfReader({
                   pageNumber={page}
                   scale={zoom}
                   width={pageWidth}
-                  className="reader-pdf-page shadow-2xl shadow-black/60"
+                  className="reader-pdf-page reader-page-shadow"
                   loading={null}
                 />
                 ))}

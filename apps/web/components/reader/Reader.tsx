@@ -226,7 +226,7 @@ export default function Reader({
           chromeClassName,
         ].join(" ")}
       >
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center sm:gap-2">
           <ReaderBackLinks offline={offline} />
         </div>
 
@@ -310,7 +310,7 @@ export default function Reader({
             title="Tela cheia"
             className="flex h-10 w-10 cursor-pointer items-center justify-center text-contrast/80 transition-colors hover:bg-contrast/10 hover:text-contrast sm:hidden"
           >
-            <Expand size={20} strokeWidth={1.8} />
+            <Expand size={18} strokeWidth={2} />
           </button>
 
           <FullscreenButton className="max-sm:hidden" />
@@ -338,7 +338,7 @@ export default function Reader({
               controlsHidden ? "pointer-events-none opacity-0" : "",
             ].join(" ")}
           >
-            <Minimize size={18} strokeWidth={1.8} />
+            <Minimize size={18} strokeWidth={2} />
           </button>
         )}
 

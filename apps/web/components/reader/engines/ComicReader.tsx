@@ -78,7 +78,7 @@ export default function ComicReader({
   }
 
   if (status === "loading") {
-    return <ReaderLoading>Abrindo quadrinho...</ReaderLoading>;
+    return <ReaderLoading>Abrindo CBZ...</ReaderLoading>;
   }
 
   /* Direita para a esquerda: a primeira página da dupla fica à direita. */
@@ -125,7 +125,7 @@ export default function ComicReader({
             key={files[page - 1]}
             src={files[page - 1]}
             alt={`Página ${page} de ${totalPages}`}
-            className={`drop-shadow-2xl ${imageClass(index)}`}
+            className={`reader-page-shadow ${imageClass(index)}`}
           />
         ))}
       </div>
