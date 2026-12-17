@@ -11,6 +11,7 @@ import ChoiceGroup, { type Choice } from "./ChoiceGroup";
 type StripSettingsProps = {
   value: StripDisplay;
   onChange: (next: Partial<StripDisplay>) => void;
+  parts?: readonly (keyof StripDisplay)[];
 };
 
 const ICON_SIZE = 18;
@@ -52,28 +53,36 @@ const SPEED_CHOICES: Choice<AutoScrollSpeed>[] = (["slow", "medium", "fast"] as 
   content: <span className="text-[11px]">{stripOptionLabel("autoScrollSpeed", value)}</span>,
 }));
 
-/* Rolagem de imagens (webtoon e CBZ em rolagem) no painel, em ícones. */
-export default function StripSettings({ value, onChange }: StripSettingsProps) {
+const ALL_PARTS = ["stripWidth", "stripGap", "autoScrollSpeed"] as const;
+
+/* Rolagens (webtoon, CBZ e PDF; do EPUB, só a velocidade) no painel, em ícones. */
+export default function StripSettings({ value, onChange, parts = ALL_PARTS }: StripSettingsProps) {
   return (
     <>
-      <ChoiceGroup
-        label={stripGroupLabel("stripWidth")}
-        choices={WIDTH_CHOICES}
-        value={value.stripWidth}
-        onChange={(stripWidth) => onChange({ stripWidth })}
-      />
-      <ChoiceGroup
-        label={stripGroupLabel("stripGap")}
-        choices={GAP_CHOICES}
-        value={value.stripGap}
-        onChange={(stripGap) => onChange({ stripGap })}
-      />
-      <ChoiceGroup
-        label={stripGroupLabel("autoScrollSpeed")}
-        choices={SPEED_CHOICES}
-        value={value.autoScrollSpeed}
-        onChange={(autoScrollSpeed) => onChange({ autoScrollSpeed })}
-      />
+      {parts.includes("stripWidth") && (
+        <ChoiceGroup
+          label={stripGroupLabel("stripWidth")}
+          choices={WIDTH_CHOICES}
+          value={value.stripWidth}
+          onChange={(stripWidth) => onChange({ stripWidth })}
+        />
+      )}
+      {parts.includes("stripGap") && (
+        <ChoiceGroup
+          label={stripGroupLabel("stripGap")}
+          choices={GAP_CHOICES}
+          value={value.stripGap}
+          onChange={(stripGap) => onChange({ stripGap })}
+        />
+      )}
+      {parts.includes("autoScrollSpeed") && (
+        <ChoiceGroup
+          label={stripGroupLabel("autoScrollSpeed")}
+          choices={SPEED_CHOICES}
+          value={value.autoScrollSpeed}
+          onChange={(autoScrollSpeed) => onChange({ autoScrollSpeed })}
+        />
+      )}
     </>
   );
 }

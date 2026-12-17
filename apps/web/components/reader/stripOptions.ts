@@ -46,3 +46,5 @@ export function stripOptionLabel(key: keyof StripDisplay, value: string) {
 export function stripGroupLabel(key: keyof StripDisplay) {
   return STRIP_GROUPS.find((item) => item.key === key)?.label ?? key;
 }
+
+export const STRIP_GAP_PX: Record<StripGap, number> = { none: 0, small: 8, large: 24 };

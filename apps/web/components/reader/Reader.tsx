@@ -54,6 +54,10 @@ const engines: Partial<Record<FileFormat, ComponentType<ReaderEngineProps>>> = {
 const WebtoonEngine = dynamic(() => import("@/components/reader/engines/WebtoonReader"), { ssr: false });
 const PdfScrollEngine = dynamic(() => import("@/components/reader/engines/PdfScrollReader"), { ssr: false });
 
+/* Opções das rolagens: as de imagens têm todas; o EPUB, só a rolagem automática. */
+const IMAGE_STRIP_PARTS = ["stripWidth", "stripGap", "autoScrollSpeed"] as const;
+const EPUB_STRIP_PARTS = ["autoScrollSpeed"] as const;
+
 /* Formatos navegados por página (com seletor de página). */
 const PAGED_FORMATS: FileFormat[] = ["PDF", "CBZ"];
 
@@ -299,7 +303,13 @@ export default function Reader({
             settings={settings}
             canZoom={canZoom}
             kind={format === "EPUB" ? "epub" : hasPageLayout ? "pages" : null}
-            showStrip={format === "CBZ" && isVertical}
+            stripParts={
+              isVertical
+                ? IMAGE_STRIP_PARTS
+                : format === "EPUB" && settings.epub.epubFlow === "scrolled"
+                  ? EPUB_STRIP_PARTS
+                  : null
+            }
           />
 
           {/* Celular: modo imersivo. A partir de sm: tela cheia do navegador. */}

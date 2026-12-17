@@ -1,14 +1,15 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import ScrollRail from "@/components/common/ScrollRail";
-import type { AutoScrollSpeed, StripGap } from "@rainbound/core/preferences/rules";
 
+import AutoScrollButton from "../AutoScrollButton";
 import FileError from "../FileError";
+import { useAutoScroll } from "../hooks/useAutoScroll";
 import { comicErrorMessage, useComicPages } from "../hooks/useComicPages";
 import { useScrollPages } from "../hooks/useScrollPages";
+import { STRIP_GAP_PX } from "../stripOptions";
 import { getComicPage } from "../readerUtils";
 import type { ReaderEngineProps } from "../readerTypes";
 import ReaderLoading from "../ReaderLoading";
@@ -17,15 +18,11 @@ import ReaderLoading from "../ReaderLoading";
 const STRIP_WIDTH = 720;
 /* Páginas depois da salva que carregam logo, para a volta ao ponto não pular. */
 const EAGER_AFTER = 2;
-/* Espaço entre as páginas (px). */
-const GAPS: Record<StripGap, number> = { none: 0, small: 8, large: 24 };
-/* Rolagem automática (px por segundo). */
-const SPEEDS: Record<AutoScrollSpeed, number> = { slow: 40, medium: 80, fast: 160 };
 
 /*
  * CBZ em rolagem (webtoon e quadrinhos com "Rolagem"), com largura da tira,
- * espaço entre páginas e rolagem automática (rolar, tocar, teclado ou o fim
- * pausam). Mesmo locator do ComicReader (`cbz-page:N`).
+ * espaço entre páginas e rolagem automática (useAutoScroll). Mesmo locator
+ * do ComicReader (`cbz-page:N`).
  */
 export default function WebtoonReader({
   bookId,
@@ -63,42 +60,7 @@ export default function WebtoonReader({
     callbacksRef,
   });
 
-  const [playing, setPlaying] = useState(false);
-  const speed = SPEEDS[strip.autoScrollSpeed];
-
-  useEffect(() => {
-    if (!playing || !scroller) return;
-
-    let frame = 0;
-    let last = performance.now();
-    /* Posição com fração: o navegador arredonda o scrollTop. */
-    let position = scroller.scrollTop;
-
-    const tick = (now: number) => {
-      position += (speed * (now - last)) / 1000;
-      last = now;
-      scroller.scrollTo({ top: position });
-
-      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) {
-        setPlaying(false);
-        return;
-      }
-
-      frame = requestAnimationFrame(tick);
-    };
-
-    const pause = () => setPlaying(false);
-
-    frame = requestAnimationFrame(tick);
-    scroller.addEventListener("wheel", pause, { passive: true });
-    window.addEventListener("keydown", pause);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      scroller.removeEventListener("wheel", pause);
-      window.removeEventListener("keydown", pause);
-    };
-  }, [playing, scroller, speed]);
+  const autoScroll = useAutoScroll(scroller, strip.autoScrollSpeed);
 
   function handleLoad(index: number) {
     loadedRef.current.add(index);
@@ -125,13 +87,13 @@ export default function WebtoonReader({
       className="group/overlay-scroll relative h-full w-full"
       /* Tocar ou arrastar (na tira ou na barra) pausa a rolagem automática. */
       onPointerDownCapture={(event) => {
-        if (!(event.target as Element).closest("[data-auto-scroll]")) setPlaying(false);
+        if (!(event.target as Element).closest("[data-auto-scroll]")) autoScroll.pause();
       }}
     >
       <div ref={attachScroller} className="h-full w-full overflow-y-auto overflow-x-auto scrollbar-none">
         <div
-          className="relative mx-auto flex flex-col"
-          style={{ width, minWidth: strip.stripWidth === "full" ? "100%" : undefined, gap: GAPS[strip.stripGap] }}
+          className="reader-page-in relative mx-auto flex flex-col"
+          style={{ width, minWidth: strip.stripWidth === "full" ? "100%" : undefined, gap: STRIP_GAP_PX[strip.stripGap] }}
         >
           {pages.map((url, index) => (
             // Blob URL local: next/image não otimiza esse tipo de origem.
@@ -154,24 +116,7 @@ export default function WebtoonReader({
 
       <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
 
-      <button
-        type="button"
-        data-auto-scroll
-        onClick={() => setPlaying((value) => !value)}
-        aria-pressed={playing}
-        aria-label={playing ? "Pausar rolagem automática" : "Rolagem automática"}
-        title={playing ? "Pausar rolagem automática" : "Rolagem automática"}
-        className={[
-          "reader-float-bottom absolute bottom-4 right-5 z-20 flex size-11 cursor-pointer items-center justify-center border shadow-hard-sm backdrop-blur-sm transition duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
-          /* Tela cheia do celular: some junto com o botão de sair, até um toque. */
-          controlsHidden ? "pointer-events-none opacity-0" : "",
-          playing
-            ? "border-contrast bg-contrast text-primary"
-            : "border-contrast/15 bg-darkest/70 text-contrast/80 hover:text-contrast",
-        ].join(" ")}
-      >
-        {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-      </button>
+      <AutoScrollButton playing={autoScroll.playing} onToggle={autoScroll.toggle} hidden={controlsHidden} />
     </div>
   );
 }

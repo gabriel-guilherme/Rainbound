@@ -6,6 +6,8 @@ import { Document, Page } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 
+import ScrollRail from "@/components/common/ScrollRail";
+
 import FileError from "../FileError";
 import { usePageSpread } from "../hooks/usePageSpread";
 import { useAreaSize } from "../hooks/useAreaSize";
@@ -20,7 +22,9 @@ const MIN_PAGE_WIDTH = 120;
 
 /*
  * PDF paginado: uma página ou duas lado a lado, com o ajuste escolhido
- * (pela proporção das páginas do arquivo) e o zoom por cima.
+ * (pela proporção das páginas do arquivo) e o zoom por cima. Aparece com
+ * fade quando a primeira página termina de ser desenhada; com zoom, rola
+ * com a barra do app.
  */
 export default function PdfReader({
   bookId,
@@ -42,6 +46,7 @@ export default function PdfReader({
    */
   const [aspect, setAspect] = useState<number | null>(null);
   const [pageNumber, setPageNumber] = useState(() => getPdfPage(locator));
+  const [rendered, setRendered] = useState(false);
 
   const [viewer, setViewer] = useState<HTMLDivElement | null>(null);
   const area = useAreaSize(viewer);
@@ -101,10 +106,10 @@ export default function PdfReader({
   const pageWidth = Math.max(Math.floor(fitted), MIN_PAGE_WIDTH);
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-col">
+    <div className="group/overlay-scroll relative flex h-full min-h-0 w-full flex-col">
       <div
         ref={setViewer}
-        className="z-0 flex min-h-0 min-w-0 flex-1 items-start justify-start overflow-auto scrollbar-thin"
+        className="z-0 flex min-h-0 min-w-0 flex-1 items-start justify-start overflow-auto scrollbar-none"
       >
         <div className="flex min-h-full w-max min-w-full shrink-0 items-center justify-center p-4">
           {!file ? (
@@ -122,7 +127,10 @@ export default function PdfReader({
                 setLoadError("file");
               }}
               loading={<ReaderLoading className="absolute inset-0">Abrindo PDF...</ReaderLoading>}
-              className="flex"
+              className={[
+                "flex transition-opacity duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                rendered ? "" : "opacity-0",
+              ].join(" ")}
             >
               {/*
                 * Na dupla, as páginas se encostam no meio, como o livro aberto.
@@ -139,12 +147,16 @@ export default function PdfReader({
                   width={pageWidth}
                   className="reader-pdf-page reader-page-shadow"
                   loading={null}
+                  onRenderSuccess={() => setRendered(true)}
                 />
                 ))}
             </Document>
           )}
         </div>
       </div>
+
+      <ScrollRail target={viewer} axis="y" thickness={8} className="inset-y-1 right-1" />
+      <ScrollRail target={viewer} axis="x" thickness={8} className="inset-x-1 bottom-1" />
     </div>
   );
 }

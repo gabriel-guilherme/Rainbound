@@ -6,6 +6,8 @@ import type { ReaderEngineProps } from "../../readerTypes";
 import FileError from "../../FileError";
 import ScrollRail from "@/components/common/ScrollRail";
 
+import AutoScrollButton from "../../AutoScrollButton";
+import { useAutoScroll } from "../../hooks/useAutoScroll";
 import ReaderLoading from "../../ReaderLoading";
 import type { AppliedDisplay, EpubCallbacks, EpubErrorKind, EpubRefs, Rendition } from "./epubUtils";
 import { useEpubAppearance } from "./useEpubAppearance";
@@ -15,7 +17,8 @@ import { useEpubRendition } from "./useEpubRendition";
 /*
  * EPUB (@likecoin/epub-ts): useEpubBook abre o livro uma vez,
  * useEpubRendition o desenha (refeito ao trocar Páginas/Rolagem) e
- * useEpubAppearance aplica tema, texto e margens.
+ * useEpubAppearance aplica tema, texto e margens. Aparece com fade quando a
+ * posição salva termina de abrir; na Rolagem, tem rolagem automática.
  */
 export default function EpubReader({
   bookId,
@@ -30,10 +33,13 @@ export default function EpubReader({
   zoom,
   theme,
   epub,
+  strip,
+  controlsHidden = false,
 }: ReaderEngineProps) {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorKind, setErrorKind] = useState<EpubErrorKind>("file");
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
+  const autoScroll = useAutoScroll(scroller, strip.autoScrollSpeed);
 
   const callbacks: EpubCallbacks = {
     onReady,
@@ -41,7 +47,10 @@ export default function EpubReader({
     onProgressChange,
     onContentsChange,
     onTurnPage,
-    onTap,
+    onTap: () => {
+      autoScroll.pause();
+      onTap?.();
+    },
     onShown: () => setStatus("ready"),
     onError: (kind) => {
       setErrorKind(kind);
@@ -90,10 +99,17 @@ export default function EpubReader({
     <div ref={areaRef} className="group/overlay-scroll relative flex h-full w-full min-w-0 justify-center">
       <div
         ref={viewerRef}
-        className="h-full max-w-full overflow-hidden transition-opacity ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
+        className={[
+          "h-full max-w-full overflow-hidden transition-opacity duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+          status === "ready" ? "" : "opacity-0",
+        ].join(" ")}
       />
 
       <ScrollRail target={scroller} axis="y" thickness={8} className="inset-y-1 right-1" />
+
+      {scroller && (
+        <AutoScrollButton playing={autoScroll.playing} onToggle={autoScroll.toggle} hidden={controlsHidden} />
+      )}
 
       {status === "loading" && (
         <ReaderLoading className="absolute inset-0">Abrindo EPUB...</ReaderLoading>

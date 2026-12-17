@@ -21,12 +21,13 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 ├── ReaderLoading        aviso "Abrindo..." enquanto o motor abre o arquivo
 ├── ReaderBackLinks      voltar para a estante e o início (offline: livros no aparelho)
 ├── UnsupportedFormat    aviso de formato sem motor (CBR)
+├── AutoScrollButton     play da rolagem automática, no pé das rolagens (useAutoScroll)
 ├── NextVolumePrompt     livro de série: na última página, sugere o próximo volume (components/series/NextVolumeCard)
 ├── readerTypes          tipos compartilhados (ReaderEngineProps, PageInfo...)
 ├── readerUtils          progresso, locators e sumário do EPUB
 ├── epubOptions          rótulos das opções de texto e página do EPUB (painel e Configurações → Leitor)
 ├── pageOptions          rótulos do layout das páginas do PDF e do CBZ (ajuste, páginas, leitura, sentido)
-├── stripOptions         rótulos da rolagem de imagens (largura da tira, espaço, rolagem automática)
+├── stripOptions         rótulos das rolagens (largura da tira, espaço, rolagem automática) e o espaço em px
 ├── engines/             motores: implementam ReaderEngineProps
 │   ├── PdfReader        react-pdf: uma página ou duas lado a lado, ajuste página inteira/largura/altura
 │   ├── PdfScrollReader  PDF em rolagem: páginas empilhadas com a altura reservada, só as perto da atual desenhadas
@@ -61,6 +62,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
     ├── usePdfFile        baixa o PDF, configura o worker do pdf.js e lê a proporção da 1ª página (PdfReader e PdfScrollReader)
     ├── useAreaSize       tamanho da área, medido de novo só quando o redimensionamento para (motores de PDF, usePageSpread)
     ├── usePageSpread     uma ou duas páginas lado a lado, passos de dupla em dupla e a posição (ComicReader e PdfReader)
+    ├── useAutoScroll     rolagem automática das rolagens: velocidade, pausa ao rolar, tocar, teclado ou no fim
     ├── useScrollPages    leitura em rolagem: página atual, volta à salva, controles e posição (WebtoonReader e PdfScrollReader)
     └── useReaderSettings zoom, tema e o que mostrar (na conta; zoom do PDF/CBZ no navegador)
 ```
@@ -118,12 +120,19 @@ ordem da dupla). Seguem a conta, como as do EPUB.
 
 **Webtoon** usa o layout do CBZ (ajuste, páginas e sentido), mas guarda a
 própria leitura (`webtoonFlow`, formato `WEBTOON` em `readPageLayout`):
-Rolagem por padrão, ou Páginas no `ComicReader`. **Rolagem de imagens**
-(`strip`, `StripDisplay`; webtoon e quadrinhos em CBZ na rolagem, no
-`WebtoonReader`): largura (tira de 720 px ou tela toda, com o zoom por
-cima), espaço entre páginas (nenhum, pequeno, grande) e a velocidade da
-rolagem automática. O botão de play (no canto do leitor, não salvo) desce
-a tira sozinho; roda, toque, arraste, teclado ou chegar ao fim pausam.
+Rolagem por padrão, ou Páginas no `ComicReader`. **Rolagens** (`strip`,
+`StripDisplay`, as mesmas para todos): nas de imagens (webtoon e CBZ no
+`WebtoonReader`, PDF no `PdfScrollReader`), largura (tira de 720 px no
+CBZ e 900 px no PDF, ou tela toda, com o zoom por cima), espaço entre
+páginas (nenhum, pequeno, grande) e a velocidade da rolagem automática; no
+EPUB em Rolagem, só a velocidade. O botão de play (`AutoScrollButton`, no
+canto do leitor, não salvo) desce sozinho (`useAutoScroll`); rolar, tocar,
+arrastar, o teclado ou chegar ao fim pausam.
+
+Todos os motores aparecem com fade quando a primeira página fica pronta
+(PDF: quando ela termina de ser desenhada; EPUB: quando a posição salva
+abre; CBZ: `.reader-page-in`). As áreas que rolam usam a barra do app
+(`ScrollRail`), também no PDF e no CBZ paginados com zoom.
 
 **Texto e página do EPUB** (`epub`, `EpubDisplay`): fonte (Serifa, Sem
 serifa; o padrão, Automático, usa a do livro), entrelinha, alinhamento (justificado com hifenização
