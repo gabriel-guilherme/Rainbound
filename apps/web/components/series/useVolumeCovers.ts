@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ContentType } from "@rainbound/db/enums";
 
@@ -16,6 +16,10 @@ export type CoverSearchStatus = "idle" | "searching" | "done" | "error";
  * busca também procura pelo nome. Trocar a série ou os volumes descarta a
  * busca; mudar um nome não (o que foi achado continua valendo), só marca
  * `namesChanged` para sugerir buscar de novo.
+ *
+ * `search` só muda quando o conteúdo de `volumes` e `names` muda (vale o
+ * texto deles, não a referência): quem chama pode montar os arrays a cada
+ * render e pôr `search` num efeito sem refazer a busca a cada render.
  */
 export function useVolumeCovers(
   seriesName: string,
@@ -29,7 +33,11 @@ export function useVolumeCovers(
   const runRef = useRef(0);
   const [searchedNames, setSearchedNames] = useState("");
   const namesKey = JSON.stringify(names);
-  const key = `${seriesName}|${type}|${volumes.join(",")}`;
+  const volumesKey = volumes.join(",");
+  const key = `${seriesName}|${type}|${volumesKey}`;
+
+  const volumeList = useMemo(() => (volumesKey ? volumesKey.split(",").map(Number) : []), [volumesKey]);
+  const nameMap = useMemo(() => JSON.parse(namesKey) as Record<string, string>, [namesKey]);
 
   useEffect(() => {
     runRef.current += 1;
@@ -48,11 +56,11 @@ export function useVolumeCovers(
     setSearchedNames(namesKey);
 
     try {
-      for (let index = 0; index < volumes.length; index += CHUNK) {
-        const chunk = volumes.slice(index, index + CHUNK);
+      for (let index = 0; index < volumeList.length; index += CHUNK) {
+        const chunk = volumeList.slice(index, index + CHUNK);
         const params = new URLSearchParams({ serie: name, tipo: type, volumes: chunk.join(",") });
         const chunkNames = Object.fromEntries(
-          chunk.flatMap((volume) => (names[String(volume)] ? [[String(volume), names[String(volume)]]] : [])),
+          chunk.flatMap((volume) => (nameMap[String(volume)] ? [[String(volume), nameMap[String(volume)]]] : [])),
         );
 
         if (Object.keys(chunkNames).length > 0) params.set("nomes", JSON.stringify(chunkNames));
@@ -65,7 +73,7 @@ export function useVolumeCovers(
         if (run !== runRef.current) return;
 
         setCovers((current) => ({ ...current, ...data.covers }));
-        setChecked(Math.min(index + CHUNK, volumes.length));
+        setChecked(Math.min(index + CHUNK, volumeList.length));
       }
 
       setStatus("done");
@@ -73,7 +81,7 @@ export function useVolumeCovers(
       console.error(error);
       if (run === runRef.current) setStatus("error");
     }
-  }, [seriesName, type, volumes, names, namesKey]);
+  }, [seriesName, type, volumeList, nameMap, namesKey]);
 
   return { covers, checked, status, search, namesChanged: status !== "idle" && searchedNames !== namesKey };
 }
