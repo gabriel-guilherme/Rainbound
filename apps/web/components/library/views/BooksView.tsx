@@ -9,11 +9,11 @@ import LibrarySelectionProvider from "@/components/library/selection/LibrarySele
 import DeleteShelfForm from "@/components/shelves/DeleteShelfForm";
 import { apiRequest } from "@/lib/api/server";
 import { buildLibraryHref, LIBRARY_PAGE_SIZE } from "@rainbound/core/books/library";
-import { toSpineBook } from "@rainbound/core/books/spine";
 import { shelvesByBook } from "@rainbound/core/shelves/rules";
 
 import {
   fetchLibraryBooks,
+  fetchLibrarySpines,
   itemCount,
   shelfOptions,
   shelfSummaries,
@@ -22,8 +22,9 @@ import {
 
 /*
  * Os livros paginados: uma prateleira aberta, um tipo, a estante inteira
- * (?tipo=tudo) ou Todas sem agrupar. Lombadas: todos os livros, paginados
- * no navegador por fileiras cheias (PagedBookcase, que mede quantos cabem).
+ * (?tipo=tudo) ou Todas sem agrupar. Lombadas: todos os livros, só com o
+ * que a lombada mostra, paginados no navegador por fileiras cheias
+ * (PagedBookcase, que mede quantos cabem).
  * Capas: LIBRARY_PAGE_SIZE por página, que já fecham as fileiras da grade.
  */
 export default async function BooksView({ state, context, chrome }: LibraryViewProps) {
@@ -31,10 +32,13 @@ export default async function BooksView({ state, context, chrome }: LibraryViewP
   const bySpineRows = state.view === "spines";
 
   /* Prateleira sua: os ids de todos os livros dela, para o formulário de editar. */
-  const [{ books, total }, shelfBookIds] = await Promise.all([
-    fetchLibraryBooks(state, bySpineRows ? { all: true } : { page }),
+  const [spines, coverPage, shelfBookIds] = await Promise.all([
+    bySpineRows ? fetchLibrarySpines(state) : null,
+    bySpineRows ? null : fetchLibraryBooks(state, { page }),
     shelf ? apiRequest<number[]>(`/v1/shelves/${shelf.id}/book-ids`) : [],
   ]);
+  const books = spines ?? coverPage?.books ?? [];
+  const total = spines ? spines.length : (coverPage?.total ?? 0);
   const totalPages = Math.max(1, Math.ceil(total / LIBRARY_PAGE_SIZE));
   const pageHref = (target: number) => buildLibraryHref({ ...linkParams, page: target });
 
@@ -70,15 +74,15 @@ export default async function BooksView({ state, context, chrome }: LibraryViewP
       >
         {books.length === 0 ? (
           chrome.emptyState
-        ) : bySpineRows ? (
+        ) : spines ? (
           <PagedBookcase
-            books={books.map(toSpineBook)}
-            shelvesByBook={shelvesByBook(books, shelfSummaries(context.shelves))}
+            books={spines}
+            shelvesByBook={shelvesByBook(spines, shelfSummaries(context.shelves))}
             params={linkParams}
           />
         ) : (
           <>
-            <LibraryBooks books={books} />
+            <LibraryBooks books={coverPage?.books ?? []} />
             <PageStepper page={page} totalPages={totalPages} hrefFor={pageHref} />
           </>
         )}

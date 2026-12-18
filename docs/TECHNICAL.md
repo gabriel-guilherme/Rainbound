@@ -517,7 +517,7 @@ lib/
 │   ├── readUrl.ts        Link to read a book without a file elsewhere (validation and button label; owner only)
 │   ├── library.ts        Library listing: sort, view, pagination and filter links
 │   ├── libraryPage.ts    The library URL read with the saved choices (resolveLibraryPage: view, sort, status, "Sem séries", open shelf or tab, which view, link params and book filters; shared)
-│   ├── libraryServer.ts  Library queries: filters, all books (shelves view) or one page (title sort in JS)
+│   ├── libraryServer.ts  Library queries: filters, all books (shelves view) or one page (title sort in JS), and all as spines with only what a spine shows (listLibrarySpines, GET /v1/library/spines: the spines view pages them in the browser)
 │   ├── bulkCommands.ts   Bulk actions on the owner's books and shelves (status, privacy, shelf, delete; up to MAX_BULK_ITEMS; delete goes through deleteOwnBook one by one), API routes in apps/api/src/routes/bulk.ts (/v1/library/bulk/...)
 │   ├── upload.ts         Cover and book file uploads (server)
 │   ├── own.ts            The signed-in user's book (or an error) and the pages to revalidate, for the book actions

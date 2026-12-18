@@ -4,7 +4,7 @@ import ShelfTabs from "@/components/library/ShelfTabs";
 import ShelvesToggle from "@/components/library/ShelvesToggle";
 import ViewToggle from "@/components/library/ViewToggle";
 import { apiRequest } from "@/lib/api/server";
-import { ListBooksResponseSchema, type ListBooksQuery } from "@rainbound/contracts/books";
+import { LibrarySpineListSchema, ListBooksResponseSchema, type ListBooksQuery } from "@rainbound/contracts/books";
 import { ALL_STATUS_PARAM, buildLibraryHref } from "@rainbound/core/books/library";
 import type { LibraryPageState } from "@rainbound/core/books/libraryPage";
 import { buildShelfTabs } from "@rainbound/core/shelves/groups";
@@ -33,6 +33,11 @@ export function fetchLibraryBooks(state: LibraryState, extra: ListBooksQuery) {
 
 export function shelfSummaries(shelves: LibraryShelf[]) {
   return shelves.map(({ id, name, description, color }) => ({ id, name, description, color }));
+}
+
+/* Todos os livros com os filtros, só com o que a lombada mostra (a estante em lombadas). */
+export function fetchLibrarySpines(state: LibraryState) {
+  return apiRequest("/v1/library/spines", { query: state.bookFilters, schema: LibrarySpineListSchema });
 }
 
 /* Prateleiras para a seleção em massa ("Colocar em..."). */

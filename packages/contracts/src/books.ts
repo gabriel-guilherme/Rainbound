@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ContentType, FileFormat, ReadingStatus, ReleaseStatus } from "@rainbound/db/enums";
 
 import { dateSchema } from "./common";
+import { SpineBookSchema } from "./resources";
 
 /*
  * Livros da estante (/v1/books). O livro sai com todos os campos do banco
@@ -101,6 +102,16 @@ export const ListBooksResponseSchema = z
     pageSize: z.number().int(),
   })
   .meta({ id: "BookList" });
+
+/* Filtros da estante em lombadas: os mesmos, sem página (vêm todos). */
+export const ListSpinesQuerySchema = ListBooksQuerySchema.omit({ page: true, all: true });
+
+/* Livro como lombada da estante, com as prateleiras (/v1/library/spines). */
+export const LibrarySpineSchema = SpineBookSchema.extend({
+  shelves: z.array(z.object({ shelfId: z.number().int() })),
+}).meta({ id: "LibrarySpine" });
+
+export const LibrarySpineListSchema = z.array(LibrarySpineSchema).meta({ id: "LibrarySpineList" });
 
 /* URL pré-assinada para o cliente enviar o arquivo direto ao R2. */
 export const UploadRequestSchema = z

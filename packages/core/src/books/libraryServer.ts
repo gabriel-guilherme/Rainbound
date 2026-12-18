@@ -5,6 +5,7 @@ import type { ContentType, ReadingStatus } from "@rainbound/db/enums";
 import { NotFoundError } from "../errors";
 import { isSortOption } from "../preferences/library";
 import { LIBRARY_PAGE_SIZE, orderByOptions, type SortOption } from "./library";
+import { toSpineBook } from "./spine";
 
 /*
  * Consultas da estante (/library). Sempre filtradas pelo dono.
@@ -154,14 +155,7 @@ export type LibraryQuery = {
 export async function listLibraryBooks(userId: string, query: LibraryQuery) {
   const sort: SortOption = isSortOption(query.sort) ? query.sort : "added_desc";
   const page = query.all ? 1 : (query.page ?? 1);
-  const where = buildLibraryWhere({
-    userId,
-    q: query.q || undefined,
-    status: query.status,
-    hideSeries: query.hideSeries,
-    type: query.type ?? null,
-    shelfId: query.shelfId,
-  });
+  const where = libraryWhereFor(userId, query);
 
   const [books, total] = await Promise.all([
     query.all ? getAllLibraryBooks(where, sort) : getLibraryPageBooks(where, sort, page),
@@ -169,6 +163,61 @@ export async function listLibraryBooks(userId: string, query: LibraryQuery) {
   ]);
 
   return { books, total, page, pageSize: query.all ? total : LIBRARY_PAGE_SIZE };
+}
+
+function libraryWhereFor(userId: string, query: LibraryQuery) {
+  return buildLibraryWhere({
+    userId,
+    q: query.q || undefined,
+    status: query.status,
+    hideSeries: query.hideSeries,
+    type: query.type ?? null,
+    shelfId: query.shelfId,
+  });
+}
+
+/* Só as colunas que a lombada e o painel do livro usam (toSpineBook) e as prateleiras. */
+const spineSelect = {
+  id: true,
+  title: true,
+  creator: true,
+  type: true,
+  format: true,
+  status: true,
+  coverUrl: true,
+  filePath: true,
+  pageCount: true,
+  seriesId: true,
+  volumeNumber: true,
+  spineColor: true,
+  byChapters: true,
+  releaseStatus: true,
+  releaseWeekday: true,
+  latestChapter: true,
+  latestChapterAt: true,
+  series: { select: { name: true, spineColor: true } },
+  progress: { select: { percentage: true, currentPosition: true, totalPositions: true, locator: true } },
+  shelves: { select: { shelfId: true } },
+} satisfies Prisma.BookSelect;
+
+/*
+ * Todos os livros da estante com os filtros, já como lombadas (GET
+ * /v1/library/spines): a estante em lombadas pagina no navegador por
+ * fileiras e precisa de todos, mas não do livro inteiro (descrição, datas,
+ * arquivo...).
+ */
+export async function listLibrarySpines(userId: string, query: LibraryQuery) {
+  const sort: SortOption = isSortOption(query.sort) ? query.sort : "added_desc";
+  const titleSort = isTitleSort(sort);
+  const books = await prisma.book.findMany({
+    where: libraryWhereFor(userId, query),
+    orderBy: titleSort ? undefined : orderByFor(sort),
+    select: spineSelect,
+  });
+
+  if (titleSort) books.sort(compareTitles(sort));
+
+  return books.map((book) => ({ ...toSpineBook(book), shelves: book.shelves }));
 }
 
 /* Um livro da pessoa como a estante mostra (NotFoundError se não for dela). */
