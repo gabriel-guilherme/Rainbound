@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useDragControls, type PanInfo } from "motion/react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { sortOptions, type SortOption } from "@rainbound/core/books/library";
@@ -17,7 +17,9 @@ const SHEET = {
   transition: { duration: 0.24, ease: [0.2, 0.8, 0.2, 1] },
 } as const;
 
-const GROUP_LABEL = "mb-2 text-[11px] uppercase tracking-widest text-contrast/60";
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const GROUP_LABEL ="mb-2 text-[11px] uppercase tracking-widest text-contrast/60";
 
 /* Arrastar para baixo além disso (ou rápido) fecha, como tocar fora. */
 const CLOSE_DISTANCE = 100;
@@ -73,6 +75,8 @@ export default function FilterSheet({
   onClose: () => void;
 }) {
   const dragControls = useDragControls();
+  const sheetRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -83,6 +87,37 @@ export default function FilterSheet({
 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
+
+  /* O foco entra pelo título e, ao fechar, volta para quem abriu (o botão "Filtros"). */
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    titleRef.current?.focus({ preventScroll: true });
+
+    return () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
+  function trapTab(event: ReactKeyboardEvent<HTMLElement>) {
+    if (event.key !== "Tab" || !sheetRef.current) return;
+
+    const focusable = Array.from(sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (!first || !last) return;
+
+    const active = document.activeElement;
+
+    if (event.shiftKey && (active === first || active === titleRef.current)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   /* A página atrás não rola enquanto a gaveta está aberta. */
   useEffect(() => {
@@ -111,9 +146,11 @@ export default function FilterSheet({
       />
 
       <motion.section
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Filtros"
+        aria-labelledby="filter-sheet-title"
+        onKeyDown={trapTab}
         {...SHEET}
         drag="y"
         dragControls={dragControls}
@@ -128,7 +165,9 @@ export default function FilterSheet({
           <span aria-hidden="true" className="mx-auto mt-2.5 mb-1 block h-1 w-10 bg-contrast/30" />
 
           <div className="flex items-center justify-between px-4 pb-2">
-            <h2 className="title-shelf text-2xl">Filtros</h2>
+            <h2 ref={titleRef} id="filter-sheet-title" tabIndex={-1} className="title-shelf text-2xl outline-none">
+              Filtros
+            </h2>
             <button
               type="button"
               onClick={onClear}
