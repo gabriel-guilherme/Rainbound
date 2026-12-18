@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import Bookcase from "@/components/books/Bookcase";
-import BookSpine from "@/components/books/BookSpine";
 import PageStepper from "@/components/library/PageStepper";
 import { useLibrarySelection } from "@/components/library/selection/LibrarySelection";
 import { buildLibraryHref, LIBRARY_SPINE_ROWS, parsePageParam, type LibraryParams } from "@rainbound/core/books/library";
@@ -22,9 +21,9 @@ const RESERVED_HEIGHT = 18 + LIBRARY_SPINE_ROWS * (236 + 12) + (LIBRARY_SPINE_RO
  * Estante em lombadas paginada por fileiras: cada página tem
  * LIBRARY_SPINE_ROWS fileiras cheias, e quantos livros cabem depende da
  * largura da tela e das lombadas (só a última página pode ter a última
- * fileira incompleta). As fileiras saem de uma medição: todas as lombadas
- * desenhadas escondidas, na mesma largura e com as mesmas classes da
- * estante, e a altura de cada uma diz em que fileira caiu; a medição se
+ * fileira incompleta). As fileiras saem de uma medição: uma caixa da
+ * largura de cada lombada, escondida, na mesma largura e com as mesmas
+ * classes da estante, e a altura de cada uma diz em que fileira caiu; a medição se
  * refaz quando a largura muda. A página fica em `?page=` (a URL da estante).
  */
 export default function PagedBookcase({
@@ -106,13 +105,16 @@ export default function PagedBookcase({
     <div className="relative">
       {/*
         * Medição: invisível, sem foco e numa caixa de altura zero (não
-        * aumenta a rolagem da página); a mesma largura da estante.
+        * aumenta a rolagem da página); a mesma largura da estante. Cada
+        * lombada é só uma caixa vazia da largura dela: quem decide a quebra
+        * da fileira é a largura, e assim a medição não desenha título,
+        * fitas nem progresso de todos os livros.
         */}
       <div aria-hidden="true" inert className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
         <ul ref={measureRef} className="bookcase">
           {books.map((book) => (
             <li key={book.id} className="bookcase-slot">
-              <BookSpine book={book} look={getSpineLookForBook(book)} />
+              <span className="flex-none" style={{ width: getSpineLookForBook(book).width }} />
             </li>
           ))}
         </ul>
