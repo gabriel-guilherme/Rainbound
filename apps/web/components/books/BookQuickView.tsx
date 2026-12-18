@@ -5,7 +5,8 @@ import { BookOpen, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getBookQuickView } from "@/app/(main)/library/actions";
-import { DEFAULT_COVER, statusColor, statusLabel, typeLabel } from "@rainbound/core/books/labels";
+import { DEFAULT_COVER, statusLabel, typeLabel } from "@rainbound/core/books/labels";
+import { statusColor } from "@/components/books/statusColor";
 import type { BookQuickViewData } from "@rainbound/core/books/quickView";
 import { readUrlLabel } from "@rainbound/core/books/readUrl";
 import { formatReadPages } from "@rainbound/core/reading/pages";

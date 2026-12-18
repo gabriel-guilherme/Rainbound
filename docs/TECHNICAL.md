@@ -511,7 +511,7 @@ lib/
 │   └── session.ts        Current user helpers (requireApprovedUser, requireAdmin, getViewerId...)
 ├── books/
 │   ├── files.ts          Book file formats and size limits
-│   ├── labels.ts         Status/type labels and colors, default cover, page count, book page tabs
+│   ├── labels.ts         Status/type labels (the status colors are Tailwind classes, so they live in the site: components/books/statusColor.ts), default cover, page count, book page tabs
 │   ├── readUrl.ts        Link to read a book without a file elsewhere (validation and button label; owner only)
 │   ├── library.ts        Library listing: sort, view, pagination and filter links
 │   ├── libraryServer.ts  Library queries: filters, all books (shelves view) or one page (title sort in JS)

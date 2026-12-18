@@ -2,7 +2,8 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useTransition } from "react";
-import { statusColor, statusLabel, statusOptions } from "@rainbound/core/books/labels";
+import { statusLabel, statusOptions } from "@rainbound/core/books/labels";
+import { statusColor } from "@/components/books/statusColor";
 import { saveLibraryPreferences } from "@/app/preferences/actions";
 import { ALL_STATUS_PARAM, HIDE_SERIES_PARAM, SHOW_SERIES_PARAM, type SortOption } from "@rainbound/core/books/library";
 import type { ReadingStatus } from "@rainbound/db/enums";

@@ -12,9 +12,9 @@ import ShelfPickerField from "@/components/shelves/ShelfPickerField";
 import { ContentType, ReadingStatus } from "@rainbound/db/enums";
 import {
   MAX_PAGE_COUNT,
-  statusChoices,
   typeOptions,
 } from "@rainbound/core/books/labels";
+import { statusChoices } from "@/components/books/statusColor";
 import { MAX_NOTE_LENGTH } from "@rainbound/core/books/notes";
 import type { SpineBook } from "@rainbound/core/books/spine";
 import type { WorkPrefill } from "@rainbound/core/works/prefill";
