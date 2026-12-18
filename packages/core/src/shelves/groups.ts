@@ -90,8 +90,8 @@ export const ALL_SHELVES_TAB = "all";
 
 /*
  * Abas da estante, para trocar sem sair dela: "Todas" (a visão por
- * prateleiras da pessoa) e depois as de tipo (só as que a pessoa tem; sem a
- * contagem, todas) e a de séries, na ordem salva. As prateleiras da pessoa
+ * prateleiras da pessoa) e depois as de tipo (só as que a pessoa tem)
+ * e a de séries, na ordem salva. As prateleiras da pessoa
  * não têm aba fixa (ficam na visão por prateleiras): a aberta (`openShelf`)
  * entra no fim, marcada, enquanto estiver aberta.
  * `linkParams`: os filtros mantidos (sem prateleira, tipo nem página).
@@ -104,7 +104,7 @@ export function buildShelfTabs({
   current,
   openShelf,
 }: {
-  typeCounts: Partial<Record<ContentType, number>> | undefined;
+  typeCounts: Partial<Record<ContentType, number>>;
   seriesCount: number;
   layout: { order: string[]; collapsed: string[] };
   linkParams: LibraryParams;
@@ -116,12 +116,12 @@ export function buildShelfTabs({
   const shelfTabs = arrangeShelves<Omit<ShelfTab, "active">>(
     [
       ...Object.values(ContentType)
-        .filter((type) => !typeCounts || (typeCounts[type] ?? 0) > 0)
+        .filter((type) => (typeCounts[type] ?? 0) > 0)
         .map((type) => ({
           key: typeShelfKey(type),
           label: typePluralLabel[type],
           href: buildLibraryHref({ ...base, tipo: typeParam[type] }),
-          count: typeCounts ? (typeCounts[type] ?? 0) : null,
+          count: typeCounts[type] ?? 0,
         })),
       ...(seriesCount > 0
         ? [
