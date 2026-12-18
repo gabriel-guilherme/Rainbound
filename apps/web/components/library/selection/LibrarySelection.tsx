@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 import SelectionActionBar from "./SelectionActionBar";
 import { useSelectionActions, type SelectionActions } from "./useSelectionActions";
@@ -108,28 +108,24 @@ export default function LibrarySelectionProvider({
   });
 
   const allMarked = visibleIds.length > 0 && visibleIds.every((id) => books.has(id));
-
-  const value = useMemo<LibrarySelection>(
-    () => ({
-      active,
-      start: () => setActive(true),
-      stop,
-      books,
-      shelves: selectedShelves,
-      toggle: (kind, id) => {
-        if (kind === "book") setBooks((current) => toggled(current, id));
-        else setSelectedShelves((current) => toggled(current, id));
-      },
-      isSelected: (kind, id) => (kind === "book" ? books.has(id) : selectedShelves.has(id)),
-      allMarked,
-      pageCount: visibleIds.length,
-      selectAll: () => setBooks(new Set(visibleIds)),
-      clear,
-      actions,
-      reportPageBooks: setReportedIds,
-    }),
-    [active, stop, books, selectedShelves, allMarked, visibleIds, clear, actions],
-  );
+  const value: LibrarySelection = {
+    active,
+    start: () => setActive(true),
+    stop,
+    books,
+    shelves: selectedShelves,
+    toggle: (kind, id) => {
+      if (kind === "book") setBooks((current) => toggled(current, id));
+      else setSelectedShelves((current) => toggled(current, id));
+    },
+    isSelected: (kind, id) => (kind === "book" ? books.has(id) : selectedShelves.has(id)),
+    allMarked,
+    pageCount: visibleIds.length,
+    selectAll: () => setBooks(new Set(visibleIds)),
+    clear,
+    actions,
+    reportPageBooks: setReportedIds,
+  };
 
   return (
     <SelectionContext.Provider value={value}>

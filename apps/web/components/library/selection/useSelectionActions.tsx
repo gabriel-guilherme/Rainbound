@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import {
   deleteBooks,
@@ -90,7 +90,11 @@ export function useSelectionActions({
       .filter((shelf) => shelf.id !== openShelfId)
       .map((shelf) => ({
         key: `add-${shelf.id}`,
-        label: createElement("span", null, "Colocar em ", createElement("strong", { className: "font-semibold" }, shelf.name)),
+        label: (
+          <span>
+            Colocar em <strong className="font-semibold">{shelf.name}</strong>
+          </span>
+        ),
         onSelect: () =>
           run(
             () => setBooksShelf(bookIds, shelf.id, "add"),
