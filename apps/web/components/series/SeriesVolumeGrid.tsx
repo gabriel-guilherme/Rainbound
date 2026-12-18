@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
-import Pagination from "@/components/library/Pagination";
+import PageStepper from "@/components/library/PageStepper";
 import { parsePageParam } from "@rainbound/core/books/library";
 
 /*
@@ -35,6 +35,7 @@ type SeriesVolumeGridProps = {
   items: { key: string; content: ReactNode }[];
   /* Página onde a grade fica (a paginação soma `?page=`): a série na estante ou no Explorar. */
   basePath: string;
+  heading: ReactNode;
 };
 
 /*
@@ -44,16 +45,19 @@ type SeriesVolumeGridProps = {
  * Os volumes descem em sequência ao aparecer (.shelf-item-in); ao trocar de
  * página, a antiga desce e some e a nova desce do alto.
  */
-export default function SeriesVolumeGrid({ items, basePath }: SeriesVolumeGridProps) {
+export default function SeriesVolumeGrid({ items, basePath, heading }: SeriesVolumeGridProps) {
   const pageSize = useSyncExternalStore(subscribe, currentPageSize, () => SERVER_PAGE_SIZE);
   const searchParams = useSearchParams();
 
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const page = Math.min(parsePageParam(searchParams.get("page") ?? undefined), totalPages);
   const visible = items.slice((page - 1) * pageSize, page * pageSize);
+  const hrefFor = (target: number) => `${basePath}${target > 1 ? `?page=${target}` : ""}`;
 
   return (
     <>
+      {heading}
+
       <AnimatePresence mode="wait" initial={false}>
         <motion.ul
           key={page}
@@ -68,12 +72,10 @@ export default function SeriesVolumeGrid({ items, basePath }: SeriesVolumeGridPr
         </motion.ul>
       </AnimatePresence>
 
-      <Pagination
+      <PageStepper
         page={page}
         totalPages={totalPages}
-        totalItems={items.length}
-        pageSize={pageSize}
-        hrefFor={(target) => `${basePath}${target > 1 ? `?page=${target}` : ""}`}
+        hrefFor={hrefFor}
         label="Páginas dos volumes"
       />
     </>
