@@ -8,6 +8,8 @@ import BookSpine from "@/components/books/BookSpine";
 import { getSpineLookForBook, type SpineBook } from "@rainbound/core/books/spine";
 import type { ShelfSummary } from "@rainbound/core/shelves/rules";
 
+import { useLibrarySelection } from "@/components/library/selection/LibrarySelection";
+
 import BookcasePanel from "./BookcasePanel";
 import SelectedBookSummary from "./SelectedBookSummary";
 
@@ -93,7 +95,10 @@ export default function Bookcase({
     setSwapped(true);
   }
 
-  const selected = books.find((book) => book.id === selectedId) ?? null;
+  const bulk = useLibrarySelection();
+  const bulkActive = Boolean(bulk?.active);
+
+  const selected = bulkActive ? null : (books.find((book) => book.id === selectedId) ?? null);
 
   /*
    * Grava a seleção em `?livro=` (sem nova navegação), para voltar da
@@ -114,6 +119,11 @@ export default function Bookcase({
   }
 
   function toggle(bookId: number) {
+    if (bulk?.active) {
+      bulk.toggle("book", bookId);
+      return;
+    }
+
     if (selectedId === bookId) {
       setSelectedId(null);
       setReleasedId(bookId);
@@ -165,7 +175,7 @@ export default function Bookcase({
               <BookSpine
                 book={book}
                 look={getSpineLookForBook(book)}
-                selected={book.id === selectedId}
+                selected={bulk?.active ? bulk.isSelected("book", book.id) : book.id === selectedId}
                 released={book.id === releasedId}
                 onSelect={() => toggle(book.id)}
                 onPointerLeave={() =>
@@ -208,7 +218,7 @@ export default function Bookcase({
             )}
           </AnimatePresence>
 
-          {!selected && (
+          {!selected && !bulkActive && (
             <p className="text-sm text-contrast/50">
               Clique numa lombada para ver o livro.
             </p>

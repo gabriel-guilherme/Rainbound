@@ -18,24 +18,7 @@ export const statusLabel: Record<ReadingStatus, string> = {
   ABANDONED: "Abandonado",
 };
 
-/*
- * Cor do marcador de status (bolinha) no selo sobre a capa.
- */
-/* Cores em app/styles/theme.css (--color-status-*), as mesmas das fitas das lombadas. */
-export const statusColor: Record<ReadingStatus, string> = {
-  WANT_TO_READ: "bg-status-want",
-  READING: "bg-status-reading",
-  READ: "bg-status-read",
-  ABANDONED: "bg-status-abandoned",
-};
-
 export const statusOptions = Object.values(ReadingStatus);
-
-export const statusChoices = statusOptions.map((value) => ({
-  value,
-  label: statusLabel[value],
-  dot: statusColor[value],
-}));
 
 export function isReadingStatus(value: unknown): value is ReadingStatus {
   return statusOptions.includes(value as ReadingStatus);

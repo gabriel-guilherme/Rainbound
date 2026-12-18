@@ -11,26 +11,12 @@ import {
 import BookActionsMenu from "@/components/books/BookActionsMenu";
 import ProgressLabel from "@/components/books/ProgressLabel";
 import StatusBadge from "@/components/books/StatusBadge";
-import type { Book, ReadingProgress } from "@rainbound/db/client";
-import { getReadPages } from "@rainbound/core/reading/pages";
-import {
-  chapterFromLocator,
-  formatChapter,
-  newChaptersCount,
-  newChaptersLabel,
-  tracksChapters,
-} from "@rainbound/core/chapters/rules";
+import { formatChapter, newChaptersLabel } from "@rainbound/core/chapters/rules";
+import type { SpineBook } from "@rainbound/core/books/spine";
 
-type BookPosterProps = Book & {
-  progress: ReadingProgress | null;
-};
-
-export default function BookPoster(book: BookPosterProps) {
-  const percentage = book.progress?.percentage ?? 0;
-  const pages = getReadPages(book.progress);
-  const byChapters = tracksChapters(book);
-  const newChapters = newChaptersCount({ ...book, byChapters }, book.progress);
-  const chapter = byChapters ? (chapterFromLocator(book.progress?.locator) ?? 0) : null;
+/* A capa de um livro na estante: recebe o livro como a lombada (toSpineBook), com progresso e capítulos já calculados. */
+export default function BookPoster({ book }: { book: SpineBook }) {
+  const { newChapters, chapter } = book;
 
   const cover = (
     <Image
@@ -52,9 +38,9 @@ export default function BookPoster(book: BookPosterProps) {
       <div className="group/cover relative aspect-[7/10] w-full flex-1">
         {/* Sem arquivo: abre a página do livro, onde se registra a leitura. */}
         <Link
-          href={book.filePath ? `/read/${book.id}` : `/library/${book.id}`}
-          aria-label={book.filePath ? `Ler ${book.title}` : `Abrir ${book.title}`}
-          title={book.filePath ? `Ler ${book.title}` : `Abrir ${book.title}`}
+          href={book.hasFile ? `/read/${book.id}` : `/library/${book.id}`}
+          aria-label={book.hasFile ? `Ler ${book.title}` : `Abrir ${book.title}`}
+          title={book.hasFile ? `Ler ${book.title}` : `Abrir ${book.title}`}
           className="absolute inset-0"
         >
           {cover}
@@ -80,7 +66,7 @@ export default function BookPoster(book: BookPosterProps) {
           {chapter !== null ? (
             <span className="tabular-nums">cap. {formatChapter(chapter)}</span>
           ) : (
-            <ProgressLabel percentage={percentage} pages={pages} />
+            <ProgressLabel percentage={book.percentage} pages={book.readPages} />
           )}
         </div>
       </div>

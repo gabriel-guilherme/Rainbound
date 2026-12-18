@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-import { buildLibraryHref, type LibraryParams } from "@rainbound/core/books/library";
+import { buildLibraryHref, pageItems, type LibraryParams } from "@rainbound/core/books/library";
 
 type PaginationProps = {
   page: number;
@@ -14,34 +14,6 @@ type PaginationProps = {
   hrefFor?: (page: number) => string;
   label?: string;
 };
-
-/*
- * Números a mostrar: primeira, última e as vizinhas da atual; o resto vira
- * reticências. Ex.: página 6 de 12 → 1 … 5 6 7 … 12.
- */
-function getPageItems(page: number, totalPages: number) {
-  const pages = new Set([1, totalPages, page - 1, page, page + 1]);
-
-  /* Evita reticências que escondem uma página só (1 … 3 vira 1 2 3). */
-  if (page <= 4) [2, 3, 4, 5].forEach((p) => pages.add(p));
-  if (page >= totalPages - 3)
-    [totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1].forEach(
-      (p) => pages.add(p),
-    );
-
-  const sorted = [...pages]
-    .filter((p) => p >= 1 && p <= totalPages)
-    .sort((a, b) => a - b);
-
-  const items: (number | "gap")[] = [];
-
-  sorted.forEach((p, index) => {
-    if (index > 0 && p - sorted[index - 1] > 1) items.push("gap");
-    items.push(p);
-  });
-
-  return items;
-}
 
 export default function Pagination({
   page,
@@ -85,7 +57,7 @@ export default function Pagination({
 
         {/* Desktop: números. Celular: só "página X de Y". */}
         <ol className="hidden items-center gap-1 sm:flex">
-          {getPageItems(page, totalPages).map((item, index) =>
+          {pageItems(page, totalPages).map((item, index) =>
             item === "gap" ? (
               <li
                 key={`gap-${index}`}

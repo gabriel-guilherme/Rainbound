@@ -11,7 +11,7 @@ import {
   PrivacyInputSchema,
   SpineColorInputSchema,
   UpdateBookFormSchema,
-} from "@rainbound/contracts/books";
+} from "@rainbound/contracts/bookPage";
 import { IdParamSchema } from "@rainbound/contracts/common";
 import {
   abandonBook,

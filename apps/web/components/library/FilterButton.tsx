@@ -64,13 +64,14 @@ export function FilterButton({ sort }: { sort: SortOption }) {
       <button
         type="button"
         onClick={handleToggle}
-        className={`${stylePattern} flex size-[38px] cursor-pointer items-center justify-center p-0!`}
-        aria-label="Ordenar"
+        className={`${stylePattern} flex h-10 cursor-pointer items-center justify-center gap-2 px-3!`}
+        aria-label={`Ordem: ${sortOptions.find((option) => option.value === sort)?.label ?? ""}`}
         title="Ordenar"
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >
-        <ArrowDownUp size={18} aria-hidden="true" />
+        <ArrowDownUp size={16} aria-hidden="true" />
+        {sortOptions.find((option) => option.value === sort)?.label}
       </button>
 
       {isOpen && (

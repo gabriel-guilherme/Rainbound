@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { type SpineBook } from "@rainbound/core/books/spine";
+import { buildLibraryHref, SERIES_SHELF_PARAM } from "@rainbound/core/books/library";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 
 import CoverThumb from "./parts/CoverThumb";
@@ -41,7 +42,7 @@ export default async function SeriesWidget({ variant, look, owner, isOwner }: Wi
   return (
     <WidgetCard
       title="Séries em andamento"
-      action={isOwner ? { href: "/library/series", label: "Ver todas" } : undefined}
+      action={isOwner ? { href: buildLibraryHref({ tipo: SERIES_SHELF_PARAM }), label: "Ver todas" } : undefined}
     >
       {series.length === 0 ? (
         <p className="text-sm text-contrast/60">Nenhuma série em andamento.</p>

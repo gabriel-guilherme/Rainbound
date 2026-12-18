@@ -13,6 +13,7 @@ import SeriesHeaderFields from "@/components/series/SeriesHeaderFields";
 import VolumeCoversButton from "@/components/series/VolumeCoversButton";
 import { ReadingStatus } from "@rainbound/db/enums";
 import { statusLabel } from "@rainbound/core/books/labels";
+import { buildLibraryHref, SERIES_SHELF_PARAM } from "@rainbound/core/books/library";
 import { getSpineLook } from "@rainbound/core/books/spine";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
@@ -58,8 +59,8 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
   }
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 pb-20 pt-32 sm:px-6 lg:px-10">
-      <BackLink href="/library">Biblioteca</BackLink>
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-6 px-4 pb-20 pt-32 sm:px-6 lg:px-10">
+      <BackLink href={buildLibraryHref({ tipo: SERIES_SHELF_PARAM })}>Séries</BackLink>
 
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex min-w-0 flex-col gap-3">
@@ -138,11 +139,12 @@ export default async function SeriesPage({ params }: { params: Promise<{ id: str
       </section>
 
       <section aria-labelledby="series-volumes" className="flex flex-col gap-4">
-        <h2 id="series-volumes" className="title-shelf text-4xl text-contrast">
-          Volumes
-        </h2>
-
         <SeriesVolumeGrid
+          heading={
+            <h2 id="series-volumes" className="title-shelf text-4xl text-contrast">
+              Volumes
+            </h2>
+          }
           basePath={`/library/series/${series.id}`}
           items={allSlots.map((slot) => {
             if (slot.kind === "missing") {

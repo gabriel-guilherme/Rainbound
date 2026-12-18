@@ -1,7 +1,8 @@
 import Image from "next/image";
 
 import type { ReadingStatus } from "@rainbound/db/enums";
-import { DEFAULT_COVER, statusColor } from "@rainbound/core/books/labels";
+import { DEFAULT_COVER } from "@rainbound/core/books/labels";
+import { statusColor } from "@/components/books/statusColor";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 
 /*

@@ -33,11 +33,12 @@ export default function SeriesVolumes({
 
   return (
     <section aria-labelledby="volumes" className="flex flex-col gap-4">
-      <h2 id="volumes" className="title-shelf text-3xl text-contrast">
-        Volumes
-      </h2>
-
       <SeriesVolumeGrid
+        heading={
+          <h2 id="volumes" className="title-shelf text-3xl text-contrast">
+            Volumes
+          </h2>
+        }
         basePath={seriesHref(seriesId)}
         items={volumes.map((volume) => {
           const content = (

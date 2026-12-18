@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 import { IdParamSchema } from "@rainbound/contracts/common";
-import { BookSchema, ReadingProgressSchema } from "@rainbound/contracts/books";
+import {
+  BookSchema,
+  LibrarySpineListSchema,
+  ListSpinesQuerySchema,
+  ReadingProgressSchema,
+} from "@rainbound/contracts/books";
 import {
   AccountSummarySchema,
   BookmarkSchema,
@@ -27,6 +32,7 @@ import {
 } from "@rainbound/core/views/admin";
 import { getBookPage } from "@rainbound/core/views/bookPage";
 import { getHomeData } from "@rainbound/core/views/home";
+import { listLibrarySpines } from "@rainbound/core/books/libraryServer";
 import { getLibraryContext } from "@rainbound/core/views/library";
 import { getProfileFollows, getProfilePage } from "@rainbound/core/views/profile";
 import { getReaderView } from "@rainbound/core/views/reader";
@@ -100,6 +106,16 @@ endpoint(viewRoutes, {
   query: z.object({ take: z.coerce.number().int().min(1).max(48).optional() }),
   response: z.array(SpineBookSchema),
   handler: ({ user, query }) => getRecentSpines(user.id, query.take ?? 12),
+});
+
+endpoint(viewRoutes, {
+  method: "get",
+  path: "/library/spines",
+  tags: ["Estante"],
+  summary: "Todos os livros da estante com os filtros, só com o que a lombada mostra",
+  query: ListSpinesQuerySchema,
+  response: LibrarySpineListSchema,
+  handler: ({ user, query }) => listLibrarySpines(user.id, query),
 });
 
 endpoint(viewRoutes, {

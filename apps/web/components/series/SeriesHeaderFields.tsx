@@ -119,7 +119,7 @@ export default function SeriesHeaderFields({ series }: { series: SeriesFields })
             element.textContent = saved.name;
           });
         }}
-        className={`${editableClass} title-shelf -mx-1 break-words px-1 text-5xl text-contrast sm:text-8xl`}
+        className={`${editableClass} title-shelf -mx-1 break-words px-1 text-4xl text-contrast sm:text-6xl`}
       >
         {saved.name}
       </h1>

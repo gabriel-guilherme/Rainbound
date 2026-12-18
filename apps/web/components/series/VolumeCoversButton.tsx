@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageIcon } from "lucide-react";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 import { setVolumeCovers } from "@/app/(main)/library/series/batchActions";
 import FormError from "@/components/common/FormError";
@@ -49,10 +49,7 @@ function VolumeCoversDialog({
   targets,
   onClose,
 }: VolumeCoversButtonProps & { onClose: () => void }) {
-  const volumes = useMemo(
-    () => targets.map((target) => target.volumeNumber).sort((a, b) => a - b),
-    [targets],
-  );
+  const volumes = targets.map((target) => target.volumeNumber).sort((a, b) => a - b);
   const { covers, checked, status, search } = useVolumeCovers(seriesName, type, volumes);
   const [rejected, setRejected] = useState<Set<number>>(new Set());
   const [error, setError] = useState("");
