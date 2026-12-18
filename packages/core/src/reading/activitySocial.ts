@@ -4,6 +4,7 @@ import { prisma } from "@rainbound/db";
 import { activityOwnerFor } from "./activityAccess";
 import { getCommentPreviews } from "./activityComments";
 import { NO_SOCIAL, type ActivitySocial } from "./activityFormat";
+import { notificationsChanged } from "../notifications/events";
 
 /*
  * Curtidas nas atividades (ActivityLike) e o resumo social dos itens
@@ -90,6 +91,7 @@ export async function toggleActivityLike(viewerId: string, key: unknown) {
       await prisma.notification.create({
         data: { userId: ownerId, actorId: viewerId, type: NotificationType.LIKE, activityKey },
       });
+      notificationsChanged([ownerId]);
     }
   }
 

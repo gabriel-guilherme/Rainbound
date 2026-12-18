@@ -2,6 +2,7 @@ import { NotificationType } from "@rainbound/db/enums";
 
 import { getAvatar } from "../profile/avatar";
 import { prisma } from "@rainbound/db";
+import { notificationsChanged } from "./events";
 
 /*
  * Notificações no banco (tabela Notification). As de seguir: no máximo
@@ -22,6 +23,7 @@ export async function notifyFollow(followerId: string, followedId: string) {
   await prisma.notification.create({
     data: { userId: followedId, actorId: followerId, type: NotificationType.FOLLOW },
   });
+  notificationsChanged([followedId]);
 }
 
 export const NOTIFICATION_PAGE_SIZE = 20;
@@ -38,10 +40,13 @@ export async function countUnread(userId: string) {
 }
 
 export async function markAllRead(userId: string) {
-  await prisma.notification.updateMany({
+  const { count } = await prisma.notification.updateMany({
     where: { userId, readAt: null },
     data: { readAt: new Date() },
   });
+
+  /* As outras abas e aparelhos da pessoa zeram o sino. */
+  if (count > 0) notificationsChanged([userId]);
 
   await prisma.notification.deleteMany({
     where: { userId, readAt: { lt: new Date(Date.now() - READ_RETENTION_DAYS * DAY_MS) } },

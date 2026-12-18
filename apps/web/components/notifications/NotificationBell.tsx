@@ -12,12 +12,15 @@ import { loadNotifications, markNotificationsRead } from "@/app/notifications/ac
 import type { NotificationPage } from "@rainbound/core/notifications/server";
 
 import NotificationFeed from "./NotificationFeed";
+import { useNotificationStream } from "./useNotificationStream";
 
 const POLL_INTERVAL_MS = 60_000;
 
 /*
  * Sino da barra do topo: número de não lidas e o painel com as recentes.
- * Sem tempo real: consulta /api/notifications/unread a cada minuto, ao
+ * Em tempo real pelo canal da API (useNotificationStream): a contagem é
+ * consultada de novo quando chega um aviso. Sem o canal, consulta
+ * /api/notifications/unread a cada minuto; com ou sem ele, também ao
  * trocar de página e ao voltar para a aba. Abrir o painel marca tudo como
  * lido. No celular, o painel ocupa a tela. O painel cai do sino ao abrir
  * e sobe ao fechar; o sino balança quando a contagem sobe sozinha.
@@ -55,9 +58,13 @@ export default function NotificationBell({ initialUnread }: { initialUnread: num
     }
   }, []);
 
-  /* A cada minuto e ao voltar para a aba. */
+  const live = useNotificationStream(refreshCount);
+
+  /* A cada minuto (só sem o canal em tempo real) e ao voltar para a aba. */
   useEffect(() => {
-    const interval = setInterval(refreshCount, POLL_INTERVAL_MS);
+    const interval = setInterval(() => {
+      if (!live.current) void refreshCount();
+    }, POLL_INTERVAL_MS);
 
     function handleVisibility() {
       if (document.visibilityState === "visible") void refreshCount();
@@ -69,7 +76,7 @@ export default function NotificationBell({ initialUnread }: { initialUnread: num
       clearInterval(interval);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [refreshCount]);
+  }, [live, refreshCount]);
 
   /* Ao trocar de página. */
   useEffect(() => {

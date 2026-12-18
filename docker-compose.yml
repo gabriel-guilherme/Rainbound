@@ -19,6 +19,8 @@ services:
       - NODE_OPTIONS=--max-old-space-size=2048
       # O site não fala com o banco: tudo passa pela API.
       - API_URL=http://api:4000
+      # A API vista pelo navegador (notificações em tempo real).
+      - PUBLIC_API_URL=http://localhost:4000
     depends_on:
       # A API gera o client do Prisma antes de subir: o Next espera ela ficar saudável.
       api:

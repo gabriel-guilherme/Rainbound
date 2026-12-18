@@ -4,6 +4,7 @@ import { getAvatar } from "../profile/avatar";
 import { prisma } from "@rainbound/db";
 import { activityOwnerFor } from "./activityAccess";
 import { COMMENT_PREVIEW, MAX_COMMENT_LENGTH, type ActivityCommentView } from "./activityFormat";
+import { notificationsChanged } from "../notifications/events";
 
 /*
  * Comentários nas atividades (ActivityComment), pela chave de
@@ -174,6 +175,7 @@ export async function addActivityComment(viewerId: string, key: unknown, bodyRaw
     await prisma.notification.createMany({
       data: notifications.map((item) => ({ ...item, actorId: viewerId, activityKey, commentId: row.id })),
     });
+    notificationsChanged(notifications.map((item) => item.userId));
   }
 
   return toView(row, viewerId, new Set());
@@ -214,6 +216,7 @@ export async function toggleCommentLike(viewerId: string, idRaw: unknown) {
           commentId: comment.id,
         },
       });
+      notificationsChanged([comment.userId]);
     }
   }
 
