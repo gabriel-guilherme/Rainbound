@@ -122,3 +122,38 @@ export function pickNextVolume<T>(
 
   return total !== null ? { kind: "complete" } : { kind: "caughtUp" };
 }
+
+/* Séries por página na aba de séries da estante (/library?tipo=series). */
+export const SERIES_PAGE_SIZE = 20;
+
+type FilterableSeries = {
+  name: string;
+  creator: string | null;
+  volumes: { status: ReadingStatus }[];
+};
+
+function searchText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+/*
+ * Busca e status da estante aplicados às séries: a busca procura no nome e
+ * no autor (sem acento nem maiúsculas); o status deixa as séries que têm
+ * algum volume nele (ex.: "Lendo" = com volume em andamento).
+ */
+export function filterSeries<T extends FilterableSeries>(
+  series: T[],
+  { q, status }: { q?: string; status?: ReadingStatus },
+) {
+  const query = q ? searchText(q) : "";
+
+  return series.filter(
+    (item) =>
+      (!query || searchText(`${item.name} ${item.creator ?? ""}`).includes(query)) &&
+      (!status || item.volumes.some((volume) => volume.status === status)),
+  );
+}

@@ -56,11 +56,21 @@ export function isLibraryView(value: unknown): value is LibraryView {
  */
 export const LIBRARY_PAGE_SIZE = 48;
 
-/* Na visão por prateleiras, quantos livros cada prateleira mostra antes do "Ver tudo". */
+/*
+ * Lombadas: cada página tem este tanto de fileiras cheias (a quantidade de
+ * livros varia com a largura da tela e das lombadas; PagedBookcase). As
+ * capas seguem com LIBRARY_PAGE_SIZE.
+ */
+export const LIBRARY_SPINE_ROWS = 3;
+
+/* Na visão por prateleiras, quantos livros cada prateleira mostra (o nome dela abre o resto). */
 export const SHELF_PREVIEW_SIZE = 24;
 
 /* Valor de `?tipo=` que abre a estante inteira, sem separar por prateleira. */
 export const ALL_BOOKS_PARAM = "tudo";
+
+/* Valor de `?tipo=` que abre a prateleira de séries (as séries da pessoa, com busca e status). */
+export const SERIES_SHELF_PARAM = "series";
 
 export const ALL_STATUS_PARAM = "todos";
 
