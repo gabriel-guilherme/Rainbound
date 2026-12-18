@@ -227,7 +227,7 @@ First deploy:
 1. On the VPS: the shared Caddy (`~/edge`) and the `edge` network must already exist (they are set up once for the whole server, outside this repository). Create `~/rainbound-api/.env` from `deploy/vps/.env.example` (the workflow copies the compose file and the image).
 2. Point the API domain (DNS `A` record) to the VPS and enable its site in the shared Caddy (`~/edge/sites/rainbound.caddy`, which proxies to `rainbound-api:4000`), then reload Caddy.
 3. Add the repository secrets and run the "Deploy da API" workflow by hand (`workflow_dispatch`); check `https://<API domain>/health`.
-4. On Vercel: set Root Directory to `apps/web` and the variables `API_URL`, `INTERNAL_API_SECRET` and `BETTER_AUTH_URL`; remove the database, storage and email secrets (they live only on the VPS now).
+4. On Vercel: set Root Directory to `apps/web` and the variables `API_URL`, `PUBLIC_API_URL`, `INTERNAL_API_SECRET` and `BETTER_AUTH_URL`; remove the database, storage and email secrets (they live only on the VPS now).
 5. Merge `develop` into `main`.
 
 ### Supabase
@@ -320,6 +320,7 @@ CLOUDINARY_API_SECRET=
 METRON_API_TOKEN=     # optional: API token from a free metron.cloud account (account page), for comic search
 
 API_URL=              # where Next.js finds the API (http://localhost:4000 locally; Docker Compose sets it)
+PUBLIC_API_URL=       # the API as the browser sees it, for real-time notifications (http://localhost:4000 locally, https://api.rainbound.cloud in production; empty: the bell only polls)
 API_CORS_ORIGINS=     # sites allowed to call the API from a browser, comma-separated (default: BETTER_AUTH_URL)
 PORT=                 # API port (default 4000)
 INTERNAL_API_SECRET=  # shared by the site and the API: lets the API trust the client IP the site forwards (x-client-ip)
@@ -475,7 +476,7 @@ components/             Reusable UI components (folders in lowercase kebab-case)
 ├── offline/            Installable app and offline reading: ServiceWorkerProvider (registers the service worker, syncs the offline queue), download button (book page), /offline list and reader, "Instalar app" menu item
 ├── reading-session/    Clock, stopwatch and timer shared by the reader and the home widget; SessionToggle opens it from books without a file and the streak card
 ├── reading-streak/     Reading streak: time tracker, footer button, widgets (streak, year activity, week), goal picker, notice
-├── notifications/      Notification bell (polls the unread count every minute), feed that loads more on scroll, list
+├── notifications/      Notification bell (real time through the API channel, useNotificationStream; polls the unread count every minute only without it), feed that loads more on scroll, list
 ├── profile/            Profile: avatar (color + letter; edited in settings), header, numbers and the bio editor
 ├── settings/           Settings page pieces: section, row, segmented control, username, email and password forms, privacy, reader and library preferences, tutorials, delete account dialog
 ├── tutorial/           Guided tours: TutorialIntro (once per account, on the first visit: watch the tours or ignore them all), TutorialHost (opens the current page's tour on the first visit, in the main layout and the reader) and TutorialTour (dims the page, highlights the `data-tour` element of each step, Voltar/Próximo/Pular)
@@ -560,6 +561,7 @@ lib/
 │   └── admin.ts          Reading streak test helpers for the admin "Sequência" tab
 ├── notifications/
 │   ├── server.ts         Notifications: follow notice (one per pair), unread count, mark read (+ 90-day cleanup), grouping by type and day (paged in SQL)
+│   ├── events.ts         "Someone's notifications changed" (notificationsChanged, called after creating or reading them); the API listens and sends it through the real-time channel
 │   └── format.ts         Notification texts ("há 12 min", "Marina, Caio e mais 2")
 ├── chapters/
 │   └── rules.ts          Chapter mode shared by server and browser (which books, latest chapter estimate, "+N novos", progress by chapter)
