@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { CloudRainWind } from "lucide-react-motion";
 import { Compass, Library, Plus, Users } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Avatar } from "@rainbound/core/profile/avatar";
 
@@ -50,6 +50,13 @@ export default function Navbar({ account }: { account: NavbarAccount | null }) {
       setIsVisible(false);
     }
   });
+
+  /* O que fica preso abaixo da barra sobe junto quando ela some (--nav-offset, base.css). */
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-nav-hidden", !isVisible);
+  }, [isVisible]);
+
+  useEffect(() => () => document.documentElement.removeAttribute("data-nav-hidden"), []);
 
   const isHomeRoute = pathname === "/";
   const isBookRoute =

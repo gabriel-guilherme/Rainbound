@@ -22,7 +22,7 @@ export default function SeriesBatchBar({ nav }: { nav: BatchNavigation }) {
   return (
     <nav
       aria-label="Completar os volumes da série"
-      className="sticky top-20 z-40 -mx-4 mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 bg-primary px-4 py-3 shadow-[0_6px_0_rgb(0_0_0/0.25)] sm:top-24 sm:mx-0"
+      className="sticky top-(--nav-offset) z-40 -mx-4 mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 bg-primary px-4 py-3 shadow-[0_6px_0_rgb(0_0_0/0.25)] transition-[top] duration-300 ease-in-out sm:mx-0"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <p className="truncate text-sm text-contrast">
