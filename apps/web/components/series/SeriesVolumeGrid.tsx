@@ -77,6 +77,7 @@ export default function SeriesVolumeGrid({ items, basePath, heading }: SeriesVol
         totalPages={totalPages}
         hrefFor={hrefFor}
         label="Páginas dos volumes"
+        numbers
       />
     </>
   );

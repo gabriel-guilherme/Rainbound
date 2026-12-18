@@ -88,6 +88,30 @@ export function parsePageParam(value: unknown): number {
   return Number.isSafeInteger(page) && page >= 1 ? page : 1;
 }
 
+/*
+ * Números de página a mostrar: primeira, última e as vizinhas da atual; o
+ * resto vira reticências. Ex.: página 6 de 12 → 1 … 5 6 7 … 12.
+ */
+export function pageItems(page: number, totalPages: number): (number | "gap")[] {
+  const pages = new Set([1, totalPages, page - 1, page, page + 1]);
+
+  /* Evita reticências que escondem uma página só (1 … 3 vira 1 2 3). */
+  if (page <= 4) [2, 3, 4, 5].forEach((p) => pages.add(p));
+  if (page >= totalPages - 3) {
+    [totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1].forEach((p) => pages.add(p));
+  }
+
+  const sorted = [...pages].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+  const items: (number | "gap")[] = [];
+
+  sorted.forEach((p, index) => {
+    if (index > 0 && p - sorted[index - 1] > 1) items.push("gap");
+    items.push(p);
+  });
+
+  return items;
+}
+
 export type LibraryParams = {
   tipo?: string;
   prateleira?: number;
