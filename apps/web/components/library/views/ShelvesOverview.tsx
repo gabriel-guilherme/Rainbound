@@ -9,7 +9,7 @@ import { buildShelfGroups } from "@rainbound/core/shelves/groups";
 import { shelvesByBook } from "@rainbound/core/shelves/rules";
 
 import {
-  fetchLibraryBooks,
+  fetchLibrarySpines,
   itemCount,
   shelfOptions,
   shelfSummaries,
@@ -54,7 +54,7 @@ export default async function ShelvesOverview({ state, context, chrome }: Librar
     );
   }
 
-  const { books } = await fetchLibraryBooks(state, { all: true });
+  const books = await fetchLibrarySpines(state);
   const summaries = shelfSummaries(shelves);
 
   const allGroups = buildShelfGroups({

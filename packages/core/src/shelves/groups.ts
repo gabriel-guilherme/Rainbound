@@ -1,5 +1,4 @@
 import { ContentType } from "@rainbound/db/enums";
-import type { Book, ReadingProgress } from "@rainbound/db/client";
 import { typeParam, typePluralLabel } from "../books/labels";
 import {
   buildLibraryHref,
@@ -7,6 +6,7 @@ import {
   SHELF_PREVIEW_SIZE,
   type LibraryParams,
 } from "../books/library";
+import type { SpineBook } from "../books/spine";
 import type { listUserSeries } from "../series/server";
 
 import {
@@ -28,7 +28,7 @@ export type ShelfGroup = {
   /* Total na prateleira (com os filtros), não só os mostrados. */
   total: number;
   href: string;
-  books: (Book & { progress: ReadingProgress | null })[];
+  books: SpineBook[];
   emptyShelf?: ShelfSummary;
   collapsed?: boolean;
 };

@@ -10,7 +10,6 @@ import SelectableItem from "@/components/library/selection/SelectableItem";
 import ShelfSelectCheck from "@/components/library/selection/ShelfSelectCheck";
 import ShelfDialogButton from "@/components/shelves/ShelfDialogButton";
 import type { LibraryView } from "@rainbound/core/books/library";
-import { toSpineBook } from "@rainbound/core/books/spine";
 import type { ShelfGroup } from "@rainbound/core/shelves/groups";
 import { shelfTitleColor, type ShelfSummary } from "@rainbound/core/shelves/rules";
 
@@ -107,7 +106,7 @@ export default function ShelfSections({
             </div>
           ) : view === "spines" ? (
             <Bookcase
-              books={group.books.map(toSpineBook)}
+              books={group.books}
               remember={false}
               singleRow
               shelvesByBook={shelvesByBook}
@@ -121,7 +120,7 @@ export default function ShelfSections({
                   style={{ "--i": index } as CSSProperties}
                 >
                   <SelectableItem id={book.id} label={book.title}>
-                    <BookPoster {...book} />
+                    <BookPoster book={book} />
                   </SelectableItem>
                 </li>
               ))}

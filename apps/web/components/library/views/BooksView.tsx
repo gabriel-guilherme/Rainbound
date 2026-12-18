@@ -9,6 +9,7 @@ import LibrarySelectionProvider from "@/components/library/selection/LibrarySele
 import DeleteShelfForm from "@/components/shelves/DeleteShelfForm";
 import { apiRequest } from "@/lib/api/server";
 import { buildLibraryHref, LIBRARY_PAGE_SIZE } from "@rainbound/core/books/library";
+import { toSpineBook } from "@rainbound/core/books/spine";
 import { shelvesByBook } from "@rainbound/core/shelves/rules";
 
 import {
@@ -82,7 +83,7 @@ export default async function BooksView({ state, context, chrome }: LibraryViewP
           />
         ) : (
           <>
-            <LibraryBooks books={coverPage?.books ?? []} />
+            <LibraryBooks books={(coverPage?.books ?? []).map(toSpineBook)} />
             <PageStepper page={page} totalPages={totalPages} hrefFor={pageHref} />
           </>
         )}
