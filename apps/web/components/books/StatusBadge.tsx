@@ -1,5 +1,5 @@
 import type { ReadingStatus } from "@rainbound/db/enums";
-import { statusColor } from "@rainbound/core/books/labels";
+import { statusColor } from "@/components/books/statusColor";
 
 /*
  * Selo de status sobre uma capa (estante, Explorar): bolinha na cor do

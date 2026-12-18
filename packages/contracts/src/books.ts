@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ContentType, FileFormat, ReadingStatus, ReleaseStatus } from "@rainbound/db/enums";
 
 import { dateSchema } from "./common";
+import { SpineBookSchema } from "./resources";
 
 /*
  * Livros da estante (/v1/books). O livro sai com todos os campos do banco
@@ -102,6 +103,16 @@ export const ListBooksResponseSchema = z
   })
   .meta({ id: "BookList" });
 
+/* Filtros da estante em lombadas: os mesmos, sem página (vêm todos). */
+export const ListSpinesQuerySchema = ListBooksQuerySchema.omit({ page: true, all: true });
+
+/* Livro como lombada da estante, com as prateleiras (/v1/library/spines). */
+export const LibrarySpineSchema = SpineBookSchema.extend({
+  shelves: z.array(z.object({ shelfId: z.number().int() })),
+}).meta({ id: "LibrarySpine" });
+
+export const LibrarySpineListSchema = z.array(LibrarySpineSchema).meta({ id: "LibrarySpineList" });
+
 /* URL pré-assinada para o cliente enviar o arquivo direto ao R2. */
 export const UploadRequestSchema = z
   .object({
@@ -168,87 +179,3 @@ export const CreatedBookSchema = z
   .meta({ id: "CreatedBook" });
 
 export type CreatedBook = z.infer<typeof CreatedBookSchema>;
-
-/* ---- Página do livro ---- */
-
-export const PrivacyInputSchema = z.object({ isPrivate: z.boolean() }).meta({ id: "PrivacyInput" });
-
-export const SpineColorInputSchema = z
-  .object({ color: z.string().max(40).nullable().meta({ description: "Id da cor (SPINE_COLORS); null volta à automática" }) })
-  .meta({ id: "SpineColorInput" });
-
-export const NoteInputSchema = z
-  .object({
-    text: z.string(),
-    location: z.string().nullable().optional(),
-  })
-  .meta({ id: "NoteInput" });
-
-export const NoteSchema = z
-  .object({
-    id: z.number().int(),
-    text: z.string(),
-    location: z.string().nullable(),
-    featuredPosition: z.number().int().nullable(),
-    createdAt: dateSchema,
-    updatedAt: dateSchema,
-  })
-  .meta({ id: "Note" });
-
-export const NoteResultSchema = z.object({ note: NoteSchema }).meta({ id: "NoteResult" });
-
-export const FeaturedInputSchema = z.object({ featured: z.boolean() }).meta({ id: "FeaturedInput" });
-
-export const MoveInputSchema = z
-  .object({ step: z.union([z.literal(-1), z.literal(1)]).meta({ description: "-1: para a frente; 1: para trás" }) })
-  .meta({ id: "MoveInput" });
-
-export const ManualProgressSchema = z
-  .discriminatedUnion("mode", [
-    z.object({ mode: z.literal("page"), page: z.number(), pageCount: z.number() }),
-    z.object({ mode: z.literal("percent"), percentage: z.number() }),
-  ])
-  .meta({ id: "ManualProgress" });
-
-export const ChapterInputSchema = z.object({ chapter: z.number() }).meta({ id: "ChapterInput" });
-
-export const ChapterReleaseSchema = z
-  .object({
-    releaseStatus: z.string().nullable(),
-    releaseWeekday: z.union([z.number(), z.string()]).nullable(),
-    latestChapter: z.union([z.number(), z.string()]).nullable(),
-  })
-  .meta({ id: "ChapterRelease" });
-
-/* Formulário da página do livro (multipart; salvamento automático). Campos conferidos pelo core. */
-export const UpdateBookFormSchema = z
-  .record(z.string(), z.any())
-  .meta({ id: "UpdateBookForm", description: "Os campos do formulário da página do livro (title, creator, status, cover...)" });
-
-/* ---- Leitor ---- */
-
-export const ProgressDataSchema = z
-  .object({
-    currentPosition: z.number(),
-    totalPositions: z.number(),
-    percentage: z.number(),
-    locator: z.string().nullable().optional(),
-  })
-  .meta({ id: "ProgressData" });
-
-export const BookmarkInputSchema = z
-  .object({ name: z.string(), position: ProgressDataSchema })
-  .meta({ id: "BookmarkInput" });
-
-export const BookmarkRenameSchema = z.object({ name: z.string() }).meta({ id: "BookmarkRename" });
-
-export const BookmarkParamsSchema = z.object({
-  id: z.coerce.number().int().positive().meta({ param: { name: "id", in: "path" } }),
-  bookmarkId: z.coerce.number().int().positive().meta({ param: { name: "bookmarkId", in: "path" } }),
-});
-
-export const DailyGoalSchema = z.object({ minutes: z.number().int() }).meta({ id: "DailyGoal" });
-
-export const ReadingTimeSchema = z
-  .object({ timeZone: z.string(), entries: z.array(z.unknown()) })
-  .meta({ id: "ReadingTime" });

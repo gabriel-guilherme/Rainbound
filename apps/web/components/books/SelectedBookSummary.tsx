@@ -4,10 +4,10 @@ import { Layers } from "lucide-react";
 
 import {
   DEFAULT_COVER,
-  statusColor,
   statusLabel,
   typeLabel,
 } from "@rainbound/core/books/labels";
+import { statusColor } from "@/components/books/statusColor";
 import ProgressLabel from "@/components/books/ProgressLabel";
 import { getSpineLookForBook, type SpineBook } from "@rainbound/core/books/spine";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";

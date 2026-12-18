@@ -12,9 +12,9 @@ import { asObject } from "./parse";
 
 /*
  * Arrumação das prateleiras na estante: a ordem e as minimizadas (só o
- * cabeçalho), com as de tipo e as da pessoa juntas. Chaves: "type:MANGA",
- * "shelf:12". O que não está em `order` (ex.: prateleira nova) vem depois,
- * na ordem padrão.
+ * cabeçalho). Chaves: "shelf:12" (as da pessoa, na visão por prateleiras),
+ * "type:MANGA" e "series" (as abas, que seguem a mesma ordem). O que não
+ * está em `order` (ex.: prateleira nova) vem depois, na ordem padrão.
  */
 export type ShelfLayout = {
   order: string[];
@@ -41,7 +41,7 @@ export const DEFAULT_LIBRARY_PREFERENCES: LibraryPreferences = {
   status: null,
 };
 
-const SHELF_KEY_PATTERN = /^(type:(BOOK|COMIC|MANGA)|shelf:[1-9]\d{0,9})$/;
+const SHELF_KEY_PATTERN = /^(type:(BOOK|COMIC|MANGA|WEBTOON)|shelf:[1-9]\d{0,9}|series)$/;
 const MAX_SHELF_KEYS = 300;
 
 function parseShelfKeys(value: unknown): string[] {

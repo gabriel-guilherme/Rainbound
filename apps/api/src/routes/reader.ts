@@ -7,7 +7,7 @@ import {
   DailyGoalSchema,
   ProgressDataSchema,
   ReadingTimeSchema,
-} from "@rainbound/contracts/books";
+} from "@rainbound/contracts/reader";
 import { IdParamSchema } from "@rainbound/contracts/common";
 import { BookmarkSchema, OfflinePackageSchema, StreakSummarySchema } from "@rainbound/contracts/resources";
 import { NotFoundError } from "@rainbound/core/errors";

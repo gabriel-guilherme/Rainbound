@@ -15,7 +15,7 @@ import {
   UpdateSeriesSchema,
   VolumeCoversSchema,
 } from "@rainbound/contracts/series";
-import { SpineColorInputSchema } from "@rainbound/contracts/books";
+import { SpineColorInputSchema } from "@rainbound/contracts/bookPage";
 import { ShelfSummarySchema, SpineBookSchema } from "@rainbound/contracts/resources";
 import { replaceBatchVolume, setVolumeCovers, skipBatchVolume } from "@rainbound/core/series/batchCommands";
 import {

@@ -109,14 +109,14 @@ export const TUTORIALS = [
         text: "Mude a ordem dos livros. A escolha fica salva para a próxima vez.",
       },
       {
-        target: "library-shelves-toggle",
-        title: "Separar por prateleiras",
-        text: "Mostra cada prateleira separada: as de tipo (Livros, Quadrinhos, Mangás) e as que você criar. Desligado, fica tudo junto.",
+        target: "library-tabs",
+        title: "Partes da estante",
+        text: "Todas, cada tipo (Livros, Quadrinhos, Mangás...) e as suas séries: troque aqui sem sair da estante.",
       },
       {
-        target: "library-series",
-        title: "Séries",
-        text: "Suas séries, com os volumes que você tem e o quanto já leu.",
+        target: "library-shelves-toggle",
+        title: "Agrupar por prateleira",
+        text: "Em Todas, mostra cada prateleira que você criou. Desligado, os livros ficam todos juntos.",
       },
       {
         target: "library-view",
@@ -127,6 +127,11 @@ export const TUTORIALS = [
         target: "library-filters",
         title: "Filtros",
         text: "Filtre pelo status e esconda os volumes de série. Os filtros ficam salvos na conta.",
+      },
+      {
+        target: "library-select",
+        title: "Selecionar",
+        text: "Marque vários livros (ou prateleiras) para mudar o status, colocar numa prateleira, deixar privados ou apagar de uma vez.",
       },
       {
         target: "library-shelf",
@@ -230,9 +235,10 @@ export const TUTORIALS = [
   {
     id: "series",
     label: "Séries",
-    description: "A lista das suas séries.",
+    description: "A prateleira das suas séries.",
+    /* Na estante (/library?tipo=series): só ela tem o "Nova série". */
     requires: "series-new",
-    matches: (pathname) => pathname === "/library/series",
+    matches: (pathname) => pathname === "/library",
     steps: [
       {
         target: "series-new",

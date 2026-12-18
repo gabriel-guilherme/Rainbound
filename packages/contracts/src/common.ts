@@ -28,6 +28,7 @@ export const API_ERROR_CODES = [
   "NOT_FOUND",
   "CONFLICT",
   "STORAGE_LIMIT",
+  "RATE_LIMITED",
   "INTERNAL",
 ] as const;
 

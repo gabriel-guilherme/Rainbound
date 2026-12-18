@@ -4,7 +4,8 @@ import { useState } from "react";
 
 import BookSpine from "@/components/books/BookSpine";
 import SpineRibbon from "@/components/books/SpineRibbon";
-import { statusColor, statusLabel, statusOptions } from "@rainbound/core/books/labels";
+import { statusLabel, statusOptions } from "@rainbound/core/books/labels";
+import { statusColor } from "@/components/books/statusColor";
 import type { ReadingStatus } from "@rainbound/db/enums";
 
 import { SAMPLE_SPINES } from "./landingSamples";

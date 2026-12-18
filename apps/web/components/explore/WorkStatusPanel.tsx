@@ -1,4 +1,5 @@
-import { statusColor, statusLabel } from "@rainbound/core/books/labels";
+import { statusLabel } from "@rainbound/core/books/labels";
+import { statusColor } from "@/components/books/statusColor";
 import type { ExploreWorkPage } from "@rainbound/core/works/workPage";
 
 import WorkPanel from "./WorkPanel";

@@ -1,6 +1,25 @@
 /* Regras de base: texto, seleção, foco, campos de número, busca e texto, e "reduzir movimento". */
 
 @layer base {
+  /*
+   * Altura da barra de navegação (h-20, sm:h-24), para o que fica preso
+   * logo abaixo dela (barra da estante). Ela some ao rolar para baixo
+   * (Navbar marca o <html> com data-nav-hidden) e o preso sobe junto.
+   */
+  :root {
+    --nav-offset: 5rem;
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --nav-offset: 6rem;
+    }
+  }
+
+  :root[data-nav-hidden] {
+    --nav-offset: 0px;
+  }
+
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

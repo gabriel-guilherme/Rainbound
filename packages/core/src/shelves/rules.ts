@@ -96,7 +96,8 @@ export function parseIds(value: unknown): number[] {
 
 /*
  * Chave de cada prateleira na arrumação da estante (preferência
- * `library.shelfLayout`): as de tipo e as da pessoa na mesma lista.
+ * `library.shelfLayout`): as de tipo, a de séries (abas) e as da pessoa
+ * (visão por prateleiras) na mesma lista.
  */
 export function typeShelfKey(type: string) {
   return `type:${type}`;
@@ -105,6 +106,9 @@ export function typeShelfKey(type: string) {
 export function ownShelfKey(id: number) {
   return `shelf:${id}`;
 }
+
+/* A prateleira de séries (as séries da pessoa, não os livros). */
+export const SERIES_SHELF_KEY = "series";
 
 /*
  * Nova ordem ao subir (-1) ou descer (+1) uma prateleira. `order` tem todas

@@ -1,24 +1,24 @@
 "use client";
 
-import { Library, ShelvingUnit } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import SettingSwitch from "@/components/common/SettingSwitch";
+import SwitchTile from "@/components/library/SwitchTile";
 import { saveLibraryPreferences } from "@/app/preferences/actions";
 
 /*
- * Liga e desliga a estante separada por prateleiras. A escolha fica salva
- * na conta (como a visualização e a ordem); desligada, a estante mostra
- * todos os livros juntos, com a paginação de sempre.
+ * "Agrupar por prateleira" (só na aba Todas): ligado, a estante mostra as
+ * prateleiras que a pessoa criou; desligado, todos os livros juntos, com a
+ * paginação. A escolha fica salva na conta. `variant`: "bar" na barra de
+ * filtros (computador), "sheet" um bloco na gaveta de filtros (celular).
  */
-export default function ShelvesToggle({ enabled }: { enabled: boolean }) {
+export default function ShelvesToggle({ enabled, variant }: { enabled: boolean; variant: "bar" | "sheet" }) {
   const router = useRouter();
   const [checked, setChecked] = useState(enabled);
   const [isPending, startTransition] = useTransition();
 
-  function toggle() {
-    const next = !checked;
-
+  function toggle(next: boolean) {
     setChecked(next);
 
     startTransition(async () => {
@@ -27,28 +27,13 @@ export default function ShelvesToggle({ enabled }: { enabled: boolean }) {
     });
   }
 
-  /* Mesmo visual do ViewToggle: claro quando ligado, escuro quando desligado. */
+  if (variant === "sheet") {
+    return <SwitchTile label="Agrupar por prateleira" checked={checked} onChange={toggle} busy={isPending} />;
+  }
+
   return (
-    <div data-tour="library-shelves-toggle" className="flex h-[38px] border border-contrast/15 bg-darkest p-0.5">
-      <button
-        type="button"
-        aria-pressed={checked}
-        title="Separar por prateleiras"
-        onClick={toggle}
-        disabled={isPending}
-        className={`flex cursor-pointer items-center gap-2 px-3 text-sm transition-colors disabled:cursor-wait ${
-          checked
-            ? "bg-contrast text-primary"
-            : "text-contrast/60 hover:text-contrast"
-        }`}
-      >
-        {checked ? (
-          <ShelvingUnit size={16} aria-hidden="true" />
-        ) : (
-          <Library size={16} aria-hidden="true" />
-        )}
-        <span className="max-sm:sr-only">Prateleiras</span>
-      </button>
+    <div data-tour="library-shelves-toggle" aria-busy={isPending} className="border border-contrast/15 px-3">
+      <SettingSwitch label="Agrupar por prateleira" checked={checked} onChange={toggle} />
     </div>
   );
 }

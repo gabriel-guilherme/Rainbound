@@ -7,7 +7,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { removeBookCover } from "@/app/(main)/library/[id]/actions";
 import InputBookCover from "@/components/books/forms/InputBookCover";
 import { formatCreators, joinCreators, parseCreatorsText } from "@rainbound/core/books/creators";
-import { statusColor, statusLabel, typeLabel } from "@rainbound/core/books/labels";
+import { statusLabel, typeLabel } from "@rainbound/core/books/labels";
+import { statusColor } from "@/components/books/statusColor";
 import type { ContentType, ReadingStatus } from "@rainbound/db/enums";
 
 const RATINGS = [1, 2, 3, 4, 5];
