@@ -13,10 +13,12 @@ import { toolbarFieldClass as stylePattern } from "@/components/common/fieldStyl
 export default function SearchInput({
   q,
   iconOnly = false,
+  openButton = true,
   onValueChange,
 }: {
   q?: string;
   iconOnly?: boolean;
+  openButton?: boolean;
   onValueChange?: (value: string) => void;
 }) {
   const [searchOpen, setSearchOpen] = useState(Boolean(q) && !iconOnly);
@@ -43,7 +45,7 @@ export default function SearchInput({
         onBlur={() => setSearchOpen(false)}
         className={`${stylePattern} min-w-0 flex-1 ${searchOpen || !iconOnly ? "block" : "hidden"} ${iconOnly && !searchOpen ? "sm:hidden" : ""}`}
       />
-      {!searchOpen && (
+      {!searchOpen && (openButton || iconOnly) && (
         <button
           type="button"
           aria-label="Abrir busca"
