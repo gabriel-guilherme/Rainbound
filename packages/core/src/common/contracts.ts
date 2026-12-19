@@ -2,13 +2,9 @@ import { z } from "zod";
 
 /*
  * Peças dos contratos da API usadas por todos: o corpo dos erros, ids na
- * URL, datas e campos de formulário.
- */
-
-/*
- * Peças comuns dos contratos da API (/v1). Os schemas validam a entrada na
- * API e a resposta no cliente (web e, depois, o app mobile), e geram a
- * documentação OpenAPI (`.meta({ id })` vira um componente nomeado).
+ * URL, datas e campos de formulário. Os schemas de cada assunto validam a
+ * entrada na API e a resposta no site e no app, e geram a documentação
+ * OpenAPI (`.meta({ id })` vira um componente nomeado).
  */
 
 /* Formato de todo erro da API. `issues` só em erro de validação. */
@@ -34,6 +30,8 @@ export const API_ERROR_CODES = [
   "CONFLICT",
   "STORAGE_LIMIT",
   "RATE_LIMITED",
+  /* App abaixo da versão mínima (APP_MIN_VERSION): pedir para atualizar. */
+  "APP_OUTDATED",
   "INTERNAL",
 ] as const;
 

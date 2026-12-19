@@ -26,3 +26,9 @@ export const API_URL = resolveApiUrl();
 
 /* Endereço do site, para o que o app ainda manda para lá. EXPO_PUBLIC_SITE_URL troca. */
 export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://rainbound.vercel.app").replace(/\/$/, "");
+
+/* Versão do app (a "version" do app.json), mandada à API em cada pedido (core/common/appVersion.ts). */
+export const APP_VERSION = Constants.expoConfig?.version ?? null;
+
+/* Página do app na loja, para a tela de atualizar. EXPO_PUBLIC_STORE_URL; sem ela, a tela não mostra o botão. */
+export const STORE_URL = process.env.EXPO_PUBLIC_STORE_URL?.trim() || null;

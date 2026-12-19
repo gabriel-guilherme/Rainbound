@@ -2,13 +2,16 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
+import { parseResponse, type ResponseSchema } from "@rainbound/core/common/parseResponse";
+
 import { setClientIpHeaders } from "./clientIp";
 
 /*
  * Cliente da API (apps/api) para Server Components e Server Actions. Repassa
  * o cookie da pessoa (a API lê a mesma sessão). Datas voltam como Date (o
  * JSON traz texto ISO); com `schema`, a resposta também é conferida pelo
- * contrato (o contracts.ts do assunto no core). Sem schema, o tipo vem do caso de uso do
+ * contrato (o contracts.ts do assunto no core; core/common/parseResponse.ts).
+ * Sem schema, o tipo vem do caso de uso do
  * core (`apiRequest<Awaited<ReturnType<typeof f>>>`). Só no servidor.
  */
 
@@ -24,7 +27,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-type Schema<T> = { parse(value: unknown): T };
+type Schema<T> = ResponseSchema<T>;
 
 /* Date em JSON (toISOString): volta a ser Date, como o Prisma devolvia. */
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
@@ -96,7 +99,12 @@ export async function apiRequest<T = unknown>(path: string, options: RequestOpti
     );
   }
 
-  return options.schema ? options.schema.parse(payload) : (payload as T);
+  if (!options.schema) return payload as T;
+
+  /* Pula itens de lista com valor que este deploy ainda não conhece (a API pode ter subido antes). */
+  return parseResponse(options.schema, payload, (dropped) => {
+    console.warn(`[api] ${path}: ${dropped} item(ns) com valor desconhecido foram pulados.`);
+  });
 }
 
 /* Erro que a pessoa pode ler e corrigir (validação, regra, espaço): vira `{ error }` nas actions. */

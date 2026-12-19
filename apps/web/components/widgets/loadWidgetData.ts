@@ -1,3 +1,4 @@
+import type { ResponseSchema } from "@rainbound/core/common/parseResponse";
 import { WIDGET_DATA_SCHEMAS, type WidgetData, type WidgetDataId } from "@rainbound/core/pages/widgetContracts";
 
 import { apiRequest } from "@/lib/api/server";
@@ -12,6 +13,6 @@ import type { WidgetProps } from "./types";
 export function loadWidgetData<W extends WidgetDataId>(id: W, { variant, look, owner }: WidgetProps): Promise<WidgetData<W>> {
   return apiRequest(`/v1/users/${encodeURIComponent(owner.id)}/widgets/${id}`, {
     query: { variant, look },
-    schema: WIDGET_DATA_SCHEMAS[id] as unknown as { parse(value: unknown): WidgetData<W> },
+    schema: WIDGET_DATA_SCHEMAS[id] as unknown as ResponseSchema<WidgetData<W>>,
   });
 }

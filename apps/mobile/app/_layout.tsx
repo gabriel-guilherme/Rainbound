@@ -6,8 +6,10 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 
+import UpdateRequired from "@/components/common/UpdateRequired";
+import { useAppOutdated } from "@/lib/appUpdate";
 import { appFonts } from "@/theme/fonts";
 import palette from "@/theme/palette";
 
@@ -15,10 +17,12 @@ void SplashScreen.preventAutoHideAsync();
 
 /*
  * Raiz do app: as fontes (a abertura espera carregar), o cache da API e a pilha
- * de telas; as com login ficam em (app).
+ * de telas; as com login ficam em (app). Com o app abaixo da versão mínima,
+ * a tela de atualizar cobre tudo (lib/appUpdate.ts).
  */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(appFonts);
+  const outdated = useAppOutdated();
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
 
   useEffect(() => {
@@ -38,6 +42,11 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.page } }} />
+      {outdated && (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.page }]}>
+          <UpdateRequired message={outdated} />
+        </View>
+      )}
     </QueryClientProvider>
   );
 }
