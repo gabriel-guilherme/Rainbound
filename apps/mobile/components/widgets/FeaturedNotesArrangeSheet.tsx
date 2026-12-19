@@ -10,10 +10,8 @@ import palette from "@/theme/palette";
 type ArrangeNote = { id: number; text: string; location: string | null; book: { title: string } };
 
 /*
- * "Arrumar" das anotações em destaque (o FeaturedNotesArrangeButton do
- * site, em gaveta): subir e descer uma casa de cada vez, gravando na hora
- * (POST /v1/notes/{id}/move). A ordem na gaveta muda logo; o widget
- * recarrega depois de cada passo.
+ * "Arrumar" das anotações em destaque: sobe e desce uma casa por vez, gravando
+ * na hora. A gaveta muda logo; o widget recarrega depois.
  */
 export default function FeaturedNotesArrangeSheet({
   visible,

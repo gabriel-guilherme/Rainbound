@@ -1,9 +1,8 @@
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
 
 /*
- * Props de todo widget do app: a versão do carrossel em que ele está
- * ("wide" em cima, "tall" embaixo) e o visual escolhido (capa ou lombada).
- * No app, o dono é sempre quem está logado (o perfil vem depois).
+ * Props de todo widget: a versão do carrossel ("wide" em cima, "tall" embaixo)
+ * e o visual. No app, o dono é sempre quem está logado.
  */
 export type WidgetProps = {
   variant: WidgetVariant;

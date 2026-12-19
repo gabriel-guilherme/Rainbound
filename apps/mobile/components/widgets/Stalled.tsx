@@ -23,9 +23,8 @@ type StalledBook = WidgetData<typeof loadStalledData>["shown"][number];
 const detailOf = (book: StalledBook) => `${clampProgress(book)}% · ${formatDaysAgo(book.days)}`;
 
 /*
- * "Parados": livros em "Lendo" sem avançar há mais de 30 dias, do parado
- * há mais tempo para o mais recente. Capas e lombadas esmaecidas, para
- * diferenciar do "Quase lá". As quatro versões do site.
+ * "Parados": livros em "Lendo" sem avançar há mais de 30 dias. Esmaecidos, para
+ * diferenciar do "Quase lá".
  */
 export default function Stalled({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadStalledData>("stalled", variant, look);

@@ -3,10 +3,7 @@ import type { LibraryPreferences } from "@rainbound/core/preferences/library";
 
 import { apiFetch } from "../api";
 
-/*
- * Ações da estante pela API, as mesmas do site: em massa (/v1/library/bulk/...,
- * que também servem para um livro só) e as escolhas salvas na conta.
- */
+/* Ações da estante pela API, as mesmas do site (as em massa servem também para um livro só). */
 
 type BulkResult = { count: number };
 

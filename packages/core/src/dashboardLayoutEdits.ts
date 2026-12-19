@@ -12,14 +12,13 @@ import {
 } from "./dashboardLayout";
 
 /*
- * Mudanças na arrumação do Início feitas pelo editor (DashboardEditor no
- * site, WidgetsEditor no app). Funções puras: recebem a arrumação ou a aba
- * e devolvem uma cópia. Sem imports de servidor (o site e o app usam).
+ * Mudanças na arrumação do Início feitas pelos editores do site e do app:
+ * funções puras que devolvem uma cópia.
  */
 
 export const AREAS: DashboardArea[] = ["top", "bottom"];
 
-/* Grupos do catálogo de widgets, na ordem em que aparecem (editor do site e do app). */
+/* Grupos do catálogo de widgets, na ordem em que aparecem. */
 const CATALOG_GROUPS: { title: string; widgets: WidgetId[] }[] = [
   {
     title: "Livros",
@@ -74,7 +73,7 @@ export function swap<T>(items: T[], index: number, delta: number) {
 
 /* Aba nova, vazia (o id vai em atributos do HTML: só letras, números e hífen). */
 export function createTab(): DashboardTab {
-  /* Math.random, não crypto.randomUUID: o app (React Native) não tem o crypto do navegador. */
+  /* O React Native não tem crypto.randomUUID. */
   const suffix = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
 
   return { id: `aba-${suffix}`, label: "Nova aba", widgets: [] };

@@ -23,10 +23,8 @@ import palette from "@/theme/palette";
 const AREA_NAME: Record<DashboardArea, string> = { top: "em cima", bottom: "embaixo" };
 
 /*
- * Ações de um widget, ao segurá-lo (o desenho "Widgets por gesto"): o
- * visual (capa ou lombada, nos que têm os dois), mover para outra aba,
- * tirar do Início e abrir o editor. Tudo vale na hora e fica guardado no
- * aparelho.
+ * Ações de um widget, ao segurá-lo: visual, mover, tirar e abrir o editor. Vale
+ * na hora e fica no aparelho.
  */
 export default function WidgetActionsSheet({
   place,
@@ -37,7 +35,6 @@ export default function WidgetActionsSheet({
   place: WidgetPlace | null;
   layout: DashboardLayout;
   onClose: () => void;
-  /* "Editar todos os widgets": abre o editor. */
   onEditAll: () => void;
 }) {
   const [moving, setMoving] = useState(false);

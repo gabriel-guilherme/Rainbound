@@ -7,11 +7,9 @@ import { getSpineLookForBook, type SpineBook } from "@rainbound/core/books/spine
 import { resolveColor } from "@/lib/colors";
 
 /*
- * A capa de um livro, na proporção de capa (7:10): widgets, seções, a
- * estante em capas e a gaveta do livro. Sem imagem, com o livro (`book`),
- * a capa provisória da estante: a cor da lombada com o título; sem ele, o
- * fundo escuro (a capa padrão do site é um arquivo dele). `children` vai
- * por cima (selos de status, marca da seleção).
+ * Capa na proporção 7:10. Sem imagem, com `book`, a capa provisória da estante
+ * (a cor da lombada com o título); sem ele, o fundo escuro. `children` vai por
+ * cima (selos, marca da seleção).
  */
 export default function Cover({
   uri,

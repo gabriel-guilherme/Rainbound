@@ -1,10 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /*
- * Valor guardado no aparelho (AsyncStorage) com uma cópia em memória, para
- * ler na hora (o AsyncStorage só responde depois). `load()` traz o salvo
- * uma vez, ao abrir o app; `set()` troca a cópia, avisa quem ouve e grava
- * em segundo plano.
+ * Valor no AsyncStorage com uma cópia em memória, para ler na hora (o
+ * AsyncStorage é assíncrono). `load()` traz o salvo uma vez; `set()` troca a
+ * cópia, avisa e grava em segundo plano.
  */
 export function persistedValue<T>(key: string, parse: (raw: string | null) => T) {
   let value = parse(null);

@@ -1,6 +1,6 @@
 /*
- * Mensagens do Better Auth traduzidas para a interface (site e app mobile).
- * Puro: as páginas do servidor também leem o ?error= que volta dos links.
+ * Mensagens do Better Auth traduzidas (site e app). Puro: as páginas do
+ * servidor também leem o ?error= dos links.
  */
 
 const ERROR_MESSAGES: Record<string, string> = {

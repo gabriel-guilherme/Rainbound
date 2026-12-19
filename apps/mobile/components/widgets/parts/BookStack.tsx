@@ -16,10 +16,9 @@ export type BookStackItem = {
 };
 
 /*
- * Pilha de livros deitados (versão lombada lado a lado dos widgets de
- * livros): a espessura vem das páginas, a linha embaixo mostra o
- * progresso. Largura e desalinhamento saem do livro (cada um fica sempre
- * no mesmo lugar), como no site.
+ * Pilha de livros deitados (versão lombada lado a lado): a espessura vem das
+ * páginas; largura e desalinhamento saem do livro, para cada um ficar sempre no
+ * mesmo lugar.
  */
 export default function BookStack({ items, muted = false }: { items: BookStackItem[]; muted?: boolean }) {
   return (

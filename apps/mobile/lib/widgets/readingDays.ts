@@ -5,9 +5,8 @@ import { useStreakSummary } from "../streak/useStreak";
 export type ReadingDay = { date: string; seconds: number; met: boolean };
 
 /*
- * Os dias lidos de um widget (Semana, Atividade) com hoje atualizado pelo
- * aparelho: soma o tempo contado e ainda não enviado, como o useStreak do
- * site. Sem o resumo do aparelho, fica o que veio da API.
+ * Os dias lidos de um widget (Semana, Atividade) com hoje somando o tempo ainda
+ * não enviado do aparelho.
  */
 export function useReadingDays(fallback: StreakSummary | undefined, days: ReadingDay[] | undefined) {
   const live = useStreakSummary();

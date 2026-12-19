@@ -1,9 +1,8 @@
 import palette from "@/theme/palette";
 
 /*
- * As cores do core vêm como variáveis do CSS do site ("var(--color-spine-navy)",
- * em books/spineColors.ts). No app, viram o valor da paleta (theme/palette.js,
- * as mesmas cores); o que já é uma cor passa direto.
+ * As cores do core vêm como variáveis do CSS do site ("var(--color-spine-
+ * navy)"); aqui viram o valor da paleta.
  */
 export function resolveColor(value: string) {
   const match = /^var\(--color-([a-z-]+)\)$/.exec(value.trim());

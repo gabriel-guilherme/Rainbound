@@ -17,9 +17,8 @@ export type SpineShelfItem = {
 };
 
 /*
- * Prateleira baixa de lombadas sobre a tábua, rolando de lado (versão
- * lombada larga dos widgets de livros). O espaço em cima deixa a fita e a
- * lombada abandonada (tombada) sem corte.
+ * Prateleira baixa de lombadas, rolando de lado. O espaço em cima deixa a fita
+ * e a lombada tombada sem corte.
  */
 export default function SpineShelf({ items, label, muted = false }: { items: SpineShelfItem[]; label: string; muted?: boolean }) {
   const { openBook, openActions } = useWidget();

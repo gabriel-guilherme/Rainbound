@@ -25,12 +25,9 @@ import { apiFetch } from "../api";
 import { persistedValue } from "../storage";
 
 /*
- * Sequência no app: a sessão de leitura (cronômetro ou timer) e o tempo
- * lido, guardados no aparelho, com as regras do core (as mesmas do site:
- * core/streak/session.ts e readingTime.ts). O tempo vai à API
- * (POST /v1/streak/reading-time) de tempos em tempos, ao parar a sessão e
- * quando o app vai para o segundo plano; a resposta é o resumo da
- * sequência. Sem React aqui: os hooks ficam em useStreak.ts.
+ * Sequência no app: a sessão de leitura e o tempo lido, guardados no aparelho,
+ * com as regras do core. O tempo vai à API de tempos em tempos, ao parar a
+ * sessão e ao ir para o segundo plano. Os hooks ficam em useStreak.ts.
  */
 
 export const sessionStore = persistedValue<SessionState>("rainbound:reading-session", parseSessionState);

@@ -24,8 +24,7 @@ const missingLabel = (item: MissingItem) => `${item.missing.length === 1 ? "falt
 
 /*
  * "Volumes que faltam": as séries com buracos até o total (ou até o maior
- * volume que a pessoa tem), como uma lista de compras: "faltam 14–16, 22".
- * Capa e a lista (`look` cover) ou as lombadas com os buracos tracejados.
+ * volume que a pessoa tem), como uma lista de compras.
  */
 export default function MissingVolumes({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadMissingVolumesData>("missing", variant, look);
@@ -61,7 +60,6 @@ function CoverRow({ item }: { item: MissingItem }) {
   );
 }
 
-/* Lombadas em ordem com os buracos tracejados: dá para ver onde a coleção falha. */
 function SpineRow({ item }: { item: MissingItem }) {
   const { openBook, openActions } = useWidget();
   const slots = item.slots.slice(0, SLOTS_PER_SERIES);

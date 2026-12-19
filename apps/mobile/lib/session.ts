@@ -7,9 +7,8 @@ import { ApiError, apiFetch } from "./api";
 export const ME_QUERY_KEY = ["me"] as const;
 
 /*
- * Quem está logado (GET /v1/me), ou null sem sessão. Aceita qualquer
- * status da conta: quem chama decide para onde levar (estante, espera ou
- * login), como o site.
+ * Quem está logado, ou null sem sessão; aceita qualquer status (quem chama
+ * decide para onde levar).
  */
 export function useMe() {
   return useQuery<Me | null>({

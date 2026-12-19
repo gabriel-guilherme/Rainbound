@@ -8,10 +8,8 @@ import Cover from "@/components/books/Cover";
 import { statusColors } from "@/lib/status";
 
 /*
- * Capa de um livro na estante (como o BookPoster do site): a imagem (ou,
- * sem capa, um bloco na cor da lombada com o título), o selo do status, o
- * título e o progresso. Tocar abre o livro na gaveta; segurar liga a
- * seleção em massa; marcada, ganha o contorno e o ✓.
+ * Capa de um livro na estante (o BookPoster do site), com o selo do status, o
+ * título e o progresso. Tocar abre a gaveta; segurar liga a seleção.
  */
 export default function CoverCard({
   book,

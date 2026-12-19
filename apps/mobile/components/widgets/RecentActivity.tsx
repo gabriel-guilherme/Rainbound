@@ -11,10 +11,8 @@ import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
 /*
- * "Atividade recente": começou, terminou (volumes da mesma série juntos, e
- * quando completa a série) e marcos da sequência, do mais novo ao mais
- * antigo, com as curtidas e os comentários. A versão larga traz mais itens
- * (8 contra 5); no celular, os dois numa coluna só.
+ * "Atividade recente": começou, terminou e marcos da sequência, com curtidas e
+ * comentários. A larga traz mais itens; no celular, os dois numa coluna só.
  */
 export default function RecentActivity({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadRecentActivityData>("feed", variant, look);

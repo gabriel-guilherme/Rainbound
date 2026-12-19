@@ -2,10 +2,8 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 /*
- * A tábua em que os livros se apoiam, com as duas versões do site:
- * - shelf (`.shelf-plank`): a madeira da estante, com a sombra embaixo
- *   (estante, "Adicionados recentemente");
- * - card (`.card-plank`): mais escura e fina, dentro dos cartões (widgets).
+ * A tábua em que os livros se apoiam, nas duas versões do site: `shelf` (a
+ * madeira da estante, com sombra) e `card` (mais escura, dentro dos cartões).
  */
 export default function Plank({ children, height, variant = "shelf" }: { children: ReactNode; height?: number; variant?: "shelf" | "card" }) {
   return (

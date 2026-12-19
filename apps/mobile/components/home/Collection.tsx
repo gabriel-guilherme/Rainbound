@@ -15,9 +15,8 @@ import palette from "@/theme/palette";
 const FACED_OUT = new Set([0, 4]);
 
 /*
- * "Adicionados recentemente" (core/homeSections.ts): os últimos livros numa
- * prateleira que rola de lado, com algumas capas de frente. Tocar num livro
- * abre o resumo dele.
+ * "Adicionados recentemente": os últimos livros numa prateleira que rola de
+ * lado, com algumas capas de frente.
  */
 export default function Collection({ books }: { books: SpineBook[] }) {
   const [open, setOpen] = useState<SpineBook | null>(null);

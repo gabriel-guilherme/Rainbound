@@ -4,12 +4,10 @@ import { View } from "react-native";
 export const DROP_ASPECT = 1.4;
 
 /*
- * A gota no vidro, estilizada: uma cápsula curta de vidro translúcido, com
- * a borda esfumaçada e um ponto de luz fosca no alto. Leve de propósito
- * (são dezenas animando ao mesmo tempo): só duas sombras, um halo em volta
- * e um brilho por dentro (sombra desfocada pesa para desenhar); o ponto de
- * luz ganha a borda suave com uma camada maior e mais fraca por baixo, sem
- * desfoque.
+ * A gota no vidro, estilizada: uma cápsula translúcida com a borda esfumaçada e
+ * um ponto de luz fosca. Leve de propósito, porque são dezenas animando: só
+ * duas sombras (sombra desfocada pesa para desenhar), e o ponto de luz tem a
+ * borda suave por uma camada mais fraca embaixo, sem desfoque.
  */
 export default function GlassDrop({
   width,
@@ -34,7 +32,6 @@ export default function GlassDrop({
         boxShadow: "0 1px 4px 1px rgba(200, 220, 235, 0.3), inset 0 -2px 3px rgba(255, 255, 255, 0.4)",
       }}
     >
-      {/* Ponto de luz no alto, à esquerda: a borda suave por baixo e o miolo fosco por cima. */}
       <View
         style={{
           position: "absolute",

@@ -6,10 +6,8 @@ import * as SecureStore from "expo-secure-store";
 import { API_URL } from "./config";
 
 /*
- * Login do app: o Better Auth da API (/api/auth) com o plugin do Expo, que
- * guarda a sessão no armazenamento seguro do aparelho (Keychain/Keystore)
- * e a manda nas chamadas (lib/api.ts). O mesmo login do site: usuário ou
- * e-mail e senha.
+ * Login pelo Better Auth da API com o plugin do Expo, que guarda a sessão no
+ * armazenamento seguro do aparelho e a manda nas chamadas.
  */
 export const authClient = createAuthClient({
   baseURL: API_URL,

@@ -12,9 +12,8 @@ import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
 /*
- * Livros por status (o do site).
- * - wide: uma barra dividida na largura toda e os números embaixo;
- * - tall: uma linha por status, com barra proporcional ao maior.
+ * Livros por status. Larga: uma barra dividida e os números embaixo; lado a
+ * lado: uma linha por status.
  */
 export default function BookStatus({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadBookStatusData>("status", variant, look);

@@ -40,7 +40,7 @@ export function formatActorNames(names: string[], total = names.length) {
   return `${names[0]}, ${names[1]} e mais ${others}`;
 }
 
-/* A frase de uma linha de notificações (um grupo do mesmo tipo, dia e atividade). */
+/* A frase de um grupo de notificações (mesmo tipo, dia e atividade). */
 export function describeNotification(group: {
   type: NotificationType;
   total: number;

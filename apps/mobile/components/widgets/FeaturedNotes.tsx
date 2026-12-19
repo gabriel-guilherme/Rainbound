@@ -17,9 +17,8 @@ import WidgetState from "./WidgetState";
 type Note = WidgetData<typeof loadFeaturedNotesData>["notes"][number];
 
 /*
- * "Anotações em destaque" (regras em core/books/featuredNotes.ts): as
- * anotações que a pessoa escolheu mostrar, na ordem dela. Capa pequena ao
- * lado ou faixa na cor da lombada (`look`); "Arrumar" muda a ordem.
+ * "Anotações em destaque" (regras em core/books/featuredNotes.ts), na ordem da
+ * pessoa; "Arrumar" muda a ordem.
  */
 export default function FeaturedNotes({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadFeaturedNotesData>("highlights", variant, look);

@@ -33,8 +33,8 @@ function timeZone() {
 }
 
 /*
- * Chamada à API (/v1/...) com a sessão do aparelho e o fuso dele (o mesmo
- * cabeçalho X-Time-Zone que o site manda). Erro vira ApiError.
+ * Chamada à API com a sessão e o fuso do aparelho (X-Time-Zone, como o site).
+ * Erro vira ApiError.
  */
 export async function apiFetch<T = unknown>(path: string, options: RequestOptions<T> = {}): Promise<T> {
   const url = new URL(`${API_URL}${path}`);

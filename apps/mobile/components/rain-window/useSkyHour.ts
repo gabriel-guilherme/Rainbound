@@ -21,10 +21,7 @@ export function useSkyHour() {
   return hour;
 }
 
-/*
- * O céu está claro o bastante para os ícones escuros na barra do celular
- * (dia e pôr do sol)? De madrugada e à noite, ícones claros.
- */
+/* Céu claro o bastante para ícones escuros na barra do celular (dia e pôr do sol)? */
 export function isSkyBright(hour: number) {
   const [r, g, b] = getSkyColor(hour);
 

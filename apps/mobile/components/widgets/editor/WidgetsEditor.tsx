@@ -16,10 +16,8 @@ import WidgetCatalogView from "./WidgetCatalogView";
 import WidgetOptionsSheet from "./WidgetOptionsSheet";
 
 /*
- * "Widgets do Início" em tela cheia (o desenho do canvas e o
- * DashboardEditor do site): os dois carrosséis com as abas e os widgets,
- * as opções do widget tocado (gaveta) e o catálogo para adicionar.
- * Nada muda até salvar; vale só para este aparelho.
+ * "Widgets do Início" em tela cheia: os dois carrosséis, as opções do widget
+ * tocado e o catálogo. Nada muda até salvar; vale só para este aparelho.
  */
 export default function WidgetsEditor({ visible, layout, onClose }: { visible: boolean; layout: DashboardLayout; onClose: () => void }) {
   const insets = useSafeAreaInsets();

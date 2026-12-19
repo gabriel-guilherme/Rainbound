@@ -11,9 +11,8 @@ import palette from "@/theme/palette";
 const SEARCH_DELAY_MS = 300;
 
 /*
- * Busca e "Filtros" da estante, como no site no celular: a busca vale
- * depois de uma pausa na digitação; "Filtros" abre a gaveta e mostra
- * quantos estão ligados; embaixo, os ligados com o × que os tira.
+ * Busca e "Filtros" da estante, como no site no celular: a busca vale depois de
+ * uma pausa; embaixo, os filtros ligados com o × que os tira.
  */
 export default function LibraryToolbar({
   q,

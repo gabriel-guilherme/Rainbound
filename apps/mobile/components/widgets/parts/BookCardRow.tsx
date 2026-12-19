@@ -7,15 +7,14 @@ import Cover from "@/components/books/Cover";
 
 export type BookCardRowItem = {
   book: SpineBook;
-  /* Linha embaixo do título. */
   detail: string;
   /* 0 a 100; sem valor, o cartão fica sem barra (ex.: fila). */
   progress?: number;
 };
 
 /*
- * Fileira de cartões com capa pequena, título e barra de progresso, que
- * rola de lado (versão capa larga dos widgets de livros).
+ * Fileira de cartões com capa, título e barra de progresso (versão capa larga
+ * dos widgets de livros).
  */
 export default function BookCardRow({ items, muted = false }: { items: BookCardRowItem[]; muted?: boolean }) {
   return (

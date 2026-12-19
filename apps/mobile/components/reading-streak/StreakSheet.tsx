@@ -13,9 +13,8 @@ import StreakOverview from "./StreakOverview";
 export type SheetView = "overview" | "session" | "goal";
 
 /*
- * A gaveta da gota do topo: a sequência (dias, recorde, hoje, semana) e,
- * na mesma gaveta, o cronômetro e a meta diária, com "Sequência" para
- * voltar. Uma gaveta só, sem abrir outra por cima.
+ * A gaveta da gota: a sequência e, na mesma gaveta, o cronômetro e a meta, com
+ * "Sequência" para voltar (sem abrir outra gaveta por cima).
  */
 export default function StreakSheet({
   visible,

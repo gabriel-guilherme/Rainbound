@@ -1,19 +1,6 @@
 /*
- * Contagem do tempo de leitura para a sequência, no localStorage
- * (compartilhada entre abas). Sem React aqui.
- *
- * - `countedUntil`: até quando o tempo já foi contado. Cada tique conta só
- *   o trecho depois disso, então duas abas abertas não contam em dobro;
- * - `pending`: milissegundos ainda não enviados, por dia ("AAAA-MM-DD").
- *
- * Conta como leitura, sem somar duas vezes o mesmo trecho:
- * - o leitor aberto, visível e em uso (ReadingTracker decide);
- * - o cronômetro/timer da Sessão rodando (pelos horários salvos, então
- *   conta mesmo com a aba fechada ou o celular bloqueado).
- *
- * O envio ao servidor está em readingTimeSync.ts. A contagem em si fica
- * no core (core/streak/readingTime.ts, compartilhada com o app); aqui só a
- * gravação no navegador.
+ * Contagem do tempo de leitura no localStorage, compartilhada entre abas. As
+ * regras ficam em core/streak/readingTime.ts; o envio, em readingTimeSync.ts.
  */
 
 import { readSessionState } from "@/components/reading-session/sessionState";

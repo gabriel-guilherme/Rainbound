@@ -9,10 +9,7 @@ import BookPress from "./BookPress";
 import Cover from "@/components/books/Cover";
 import FeaturedHeading from "./FeaturedHeading";
 
-/*
- * Livro em destaque com capa grande (versão capa lado a lado dos widgets
- * de livros): a chamada, o título, o autor e o que vier embaixo.
- */
+/* Livro em destaque com capa grande (versão capa lado a lado). */
 export default function FeaturedBook({
   book,
   eyebrow,

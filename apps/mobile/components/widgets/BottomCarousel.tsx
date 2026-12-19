@@ -10,10 +10,10 @@ const GAP = 12;
 const SIDE = 16;
 
 /*
- * Carrossel de baixo (versão lado a lado): os widgets de todas as abas numa
- * fileira só, cada um com ~85% da largura e o próximo espiando (como o site
- * no celular). Arrastar anda de widget em widget e a aba marcada segue o
- * que está à vista; tocar numa aba leva ao primeiro widget dela.
+ * Carrossel de baixo: os widgets de todas as abas numa fileira só, com o
+ * próximo espiando, para não ter rolagem de lado dentro de rolagem de lado. A
+ * aba marcada segue o widget à vista; tocar numa aba leva ao primeiro widget
+ * dela.
  */
 export default function BottomCarousel({
   tabs,

@@ -7,9 +7,8 @@ import { clearHomeSections } from "./home/sections";
 import { clearDashboardLayout } from "./widgets/layout";
 
 /*
- * Sai da conta: envia o tempo de leitura que falta, encerra a sessão na
- * API, apaga a do aparelho, a sessão de leitura, a arrumação dos widgets e
- * das seções e o cache, e volta ao login.
+ * Sai da conta: envia o tempo de leitura pendente, encerra a sessão e limpa o
+ * aparelho (sessão de leitura, arrumações e cache).
  */
 export async function signOutOfDevice(queryClient: QueryClient) {
   try {

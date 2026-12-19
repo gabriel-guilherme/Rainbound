@@ -2,19 +2,11 @@ import { addDays, localDateKey, nextLocalMidnight } from "./rules";
 import type { SessionState } from "./session";
 
 /*
- * Contagem do tempo de leitura para a sequência, em funções puras (quem
- * chama guarda: o site no localStorage, apps/web/components/reading-streak/
- * readingTime.ts; o app no aparelho).
- *
- * - `countedUntil`: até quando o tempo já foi contado. Cada contagem soma
- *   só o trecho depois disso, então duas abas (ou o app e o leitor) não
- *   contam em dobro;
- * - `pending`: milissegundos ainda não enviados, por dia ("AAAA-MM-DD",
- *   na meia-noite do aparelho).
- *
- * Conta como leitura, sem somar duas vezes o mesmo trecho: o leitor em uso
- * e a Sessão rodando (pelos horários salvos, então conta mesmo com o
- * aparelho bloqueado). O envio vai a POST /v1/streak/reading-time.
+ * Contagem do tempo de leitura para a sequência, em funções puras (o site
+ * guarda no localStorage; o app, no aparelho). `countedUntil` marca até onde já
+ * contou, para duas abas (ou o app e o leitor) não contarem em dobro; `pending`
+ * guarda os milissegundos não enviados, por dia. Conta o leitor em uso e a
+ * Sessão rodando, sem somar o mesmo trecho duas vezes.
  */
 
 export type ReadingTimeData = {
@@ -100,9 +92,8 @@ function mergeRanges(ranges: [number, number][]) {
 }
 
 /*
- * Conta o tempo desde a última contagem até `now`. `readerFrom`: desde
- * quando o leitor está em uso (null quando não está). Devolve os dados
- * novos, ou null quando não há o que gravar.
+ * Conta o tempo desde a última contagem até `now` (`readerFrom`: desde quando o
+ * leitor está em uso). Null quando não há o que gravar.
  */
 export function countReadingTime(
   data: ReadingTimeData,
@@ -140,10 +131,7 @@ export function countReadingTime(
 
 export type ReadingTimeEntry = { date: string; seconds: number };
 
-/*
- * O que vai no envio: os segundos inteiros de cada dia (`entries`); a
- * fração fica para o próximo (`remainder`).
- */
+/* Os segundos inteiros de cada dia vão no envio; a fração fica para o próximo. */
 export function splitPendingForSending(pending: Record<string, number>) {
   const entries: ReadingTimeEntry[] = [];
   const remainder: Record<string, number> = {};

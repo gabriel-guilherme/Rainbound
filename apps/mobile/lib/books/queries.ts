@@ -23,11 +23,7 @@ export function useBookPage(id: number) {
   });
 }
 
-/*
- * O que a gaveta do livro precisa além do que já veio na lista: as
- * prateleiras (GET /v1/books/{id}/quick-view, a janela rápida do site).
- * Só para os livros da pessoa; nos de outros, a API devolve sem prateleiras.
- */
+/* As prateleiras do livro para a gaveta (a janela rápida do site), quando quem abre não as tem. */
 export function useBookQuickView(id: number | null, enabled: boolean) {
   return useQuery({
     queryKey: ["book", id, "quick-view"],

@@ -28,11 +28,9 @@ function easeIn(t: number) {
 }
 
 /*
- * Uma gota no vidro, com o ciclo do site (components/rain-window/
- * WindowDrops.tsx): na primeira metade surge parada, crescendo e
- * aparecendo; na segunda escorre acelerando, cresce um pouco e some no
- * caminho. Repete sem parar enquanto chove; com a chuva pausada, fica
- * congelada onde estava.
+ * Uma gota no vidro, com o ciclo do site (WindowDrops.tsx): na primeira metade
+ * surge parada; na segunda escorre acelerando e some. Com a chuva pausada,
+ * congela onde está.
  */
 export default function WindowDrop({ drop, running }: { drop: WindowDropSpec; running: boolean }) {
   const progress = useLoopProgress(drop.duration, drop.delay, running);

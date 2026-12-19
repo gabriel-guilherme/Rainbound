@@ -16,11 +16,8 @@ import WidgetState from "./WidgetState";
 const detailFor = (book: SpineBook) => `${newChaptersLabel(book.newChapters)} · leu o ${formatChapter(book.chapter ?? 0)}`;
 
 /*
- * "Novos capítulos": mangás e webtoons acompanhados por capítulos com
- * capítulos lançados depois do último lido, dos mais atrasados para os
- * menos, e embaixo os em dia que saem nos próximos dias.
- * - wide: fileira de cartões;
- * - tall: lista com o "+N" de cada um.
+ * "Novos capítulos": mangás e webtoons por capítulos com lançamentos não lidos,
+ * dos mais atrasados para os menos, e os em dia que saem nos próximos dias.
  */
 export default function NewChapters({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadNewChaptersData>("chapters", variant, look);

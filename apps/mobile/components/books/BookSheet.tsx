@@ -20,14 +20,11 @@ import Cover from "./Cover";
 import StatusPicker from "./StatusPicker";
 
 /*
- * O livro tocado, numa gaveta (a janela rápida do site): a estante, os
- * widgets e as seções do Início usam esta. Capa, título, autor, série,
- * tipo, progresso; com o livro da pessoa, também o status (muda na hora),
- * as prateleiras e "Abrir livro". Livro de outra pessoa (`mine` falso, ex.:
- * "Quem você segue lendo") mostra só as informações, como no site.
- *
- * As prateleiras vêm de quem abre (`shelves`, a estante já tem) ou, sem
- * elas, da janela rápida da API.
+ * O livro tocado, numa gaveta (a janela rápida do site), usada pela estante,
+ * pelos widgets e pelas seções. Com o livro da pessoa, também o status, as
+ * prateleiras e "Abrir livro"; com o de outra pessoa (`mine` falso), só as
+ * informações. As prateleiras vêm de quem abre (`shelves`) ou, sem elas, da
+ * API.
  */
 export default function BookSheet({
   book,

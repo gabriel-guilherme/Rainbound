@@ -28,11 +28,8 @@ function formatTotal(seconds: number) {
 
 /*
  * "Atividade do ano" (o ActivityCard do site): um quadradinho por dia, mais
- * forte quanto mais leu em relação à meta; hoje soma o tempo ainda não
- * enviado.
- * - wide: o ano inteiro, rolando de lado (abre no fim), com setas para os
- *   anos anteriores;
- * - tall: os últimos 4 meses.
+ * forte quanto mais leu em relação à meta. Larga: o ano inteiro, com setas para
+ * os anteriores; lado a lado: os últimos 4 meses.
  */
 export default function ActivityWidget({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadActivityData>("activity", variant, look);
@@ -133,7 +130,7 @@ function Grid({ weeks, label }: { weeks: ActivityWeek[]; label: string }) {
   );
 }
 
-/* O ano inteiro, com os meses em cima e os dias da semana ao lado; no ano atual, abre mostrando hoje. */
+/* O ano inteiro, com os meses e os dias da semana; no ano atual, abre mostrando hoje. */
 function YearGrid({ weeks, label, scrollToEnd }: { weeks: ActivityWeek[]; label: string; scrollToEnd: boolean }) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 

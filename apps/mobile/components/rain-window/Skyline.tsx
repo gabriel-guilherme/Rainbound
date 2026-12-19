@@ -46,9 +46,9 @@ function lightChanceFor(hour: number) {
 }
 
 /*
- * A cidade atrás do vidro: duas fileiras de prédios (a do fundo mais
- * apagada pela chuva), no pé da janela, com janelas acesas conforme a
- * hora. Desenho fixo: só muda com o tamanho da tela e a hora.
+ * A cidade atrás do vidro: duas fileiras de prédios (a do fundo mais apagada),
+ * com janelas acesas conforme a hora. Só redesenha com o tamanho da tela e a
+ * hora.
  */
 function Skyline({ width, height, hour }: { width: number; height: number; hour: number }) {
   const chance = lightChanceFor(Math.floor(hour));

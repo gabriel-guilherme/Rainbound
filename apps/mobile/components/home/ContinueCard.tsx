@@ -5,10 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { describeProgress } from "@/lib/home/describe";
 import type { ContinueBook } from "@/lib/home/queries";
 
-/*
- * "Continuar" apoiado no peitoril da janela: capa, título, progresso e a
- * página. Sem livro em andamento, o convite para a estante.
- */
+/* "Continuar" apoiado no peitoril da janela. Sem livro em andamento, o convite para a estante. */
 export default function ContinueCard({ book }: { book: ContinueBook | null | undefined }) {
   if (book === undefined) return <View className="mx-4 h-[108px] bg-primary" />;
 

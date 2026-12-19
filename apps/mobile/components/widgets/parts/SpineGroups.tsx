@@ -12,7 +12,6 @@ const GROUP_SPINE_SCALE = 0.5;
 
 export type SpineGroup = {
   key: string;
-  /* Nome do grupo (série, prateleira) embaixo das lombadas. */
   label: string;
   /* Linha embaixo do nome (ex.: "5 de 12 lidos"). */
   detail: string;
@@ -22,10 +21,8 @@ export type SpineGroup = {
 };
 
 /*
- * Grupos de lombadas com o nome embaixo (versão lombada de "Séries em
- * andamento" e "Prateleiras"): cada grupo é um pedaço de prateleira.
- * - row: grupos lado a lado, rolando de lado (versão larga);
- * - stack: um embaixo do outro (lado a lado).
+ * Grupos de lombadas com o nome embaixo (versão lombada de séries, prateleiras
+ * e pessoas). `row`: lado a lado, rolando; `stack`: um embaixo do outro.
  */
 export default function SpineGroups({ groups, layout, foreign = false }: { groups: SpineGroup[]; layout: "row" | "stack"; /* Livros de outras pessoas. */ foreign?: boolean }) {
   const { openBook, openActions } = useWidget();

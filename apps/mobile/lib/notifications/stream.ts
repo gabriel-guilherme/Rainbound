@@ -10,10 +10,9 @@ const RETRY_MAX_MS = 60_000;
 const RECYCLE_MS = 20 * 60_000;
 
 /*
- * Abre o canal SSE da API e chama `onEvent` com o nome de cada evento. O
- * React Native não tem EventSource; o XMLHttpRequest entrega a resposta aos
- * pedaços (onprogress), e cada bloco terminado em linha em branco é um
- * evento. Devolve a função que fecha a conexão.
+ * Abre o canal SSE e chama `onEvent` a cada evento. O React Native não tem
+ * EventSource: o XMLHttpRequest entrega a resposta aos pedaços. Devolve a
+ * função que fecha.
  */
 function openStream(url: string, onEvent: (name: string) => void, onClose: () => void) {
   const xhr = new XMLHttpRequest();
@@ -58,12 +57,9 @@ function openStream(url: string, onEvent: (name: string) => void, onClose: () =>
 }
 
 /*
- * Notificações em tempo real no app, pelo mesmo canal do site: pede um
- * ticket curto (POST /v1/notifications/stream-ticket, com a sessão do
- * aparelho) e abre /v1/notifications/stream. Chama `onChange` quando as
- * notificações mudam e ao (re)conectar. Fecha com o app em segundo plano e
- * reabre ao voltar; caiu, tenta de novo esperando mais a cada falha.
- * `enabled`: só com a conta aprovada (o ticket exige).
+ * Notificações em tempo real pelo canal do site: pede um ticket e abre o
+ * stream. Fecha em segundo plano e reabre ao voltar; caiu, tenta de novo
+ * esperando mais a cada falha. `enabled`: só com a conta aprovada.
  */
 export function useNotificationStream(onChange: () => void, enabled = true) {
   const onChangeRef = useRef(onChange);

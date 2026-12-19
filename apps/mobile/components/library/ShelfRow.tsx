@@ -12,10 +12,7 @@ import Plank from "@/components/books/Plank";
 const ROW_HEIGHT = 196;
 const COVER_WIDTH = 96;
 
-/*
- * Uma prateleira em Todas: uma tábua só, que rola de lado (o nome, acima,
- * abre a prateleira inteira). Lombadas na tábua ou capas lado a lado.
- */
+/* Uma prateleira em Todas: uma tábua só, que rola de lado; o nome abre a prateleira inteira. */
 export default function ShelfRow({
   books,
   view,

@@ -33,9 +33,8 @@ function dayLabel(day: string, now: number) {
 }
 
 /*
- * Para onde a notificação leva: a atividade (rolando até o comentário) ou,
- * na de seguir de uma pessoa só, o perfil. Essas páginas chegam no app com
- * a parte social (etapa 5); até lá, abrem no site.
+ * Para onde a notificação leva (a atividade ou, num seguidor só, o perfil). Até
+ * a parte social do app (etapa 5), abre no site.
  */
 function siteLink(group: NotificationGroup) {
   if (group.activityKey) {
@@ -46,9 +45,8 @@ function siteLink(group: NotificationGroup) {
 }
 
 /*
- * Notificações em tela cheia (o sino do Início): agrupadas por dia, como
- * no site, de 20 em 20 ao rolar. Abrir marca tudo como lido; o que chega
- * com a tela aberta aparece na hora (canal em tempo real).
+ * Notificações em tela cheia, por dia e de 20 em 20, como no site. Abrir marca
+ * tudo como lido; o que chega com a tela aberta aparece na hora.
  */
 export default function NotificationsScreen() {
   const queryClient = useQueryClient();

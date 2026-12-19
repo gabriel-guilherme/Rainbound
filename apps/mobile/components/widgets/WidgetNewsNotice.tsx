@@ -12,10 +12,8 @@ import palette from "@/theme/palette";
 const NAMED = 3;
 
 /*
- * Aviso de widgets novos (core/widgetNews.ts), acima dos widgets, como no
- * site. Dispensar esconde na hora e grava na conta
- * (PUT /v1/me/preferences/widget-news): não volta em nenhum aparelho até a
- * próxima atualização.
+ * Aviso de widgets novos (core/widgetNews.ts). Dispensar grava na conta: não
+ * volta em nenhum aparelho até a próxima atualização.
  */
 export default function WidgetNewsNotice() {
   const [open, setOpen] = useState(true);

@@ -32,9 +32,8 @@ export function useStorage() {
 }
 
 /*
- * Todos os livros com os filtros, só com o que a lombada mostra. A lista
- * vem inteira (é leve) e a tela desenha só o que aparece (virtualização):
- * é a rolagem infinita das lombadas.
+ * Todos os livros com os filtros, só com o que a lombada mostra: a lista é leve
+ * e a tela desenha só o que aparece.
  */
 export function useSpines(filters: BookFilters, enabled = true) {
   return useQuery({

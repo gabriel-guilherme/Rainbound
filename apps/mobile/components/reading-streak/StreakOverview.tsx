@@ -10,9 +10,8 @@ import DropIcon from "./DropIcon";
 import StreakWeek from "./StreakWeek";
 
 /*
- * A sequência na gaveta da gota (como o cartão do site): dias seguidos e
- * recorde, a barra de hoje, a semana e o "Cronometrar leitura" (rodando,
- * mostra o relógio). "Meta" abre a escolha da meta diária.
+ * A sequência na gaveta da gota (o cartão do site): dias, recorde, hoje, a
+ * semana e o "Cronometrar leitura".
  */
 export default function StreakOverview({ onOpenSession, onEditGoal }: { onOpenSession: () => void; onEditGoal: () => void }) {
   const summary = useStreakSummary();

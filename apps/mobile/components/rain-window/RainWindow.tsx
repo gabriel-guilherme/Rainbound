@@ -26,7 +26,10 @@ function seeded(index: number, salt: number) {
   return value - Math.floor(value);
 }
 
-/* As gotas do vidro com os sorteios do site (WindowDrops.tsx), fixos por posição; um pouco maiores, por causa da tela menor. */
+/*
+ * As gotas do vidro com os sorteios do site (WindowDrops.tsx), fixos por
+ * posição e um pouco maiores pela tela menor.
+ */
 const WINDOW_DROPS: WindowDropSpec[] = Array.from({ length: WINDOW_DROP_COUNT }, (_, index) => ({
   left: seeded(index, 11) * 100,
   top: seeded(index, 12) * 80,
@@ -36,7 +39,10 @@ const WINDOW_DROPS: WindowDropSpec[] = Array.from({ length: WINDOW_DROP_COUNT },
   duration: 2000 + seeded(index, 16) * 3000,
 }));
 
-/* Os pingos com os sorteios do site (RainImpacts.tsx), fixos por posição; um pouco maiores, por causa da tela menor. */
+/*
+ * Os pingos com os sorteios do site (RainImpacts.tsx), fixos por posição e um
+ * pouco maiores pela tela menor.
+ */
 const IMPACTS: WindowImpactSpec[] = Array.from({ length: IMPACT_COUNT }, (_, index) => ({
   left: seeded(index, 21) * 100,
   top: seeded(index, 22) * 100,
@@ -46,15 +52,11 @@ const IMPACTS: WindowImpactSpec[] = Array.from({ length: IMPACT_COUNT }, (_, ind
 }));
 
 /*
- * A janela de chuva do Início: o céu na cor da hora (core/sky.ts, a mesma
- * do site, atualizada a cada minuto), os prédios lá fora e a chuva caindo
- * inclinada. A janela
- * grande (`fogged`) tem o vidro embaçado, gotas que surgem e escorrem
- * e pingos que batem no vidro e somem (os mesmos do site), sem moldura nem divisões; a faixa
- * encolhida do topo vai sem. Com `scrollY`, o lado de fora anda mais
- * devagar que o vidro ao rolar (paralaxe), para dar profundidade. `paused` para a chuva e congela as gotas e os
- * pingos do vidro onde estão; com
- * "reduzir movimento" no sistema, tudo fica parado.
+ * A janela de chuva: o céu na cor da hora, os prédios e a chuva inclinada. A
+ * janela grande (`fogged`) tem o vidro embaçado, as gotas que escorrem e os
+ * pingos; a faixa encolhida vai sem. Com `scrollY`, o lado de fora anda mais
+ * devagar (paralaxe). `paused` para a chuva e congela o vidro; com "reduzir
+ * movimento", tudo fica parado.
  */
 export default function RainWindow({
   width,
@@ -68,7 +70,6 @@ export default function RainWindow({
   paused: boolean;
   /* Vidro embaçado (a janela grande); a faixa encolhida vai sem. */
   fogged?: boolean;
-  /* Rolagem da tela: o lado de fora (céu, prédios, chuva) anda mais devagar que o vidro. */
   scrollY?: SharedValue<number>;
 }) {
   const reduceMotion = useReducedMotion();
@@ -98,7 +99,6 @@ export default function RainWindow({
 
   const raining = !paused && !reduceMotion;
 
-  /* Rolando para baixo, o lado de fora desce um pouco: parece longe, atrás do vidro. */
   const outside = useAnimatedStyle(() => ({
     transform: [{ translateY: scrollY && !reduceMotion ? Math.max(scrollY.value, 0) * OUTSIDE_PARALLAX : 0 }],
   }));

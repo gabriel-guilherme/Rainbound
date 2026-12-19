@@ -24,13 +24,7 @@ const shortDateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", mo
 
 const addedOn = (book: RecentBook) => dateFormatter.format(new Date(book.createdAt));
 
-/*
- * "Chegaram": últimos livros adicionados. As quatro versões do site:
- * - cover: fileira de capas com título e data (larga) ou lista com capa
- *   pequena, autor, tipo e data (lado a lado);
- * - spine: prateleira de lombadas com a data em cima (larga) ou pilha
- *   deitada com a data ao lado (lado a lado).
- */
+/* "Chegaram": os últimos livros adicionados. */
 export default function RecentlyAdded({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadRecentlyAddedData>("recent", variant, look);
 

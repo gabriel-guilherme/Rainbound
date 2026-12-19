@@ -13,8 +13,8 @@ const SIDE = 16;
 const GAP = 10;
 
 /*
- * Grade de capas com rolagem infinita: chegando perto do fim, pede a
- * próxima página (`onEndReached`). `header` rola junto, acima da grade.
+ * Grade de capas com rolagem infinita (`onEndReached` pede a próxima página).
+ * `header` rola junto, acima da grade.
  */
 export default function CoverGrid({
   books,

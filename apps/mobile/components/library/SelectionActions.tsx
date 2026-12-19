@@ -30,11 +30,9 @@ function SheetOption({ label, onPress, color }: { label: string; onPress: () => 
 }
 
 /*
- * As ações da seleção em massa, em botões grandes no pé da tela (no lugar
- * das abas): status, prateleira (colocar numa sua ou tirar da aberta),
- * privacidade e apagar (sempre perguntando antes). As mesmas rotas do
- * site (/v1/library/bulk/...). Depois de uma ação, a estante recarrega e
- * a seleção limpa.
+ * Ações da seleção em massa, no pé da tela: status, prateleira, privacidade e
+ * apagar (perguntando antes), pelas mesmas rotas do site. Depois, a estante
+ * recarrega e a seleção limpa.
  */
 export default function SelectionActions({
   bookIds,

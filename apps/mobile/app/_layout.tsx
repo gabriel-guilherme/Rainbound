@@ -14,9 +14,8 @@ import palette from "@/theme/palette";
 void SplashScreen.preventAutoHideAsync();
 
 /*
- * Raiz do app: as fontes do site (a abertura fica até carregarem), o cache
- * das chamadas à API (TanStack Query) e a pilha de telas. As telas com
- * login ficam em (app), com as abas; login e espera ficam fora delas.
+ * Raiz do app: as fontes (a abertura espera carregar), o cache da API e a pilha
+ * de telas; as com login ficam em (app).
  */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(appFonts);

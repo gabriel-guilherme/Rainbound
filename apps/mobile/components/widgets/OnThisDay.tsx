@@ -24,8 +24,7 @@ const unique = (memories: Memory[]) => memories.filter((memory, index) => memori
 
 /*
  * "Neste dia": o que a pessoa começou ou terminou nesta data em anos
- * anteriores, do mais recente para o mais antigo. Sem nada no dia exato,
- * vale a semana em volta ("Nesta semana"). As quatro versões do site.
+ * anteriores. Sem nada no dia exato, vale a semana em volta.
  */
 export default function OnThisDay({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadOnThisDayData>("onthisday", variant, look);

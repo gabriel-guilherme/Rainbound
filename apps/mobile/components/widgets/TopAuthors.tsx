@@ -9,10 +9,8 @@ import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
 /*
- * "Autores mais lidos": quantos livros lidos de cada autor (um livro com
- * dois autores conta para os dois), com uma barra proporcional ao
- * primeiro. Grafias com e sem acento contam juntas. Igual nas duas
- * versões no celular (uma coluna).
+ * "Autores mais lidos" (um livro com dois autores conta para os dois; grafias
+ * com e sem acento contam juntas).
  */
 export default function TopAuthors({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadTopAuthorsData>("authors", variant, look);

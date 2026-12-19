@@ -16,10 +16,8 @@ import WidgetState from "./WidgetState";
 type Person = WidgetData<typeof loadFriendsReadingData>["people"][number];
 
 /*
- * "Quem você segue lendo": o que cada pessoa seguida está lendo agora, de
- * quem mexeu por último. Só perfis públicos e livros não privados. Capas
- * ao lado do avatar, ou as lombadas de cada pessoa (`look`). Tocar num
- * livro abre o resumo (só as informações, o livro é da outra pessoa).
+ * "Quem você segue lendo": só perfis públicos e livros não privados. Os livros
+ * são de outras pessoas: o resumo mostra só as informações.
  */
 export default function FriendsReading({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadFriendsReadingData>("friends", variant, look);

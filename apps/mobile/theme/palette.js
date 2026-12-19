@@ -1,7 +1,6 @@
 /*
- * Cores do app: as mesmas do tema Escuro do site (apps/web/app/styles/
- * theme.css, @theme). Usadas pelo Tailwind (tailwind.config.js) e pelo
- * que não aceita classe (barra de status, abas, navegação).
+ * Cores do tema Escuro do site (apps/web/app/styles/theme.css), para o Tailwind
+ * e para o que não aceita classe.
  */
 module.exports = {
   darkest: "#080c0d",

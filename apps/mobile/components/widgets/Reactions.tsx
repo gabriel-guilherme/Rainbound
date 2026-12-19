@@ -16,10 +16,9 @@ import WidgetState from "./WidgetState";
 const DAYS = 30;
 
 /*
- * "Repercussão": o que a atividade da pessoa recebeu nos últimos 30 dias:
- * curtidas, comentários e curtidas nos comentários dela, as atividades que
- * mais repercutiram e os últimos comentários. Abrir a atividade chega com
- * a parte social do app; por enquanto, o atalho leva às notificações.
+ * "Repercussão": curtidas e comentários recebidos nos últimos 30 dias. Abrir a
+ * atividade chega com a parte social do app; por enquanto, o atalho leva às
+ * notificações.
  */
 export default function Reactions({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadReactionsData>("reactions", variant, look);

@@ -24,9 +24,8 @@ const AREA_TITLE: Record<DashboardArea, { title: string; note: string }> = {
 };
 
 /*
- * Um carrossel no editor (o desenho "Widgets do Início"): as abas em
- * botões com "+ Aba"; a aba aberta com renomear, mover e apagar, e os
- * widgets dela no formato que terão (tocar abre as opções do widget).
+ * Um carrossel no editor: as abas com "+ Aba", a aba aberta com renomear, mover
+ * e apagar, e os widgets dela (tocar abre as opções).
  */
 export default function EditorAreaSection({ area, editor }: { area: DashboardArea; editor: ReturnType<typeof useLayoutDraft> }) {
   const tabs = editor.draft[area];

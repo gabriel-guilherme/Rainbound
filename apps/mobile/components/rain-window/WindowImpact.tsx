@@ -27,11 +27,9 @@ const easeOut = Easing.out(Easing.cubic);
 const easeIn = Easing.in(Easing.quad);
 
 /*
- * Um pingo batendo no vidro (o RainImpacts do site): surge de repente,
- * passa do tamanho e assenta, fica um instante e some. Volta a bater no
- * mesmo lugar de tempos em tempos. Com a chuva pausada, fica congelado
- * onde estava. Mais demorado que o do site (0,35 s), para dar para ver na
- * tela do celular.
+ * Um pingo batendo no vidro (o RainImpacts do site): surge, passa do tamanho,
+ * assenta e some, voltando de tempos em tempos. Mais demorado que o do site
+ * (0,35 s) para dar para ver no celular.
  */
 export default function WindowImpact({ impact, running }: { impact: WindowImpactSpec; running: boolean }) {
   /* Anima só a batida; entre uma e outra, descansa parado (sem recalcular a cada quadro). */

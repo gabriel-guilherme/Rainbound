@@ -3,9 +3,8 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import type { ShelfTab } from "@rainbound/core/shelves/groups";
 
 /*
- * Abas da estante (Todas, os tipos que a pessoa tem, Séries e a prateleira
- * aberta), montadas pelo core (buildShelfTabs) como no site. Rolam de lado;
- * a ativa ganha o traço vermelho.
+ * Abas da estante, montadas pelo core (buildShelfTabs) como no site; a ativa
+ * ganha o traço vermelho.
  */
 export default function LibraryTabs({ tabs, onSelect }: { tabs: ShelfTab[]; onSelect: (key: string) => void }) {
   return (

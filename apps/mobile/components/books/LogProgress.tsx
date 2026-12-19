@@ -4,9 +4,9 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import palette from "@/theme/palette";
 
 /*
- * Registrar a leitura à mão (aba Leitura): a página em que parou, com − e +,
- * quando o livro tem o número de páginas; sem ele, a porcentagem. O leitor
- * do app (etapa 3) vai salvar sozinho.
+ * Registrar a leitura à mão: a página em que parou, quando o livro tem o número
+ * de páginas; sem ele, a porcentagem. O leitor do app (etapa 3) vai salvar
+ * sozinho.
  */
 export default function LogProgress({
   pageCount,

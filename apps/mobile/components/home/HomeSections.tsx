@@ -13,9 +13,8 @@ import HomeSectionsEditor from "./HomeSectionsEditor";
 import Thoughts from "./Thoughts";
 
 /*
- * "Suas seções": as faixas largas no fim do Início, na ordem guardada no
- * aparelho, com o "Editar seções". Os dados vêm junto com o Início
- * (GET /v1/me/home pede só o que as seções mostram).
+ * "Suas seções": as faixas do fim do Início, na ordem guardada no aparelho. Os
+ * dados vêm com o Início (a API só busca o que elas mostram).
  */
 export default function HomeSections({ home }: { home: HomeData | undefined }) {
   const sections = useHomeSections();

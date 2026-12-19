@@ -20,10 +20,8 @@ import WidgetSlot from "./WidgetSlot";
 const samePlace = (a: WidgetPlace | null, b: WidgetPlace) => a !== null && a.area === b.area && a.tabId === b.tabId && a.widget === b.widget;
 
 /*
- * Os widgets do Início: os dois carrosséis da arrumação guardada no
- * aparelho (em cima a versão larga, embaixo a lado a lado), a gaveta de
- * ações de quem foi segurado, o resumo do livro tocado, o editor e o
- * aviso de widgets novos (até a pessoa dispensar, na conta).
+ * Os widgets do Início: os dois carrosséis da arrumação do aparelho, a gaveta
+ * de ações, a do livro tocado, o editor e o aviso de widgets novos.
  */
 export default function HomeWidgets({ seenWidgetNews }: { seenWidgetNews: string | null | undefined }) {
   const layout = useDashboardLayout();

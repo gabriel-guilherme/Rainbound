@@ -18,11 +18,7 @@ import WidgetState from "./WidgetState";
 
 type RatedBook = WidgetData<typeof loadFavoritesData>["favorites"][number];
 
-/*
- * "Favoritos": os livros com as notas mais altas e, embaixo, como as
- * estrelas se dividem. Capas com as estrelas (fileira na larga, lista na
- * lado a lado) ou lombadas com a nota (prateleira ou pilha deitada).
- */
+/* "Favoritos": os livros com as notas mais altas e, embaixo, como as estrelas se dividem. */
 export default function Favorites({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadFavoritesData>("favorites", variant, look);
 

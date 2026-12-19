@@ -9,9 +9,8 @@ import { isNewWidget } from "@rainbound/core/widgetNews";
 import palette from "@/theme/palette";
 
 /*
- * Catálogo para adicionar um widget na aba aberta (o WidgetCatalog do
- * site), por cima do editor: os grupos, a descrição, o selo "Novo" e onde
- * mais o widget já está. Os que já estão na aba ficam desativados.
+ * Catálogo para adicionar um widget na aba aberta, por cima do editor, com o
+ * selo "Novo" e onde mais o widget já está.
  */
 export default function WidgetCatalogView({
   layout,

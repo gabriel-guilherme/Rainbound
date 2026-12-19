@@ -5,9 +5,8 @@ import { DEFAULT_HOME_SECTIONS, HOME_SECTIONS_COOKIE, readHomeSections, type Hom
 import { persistedValue } from "../storage";
 
 /*
- * Seções do fim do Início, guardadas no aparelho (no site é um cookie por
- * aparelho; aqui, o AsyncStorage com o mesmo formato e a mesma validação
- * do core). Valor estranho ou ausente: as seções padrão.
+ * Seções do fim do Início, guardadas no aparelho no formato e com a validação
+ * do core (no site, um cookie).
  */
 const sectionsStore = persistedValue<HomeSectionId[]>(HOME_SECTIONS_COOKIE, (raw) => readHomeSections(raw ?? undefined));
 

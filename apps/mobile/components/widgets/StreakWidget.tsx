@@ -6,10 +6,8 @@ import StreakSheet, { type SheetView } from "@/components/reading-streak/StreakS
 import WidgetCard from "./WidgetCard";
 
 /*
- * "Sequência": o mesmo cartão da gaveta da gota (dias seguidos, recorde,
- * hoje, a semana e o cronômetro), com o resumo do aparelho (soma o tempo
- * ainda não enviado). "Cronometrar" e "Meta" abrem a gaveta da sequência
- * direto no lugar certo. Igual nas duas versões.
+ * "Sequência": o cartão da gaveta da gota. "Cronometrar" e "Meta" abrem a
+ * gaveta direto no lugar certo.
  */
 export default function StreakWidget() {
   const [sheet, setSheet] = useState<SheetView | null>(null);

@@ -10,10 +10,8 @@ import { sectionsActions } from "@/lib/home/sections";
 import palette from "@/theme/palette";
 
 /*
- * "Editar seções" em tela cheia (o desenho do canvas e a janela do site):
- * as seções na página, na ordem, com subir, descer e tirar; o catálogo
- * para colocar de volta; Restaurar padrão, Cancelar e Salvar. Nada muda
- * até salvar; vale só para este aparelho.
+ * "Editar seções" em tela cheia: subir, descer, tirar e o catálogo para colocar
+ * de volta. Nada muda até salvar; vale só para este aparelho.
  */
 export default function HomeSectionsEditor({ visible, sections, onClose }: { visible: boolean; sections: HomeSectionId[]; onClose: () => void }) {
   const insets = useSafeAreaInsets();

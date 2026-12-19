@@ -20,10 +20,7 @@ export type WidgetData<Loader extends (...args: never[]) => Promise<unknown>> = 
 
 const WIDGETS_KEY = ["widgets"] as const;
 
-/*
- * Dados de um widget de quem está logado (GET /v1/users/{id}/widgets/{widget},
- * a mesma rota do site), na versão e no visual da aba em que ele está.
- */
+/* Dados de um widget de quem está logado, pela mesma rota do site, na versão e no visual da aba. */
 export function useWidgetData<Loader extends (...args: never[]) => Promise<unknown>>(
   widget: LoadableWidgetId,
   variant: WidgetVariant,

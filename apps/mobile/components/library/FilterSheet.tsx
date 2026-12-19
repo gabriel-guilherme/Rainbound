@@ -47,9 +47,8 @@ function Switch({ label, checked, onChange }: { label: string; checked: boolean;
 }
 
 /*
- * Gaveta de filtros (a mesma do site no celular): status, exibição e
- * ordem. Cada escolha vale na hora e a estante atrás já muda; o botão do
- * pé diz quantos ficaram e fecha. O que a aba não tem não aparece.
+ * Gaveta de filtros (a do site no celular): status, exibição e ordem. Cada
+ * escolha vale na hora; o que a aba não tem não aparece.
  */
 export default function FilterSheet({
   visible,

@@ -16,11 +16,7 @@ type Note = WidgetData<typeof loadRecentNotesData>["notes"][number];
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
 
-/*
- * "Notas recentes": as últimas anotações com o livro, a página e a data.
- * Capa pequena ao lado ou uma faixa na cor da lombada do livro (`look`);
- * em fileira na versão larga, em lista na lado a lado. Tocar abre o livro.
- */
+/* "Notas recentes": as últimas anotações com o livro, a página e a data. */
 export default function RecentNotes({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadRecentNotesData>("notes", variant, look);
 

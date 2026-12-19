@@ -9,12 +9,7 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-/*
- * "Estante por tipo": quantos livros, quadrinhos, mangás e webtoons, com a
- * parte já lida na barra.
- * - wide: quadros, dois por linha no celular;
- * - tall: uma linha por tipo.
- */
+/* "Estante por tipo": quantos de cada tipo e quantos já lidos. */
 export default function TypesWidget({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadTypesData>("types", variant, look);
   const wide = variant === "wide";

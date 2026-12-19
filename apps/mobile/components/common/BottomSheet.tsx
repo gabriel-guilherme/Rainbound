@@ -11,10 +11,9 @@ const CLOSE_DISTANCE = 100;
 const CLOSE_VELOCITY = 0.8;
 
 /*
- * Gaveta que sobe do pé da tela com o véu (bottom sheet): o livro tocado
- * na estante, os filtros, as ações da seleção. Fecha tocando fora,
- * arrastando a alça para baixo ou com o voltar do Android; desce antes de
- * sumir. Com "reduzir movimento" no sistema, abre e fecha na hora.
+ * Gaveta que sobe do pé da tela com o véu. Fecha tocando fora, arrastando a
+ * alça ou com o voltar do Android; com "reduzir movimento", abre e fecha na
+ * hora.
  */
 export default function BottomSheet({
   visible,

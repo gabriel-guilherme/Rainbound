@@ -20,8 +20,8 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 /*
- * Aba Detalhes: os dados do livro e a privacidade (livro privado: só você
- * vê). Editar os campos continua no site por enquanto.
+ * Aba Detalhes: os dados do livro e a privacidade. Editar os campos continua no
+ * site por enquanto.
  */
 export default function BookDetails({
   book,

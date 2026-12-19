@@ -49,13 +49,10 @@ function EmptyNote({ filtered, onClear }: { filtered: boolean; onClear: () => vo
 }
 
 /*
- * A estante do app (etapa 2, mockups no canvas da etapa): o cabeçalho, as
- * abas (as mesmas do site, pelo core) e, embaixo, a visão que o core
- * escolhe: em Todas, uma tábua por prateleira, rolando de lado; numa aba ou
- * prateleira, a estante cheia (lombadas) ou a grade de capas, com rolagem
- * infinita; na aba Séries, os cartões das séries. Tocar num livro abre a
- * gaveta; segurar liga a seleção em massa (as abas dão lugar às ações).
- * Tocar de novo na aba Estante volta ao topo.
+ * Estante do app: as abas e a visão vêm do mesmo core do site. Em Todas, uma
+ * tábua por prateleira rolando de lado; numa aba, lombadas ou capas com rolagem
+ * infinita; em Séries, os cartões. Segurar liga a seleção; tocar de novo na aba
+ * volta ao topo.
  */
 export default function LibraryScreen() {
   const navigation = useNavigation();

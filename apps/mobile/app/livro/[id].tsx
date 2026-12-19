@@ -33,11 +33,8 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 /*
- * Página do livro, em tela cheia (sem as abas do app): capa, título, autor
- * e série, o status, o progresso e as abas do site (Leitura, Detalhes,
- * Notas). Os dados vêm da mesma rota da página do site. O leitor chega na
- * etapa 3; até lá, a leitura se registra à mão (e "Ler em <site>" para
- * livros sem arquivo com link).
+ * Página do livro em tela cheia, com os dados da mesma rota do site. Até o
+ * leitor (etapa 3), a leitura se registra à mão.
  */
 export default function BookScreen() {
   const { id: rawId } = useLocalSearchParams<{ id: string }>();

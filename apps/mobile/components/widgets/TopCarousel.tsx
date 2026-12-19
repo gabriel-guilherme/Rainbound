@@ -10,9 +10,8 @@ import PageDots from "@/components/common/PageDots";
 const RESIZE = { duration: 240, easing: Easing.bezier(0.2, 0.8, 0.2, 1), reduceMotion: ReduceMotion.System };
 
 /*
- * Carrossel de cima (versão larga): uma aba por página, com os widgets um
- * embaixo do outro. Troca arrastando ou pelas abas; a altura acompanha a
- * aba à vista (desliza até a nova).
+ * Carrossel de cima: uma aba por página, trocando arrastando ou pelas abas; a
+ * altura desliza até a da aba à vista.
  */
 export default function TopCarousel({ tabs, renderWidget }: { tabs: DashboardTab[]; renderWidget: (tab: DashboardTab, widget: WidgetId) => ReactNode }) {
   const { width } = useWindowDimensions();

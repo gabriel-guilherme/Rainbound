@@ -55,10 +55,8 @@ function tabParams(tab: string) {
 }
 
 /*
- * Estado da estante: as escolhas (salvas na conta ou mudadas aqui) lidas
- * pelo mesmo core do site (resolveLibraryPage, buildShelfTabs), que decide
- * a visão, os filtros da lista de livros e as abas. Mudar a visualização,
- * a ordem, o status, "Sem séries" ou "Agrupar" salva na conta, como no site.
+ * Estado da estante: as escolhas, salvas na conta ou mudadas aqui, passam pelo
+ * mesmo core do site, que decide a visão, os filtros e as abas.
  */
 export function useLibraryState(context: LibraryContext | undefined) {
   const [overrides, setOverrides] = useState<Partial<LibraryChoices>>({});

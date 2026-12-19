@@ -19,10 +19,8 @@ const MODES: { mode: SessionMode; label: string }[] = [
 ];
 
 /*
- * "Cronometrar leitura" (na gaveta da sequência): cronômetro ou timer, o
- * relógio grande, as durações do timer e Começar/Pausar/Encerrar. O tempo
- * conta na sequência e continua com a gaveta (ou o app) fechada. No
- * widget Sessão (`inWidget`), sem o título (o cartão já tem o dele).
+ * "Cronometrar leitura": cronômetro ou timer, que conta na sequência e continua
+ * com a gaveta (ou o app) fechada. No widget Sessão (`inWidget`), sem o título.
  */
 export default function SessionPanel({ bookTitle, inWidget = false }: { bookTitle?: string; inWidget?: boolean }) {
   const session = useSession();

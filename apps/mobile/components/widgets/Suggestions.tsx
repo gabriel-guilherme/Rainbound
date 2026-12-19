@@ -17,10 +17,8 @@ import WidgetState from "./WidgetState";
 const sharedLabel = (shared: number) => `${shared} ${shared === 1 ? "leitor" : "leitores"} em comum`;
 
 /*
- * "Para você": o "quem leu também leu" do Explorar a partir dos livros que
- * a pessoa avaliou melhor. As obras são do Explorar (não da estante), então
- * só mostram; abrir a página da obra chega com o Explorar do app.
- * - wide: fileira de capas; tall: lista.
+ * "Para você": o "quem leu também leu" do Explorar. As obras não são da
+ * estante, então só mostram; a página da obra chega com o Explorar do app.
  */
 export default function Suggestions({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadSuggestionsData>("suggestions", variant, look);

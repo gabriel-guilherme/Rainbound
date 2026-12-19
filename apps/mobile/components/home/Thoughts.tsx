@@ -17,9 +17,8 @@ const FALLBACK_NOTES: Thought[] = [
 const CARDS = 4;
 
 /*
- * "Pequenos pensamentos" (core/homeSections.ts): os trechos das notas em
- * cards empilhados, um atrás do outro. O da frente sai para o lado e vai
- * para o fundo da pilha; os outros avançam um lugar.
+ * "Pequenos pensamentos": os trechos das notas em cards empilhados. O da frente
+ * vai para o fundo da pilha e os outros avançam.
  */
 export default function Thoughts({ thoughts }: { thoughts: Thought[] }) {
   const notes = useMemo(() => Array.from({ length: CARDS }, (_, index) => thoughts[index] ?? FALLBACK_NOTES[index]), [thoughts]);

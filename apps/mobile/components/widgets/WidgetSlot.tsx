@@ -8,10 +8,7 @@ import type { WidgetPlace } from "@/lib/widgets/layout";
 import { WIDGETS } from "./registry";
 import { WidgetContext } from "./widgetContext";
 
-/*
- * Um widget no lugar dele: o componente certo, na versão do carrossel e no
- * visual da aba, com as ações e o resumo do livro ligados a este lugar.
- */
+/* Um widget no lugar dele, com as ações e a gaveta do livro ligadas a este lugar. */
 export default function WidgetSlot({
   place,
   variant,

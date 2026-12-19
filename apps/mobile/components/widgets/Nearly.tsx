@@ -21,12 +21,7 @@ import WidgetState from "./WidgetState";
 
 const EYEBROW = "Mais perto do fim";
 
-/*
- * "Quase lá": livros em leitura acima de 70%, do mais perto do fim para o
- * mais longe. As quatro versões do site: cartões com capa (larga) ou
- * destaque com capa (lado a lado); prateleira de lombadas (larga) ou pilha
- * deitada (lado a lado).
- */
+/* "Quase lá": livros em leitura acima de 70%, do mais perto do fim para o mais longe. */
 export default function Nearly({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadNearlyData>("nearly", variant, look);
 

@@ -6,8 +6,8 @@ import palette from "@/theme/palette";
 import DropIcon from "./DropIcon";
 
 /*
- * A gota no vidro: dias seguidos e quanto de hoje já foi lido (a barrinha).
- * Com a sessão rodando, ganha um ponto. Tocar abre a gaveta da sequência.
+ * A gota no vidro: dias seguidos e a barrinha de hoje; com a sessão rodando, um
+ * ponto. Tocar abre a gaveta da sequência.
  */
 export default function StreakChip({ onPress }: { onPress: () => void }) {
   const summary = useStreakSummary();

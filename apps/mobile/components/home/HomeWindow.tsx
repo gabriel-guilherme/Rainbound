@@ -25,13 +25,10 @@ const SILL_TOP_COLOR = "#3b2a2e";
 const GLASS_TEXT = { color: "#f4f6ea", textShadowColor: "rgba(255, 255, 255, 0.35)", textShadowRadius: 18 } as const;
 
 /*
- * O topo do Início: a janela de vidro embaçado de ponta a ponta, subindo
- * por trás da hora e da bateria do celular, com a
- * gota da sequência, o sino e o avatar sobre o vidro, a saudação como se
- * estivesse escrita nele e o peitoril embaixo. A profundidade vem do vão
- * na parede (sombra nas bordas), do peitoril em dois planos e do lado de
- * fora andando mais devagar ao rolar. Tocar no vidro (ou no
- * botão) pausa e retoma a chuva.
+ * O topo do Início: a janela de ponta a ponta, subindo por trás da barra do
+ * celular, com a gota, o sino e o avatar sobre o vidro e o peitoril embaixo. A
+ * profundidade vem do vão na parede, do peitoril em dois planos e da paralaxe.
+ * Tocar no vidro pausa a chuva.
  */
 export default function HomeWindow({
   paused,
@@ -111,7 +108,7 @@ export default function HomeWindow({
           {paused ? <Play size={16} color={palette.contrast} /> : <Pause size={16} color={palette.contrast} />}
         </Pressable>
       </View>
-      {/* Peitoril: o tampo (mais claro, pega a luz) com a aresta acesa, a frente da tábua e a sombra que ela joga embaixo. */}
+      {/* Peitoril: o tampo mais claro, a aresta acesa e a frente da tábua. */}
       <View style={{ height: SILL_TOP, backgroundColor: SILL_TOP_COLOR, boxShadow: "0 -3px 6px rgba(0, 0, 0, 0.35)" }} />
       <View style={{ height: 1, backgroundColor: "rgba(255, 225, 220, 0.18)" }} />
       <View

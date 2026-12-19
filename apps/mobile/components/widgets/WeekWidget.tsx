@@ -23,11 +23,8 @@ function weekTitle(offset: number, start: string) {
 }
 
 /*
- * "Minutos da semana" (o WeekCard do site): barras de segunda a domingo com
- * a meta tracejada; hoje soma o tempo ainda não enviado.
- * - wide: total, média, dias com a meta e a comparação com a semana
- *   anterior, com setas para as semanas passadas;
- * - tall: só esta semana, mais compacta.
+ * "Minutos da semana" (o WeekCard do site): barras com a meta tracejada. Larga:
+ * os números e setas para as semanas passadas; lado a lado: só esta semana.
  */
 export default function WeekWidget({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadWeekData>("week", variant, look);

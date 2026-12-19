@@ -4,11 +4,9 @@ import { Pressable, Text, View } from "react-native";
 import { useWidget } from "./widgetContext";
 
 /*
- * Moldura comum dos widgets do Início (a do site): fundo da tábua, título
- * grande e um atalho à direita. Segurar abre as ações do widget; com elas
- * abertas, o cartão fica marcado. `grow` (não `flex-1`): cresce a partir
- * da altura do conteúdo; com `flex-1` (base zero), no carrossel de cima,
- * que não tem altura fixa, o cartão ficava com altura zero e sumia.
+ * Moldura dos widgets do Início. Segurar abre as ações; com elas abertas, o
+ * cartão fica marcado. `grow`, não `flex-1`: com base zero, no carrossel de
+ * cima (sem altura fixa), o cartão ficava com altura zero e sumia.
  */
 export default function WidgetCard({
   title,

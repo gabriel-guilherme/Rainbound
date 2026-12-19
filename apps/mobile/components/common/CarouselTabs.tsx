@@ -3,8 +3,8 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { tapFeedback } from "@/lib/haptics";
 
 /*
- * Abas de um carrossel de widgets (as do site no celular): botões com a
- * ativa clara, rolando de lado se não couberem. Some com uma aba só.
+ * Abas de um carrossel de widgets: a ativa clara, rolando de lado se não
+ * couberem. Some com uma aba só.
  */
 export default function CarouselTabs({
   label,

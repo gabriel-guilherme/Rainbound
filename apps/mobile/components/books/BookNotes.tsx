@@ -8,9 +8,8 @@ type Note = { id: number; text: string; location: string | null; createdAt: stri
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
 
 /*
- * Aba Notas: escrever uma anotação (com a página ou o capítulo, se quiser)
- * e as que já existem, da mais nova para a mais antiga, no texto corrido
- * do site (EB Garamond). Apagar pergunta antes.
+ * Aba Notas: escrever uma anotação (com página ou capítulo, se quiser) e as que
+ * já existem, da mais nova para a mais antiga. Apagar pergunta antes.
  */
 export default function BookNotes({
   notes,

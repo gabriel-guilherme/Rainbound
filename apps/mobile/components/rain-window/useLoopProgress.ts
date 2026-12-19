@@ -2,11 +2,10 @@ import { useEffect, useRef } from "react";
 import { cancelAnimation, Easing, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 
 /*
- * Um ciclo de 0 a 1 que se repete (gotas e pingos do vidro), na thread de
- * animação. Parado (`running` falso), congela onde está; ao voltar,
- * termina o ciclo de onde parou e segue repetindo. A espera inicial
- * (`delay`) vale só na primeira vez. `restMs`: um descanso parado no fim
- * de cada ciclo (os pingos esperam a próxima batida sem gastar quadros).
+ * Um ciclo de 0 a 1 que se repete, na thread de animação. Parado (`running`
+ * falso), congela; ao voltar, termina o ciclo de onde parou. `delay` vale só na
+ * primeira vez; `restMs` é um descanso parado no fim de cada ciclo, sem gastar
+ * quadros.
  */
 export function useLoopProgress(duration: number, delay: number, running: boolean, restMs = 0) {
   const progress = useSharedValue(0);

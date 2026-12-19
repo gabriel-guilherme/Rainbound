@@ -21,14 +21,7 @@ import WidgetState from "./WidgetState";
 
 const EYEBROW = "Continue de onde parou";
 
-/*
- * "Lendo agora": livros em andamento, do mexido por último para o mais
- * antigo. As quatro versões do site:
- * - cover: cartões com capa (larga) ou o último em destaque com capa
- *   grande e os outros em lista (lado a lado);
- * - spine: prateleira de lombadas com o último em destaque (larga) ou
- *   pilha de livros deitados (lado a lado).
- */
+/* "Lendo agora": livros em andamento, do mexido por último para o mais antigo. */
 export default function Reading({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadReadingData>("reading", variant, look);
 

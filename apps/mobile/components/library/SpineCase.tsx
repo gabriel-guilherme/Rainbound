@@ -37,10 +37,9 @@ function packRows(books: SpineBook[], width: number) {
 }
 
 /*
- * A estante cheia (prateleira aberta, aba de tipo ou tudo junto): as
- * lombadas em fileiras cheias, uma tábua por fileira, com rolagem
- * infinita. A lista vem inteira (leve) e só as fileiras na tela são
- * desenhadas (FlatList). `header`: o que rola junto, acima das fileiras.
+ * A estante cheia: lombadas em fileiras cheias, uma tábua por fileira. A lista
+ * vem inteira (leve) e só as fileiras na tela são desenhadas. `header` rola
+ * junto.
  */
 export default function SpineCase({
   books,

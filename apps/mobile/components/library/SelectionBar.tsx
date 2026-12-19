@@ -1,8 +1,8 @@
 import { Pressable, Text, View } from "react-native";
 
 /*
- * A barra da seleção em massa, no lugar da busca (clara, para ficar claro
- * que é outro modo): quantos estão marcados, marcar todos e "Concluir".
+ * A barra da seleção em massa, no lugar da busca (clara, para marcar o outro
+ * modo): quantos, marcar todos e "Concluir".
  */
 export default function SelectionBar({
   count,

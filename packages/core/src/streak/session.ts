@@ -1,12 +1,7 @@
 /*
- * Sessão de leitura (cronômetro ou timer): o formato salvo, os cálculos de
- * tempo e as ações dos botões, em funções puras (recebem o estado e a hora;
- * quem chama guarda o resultado). O site guarda no localStorage
- * (apps/web/components/reading-session/sessionState.ts) e o app, no aparelho.
- *
- * Guarda horários, não contagens: rodando, o cronômetro guarda quando
- * começou e o timer guarda quando acaba. Assim o tempo segue certo mesmo
- * com a aba (ou o app) fechada ou em segundo plano.
+ * Sessão de leitura (cronômetro ou timer) em funções puras: recebem o estado e
+ * a hora e devolvem o novo (o site guarda no localStorage; o app, no aparelho).
+ * Guarda horários, não contagens, para seguir certa com a aba ou o app fechado.
  */
 
 export type SessionMode = "stopwatch" | "timer";
@@ -22,10 +17,7 @@ export type SessionState = {
   firstStartedAt: number | null;
   /* Timer: duração escolhida (fica para a próxima rodada). */
   durationMs: number;
-  /*
-   * Timer: tamanho da rodada atual. Igual à duração, exceto depois de
-   * "Mais 5 min" (rodada de 5 min sem mudar a duração escolhida).
-   */
+  /* Timer: tamanho da rodada atual (difere da duração depois de "Mais 5 min"). */
   runMs: number;
   /* Timer: quanto falta (parado ou pausado). */
   remainingMs: number;
@@ -117,9 +109,8 @@ export function isSessionActive(state: SessionState) {
 }
 
 /*
- * A hora do tique pode ser até 1 s mais antiga que o clique em Começar:
- * os limites abaixo impedem o cronômetro de ficar negativo e o timer de
- * mostrar mais que o tempo da rodada nesse instante.
+ * O tique pode ser até 1 s mais antigo que o clique em Começar: os limites
+ * evitam cronômetro negativo e timer acima da rodada.
  */
 export function getElapsedMs(state: SessionState, now: number) {
   const running =

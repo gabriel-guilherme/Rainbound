@@ -21,11 +21,7 @@ function volumeText(range: [number, number] | null) {
   return from === to ? ` (vol. ${formatVolumeNumber(from)})` : ` (vol. ${formatVolumeNumber(from)}–${formatVolumeNumber(to)})`;
 }
 
-/*
- * Uma linha de atividade (o ActivityItem do site, só para ver): o que você
- * fez, o livro ou a série, quando e quantas curtidas e comentários teve.
- * Curtir e comentar chegam com a parte social do app.
- */
+/* Uma linha de atividade, só para ver: curtir e comentar chegam com a parte social do app. */
 export default function ActivityRow({ event, social = NO_SOCIAL, now }: { event: Jsonified<ActivityEvent>; social?: Pick<ActivitySocial, "likes" | "comments">; now: number }) {
   const verb = event.kind === "volumes" ? event.verb : event.kind;
   const Icon = ICON[verb];

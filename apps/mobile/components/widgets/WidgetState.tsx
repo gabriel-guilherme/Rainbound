@@ -2,10 +2,7 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import palette from "@/theme/palette";
 
-/*
- * O widget enquanto os dados não chegam: carregando ou o erro com
- * "Tentar de novo".
- */
+/* O widget enquanto os dados não chegam: carregando ou o erro com "Tentar de novo". */
 export default function WidgetState({ query }: { query: { isError: boolean; refetch: () => unknown } }) {
   if (query.isError) {
     return (

@@ -10,11 +10,7 @@ const timeFormatter = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute
 const longDate = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 const shortDate = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric", month: "short" });
 
-/*
- * "Sessão": o relógio e o cronômetro/timer de leitura. É a mesma sessão da
- * gaveta da gota (lib/streak/store): o que começou lá continua aqui. Roda
- * só no aparelho, sem dados da API.
- */
+/* "Sessão": o relógio e a mesma sessão da gaveta da gota. Só do aparelho, sem dados da API. */
 export default function SessionWidget({ variant }: Pick<WidgetProps, "variant">) {
   const now = useNow(true);
   const date = (variant === "wide" ? longDate : shortDate).format(now);

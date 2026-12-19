@@ -1,8 +1,4 @@
-/*
- * Cor do céu da janela de chuva por hora do dia (0 a 24, com fração): a
- * mesma no site (components/rain-window/Sky.tsx) e no app. Roxo de
- * madrugada, azul de dia, pôr do sol às 17 h e noite a partir das 20 h.
- */
+/* Cor do céu por hora do dia (0 a 24, com fração), a mesma no site e no app. */
 
 export type RGB = [number, number, number];
 

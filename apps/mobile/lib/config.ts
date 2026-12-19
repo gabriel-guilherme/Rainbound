@@ -4,10 +4,9 @@ const PRODUCTION_API_URL = "https://api.rainbound.cloud";
 const DEV_API_PORT = 4000;
 
 /*
- * Endereço da API. Com EXPO_PUBLIC_API_URL (apps/mobile/.env), vale ele.
- * Sem ele, no desenvolvimento usa o computador que roda o Expo (o mesmo IP
- * da rede que o celular já usa para baixar o app, na porta da API); no app
- * publicado, a API de produção.
+ * Endereço da API: EXPO_PUBLIC_API_URL; sem ele, no desenvolvimento, o
+ * computador que roda o Expo (o mesmo IP que o celular usa para baixar o app);
+ * no app publicado, a produção.
  */
 function resolveApiUrl() {
   const configured = process.env.EXPO_PUBLIC_API_URL;
@@ -25,8 +24,5 @@ function resolveApiUrl() {
 
 export const API_URL = resolveApiUrl();
 
-/*
- * Endereço do site, para o que o app ainda manda para lá (cadastrar
- * livros). EXPO_PUBLIC_SITE_URL troca; sem ele, o site atual.
- */
+/* Endereço do site, para o que o app ainda manda para lá. EXPO_PUBLIC_SITE_URL troca. */
 export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://rainbound.vercel.app").replace(/\/$/, "");

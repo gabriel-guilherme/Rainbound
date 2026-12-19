@@ -57,8 +57,8 @@ function isAdminEmail(email: string) {
 }
 
 /*
- * `trustedOrigins`: origens aceitas além do site (BETTER_AUTH_URL), como o
- * esquema do app mobile (rainbound://), que chega no cabeçalho expo-origin.
+ * `trustedOrigins`: origens aceitas além do site, como o rainbound:// do app
+ * (cabeçalho expo-origin).
  */
 export function createAuth<Plugins extends BetterAuthPlugin[]>(
   extraPlugins: Plugins,

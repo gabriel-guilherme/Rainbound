@@ -10,9 +10,8 @@ import RainWindow from "@/components/rain-window/RainWindow";
 import StreakChip from "@/components/reading-streak/StreakChip";
 
 /*
- * A janela encolhida: ao rolar o Início para além do topo, uma faixa de
- * chuva (escurecida, também atrás da hora do celular) fica presa em cima
- * com o título, a gota, o sino e o avatar, e uma tábua embaixo.
+ * A janela encolhida: rolando o Início, uma faixa de chuva fica presa no topo
+ * com o título, a gota, o sino e o avatar.
  */
 export default function CompactHeader({
   scrollY,

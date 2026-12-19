@@ -16,11 +16,7 @@ import BottomSheet from "@/components/common/BottomSheet";
 import { tapFeedback } from "@/lib/haptics";
 import type { useLayoutDraft } from "@/lib/widgets/useLayoutDraft";
 
-/*
- * Opções do widget tocado no editor (o WidgetPanel do site, em gaveta):
- * visual, posição na aba, mover para outra aba e tirar. Tudo muda só o
- * rascunho; vale ao salvar o editor.
- */
+/* Opções do widget tocado no editor: visual, posição, mover e tirar. Muda só o rascunho. */
 export default function WidgetOptionsSheet({ editor }: { editor: ReturnType<typeof useLayoutDraft> }) {
   const slot = editor.selection;
   /* O último aberto: a gaveta continua com ele enquanto desce. */

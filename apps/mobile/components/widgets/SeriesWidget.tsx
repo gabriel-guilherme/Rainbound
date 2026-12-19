@@ -22,11 +22,7 @@ const progressLabel = (item: SeriesItem) => `${item.read} de ${item.total}${item
 
 /*
  * "Séries em andamento": séries com algum volume por ler, da mexida mais
- * recente para a mais antiga.
- * - cover: capa do próximo volume, nome, "5 de 12 lidos" e a barra (em
- *   fileira na larga, em lista na lado a lado);
- * - spine: as lombadas de cada série num pedaço de prateleira.
- * Tocar na capa abre o próximo volume.
+ * recente para a mais antiga. Tocar na capa abre o próximo volume.
  */
 export default function SeriesWidget({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadSeriesData>("series", variant, look);

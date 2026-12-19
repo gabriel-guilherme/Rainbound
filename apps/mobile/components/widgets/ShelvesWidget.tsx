@@ -20,12 +20,7 @@ type ShelfItem = WidgetData<typeof loadShelvesData>["shelves"][number];
 
 const countLabel = (count: number) => `${count} ${count === 1 ? "livro" : "livros"}`;
 
-/*
- * "Prateleiras": as prateleiras da pessoa, na ordem dela, com quantos
- * livros cada uma tem e os últimos colocados.
- * - cover: o nome, a faixa na cor da prateleira e algumas capas;
- * - spine: as lombadas de cada prateleira num pedaço de prateleira.
- */
+/* "Prateleiras": as da pessoa, na ordem dela, com quantos livros e os últimos colocados. */
 export default function ShelvesWidget({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadShelvesData>("shelves", variant, look);
 

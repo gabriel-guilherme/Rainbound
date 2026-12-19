@@ -30,10 +30,9 @@ function TabIcon({ icon: Icon, color, size, focused, dot = false }: {
 }
 
 /*
- * As abas do app, só para conta aprovada (sem sessão: login; não aprovada:
- * espera). Enquanto estão abertas, o canal de notificações em tempo real
- * fica ligado: um aviso recarrega o sino; a aba Início ganha o ponto
- * quando há não lidas. A contagem da sequência também liga aqui.
+ * Abas do app, só para conta aprovada (sem sessão: login; não aprovada:
+ * espera). Aqui ligam o canal de notificações em tempo real e a contagem da
+ * sequência.
  */
 export default function AppTabsLayout() {
   const queryClient = useQueryClient();
@@ -45,7 +44,6 @@ export default function AppTabsLayout() {
 
   useNotificationStream(onNotifications, approved);
 
-  /* A contagem do tempo de leitura (sessão e envio à API) liga com a conta aprovada. */
   useEffect(() => {
     if (approved) void startStreakEngine();
   }, [approved]);

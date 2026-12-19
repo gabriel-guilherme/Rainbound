@@ -15,12 +15,9 @@ import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
 /*
- * "Agenda da semana": mangás e webtoons em lançamento com dia da semana
- * marcado, separados pelo dia em que sai capítulo, começando por hoje. Os
- * com capítulos por ler levam o "+N".
- * - cover: na larga, os sete dias em colunas que rolam de lado; na lado a
- *   lado, só os dias com obras, em lista;
- * - spine: as lombadas de cada dia.
+ * "Agenda da semana": mangás e webtoons em lançamento pelo dia em que sai
+ * capítulo, começando por hoje. Larga: os sete dias em colunas que rolam de
+ * lado; lado a lado: só os dias com obras.
  */
 export default function ReleaseAgenda({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadReleaseAgendaData>("agenda", variant, look);

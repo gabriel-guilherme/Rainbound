@@ -29,11 +29,9 @@ type TabRef = { area: DashboardArea; tabId: string };
 const NO_ACTIVE_TABS: Record<DashboardArea, string | null> = { top: null, bottom: null };
 
 /*
- * Estado do editor de widgets: o rascunho da arrumação, a aba aberta no
- * mapa de cada carrossel, o widget escolhido (painel) e a aba que está
- * recebendo um widget (catálogo). As ações de aba agem sobre a aba aberta
- * no carrossel; as de widget, sobre o widget escolhido. As mudanças em
- * si ficam em core/dashboardLayoutEdits.ts.
+ * Estado do editor de widgets: o rascunho, a aba aberta em cada carrossel, o
+ * widget escolhido e a aba que recebe do catálogo. As mudanças em si ficam em
+ * core/dashboardLayoutEdits.ts.
  */
 export function useLayoutDraft(initial: DashboardLayout) {
   const [draft, setDraft] = useState(initial);

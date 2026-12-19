@@ -31,8 +31,8 @@ export function useJustMet() {
 }
 
 /*
- * O resumo da sequência com o tempo de hoje somado ao que ainda não foi
- * enviado (a contagem anda na tela antes da resposta do servidor).
+ * O resumo com o tempo de hoje somado ao que ainda não foi enviado, para a
+ * contagem andar antes da resposta.
  */
 export function useStreakSummary() {
   const summary = useSyncExternalStore(subscribeSummary, getSummary);

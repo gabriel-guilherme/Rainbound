@@ -4,10 +4,7 @@ import type { SpineBook } from "@rainbound/core/books/spine";
 
 import BookPress from "./BookPress";
 
-/*
- * Lista curta de livros abaixo do destaque (versão capa lado a lado dos
- * widgets de livros): título à esquerda, um dado curto à direita.
- */
+/* Lista curta de livros abaixo do destaque (versão capa lado a lado). */
 export default function BookLinkList({ label, items }: { label: string; items: { book: SpineBook; meta: string }[] }) {
   if (items.length === 0) return null;
 

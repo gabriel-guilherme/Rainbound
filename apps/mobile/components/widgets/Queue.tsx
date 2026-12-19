@@ -30,14 +30,7 @@ function pickOfTheDay<T>(items: T[]) {
   return items[day % items.length];
 }
 
-/*
- * "Fila": livros em "Quero ler", do mais antigo na fila para o mais novo,
- * com uma sugestão do dia. As quatro versões do site:
- * - cover: cartões com capa e a sugestão embaixo (larga) ou a sugestão com
- *   capa e descrição e os próximos (lado a lado);
- * - spine: prateleira de lombadas e a sugestão (larga) ou a sugestão em
- *   cima de uma pilha deitada dos próximos (lado a lado).
- */
+/* "Fila": livros em "Quero ler", do mais antigo para o mais novo, com uma sugestão do dia. */
 export default function Queue({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadQueueData>("queue", variant, look);
   const total = query.data?.total;

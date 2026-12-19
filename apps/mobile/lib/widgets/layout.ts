@@ -16,9 +16,8 @@ import {
 import { persistedValue } from "../storage";
 
 /*
- * Arrumação dos widgets do Início, guardada no aparelho (no site é um
- * cookie por aparelho; aqui, o AsyncStorage com o mesmo formato e a mesma
- * validação do core). Valor estranho ou ausente: a arrumação padrão.
+ * Arrumação dos widgets guardada no aparelho, no formato e com a validação do
+ * core (no site, um cookie).
  */
 const layoutStore = persistedValue<DashboardLayout>(DASHBOARD_LAYOUT_COOKIE, (raw) => readDashboardLayout(raw ?? undefined));
 

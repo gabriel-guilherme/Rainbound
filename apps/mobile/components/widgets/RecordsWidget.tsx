@@ -14,11 +14,8 @@ const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "
 const dayFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /*
- * "Recordes": números de todo o tempo, dos registros da sequência: horas
- * lidas, dias com leitura, o maior dia, a média nos dias lidos, o dia da
- * semana com mais tempo e a maior sequência.
- * - wide: quadros em grade (dois por linha no celular);
- * - tall: uma linha por número.
+ * "Recordes": números de todo o tempo, dos registros da sequência. Larga:
+ * quadros em grade; lado a lado: uma linha por número.
  */
 export default function RecordsWidget({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadRecordsData>("records", variant, look);

@@ -11,10 +11,7 @@ import { signIn } from "@/lib/auth";
 import { ME_QUERY_KEY } from "@/lib/session";
 import { describeAuthError } from "@rainbound/core/auth/errors";
 
-/*
- * Login com usuário ou e-mail e senha, como no site. Cadastro e "Esqueci a
- * senha" continuam no site por enquanto (a conta é a mesma).
- */
+/* Login como no site; cadastro e "Esqueci a senha" continuam no site por enquanto. */
 export default function LoginScreen() {
   const queryClient = useQueryClient();
   const [identifier, setIdentifier] = useState("");

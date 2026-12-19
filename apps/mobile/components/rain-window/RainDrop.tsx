@@ -13,9 +13,8 @@ export type DropSpec = {
 };
 
 /*
- * Um risco de chuva: desce e anda para a esquerda conforme o relógio da
- * janela (`clock`, em ms, que para quando a chuva pausa) e volta ao alto
- * quando passa do fim. Tudo calculado na thread de animação.
+ * Um risco de chuva: desce inclinado pelo relógio da janela (`clock`, que para
+ * quando a chuva pausa) e volta ao alto. Calculado na thread de animação.
  */
 export default function RainDrop({ drop, clock, height }: { drop: DropSpec; clock: SharedValue<number>; height: number }) {
   const angle = `${Math.atan2(drop.drift, drop.speed) * (180 / Math.PI)}deg`;

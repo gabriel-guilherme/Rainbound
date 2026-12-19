@@ -38,8 +38,8 @@ function MilestoneDrop({ left, delay }: { left: `${number}%`; delay: number }) {
 }
 
 /*
- * "Dia garantido!" descendo do topo quando a meta de hoje é batida: vibra,
- * chove nos marcos e some sozinho (ou no X).
+ * "Dia garantido!" descendo do topo ao bater a meta: vibra, chove nos marcos e
+ * some sozinho (ou no X).
  */
 export default function StreakBanner() {
   const insets = useSafeAreaInsets();

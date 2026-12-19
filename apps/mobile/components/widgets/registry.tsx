@@ -32,10 +32,8 @@ import WeekWidget from "./WeekWidget";
 import YearWidget from "./YearWidget";
 
 /*
- * Componente de cada widget no app, com as duas versões (`variant`) e,
- * nos de WIDGETS_WITH_LOOKS, os dois visuais (`look`), como no site
- * (apps/web/components/widgets/registry.tsx). Widget novo: criar aqui
- * também, além do site e de WIDGET_IDS/WIDGET_INFO.
+ * Componente de cada widget no app, como o registro do site. Widget novo: criar
+ * aqui também, além do site e de WIDGET_IDS/WIDGET_INFO.
  */
 export const WIDGETS = {
   status: BookStatus,

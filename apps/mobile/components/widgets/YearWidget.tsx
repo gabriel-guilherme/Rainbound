@@ -19,11 +19,7 @@ const numberFormatter = new Intl.NumberFormat("pt-BR");
 /* Livros do ano mostrados embaixo (os primeiros 60, como no site). */
 const MAX_BOOKS = 60;
 
-/*
- * "Ano em leitura": livros terminados no ano (no fuso do dono), uma barra
- * por mês, as páginas e o tempo médio para terminar. Embaixo, os livros do
- * ano: capas (fileira na larga, grade na lado a lado) ou lombadas.
- */
+/* "Ano em leitura": livros terminados no ano, por mês, as páginas e o tempo médio para terminar. */
 export default function YearWidget({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadYearData>("year", variant, look);
 
@@ -90,7 +86,6 @@ function Numbers({ year }: { year: Year }) {
   );
 }
 
-/* Uma barra por mês; os que ainda não chegaram ficam apagados. */
 function MonthBars({ year }: { year: Year }) {
   const max = Math.max(1, ...year.months);
 

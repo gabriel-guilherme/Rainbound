@@ -23,11 +23,9 @@ export function spineWidth(book: SpineBook, scale = SPINE_SCALE) {
 }
 
 /*
- * Lombada de um livro, com as regras do site (core/books/spine.ts): a
- * largura sai do número de páginas, a cor da escolha ou do hash, o título
- * em pé, o sobrenome ou o número do volume no pé, a fita do status em cima
- * e o abandonado tombado. `raised`: a escolhida (sobe); `marked`: marcada
- * na seleção em massa (sobe com o contorno).
+ * Lombada com as regras do site (core/books/spine.ts): largura pelas páginas,
+ * cor escolhida ou do hash, fita do status e o abandonado tombado. `raised`: a
+ * escolhida; `marked`: marcada na seleção.
  */
 export default function BookSpine({
   book,

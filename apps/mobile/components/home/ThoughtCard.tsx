@@ -12,7 +12,7 @@ export const CARD_HEIGHT = 150;
 export const CARD_PEEK = 10;
 /* Abertura em leque dos de trás, para um lado ou para o outro (px por lugar). */
 const FAN = 7;
-/* O texto e a pauta: o texto escreve sobre as linhas (mesma altura de linha, a linha logo abaixo das letras). */
+/* O texto escreve sobre a pauta: mesma altura de linha, a linha logo abaixo das letras. */
 const TEXT_TOP = 24;
 const LINE_HEIGHT = 22;
 const TEXT_LINES = 4;
@@ -29,10 +29,9 @@ const BACK = { duration: 280, easing: EASE, reduceMotion: ReduceMotion.System };
 const TILTS = [-1.2, 1.4, -0.8, 1.8];
 
 /*
- * Um card de "Pequenos pensamentos" na pilha. `depth` é o lugar dele
- * (0 = na frente): os de trás sobem um pouco, encolhem e escurecem. O da
- * frente se arrasta de lado (ou recebe um toque): sai para o lado e, já
- * atrás dos outros, volta ao lugar no fundo da pilha.
+ * Um card de "Pequenos pensamentos". `depth` é o lugar na pilha (0 = na
+ * frente): os de trás sobem, encolhem e escurecem. O da frente, arrastado ou
+ * tocado, sai para o lado e volta ao fundo da pilha.
  */
 export default function ThoughtCard({
   thought,
@@ -103,7 +102,7 @@ export default function ThoughtCard({
 
   const tilt = TILTS[slot % TILTS.length];
 
-  /* Na frente, quase reto (-0,5°); atrás, a inclinação própria do card. A troca é contínua. */
+  /* Na frente, quase reto; atrás, a inclinação própria do card, sem pulo na troca. */
   const cardStyle = useAnimatedStyle(() => {
     const behind = Math.min(place.value, 1);
 
@@ -148,12 +147,10 @@ export default function ThoughtCard({
         cardStyle,
       ]}
     >
-      {/* A pauta da ficha. */}
       {Array.from({ length: TEXT_LINES }, (_, index) => (
         <View key={index} className="absolute left-0 right-0 h-px bg-primary/15" style={{ top: TEXT_TOP + (index + 1) * LINE_HEIGHT - RULE_LIFT }} />
       ))}
 
-      {/* Fita de papel prendendo a ficha. */}
       <View
         className="absolute h-4 w-14 bg-danger/70"
         style={{ top: -7, left: CARD_WIDTH / 2 - 28, transform: [{ rotate: `${-tilt * 1.6}deg` }] }}

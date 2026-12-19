@@ -1,16 +1,7 @@
 /*
- * Estado salvo da sessão de leitura (cronômetro ou timer), compartilhado
- * entre o leitor e o widget da home. Fica no localStorage do navegador
- * (nada vai para o banco): começou no leitor, continua contando na home,
- * e o contrário.
- *
- * Guarda horários, não contagens: rodando, o cronômetro guarda quando
- * começou e o timer guarda quando acaba. Assim o tempo segue certo mesmo
- * com a aba fechada ou em segundo plano.
- *
- * O formato, os cálculos e as ações ficam no core (core/streak/session.ts,
- * compartilhado com o app); aqui só a gravação no navegador. Sem React
- * aqui: o hook está em useReadingSession.ts.
+ * Sessão de leitura (cronômetro ou timer) no localStorage, compartilhada entre
+ * o leitor e a home. As regras ficam em core/streak/session.ts; aqui só a
+ * gravação. O hook está em useReadingSession.ts.
  */
 
 import { parseSessionState, type SessionState } from "@rainbound/core/streak/session";

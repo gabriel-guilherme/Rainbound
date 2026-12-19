@@ -2,7 +2,7 @@ import { formatCreators } from "@rainbound/core/books/creators";
 import { estimatePages, type SpineBook } from "@rainbound/core/books/spine";
 import { formatReadPages } from "@rainbound/core/reading/pages";
 
-/* Ajudantes dos widgets de livros (os mesmos de components/widgets/parts/bookItem.ts no site). */
+/* Ajudantes dos widgets de livros (os mesmos do site, em components/widgets/parts/bookItem.ts). */
 
 export function clampProgress(book: SpineBook) {
   return Math.round(Math.min(Math.max(book.percentage, 0), 100));
@@ -41,7 +41,6 @@ function formatPagesLeft(pages: number, prefix: string) {
   return `${left === 1 ? "falta" : "faltam"} ${prefix}${left} pág.`;
 }
 
-/* "há 1 dia", "há 47 dias". */
 export function formatDaysAgo(days: number) {
   return `há ${days} ${days === 1 ? "dia" : "dias"}`;
 }

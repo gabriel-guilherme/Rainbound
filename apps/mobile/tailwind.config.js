@@ -1,9 +1,6 @@
 const palette = require("./theme/palette");
 
-/*
- * Tailwind 3 do NativeWind (só no app; o site usa o 4). Cores e fontes do
- * site: as cores em theme/palette.js, as fontes carregadas em theme/fonts.ts.
- */
+/* Tailwind 3 do NativeWind (só no app; o site usa o 4), com as cores e as fontes do site. */
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],

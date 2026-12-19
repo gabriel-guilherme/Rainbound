@@ -8,9 +8,9 @@ import Avatar from "@/components/common/Avatar";
 const SHOWN_AVATARS = 2;
 
 /*
- * Uma linha de notificações (o grupo do mesmo tipo, dia e atividade):
- * os avatares, a frase do site ("Ana e mais 3 curtiram sua atividade") e
- * quando. As novas têm o fundo mais forte e o ponto.
+ * Uma linha de notificações (um grupo do mesmo tipo, dia e atividade): os
+ * avatares, a frase do site e quando. As novas têm o fundo mais forte e o
+ * ponto.
  */
 export default function NotificationRow({ group, now, onPress }: { group: NotificationGroup; now: number; onPress?: () => void }) {
   return (

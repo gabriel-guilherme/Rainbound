@@ -34,9 +34,8 @@ export type HomeData = {
 export const HOME_KEY = ["home"] as const;
 
 /*
- * O Início: "Continuar", a sequência (o resumo também vai para o contador
- * do aparelho) e o conteúdo das seções guardadas no aparelho (a API só
- * busca o que elas mostram, como no site).
+ * O Início: Continuar, a sequência (o resumo vai também para o contador do
+ * aparelho) e o conteúdo das seções escolhidas.
  */
 export function useHome() {
   /* Em ordem fixa: mudar só a ordem das seções não busca de novo. */

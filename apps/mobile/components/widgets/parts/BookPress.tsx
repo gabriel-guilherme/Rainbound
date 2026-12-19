@@ -5,10 +5,7 @@ import type { SpineBook } from "@rainbound/core/books/spine";
 
 import { useWidget } from "../widgetContext";
 
-/*
- * Um livro dentro de um widget: tocar abre o resumo dele; segurar abre as
- * ações do widget (o mesmo que segurar o cartão).
- */
+/* Um livro dentro de um widget: tocar abre a gaveta do livro; segurar, as ações do widget. */
 export default function BookPress({
   book,
   label,

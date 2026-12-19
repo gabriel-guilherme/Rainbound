@@ -22,12 +22,8 @@ import { refreshWidgets } from "@/lib/widgets/data";
 import palette from "@/theme/palette";
 
 /*
- * Início do app: a janela de vidro embaçado como topo (encolhe numa faixa
- * ao rolar), o "Continuar" no peitoril e o "Dia garantido!" descendo do
- * topo. A sequência abre pela gota (gaveta com a meta e o cronômetro); o
- * cartão dela entra como widget. Embaixo, os widgets (arrumação guardada
- * no aparelho) e as seções do fim (Pequenos pensamentos, Adicionados
- * recentemente), também guardadas no aparelho.
+ * Início do app: a janela como topo (vira faixa ao rolar), o Continuar no
+ * peitoril, os widgets e as seções.
  */
 export default function HomeScreen() {
   const queryClient = useQueryClient();
@@ -56,8 +52,8 @@ export default function HomeScreen() {
   );
 
   /*
-   * Ícones da barra do celular: escuros sobre o céu claro do dia, claros à
-   * noite e sobre a faixa encolhida. Ao sair do Início, voltam a claros.
+   * Ícones da barra do celular escuros sobre o céu claro do dia; claros à
+   * noite, na faixa encolhida e fora do Início.
    */
   const darkIcons = isSkyBright(useSkyHour()) && !collapsed;
 

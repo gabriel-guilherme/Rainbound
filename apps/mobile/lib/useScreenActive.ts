@@ -3,9 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AppState } from "react-native";
 
 /*
- * A tela está à vista: a aba em foco e o app em primeiro plano. As abas
- * ficam montadas ao trocar; sem isso, a chuva do Início continuaria
- * animando escondida, gastando bateria.
+ * A aba em foco e o app em primeiro plano. As abas ficam montadas; sem isso, a
+ * chuva do Início animaria escondida.
  */
 export function useScreenActive() {
   const [focused, setFocused] = useState(true);
