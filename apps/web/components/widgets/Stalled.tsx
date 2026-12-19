@@ -14,7 +14,9 @@ import BookStack from "./parts/BookStack";
 import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
-import { clampProgress, continueHref, formatDaysAgo } from "./parts/bookItem";
+import { clampProgress, formatDaysAgo } from "@rainbound/core/books/progressLabels";
+
+import { continueHref } from "./parts/bookItem";
 import WidgetCard from "./WidgetCard";
 
 type StalledBook = SpineBook & { days: number };

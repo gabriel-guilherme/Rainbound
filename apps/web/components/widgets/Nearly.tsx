@@ -13,7 +13,7 @@ import ContinueActions from "./parts/ContinueActions";
 import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
-import { clampProgress, remainingLabel } from "./parts/bookItem";
+import { clampProgress, remainingLabel } from "@rainbound/core/books/progressLabels";
 import WidgetCard from "./WidgetCard";
 
 const NEARLY_FROM_PERCENT = 70;

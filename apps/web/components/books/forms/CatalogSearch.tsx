@@ -8,7 +8,7 @@ import type { ContentType } from "@rainbound/db/enums";
 import { SOURCE_LABEL, type CatalogMode, type CatalogResult } from "@rainbound/core/search/rules";
 
 import { useCatalogSearch } from "./useCatalogSearch";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 type CatalogSearchProps = {
   onSelect: (result: CatalogResult) => void;
@@ -115,7 +115,7 @@ export default function CatalogSearch({ onSelect, type, mode = "work" }: Catalog
 
                     <span className="block text-xs text-primary/70">
                       {[
-                        formatCreators(result.creator) || "Autor desconhecido",
+                        creatorsLabel(result.creator),
                         result.year,
                         result.totalVolumes && `${result.totalVolumes} volumes`,
                         SOURCE_LABEL[result.source],

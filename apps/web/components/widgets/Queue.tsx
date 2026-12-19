@@ -14,7 +14,7 @@ import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 type QueueBook = SpineBook & { description: string | null };
 
@@ -96,7 +96,7 @@ function SuggestionAside({ suggestion, isOwner }: { suggestion: QueueBook; isOwn
       <FeaturedBookHeading
         eyebrow="Que tal este?"
         title={suggestion.title}
-        subtitle={formatCreators(suggestion.creator) || "Autor desconhecido"}
+        subtitle={creatorsLabel(suggestion.creator)}
       />
 
       {isOwner && <SuggestionActions book={suggestion} />}
@@ -111,7 +111,7 @@ function QueueCoverRow({ books, suggestion, isOwner }: ContentProps) {
         isOwner={isOwner}
         items={books.map((book) => ({
           book,
-          detail: formatCreators(book.creator) || "Autor desconhecido",
+          detail: creatorsLabel(book.creator),
         }))}
       />
 

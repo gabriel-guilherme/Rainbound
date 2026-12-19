@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 import { typeLabel } from "@rainbound/core/books/labels";
 import type { SpineBook } from "@rainbound/core/books/spine";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
@@ -90,7 +90,7 @@ export default function BookSheet({
                 {shown.title}
               </Text>
               <Text numberOfLines={2} className="font-sans text-sm text-contrast/75">
-                {formatCreators(shown.creator) || "Autor desconhecido"}
+                {creatorsLabel(shown.creator)}
               </Text>
               {shown.seriesName ? (
                 <Text numberOfLines={1} className="font-sans text-[13px] text-interaction">

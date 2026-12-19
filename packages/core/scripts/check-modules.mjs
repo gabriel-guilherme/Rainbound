@@ -19,6 +19,8 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 /* De baixo para cima. */
 const DEPENDS_ON = {
   common: [],
+  /* Cores do tema Escuro (palette.json): o app lê direto; o CSS do site é conferido contra elas. */
+  theme: [],
   chapters: [],
   tutorials: [],
   widgets: [],

@@ -1,4 +1,5 @@
-const palette = require("./theme/palette");
+/* As cores do tema Escuro do site, da fonte única no core. */
+const palette = require("@rainbound/core/theme/palette.json");
 
 /* Tailwind 3 do NativeWind (só no app; o site usa o 4), com as cores e as fontes do site. */
 /** @type {import('tailwindcss').Config} */

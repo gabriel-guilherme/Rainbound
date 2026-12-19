@@ -13,7 +13,7 @@ import { getSpineLookForBook, type SpineBook } from "@rainbound/core/books/spine
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 import { formatChapter, newChaptersLabel } from "@rainbound/core/chapters/rules";
 import type { ShelfSummary } from "@rainbound/core/shelves/rules";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 /*
  * Resumo do livro escolhido na estante (Bookcase): capa, título, autor,
@@ -52,7 +52,7 @@ export default function SelectedBookSummary({
         </h2>
 
         <p className="mt-1 truncate text-contrast/60">
-          {formatCreators(book.creator) || "Autor desconhecido"}
+          {creatorsLabel(book.creator)}
         </p>
 
         {book.seriesId && (

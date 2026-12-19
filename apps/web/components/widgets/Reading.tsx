@@ -8,7 +8,7 @@ import type { WidgetProps } from "./types";
 import { type SpineBook } from "@rainbound/core/books/spine";
 
 import BookCardRow from "./parts/BookCardRow";
-import { clampProgress } from "./parts/bookItem";
+import { clampProgress } from "@rainbound/core/books/progressLabels";
 import BookLinkList from "./parts/BookLinkList";
 import BookStack from "./parts/BookStack";
 import ContinueActions from "./parts/ContinueActions";

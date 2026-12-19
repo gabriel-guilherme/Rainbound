@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import type { SpineBook } from "@rainbound/core/books/spine";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
-import { clampProgress, progressLabel } from "@/lib/books/bookItem";
+import { clampProgress, progressLabel } from "@rainbound/core/books/progressLabels";
 import { useWidgetData } from "@/lib/widgets/data";
 
 import BookCardRow from "./parts/BookCardRow";

@@ -12,7 +12,7 @@ import BookStack from "./parts/BookStack";
 import BookQuickLink from "@/components/books/BookQuickLink";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "numeric",
@@ -123,7 +123,7 @@ function CoverList({ books, isOwner }: ContentProps) {
                 {book.title}
               </span>
               <span className="block truncate text-xs text-contrast/55">
-                {formatCreators(book.creator) || "Autor desconhecido"} · {typeLabel[book.type]}
+                {creatorsLabel(book.creator)} · {typeLabel[book.type]}
               </span>
             </span>
 

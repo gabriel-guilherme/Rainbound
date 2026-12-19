@@ -1,22 +1,20 @@
-import { formatCreators } from "@rainbound/core/books/creators";
-import { estimatePages, type SpineBook } from "@rainbound/core/books/spine";
-import { formatReadPages } from "@rainbound/core/books/pages";
+import { formatReadPages } from "./pages";
+import { estimatePages, type SpineBook } from "./spine";
 
-/* Ajudantes dos widgets de livros (os mesmos do site, em components/widgets/parts/bookItem.ts). */
+/*
+ * Textos de progresso dos widgets de livros (Lendo agora, Quase lá,
+ * Parados), iguais no site e no app.
+ */
 
 export function clampProgress(book: SpineBook) {
   return Math.round(Math.min(Math.max(book.percentage, 0), 100));
 }
 
-/* "45% lido · pág. 36 de 186" (no site as páginas aparecem ao passar o mouse; aqui, juntas). */
+/* "45% lido · pág. 36 de 186" (com `suffix` = "lido"); sem páginas, só a %. */
 export function progressLabel(book: SpineBook, suffix = "") {
   const percent = `${clampProgress(book)}%${suffix ? ` ${suffix}` : ""}`;
 
   return book.readPages ? `${percent} · ${formatReadPages(book.readPages)}` : percent;
-}
-
-export function creatorsLabel(creator: string | null) {
-  return formatCreators(creator) || "Autor desconhecido";
 }
 
 /*
@@ -26,11 +24,15 @@ export function creatorsLabel(creator: string | null) {
 export function remainingLabel(book: SpineBook) {
   const progress = clampProgress(book);
 
-  if (book.readPages) return formatPagesLeft(book.readPages.total - book.readPages.current, "");
+  if (book.readPages) {
+    return formatPagesLeft(book.readPages.total - book.readPages.current, "");
+  }
 
   const pages = estimatePages(book.format, book.totalPositions, book.pageCount);
 
-  if (pages) return formatPagesLeft(Math.ceil((pages * (100 - progress)) / 100), "~");
+  if (pages) {
+    return formatPagesLeft(Math.ceil((pages * (100 - progress)) / 100), "~");
+  }
 
   return `faltam ${100 - progress}%`;
 }
@@ -41,6 +43,7 @@ function formatPagesLeft(pages: number, prefix: string) {
   return `${left === 1 ? "falta" : "faltam"} ${prefix}${left} pág.`;
 }
 
+/* "há 1 dia", "há 47 dias". */
 export function formatDaysAgo(days: number) {
   return `há ${days} ${days === 1 ? "dia" : "dias"}`;
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { MAX_RATING } from "@rainbound/core/books/labels";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 import { type SpineBook } from "@rainbound/core/books/spine";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
@@ -87,7 +87,7 @@ function CoverList({ books, isOwner }: ContentProps) {
             <span className="min-w-0">
               <span className="block truncate font-medium group-hover:text-danger">{book.title}</span>
               <span className="block truncate text-xs text-contrast/55">
-                {formatCreators(book.creator) || "Autor desconhecido"}
+                {creatorsLabel(book.creator)}
               </span>
             </span>
             <StarRating value={book.rating} label={starsLabel(book.rating)} />

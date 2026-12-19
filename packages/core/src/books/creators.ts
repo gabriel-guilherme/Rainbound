@@ -48,6 +48,11 @@ export function formatCreators(value: string | null | undefined) {
   return parseCreators(value).join(", ");
 }
 
+/* Os autores para mostrar, ou "Autor desconhecido" sem nenhum. */
+export function creatorsLabel(value: string | null | undefined) {
+  return formatCreators(value) || "Autor desconhecido";
+}
+
 export function firstCreator(value: string | null | undefined) {
   return parseCreators(value)[0] ?? null;
 }

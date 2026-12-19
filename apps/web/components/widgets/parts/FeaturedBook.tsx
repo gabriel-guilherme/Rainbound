@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { DEFAULT_COVER } from "@rainbound/core/books/labels";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 type FeaturedBookProps = {
   book: { id: number; title: string; creator: string | null; coverUrl: string | null };
@@ -44,7 +44,7 @@ export default function FeaturedBook({
         <p className="text-[11px] uppercase tracking-widest text-danger">{eyebrow}</p>
         <p className="title-shelf text-2xl leading-none">{book.title}</p>
         <p className="truncate text-sm text-contrast/55">
-          {formatCreators(book.creator) || "Autor desconhecido"}
+          {creatorsLabel(book.creator)}
         </p>
 
         {children}
