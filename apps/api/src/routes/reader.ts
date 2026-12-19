@@ -1,15 +1,8 @@
 import { z } from "zod";
 
-import {
-  BookmarkInputSchema,
-  BookmarkParamsSchema,
-  BookmarkRenameSchema,
-  DailyGoalSchema,
-  ProgressDataSchema,
-  ReadingTimeSchema,
-} from "@rainbound/contracts/reader";
-import { IdParamSchema } from "@rainbound/contracts/common";
-import { BookmarkSchema, OfflinePackageSchema, StreakSummarySchema } from "@rainbound/contracts/resources";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { BookmarkInputSchema, BookmarkParamsSchema, BookmarkRenameSchema, BookmarkSchema, OfflinePackageSchema, ProgressDataSchema } from "@rainbound/core/reading/contracts";
+import { DailyGoalSchema, ReadingTimeSchema, StreakSummarySchema } from "@rainbound/core/streak/contracts";
 import { NotFoundError } from "@rainbound/core/common/errors";
 import { applyOfflineSync, parseOfflineSync } from "@rainbound/core/offline/server/sync";
 import { isMissingBookError } from "@rainbound/core/reading/server/progress";

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { HomeDataSchema, type HomeData } from "@rainbound/contracts/views";
+import { type HomeData, HomeDataSchema } from "@rainbound/core/pages/contracts";
 import type { Avatar } from "@rainbound/core/profile/avatar";
 import type { StreakSummary } from "@rainbound/core/streak/rules";
 

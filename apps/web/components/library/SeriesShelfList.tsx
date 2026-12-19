@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import SeriesCard, { seriesCardDelay } from "@/components/series/SeriesCard";
-import type { SeriesSummary as SeriesShelfItem } from "@rainbound/contracts/resources";
+import type { SeriesSummary as SeriesShelfItem } from "@rainbound/core/series/contracts";
 
 /*
  * O conteúdo da aba Séries: os cartões das séries da página ou, sem

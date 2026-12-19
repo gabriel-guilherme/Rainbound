@@ -1,8 +1,8 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 
 import type { ReadingStatus } from "@rainbound/core/common/enums";
-import { BookQuickViewSchema } from "@rainbound/contracts/bookPage";
-import { BookPageSchema, type BookPageData } from "@rainbound/contracts/views";
+import { BookQuickViewSchema } from "@rainbound/core/books/contracts";
+import { type BookPageData, BookPageSchema } from "@rainbound/core/pages/contracts";
 
 import { apiFetch } from "../api";
 import { setBooksStatus } from "../library/actions";

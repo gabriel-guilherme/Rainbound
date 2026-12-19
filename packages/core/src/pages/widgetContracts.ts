@@ -1,24 +1,20 @@
 import { z } from "zod";
 
-import { ContentType, ReadingStatus } from "@rainbound/core/common/enums";
-
-import { dateSchema } from "./common";
-import {
-  ActivityEventSchema,
-  ActivitySocialSchema,
-  AvatarSchema,
-  SpineBookSchema,
-  StreakDaySchema,
-  StreakSummarySchema,
-} from "./resources";
+import { ContentType, ReadingStatus } from "../common/enums";
+import { SpineBookSchema } from "../books/contracts";
+import { dateSchema } from "../common/contracts";
+import { AvatarSchema } from "../profile/contracts";
+import { ActivityEventSchema, ActivitySocialSchema } from "../social/contracts";
+import { StreakDaySchema, StreakSummarySchema } from "../streak/contracts";
 
 /*
  * Dados de cada widget (GET /v1/users/{userId}/widgets/{widget}), na forma
- * dos carregadores do core (packages/core/src/widgets). A rota confere cada
+ * dos carregadores de core/pages/server/widgets. A rota confere cada
  * carregador contra o schema do seu widget na compilação.
  */
 
 const books = z.array(SpineBookSchema);
+
 const reading = z.object({ summary: StreakSummarySchema, days: z.array(StreakDaySchema) });
 
 const AgendaDaySchema = z.object({ weekday: z.number().int(), label: z.string(), isToday: z.boolean(), books });

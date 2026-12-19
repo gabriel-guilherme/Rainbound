@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
 import { shelfTitleColor } from "@rainbound/core/shelves/rules";
-import type { WidgetData } from "@rainbound/contracts/widgets";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
 import { resolveColor } from "@/lib/colors";
 import { useWidgetData } from "@/lib/widgets/data";

@@ -1,6 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 
-import { MeSchema } from "@rainbound/contracts/me";
+import { MeSchema } from "@rainbound/core/auth/contracts";
 
 import { createRouter, authErrors, json, security } from "../http/openapi";
 import { requireUser } from "../http/session";

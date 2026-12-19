@@ -16,7 +16,8 @@
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.30",
     "cloudinary": "^2.11.0",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

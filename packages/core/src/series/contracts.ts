@@ -1,10 +1,46 @@
 import { z } from "zod";
 
-/* Séries da estante (/v1/series) e prateleiras (/v1/shelves). */
+import { ContentType } from "../common/enums";
+import { SpineBookSchema } from "../books/contracts";
 
-export const FormFieldsSchema = z
-  .record(z.string(), z.any())
-  .meta({ id: "FormFields", description: "Campos do formulário do site (multipart), conferidos pelo core" });
+/*
+ * Contratos da API das séries: a série na estante, o próximo volume,
+ * cadastro em lote e edição.
+ */
+
+export const SeriesSummarySchema = z
+  .object({
+    id: z.number().int(),
+    name: z.string(),
+    creator: z.string().nullable(),
+    type: z.enum(ContentType),
+    totalVolumes: z.number().int().nullable(),
+    volumes: z.array(SpineBookSchema),
+    read: z.number().int(),
+    reading: z.number().int(),
+  })
+  .meta({ id: "SeriesSummary" });
+
+/* Uma série da pessoa na aba Séries da estante (GET /v1/series). */
+export type SeriesSummary = z.output<typeof SeriesSummarySchema>;
+
+/* O próximo volume da série depois de terminar um (o da estante, ou o que falta cadastrar). */
+export const NextVolumeSchema = z
+  .object({
+    series: z.object({ id: z.number().int(), name: z.string() }),
+    volumeNumber: z.number(),
+    choice: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("missing"), volumeNumber: z.number() }),
+      z.object({ kind: z.literal("complete") }),
+      z.object({ kind: z.literal("caughtUp") }),
+      z.object({
+        kind: z.literal("book"),
+        volumeNumber: z.number(),
+        book: z.object({ id: z.number().int(), title: z.string(), coverUrl: z.string().nullable(), hasFile: z.boolean() }),
+      }),
+    ]),
+  })
+  .meta({ id: "NextVolume" });
 
 export const CreatedSeriesSchema = z
   .object({
@@ -55,16 +91,5 @@ export const AddBooksToSeriesSchema = z
 export const BookSeriesSchema = z
   .object({ seriesId: z.number().int().nullable(), volume: z.unknown() })
   .meta({ id: "BookSeries" });
-
-export const ShelfInputSchema = z
-  .object({
-    name: z.string(),
-    description: z.string().optional(),
-    color: z.string(),
-    bookIds: z.array(z.number().int()),
-  })
-  .meta({ id: "ShelfInput" });
-
-export const BookShelvesSchema = z.object({ shelfIds: z.array(z.number().int()) }).meta({ id: "BookShelves" });
 
 export type CreatedSeries = z.infer<typeof CreatedSeriesSchema>;

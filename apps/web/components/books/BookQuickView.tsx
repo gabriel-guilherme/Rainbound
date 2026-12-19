@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { getBookQuickView } from "@/app/(main)/library/actions";
 import { DEFAULT_COVER, statusLabel, typeLabel } from "@rainbound/core/books/labels";
 import { statusColor } from "@/components/books/statusColor";
-import type { BookQuickView as BookQuickViewData } from "@rainbound/contracts/bookPage";
+import type { BookQuickView as BookQuickViewData } from "@rainbound/core/books/contracts";
 import { readUrlLabel } from "@rainbound/core/books/readUrl";
 import { formatReadPages } from "@rainbound/core/books/pages";
 

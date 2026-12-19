@@ -24,7 +24,7 @@ import { chapterFromLocator, estimateLatestChapter, tracksChapters } from "@rain
 import BookShelves from "@/components/shelves/BookShelves";
 import BookPrivacyToggle from "@/components/books/BookPrivacyToggle";
 import OfflineDownloadButton from "@/components/offline/OfflineDownloadButton";
-import { BookPageSchema } from "@rainbound/contracts/views";
+import { BookPageSchema } from "@rainbound/core/pages/contracts";
 
 import { apiPageData } from "@/lib/api/server";
 

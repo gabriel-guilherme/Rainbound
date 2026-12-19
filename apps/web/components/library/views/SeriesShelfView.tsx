@@ -9,7 +9,7 @@ import ShelfActions from "@/components/library/ShelfActions";
 import { apiRequest } from "@/lib/api/server";
 import { ALL_STATUS_PARAM, buildLibraryHref } from "@rainbound/core/books/library";
 import { filterSeries, SERIES_PAGE_SIZE } from "@rainbound/core/series/rules";
-import type { SeriesSummary as SeriesShelfItem } from "@rainbound/contracts/resources";
+import type { SeriesSummary as SeriesShelfItem } from "@rainbound/core/series/contracts";
 
 import type { LibraryViewProps } from "./shared";
 

@@ -1,24 +1,15 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
-import {
-  BookSchema,
-  LibrarySpineListSchema,
-  ListSpinesQuerySchema,
-  ReadingProgressSchema,
-} from "@rainbound/contracts/books";
-import {
-  AccountSummarySchema,
-  BookmarkSchema,
-  FollowPersonSchema,
-  NextVolumeSchema,
-  PreferencesSchema,
-  SeriesSummarySchema,
-  SpineBookSchema,
-  StreakSummarySchema,
-} from "@rainbound/contracts/resources";
+import { BookSchema, ReadingProgressSchema, SpineBookSchema } from "@rainbound/core/books/contracts";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { LibrarySpineListSchema, ListSpinesQuerySchema } from "@rainbound/core/library/contracts";
+import { AccountSummarySchema, BookPageSchema, HomeDataSchema, LibraryContextSchema } from "@rainbound/core/pages/contracts";
+import { PreferencesSchema } from "@rainbound/core/preferences/contracts";
+import { BookmarkSchema } from "@rainbound/core/reading/contracts";
+import { NextVolumeSchema, SeriesSummarySchema } from "@rainbound/core/series/contracts";
+import { FollowPersonSchema } from "@rainbound/core/social/contracts";
+import { StreakSummarySchema } from "@rainbound/core/streak/contracts";
 
-import { BookPageSchema, HomeDataSchema, LibraryContextSchema } from "@rainbound/contracts/views";
 import { HOME_SECTION_IDS, type HomeSectionId } from "@rainbound/core/home/homeSections";
 import { getAccountSummary } from "@rainbound/core/pages/server/account";
 import { getActivityView } from "@rainbound/core/pages/server/activity";

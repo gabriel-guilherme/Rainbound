@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, type QueryClient } from "@tanstack/react-query";
 
-import { NotificationPageSchema, type NotificationGroup } from "@rainbound/contracts/resources";
+import { type NotificationGroup, NotificationPageSchema } from "@rainbound/core/notifications/contracts";
 
 import { apiFetch } from "../api";
 

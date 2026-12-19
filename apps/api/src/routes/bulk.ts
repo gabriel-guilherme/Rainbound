@@ -1,11 +1,4 @@
-import {
-  BulkBooksSchema,
-  BulkPrivacySchema,
-  BulkResultSchema,
-  BulkShelfSchema,
-  BulkShelvesSchema,
-  BulkStatusSchema,
-} from "@rainbound/contracts/bulk";
+import { BulkBooksSchema, BulkPrivacySchema, BulkResultSchema, BulkShelfSchema, BulkShelvesSchema, BulkStatusSchema } from "@rainbound/core/library/contracts";
 import {
   deleteOwnBooks,
   deleteOwnShelves,

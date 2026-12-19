@@ -17,7 +17,7 @@ import { buildWidgetSections } from "@/components/widgets/buildWidgetSections";
 import { getCurrentUser, isApproved } from "@/lib/auth/session";
 import { DASHBOARD_LAYOUT_COOKIE, readDashboardLayout } from "@rainbound/core/widgets/dashboardLayout";
 import { HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@rainbound/core/home/homeSections";
-import { HomeDataSchema } from "@rainbound/contracts/views";
+import { HomeDataSchema } from "@rainbound/core/pages/contracts";
 
 import { apiRequest } from "@/lib/api/server";
 import { getTimeZone } from "@/lib/streak/timeZone";

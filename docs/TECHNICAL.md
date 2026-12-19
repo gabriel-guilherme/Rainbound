@@ -121,7 +121,7 @@ How Rainbound is built, configured, run and deployed. For an overview of the app
 ### API
 
 - **Hono** — HTTP API (`apps/api`), versioned under `/v1`
-- **Zod** + **@hono/zod-openapi** — request validation and the OpenAPI document, from the shared contracts (`packages/contracts`)
+- **Zod** + **@hono/zod-openapi** — request validation and the OpenAPI document, from the contracts of each subject (`packages/core/src/<subject>/contracts.ts`)
 - **Turborepo** + npm workspaces — monorepo tasks (lint, types, build) run only for what changed
 
 ### Infrastructure & Services
@@ -144,7 +144,6 @@ apps/
 └── mobile/     Expo (React Native): the mobile app, another client of the API
 packages/
 ├── core/       The domain, one folder per subject (books, series, streak, social, works...): pure rules at the root of each, server code in its server/ folder; no Next.js inside
-├── contracts/  Zod schemas of the API: validate requests in the API and responses in the clients, generate OpenAPI
 └── db/         Prisma: schema, migrations and the generated client
 ```
 
@@ -159,7 +158,7 @@ The site never touches the database or the storage services: every read and writ
 
 - **Sessions**: Better Auth is configured once (`createAuth` in `packages/core/src/auth/server/auth.ts`). The web adds `nextCookies`; the API adds `bearer` (token in the `Authorization` header) and `expo` (`@better-auth/expo`: the app's session, kept in the device's secure storage and sent as a cookie header), and trusts the app's origin (`rainbound://`; outside production also Expo Go, `exp://`). Same database, secret and cookie, so a session created on the site is valid in the API.
 - **Runtime** (`packages/core/src/common/server/runtime.ts`): background tasks run detached and catalog lookups are cached in memory in the API process. The adapters can be swapped (`configureRuntime`) if the core ever runs inside a serverless function again.
-- **API conventions**: every error is `{ error: { code, message } }`; core errors map to status codes (`NotFoundError` → 404, `RuleError` → 400, `StorageLimitError` → 413). A use case that refuses with `{ error }` goes through `rule()` (400) and one that returns `null` for something missing or not visible goes through `found()` (404); the site turns them back into `{ error }` and `null` (`apiActionResult`, `apiRequestOrNull`). Responses are described by schemas in `packages/contracts` (`resources.ts`, `books.ts`, `bookPage.ts`, `reader.ts`, `series.ts`, `bulk.ts`): `endpoint()` makes the handler return type match the schema at compile time and, outside production, logs any response that does not match it. Responses that are still site-specific (page views, widgets, admin) are marked as such in the OpenAPI document. Cookie requests that change data from a browser must come from an allowed origin (CSRF guard); CORS allows only `API_CORS_ORIGINS`. The OpenAPI document is served at `/v1/openapi.json`.
+- **API conventions**: every error is `{ error: { code, message } }`; core errors map to status codes (`NotFoundError` → 404, `RuleError` → 400, `StorageLimitError` → 413). A use case that refuses with `{ error }` goes through `rule()` (400) and one that returns `null` for something missing or not visible goes through `found()` (404); the site turns them back into `{ error }` and `null` (`apiActionResult`, `apiRequestOrNull`). Responses are described by zod schemas in the `contracts.ts` of each core subject (`books/contracts.ts`, `series/contracts.ts`, `social/contracts.ts`...; page data in `pages/contracts.ts`, widget data in `pages/widgetContracts.ts`): `endpoint()` makes the handler return type match the schema at compile time and, outside production, logs any response that does not match it. Responses that are still site-specific (page views, widgets, admin) are marked as such in the OpenAPI document. Cookie requests that change data from a browser must come from an allowed origin (CSRF guard); CORS allows only `API_CORS_ORIGINS`. The OpenAPI document is served at `/v1/openapi.json`.
 
 ### Local Development
 
@@ -433,10 +432,9 @@ The workflow uses no secrets and never touches production. Deployment stays with
 
 ```text
 apps/web/                Next.js site: app/, components/, lib/ (only what is tied to the browser or to Next.js), proxy.ts, public/
-apps/mobile/             Expo app (SDK 58, React Native, Expo Router): app/ (screens: _layout, index (where to go), login, aguardando, livro/[id] (book page, full screen), notificacoes (full screen), (app)/ with the tabs: index (Início), estante, explorar, pessoas, conta), components/ (folders mirror the site's: common/: Screen, Title, Button, TextField, LoadingScreen, Avatar, BottomSheet, CarouselTabs, PageDots, StepButtons; books/: BookSpine, Cover (with the spine-colored placeholder), Plank (shelf and card versions), BookSheet (the tapped book, used by the bookcase, the widgets and the sections: status, shelves and "Abrir livro" only for the viewer's own books) and the book page parts (StatusPicker, LogProgress, BookDetails, BookNotes); library/: the bookcase (ShelfRow: one plank per shelf scrolling sideways; SpineCase: full bookcase in packed rows, virtualized; CoverCard and CoverGrid: covers, 48 at a time; LibraryHeader, LibraryTabs, LibraryToolbar, FilterSheet, SelectionBar, SelectionActions, SeriesCard); home/: HomeWindow, CompactHeader, ContinueCard, the sections at the end (Thoughts as a stack of cards, Collection shelf, HomeSectionsEditor full screen; kept on the device in lib/home/sections.ts); rain-window/: sky, skyline, rain, glass drops and impacts, parallax; reading-streak/: streak drop, banner, sheet, goal and the reading session; notifications/; widgets/: the Início widgets, TopCarousel (wide, one tab per page) and BottomCarousel (side by side, every widget in one row), WidgetSlot, WidgetActionsSheet (hold a widget: look, move, remove, open the editor), editor/ (WidgetsEditor full screen with the tabs, WidgetOptionsSheet and WidgetCatalogView; pure edits in packages/core dashboardLayoutEdits.ts), WidgetNewsNotice, parts/ like the site's, and one component per widget for all 27, registered in registry.tsx), lib/ (config: API address; auth: Better Auth with the Expo plugin; api: fetch with the session and time zone; session: useMe; useScreenActive: tab in focus and app in the foreground; library/: queries, actions, useLibraryState (the same core as the site: resolveLibraryPage, buildShelfTabs, buildShelfGroups), selection; books/: queries (book page, quick view, refreshBook also refreshes the Início; the progress texts come from packages/core books/progressLabels.ts, like the site); widgets/: layout kept on the device in AsyncStorage with the core format, and useWidgetData on the same API route as the site, useLayoutDraft copied from the site editor), theme/ (palette.ts: the Dark theme colors, read from packages/core/src/theme/palette.json, the same file tailwind.config.js uses; fonts.ts: the site fonts). NativeWind 4 (Tailwind 3, only here). Imports only the client part of packages/core (outside the server/ folders, enums from common/enums.ts) and the contracts; its ESLint blocks server/ and the database, even type imports
+apps/mobile/             Expo app (SDK 58, React Native, Expo Router): app/ (screens: _layout, index (where to go), login, aguardando, livro/[id] (book page, full screen), notificacoes (full screen), (app)/ with the tabs: index (Início), estante, explorar, pessoas, conta), components/ (folders mirror the site's: common/: Screen, Title, Button, TextField, LoadingScreen, Avatar, BottomSheet, CarouselTabs, PageDots, StepButtons; books/: BookSpine, Cover (with the spine-colored placeholder), Plank (shelf and card versions), BookSheet (the tapped book, used by the bookcase, the widgets and the sections: status, shelves and "Abrir livro" only for the viewer's own books) and the book page parts (StatusPicker, LogProgress, BookDetails, BookNotes); library/: the bookcase (ShelfRow: one plank per shelf scrolling sideways; SpineCase: full bookcase in packed rows, virtualized; CoverCard and CoverGrid: covers, 48 at a time; LibraryHeader, LibraryTabs, LibraryToolbar, FilterSheet, SelectionBar, SelectionActions, SeriesCard); home/: HomeWindow, CompactHeader, ContinueCard, the sections at the end (Thoughts as a stack of cards, Collection shelf, HomeSectionsEditor full screen; kept on the device in lib/home/sections.ts); rain-window/: sky, skyline, rain, glass drops and impacts, parallax; reading-streak/: streak drop, banner, sheet, goal and the reading session; notifications/; widgets/: the Início widgets, TopCarousel (wide, one tab per page) and BottomCarousel (side by side, every widget in one row), WidgetSlot, WidgetActionsSheet (hold a widget: look, move, remove, open the editor), editor/ (WidgetsEditor full screen with the tabs, WidgetOptionsSheet and WidgetCatalogView; pure edits in packages/core dashboardLayoutEdits.ts), WidgetNewsNotice, parts/ like the site's, and one component per widget for all 27, registered in registry.tsx), lib/ (config: API address; auth: Better Auth with the Expo plugin; api: fetch with the session and time zone; session: useMe; useScreenActive: tab in focus and app in the foreground; library/: queries, actions, useLibraryState (the same core as the site: resolveLibraryPage, buildShelfTabs, buildShelfGroups), selection; books/: queries (book page, quick view, refreshBook also refreshes the Início; the progress texts come from packages/core books/progressLabels.ts, like the site); widgets/: layout kept on the device in AsyncStorage with the core format, and useWidgetData on the same API route as the site, useLayoutDraft copied from the site editor), theme/ (palette.ts: the Dark theme colors, read from packages/core/src/theme/palette.json, the same file tailwind.config.js uses; fonts.ts: the site fonts). NativeWind 4 (Tailwind 3, only here). Imports only the client part of packages/core (outside the server/ folders: pure rules, each subject's contracts, enums from common/enums.ts); its ESLint blocks server/ and the database, even type imports
 apps/api/                Hono API: src/app.ts (middlewares, Better Auth, /v1 routes, OpenAPI), src/routes/ (one file per area; index.ts lists them), src/http/ (endpoint() helper: access, validation, OpenAPI; errors, session, CSRF, time zone), Dockerfile
 packages/core/src/       The domain, one folder per subject (tree below). Two rules, checked by `npm run lint` (scripts/check-modules.mjs): files outside `server/` are pure (no database, Node or server code: they serve the site, the app and the API; tsconfig.client.json also compiles them alone, without the database), and each subject imports only the subjects listed for it in DEPENDS_ON, which has no cycles (common ← books ← series, shelves... ← social, works ← library ← pages). `pages/` is the top layer: data of each page and one loader per widget
-packages/contracts/src/  API schemas, one file per area like the API routes (common.ts: errors and ids; me.ts; books.ts: library, upload and new book; bookPage.ts (with the quick view); reader.ts; series.ts; bulk.ts; resources.ts; widgets.ts: one schema per widget, and the widgets route checks each core loader against its own at compile time; views.ts: Início, library context and book page). The mobile app takes every response type from here, never from the core's server code
 packages/db/             prisma/ (schema and migrations), generated/ (Prisma Client, not versioned), src/client.ts (the PrismaClient)
 ```
 
@@ -531,6 +529,7 @@ apps/web/lib/
 
 packages/core/src/
 ├── common/
+│   ├── contracts.ts                         API contract pieces used by all: error body, id params, dates, form fields
 │   ├── enums.ts                             The database enums as plain code (for the pure rules, the contracts and the app), checked against Prisma
 │   ├── errors.ts                            Rule errors with an HTTP status (NotFoundError, RuleError, StorageLimitError...); the API maps them to responses
 │   ├── keys.ts                              Keys that say two people's books are the same work (text normalization, match keys, catalog ids); shared by server and browser
@@ -562,6 +561,7 @@ packages/core/src/
 │       └── commands.ts                      Accept the current terms version
 ├── streak/
 │   ├── activityGrid.ts                      "Atividade do ano" grid: week columns, one square per day, stronger the more was read against the goal (site and app)
+│   ├── contracts.ts                         API schemas of the streak: summary, days, goal, reading time
 │   ├── readingTime.ts                       Reading time counting for the streak, as pure functions (the site keeps it in localStorage, the app on the device)
 │   ├── rules.ts                             Reading streak rules and dates (shared by server and browser)
 │   ├── session.ts                           Reading session (stopwatch or timer) as pure functions over a state and the time (site and app)
@@ -571,6 +571,7 @@ packages/core/src/
 │       └── streak.ts                        Reading streak in the database (summary, recording time, goal)
 ├── books/
 │   ├── comicFiles.ts                        CBZ page rules (image types, ordering, unzip)
+│   ├── contracts.ts                         API schemas of the book: book and spine, uploads, new book, book page inputs, quick view
 │   ├── covers.ts                            Domains a cover may come from (images allowed in next.config.ts and the coverUrl filter)
 │   ├── creators.ts                          Several authors in one creator field ("; "-separated) for books, series and works
 │   ├── featuredNotes.ts                     "Anotações em destaque": notes picked to show on the profile, in BookNote.featuredPosition order (MAX_FEATURED_NOTES)
@@ -596,12 +597,14 @@ packages/core/src/
 │       └── utils.ts                         Book file read URL and id parsing
 ├── series/
 │   ├── batch.ts                             Batch form rules, shared (volume ranges, status bands from "read until" over the volumes you have, batch edit link with only the created volumes: ?volumes=1-3,5-7)
+│   ├── contracts.ts                         API schemas of series: the person's series, next volume, batch and edit
 │   ├── match.ts                             Linking a book to a series by its title, shared (volume number in the title, likely series)
 │   ├── rules.ts                             Series rules shared by server and browser (limits, volume numbers, missing volumes, next volume)
 │   ├── titles.ts                            Volume titles, shared (title pattern pieces, each volume's own name)
 │   └── server/
 │       └── series.ts                        Series page data (volumes in order, progress, next to read), the batch form data and the next volume after a book
 ├── shelves/
+│   ├── contracts.ts                         API schemas of shelves
 │   ├── groups.ts                            Shelves view groups (type shelves + own shelves, preview books, "Ver tudo" link)
 │   ├── rules.ts                             Shelf rules shared by server and browser (name, description, colors, layout keys and ordering)
 │   └── server/
@@ -612,6 +615,7 @@ packages/core/src/
 │       └── account.ts                       Account data export (JSON) and storage cleanup when the account is deleted
 ├── preferences/
 │   ├── appearance.ts                        Site theme (Settings → Appearance), also kept in a cookie for the first paint
+│   ├── contracts.ts                         API schemas of the account preferences
 │   ├── epub.ts                              EPUB text appearance (size, font, line height, alignment, margins, pages or scroll, one or two pages)
 │   ├── library.ts                           Library preferences: view, sort, group by shelf, shelf order and collapsed shelves, status and "Sem séries"
 │   ├── pageLayout.ts                        Page layout of PDF and CBZ (each format keeps its own: fit, pages on screen, reading and direction)
@@ -623,17 +627,20 @@ packages/core/src/
 │       └── preferences.ts                   Account preferences in the database (User.preferences)
 ├── profile/
 │   ├── avatar.ts                            Profile avatar: 12-color palette, letter, defaults from the account
+│   ├── contracts.ts                         API schemas of the profile (avatar)
 │   ├── layout.ts                            Profile widgets layout (same shape as the home, stored in the database; no Session widget)
 │   ├── rules.ts                             Profile rules shared by server and browser (bio length, username)
 │   └── server/
 │       ├── commands.ts                      Profile edits: avatar, bio, display name, visibility, username, profile widgets layout
 │       └── profile.ts                       Profile by username and the header numbers
 ├── notifications/
+│   ├── contracts.ts                         API schemas of notifications
 │   ├── format.ts                            Notification texts ("há 12 min", "Marina, Caio e mais 2")
 │   └── server/
 │       ├── events.ts                        "Someone's notifications changed" (notificationsChanged, called after creating or reading them); the API listens and sends it through the real-time channel
 │       └── notifications.ts                 Notifications: follow notice (one per pair), unread count, mark read (+ 90-day cleanup), grouping by type and day (paged in SQL)
 ├── reading/
+│   ├── contracts.ts                         API schemas of reading: progress, bookmarks, page and chapter log, offline package
 │   ├── readerData.ts                        Reader data shapes that also go through the server (progress and bookmarks in the offline sync)
 │   └── server/
 │       ├── progress.ts                      Reading progress (forward-only), manual log and bookmark validation
@@ -645,6 +652,7 @@ packages/core/src/
 │   └── server/
 │       └── sync.ts                          Server: validates and applies the queued changes (owner only) and returns the books' state
 ├── search/
+│   ├── contracts.ts                         API schemas of the catalog search
 │   ├── rules.ts                             Catalog search shared by server and browser (result shape with the id that links to the Explorar, sources, ISBN check, series name from a volume title)
 │   └── server/
 │       ├── anilist.ts                       AniList (manga and webtoon series with total volumes; GraphQL, cached a day)
@@ -653,6 +661,7 @@ packages/core/src/
 │       ├── search.ts                        Picks the source: ISBN → Open Library edition, manga and webtoon → AniList, comic → Metron, else Open Library (falls back to it)
 │       └── volumeCovers.ts                  Cover of each volume of a series (Metron issues for comics, Open Library by name and number)
 ├── works/
+│   ├── contracts.ts                         API schemas of Explorar
 │   ├── params.ts                            Explorar URL shared by server and browser (tabs, works/series view, Catálogo filters, parse and build links, section anchors)
 │   ├── rules.ts                             Explorar list rules shared by server and browser (lists and where they show, item modes, limits and periods, item links and labels)
 │   └── server/
@@ -671,6 +680,7 @@ packages/core/src/
 ├── social/
 │   ├── activityFormat.ts                    Activity types, keys for likes/comments and "há 3 dias" text (safe for the browser)
 │   ├── commentThread.ts                     Pure changes to a loaded conversation (add, remove, count)
+│   ├── contracts.ts                         API schemas of the social part: activity, likes, comments, feed, people
 │   └── server/
 │       ├── activity.ts                      Recent activity (started, finished, series volumes grouped, streak milestones) from existing data, paged by date
 │       ├── activityAccess.ts                Who can see an activity (and so like, comment and open its page)
@@ -682,6 +692,7 @@ packages/core/src/
 │       ├── follow.ts                        Follow / unfollow (free, no approval) and the followers / following lists
 │       └── peopleSearch.ts                  People search by name or @username (paged; names that start with the text first)
 ├── auth/
+│   ├── contracts.ts                         API schema of the session (who is signed in)
 │   ├── errors.ts                            Better Auth errors translated for the interface (forms and ?error= from links)
 │   ├── links.ts                             Login link that returns to a page (shared)
 │   ├── rules.ts                             Username and password limits (shared)
@@ -699,6 +710,7 @@ packages/core/src/
 │       ├── commands.ts                      Admin: approve or reject access requests, users and storage, streak tests, relink works
 │       └── moderationCommands.ts            Removal tools of the admin reports tab (each acts on the target and notes it on the report)
 ├── library/
+│   ├── contracts.ts                         API schemas of the library: book and spine listings, bulk actions
 │   ├── libraryPage.ts                       The library URL read with the saved choices (resolveLibraryPage: view, sort, status, "Sem séries", open shelf or tab, which view, link params and book filters; shared)
 │   └── server/
 │       ├── batchCommands.ts                 Batch edit in sequence: skip a volume, replace it with a book from the library, apply catalog covers
@@ -710,6 +722,8 @@ packages/core/src/
 │       ├── seriesBookCommands.ts            Books and series: list series and candidate books, put books in a series and take them out
 │       └── seriesCommands.ts                Series: batch create, edit and delete (with the volumes and Explorar linking)
 └── pages/
+    ├── contracts.ts                         Page data the app also uses: Início, library context, book page, account summary
+    ├── widgetContracts.ts                   Data of each widget (one schema per widget); the widgets route checks each loader against its schema at compile time
     └── server/
         ├── account.ts                       Account page data
         ├── activity.ts                      One activity page (/atividade/[key]) data

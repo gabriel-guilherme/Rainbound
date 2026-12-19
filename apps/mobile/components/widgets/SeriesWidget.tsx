@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { WidgetData } from "@rainbound/contracts/widgets";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
 import { useWidgetData } from "@/lib/widgets/data";
 

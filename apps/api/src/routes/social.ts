@@ -1,13 +1,8 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
-import {
-  ActivityCommentSchema,
-  FeedPageSchema,
-  LikeResultSchema,
-  NotificationPageSchema,
-  PeoplePageSchema,
-} from "@rainbound/contracts/resources";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { NotificationPageSchema } from "@rainbound/core/notifications/contracts";
+import { ActivityCommentSchema, FeedPageSchema, LikeResultSchema, PeoplePageSchema } from "@rainbound/core/social/contracts";
 import { countUnread, listNotificationGroups, markAllRead } from "@rainbound/core/notifications/server/notifications";
 import { getFollowingFeed } from "@rainbound/core/social/server/feed";
 import { normalizePeopleQuery } from "@rainbound/core/profile/rules";

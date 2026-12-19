@@ -8,7 +8,7 @@ import { setClientIpHeaders } from "./clientIp";
  * Cliente da API (apps/api) para Server Components e Server Actions. Repassa
  * o cookie da pessoa (a API lê a mesma sessão). Datas voltam como Date (o
  * JSON traz texto ISO); com `schema`, a resposta também é conferida pelo
- * contrato (@rainbound/contracts). Sem schema, o tipo vem do caso de uso do
+ * contrato (o contracts.ts do assunto no core). Sem schema, o tipo vem do caso de uso do
  * core (`apiRequest<Awaited<ReturnType<typeof f>>>`). Só no servidor.
  */
 

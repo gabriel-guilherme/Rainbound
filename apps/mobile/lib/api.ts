@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import type { ApiErrorBody } from "@rainbound/contracts/common";
+import type { ApiErrorBody } from "@rainbound/core/common/contracts";
 
 import { authClient } from "./auth";
 import { API_URL } from "./config";
@@ -20,7 +20,7 @@ type RequestOptions<T> = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   json?: unknown;
   query?: Record<string, string | number | boolean | undefined>;
-  /* Confere a resposta com o schema do contrato (packages/contracts). */
+  /* Confere a resposta com o schema do contrato (o contracts.ts do assunto no core). */
   schema?: z.ZodType<T>;
 };
 

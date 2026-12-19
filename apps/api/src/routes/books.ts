@@ -1,16 +1,8 @@
 import { createRoute } from "@hono/zod-openapi";
 
-import {
-  CreateBookFormSchema,
-  CreatedBookSchema,
-  LibraryBookSchema,
-  ListBooksQuerySchema,
-  ListBooksResponseSchema,
-  StorageUsageSchema,
-  UploadRequestSchema,
-  UploadTicketSchema,
-} from "@rainbound/contracts/books";
-import { IdParamSchema } from "@rainbound/contracts/common";
+import { CreateBookFormSchema, CreatedBookSchema, StorageUsageSchema, UploadRequestSchema, UploadTicketSchema } from "@rainbound/core/books/contracts";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { LibraryBookSchema, ListBooksQuerySchema, ListBooksResponseSchema } from "@rainbound/core/library/contracts";
 import { createBookFromForm, deleteOwnBook } from "@rainbound/core/library/server/bookCommands";
 import { getLibraryBook, listLibraryBooks } from "@rainbound/core/library/server/library";
 import { getStorageUsage } from "@rainbound/core/books/server/quota";

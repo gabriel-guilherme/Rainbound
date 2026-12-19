@@ -2,7 +2,7 @@ import { ScrollView, Text, View } from "react-native";
 
 import { getSpineLook } from "@rainbound/core/books/spine";
 import { formatVolumeRanges } from "@rainbound/core/series/rules";
-import type { WidgetData } from "@rainbound/contracts/widgets";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
 import BookSpine from "@/components/books/BookSpine";
 import Plank from "@/components/books/Plank";

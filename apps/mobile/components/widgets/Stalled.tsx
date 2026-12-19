@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
-import type { WidgetData } from "@rainbound/contracts/widgets";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
 import { clampProgress, formatDaysAgo } from "@rainbound/core/books/progressLabels";
 import { useWidgetData } from "@/lib/widgets/data";

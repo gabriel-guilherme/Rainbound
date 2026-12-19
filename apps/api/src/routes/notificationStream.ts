@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { streamSSE, type SSEStreamingApi } from "hono/streaming";
 
-import { dateSchema } from "@rainbound/contracts/common";
+import { dateSchema } from "@rainbound/core/common/contracts";
 import { onNotificationsChanged } from "@rainbound/core/notifications/server/events";
 
 import { endpoint } from "../http/endpoint";

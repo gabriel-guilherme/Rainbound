@@ -1,22 +1,9 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
-import {
-  AddBooksToSeriesSchema,
-  BatchRefSchema,
-  BatchStepSchema,
-  BookSeriesSchema,
-  BookShelvesSchema,
-  CreatedSeriesSchema,
-  DeleteSeriesQuerySchema,
-  FormFieldsSchema,
-  ReplaceBatchSchema,
-  ShelfInputSchema,
-  UpdateSeriesSchema,
-  VolumeCoversSchema,
-} from "@rainbound/contracts/series";
-import { SpineColorInputSchema } from "@rainbound/contracts/bookPage";
-import { ShelfSummarySchema, SpineBookSchema } from "@rainbound/contracts/resources";
+import { SpineBookSchema, SpineColorInputSchema } from "@rainbound/core/books/contracts";
+import { FormFieldsSchema, IdParamSchema } from "@rainbound/core/common/contracts";
+import { AddBooksToSeriesSchema, BatchRefSchema, BatchStepSchema, BookSeriesSchema, CreatedSeriesSchema, DeleteSeriesQuerySchema, ReplaceBatchSchema, UpdateSeriesSchema, VolumeCoversSchema } from "@rainbound/core/series/contracts";
+import { BookShelvesSchema, ShelfInputSchema, ShelfSummarySchema } from "@rainbound/core/shelves/contracts";
 import { replaceBatchVolume, setVolumeCovers, skipBatchVolume } from "@rainbound/core/library/server/batchCommands";
 import {
   addBooksToSeries,

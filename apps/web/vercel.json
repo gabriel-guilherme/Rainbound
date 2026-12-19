@@ -3,7 +3,7 @@
   "regions": [
     "gru1"
   ],
-  "installCommand": "cd ../.. && npm ci --include-workspace-root --workspace @rainbound/web --workspace @rainbound/core --workspace @rainbound/contracts --workspace @rainbound/db",
+  "installCommand": "cd ../.. && npm ci --include-workspace-root --workspace @rainbound/web --workspace @rainbound/core --workspace @rainbound/db",
   "buildCommand": "cd ../.. && npx turbo run build --filter=@rainbound/web",
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../packages ../../package.json ../../package-lock.json"
 }

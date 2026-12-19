@@ -1,6 +1,6 @@
 "use server";
 
-import { NotificationPageSchema } from "@rainbound/contracts/resources";
+import { NotificationPageSchema } from "@rainbound/core/notifications/contracts";
 
 import { apiRequest } from "@/lib/api/server";
 

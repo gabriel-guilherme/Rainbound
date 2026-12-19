@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
-import { ExploreListSchema, ExplorePageSchema, RankingsSchema, ShowcaseSchema } from "@rainbound/contracts/resources";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { ExploreListSchema, ExplorePageSchema, RankingsSchema, ShowcaseSchema } from "@rainbound/core/works/contracts";
 import {
   getExploreCatalogView,
   getExploreCommunity,

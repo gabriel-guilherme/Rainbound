@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { CatalogResultSchema } from "@rainbound/contracts/resources";
+import { CatalogResultSchema } from "@rainbound/core/search/contracts";
 import { allowedCoverUrl } from "@rainbound/core/books/covers";
 import { MAX_QUERY_LENGTH, MIN_QUERY_LENGTH, parseCatalogType } from "@rainbound/core/search/rules";
 import { searchCatalog } from "@rainbound/core/search/server/search";

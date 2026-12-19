@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { AccountStatus, Role } from "@rainbound/core/common/enums";
+import { AccountStatus, Role } from "../common/enums";
+
+/*
+ * Contratos da API da sessão (quem está logado).
+ */
 
 /* Quem está logado (sessão do cookie ou token Bearer). */
 export const MeSchema = z

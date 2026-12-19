@@ -37,7 +37,7 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   /* Pacotes do monorepo são TypeScript sem build: o Next compila junto. */
-  transpilePackages: ["@rainbound/db", "@rainbound/core", "@rainbound/contracts"],
+  transpilePackages: ["@rainbound/db", "@rainbound/core"],
   turbopack: { root: ROOT_DIR },
   /*
    * Dev no Docker (docker-compose.yml define WATCHPACK_POLLING): a pasta do

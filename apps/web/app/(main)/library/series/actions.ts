@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import type { CreatedSeries } from "@rainbound/contracts/series";
+import type { CreatedSeries } from "@rainbound/core/series/contracts";
 import { batchEditHref } from "@rainbound/core/series/batch";
 
 import { apiAction, apiActionResult } from "@/lib/api/server";

@@ -1,9 +1,37 @@
 import { z } from "zod";
 
-import { ContentType, FileFormat, ReadingStatus, ReleaseStatus } from "@rainbound/core/common/enums";
+import { ContentType, FileFormat, ReadingStatus, ReleaseStatus } from "../common/enums";
+import { dateSchema } from "../common/contracts";
 
-import { dateSchema } from "./common";
-import { SpineBookSchema } from "./resources";
+/*
+ * Contratos da API sobre o livro: o livro e a lombada, envio de arquivos,
+ * cadastro, página do livro (notas, privacidade, cor) e janela rápida.
+ */
+
+/* Livro como lombada ou cartão (estante, widgets, séries). */
+export const SpineBookSchema = z
+  .object({
+    id: z.number().int(),
+    title: z.string(),
+    creator: z.string().nullable(),
+    type: z.enum(ContentType),
+    format: z.enum(FileFormat).nullable(),
+    status: z.enum(ReadingStatus),
+    coverUrl: z.string().nullable(),
+    hasFile: z.boolean(),
+    pageCount: z.number().int().nullable(),
+    percentage: z.number(),
+    currentPosition: z.number().int(),
+    totalPositions: z.number().int().nullable(),
+    readPages: z.object({ current: z.number(), total: z.number() }).nullable(),
+    seriesId: z.number().int().nullable(),
+    seriesName: z.string().nullable(),
+    volumeNumber: z.number().nullable(),
+    chapter: z.number().nullable(),
+    newChapters: z.number(),
+    spineColor: z.string().nullable(),
+  })
+  .meta({ id: "SpineBook" });
 
 /*
  * Livros da estante (/v1/books). O livro sai com todos os campos do banco
@@ -58,60 +86,6 @@ export const BookSchema = z
   .meta({ id: "Book" });
 
 export type BookDto = z.infer<typeof BookSchema>;
-
-/* Livro como a estante mostra: com progresso, prateleiras e a série. */
-export const LibraryBookSchema = BookSchema.extend({
-  progress: ReadingProgressSchema.nullable(),
-  shelves: z.array(z.object({ shelfId: z.number().int() })),
-  series: z.object({ name: z.string(), spineColor: z.string().nullable() }).nullable(),
-}).meta({ id: "LibraryBook" });
-
-export type LibraryBookDto = z.infer<typeof LibraryBookSchema>;
-
-/* Filtros da estante. Sem `page`, a primeira; com `all=true`, todos (sem páginas). */
-export const ListBooksQuerySchema = z.object({
-  q: z.string().trim().max(200).optional(),
-  status: z.enum(ReadingStatus).optional(),
-  type: z.enum(ContentType).optional(),
-  shelfId: z.coerce.number().int().positive().optional(),
-  hideSeries: z.stringbool().optional(),
-  sort: z.string().optional().meta({
-    description: "added_desc (padrão), added_asc, title_asc, title_desc, progress_desc...",
-  }),
-  page: z.coerce.number().int().positive().optional(),
-  all: z.stringbool().optional(),
-});
-
-/* Os filtros como o cliente monta (na URL, número e booleano viram texto). */
-export type ListBooksQuery = {
-  q?: string;
-  status?: ReadingStatus;
-  type?: ContentType;
-  shelfId?: number;
-  hideSeries?: boolean;
-  sort?: string;
-  page?: number;
-  all?: boolean;
-};
-
-export const ListBooksResponseSchema = z
-  .object({
-    books: z.array(LibraryBookSchema),
-    total: z.number().int(),
-    page: z.number().int(),
-    pageSize: z.number().int(),
-  })
-  .meta({ id: "BookList" });
-
-/* Filtros da estante em lombadas: os mesmos, sem página (vêm todos). */
-export const ListSpinesQuerySchema = ListBooksQuerySchema.omit({ page: true, all: true });
-
-/* Livro como lombada da estante, com as prateleiras (/v1/library/spines). */
-export const LibrarySpineSchema = SpineBookSchema.extend({
-  shelves: z.array(z.object({ shelfId: z.number().int() })),
-}).meta({ id: "LibrarySpine" });
-
-export const LibrarySpineListSchema = z.array(LibrarySpineSchema).meta({ id: "LibrarySpineList" });
 
 /* URL pré-assinada para o cliente enviar o arquivo direto ao R2. */
 export const UploadRequestSchema = z
@@ -179,3 +153,70 @@ export const CreatedBookSchema = z
   .meta({ id: "CreatedBook" });
 
 export type CreatedBook = z.infer<typeof CreatedBookSchema>;
+
+/* Página do livro (/v1/books/{id}/...): privacidade, cor da lombada, notas, progresso manual, capítulos e o formulário. */
+
+export const PrivacyInputSchema = z.object({ isPrivate: z.boolean() }).meta({ id: "PrivacyInput" });
+
+export const SpineColorInputSchema = z
+  .object({ color: z.string().max(40).nullable().meta({ description: "Id da cor (SPINE_COLORS); null volta à automática" }) })
+  .meta({ id: "SpineColorInput" });
+
+export const NoteInputSchema = z
+  .object({
+    text: z.string(),
+    location: z.string().nullable().optional(),
+  })
+  .meta({ id: "NoteInput" });
+
+export const NoteSchema = z
+  .object({
+    id: z.number().int(),
+    text: z.string(),
+    location: z.string().nullable(),
+    featuredPosition: z.number().int().nullable(),
+    createdAt: dateSchema,
+    updatedAt: dateSchema,
+  })
+  .meta({ id: "Note" });
+
+export const NoteResultSchema = z.object({ note: NoteSchema }).meta({ id: "NoteResult" });
+
+export const FeaturedInputSchema = z.object({ featured: z.boolean() }).meta({ id: "FeaturedInput" });
+
+export const MoveInputSchema = z
+  .object({ step: z.union([z.literal(-1), z.literal(1)]).meta({ description: "-1: para a frente; 1: para trás" }) })
+  .meta({ id: "MoveInput" });
+
+/* Formulário da página do livro (multipart; salvamento automático). Campos conferidos pelo core. */
+export const UpdateBookFormSchema = z
+  .record(z.string(), z.any())
+  .meta({ id: "UpdateBookForm", description: "Os campos do formulário da página do livro (title, creator, status, cover...)" });
+
+/* Janela rápida do livro (GET /v1/books/{id}/quick-view): notas e prateleiras só para o dono. */
+export const BookQuickViewSchema = z
+  .object({
+    id: z.number().int(),
+    isOwner: z.boolean(),
+    title: z.string(),
+    creator: z.string().nullable(),
+    description: z.string().nullable(),
+    type: z.enum(ContentType),
+    format: z.enum(FileFormat).nullable(),
+    status: z.enum(ReadingStatus),
+    coverUrl: z.string().nullable(),
+    hasFile: z.boolean(),
+    readUrl: z.string().nullable(),
+    pageCount: z.number().int().nullable(),
+    rating: z.number().int().nullable(),
+    notes: z.array(z.object({ id: z.number().int(), text: z.string(), location: z.string().nullable() })),
+    percentage: z.number(),
+    readPages: z.object({ current: z.number(), total: z.number() }).nullable(),
+    startedAt: dateSchema.nullable(),
+    finishedAt: dateSchema.nullable(),
+    createdAt: dateSchema,
+    shelves: z.array(z.object({ id: z.number().int(), name: z.string(), color: z.string() })),
+  })
+  .meta({ id: "BookQuickView" });
+
+export type BookQuickView = z.output<typeof BookQuickViewSchema>;

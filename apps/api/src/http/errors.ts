@@ -3,7 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { ZodError } from "zod";
 
-import type { ApiErrorBody, ApiErrorCode } from "@rainbound/contracts/common";
+import type { ApiErrorBody, ApiErrorCode } from "@rainbound/core/common/contracts";
 import { StorageLimitError } from "@rainbound/core/books/server/quota";
 import { NotFoundError, RuleError } from "@rainbound/core/common/errors";
 

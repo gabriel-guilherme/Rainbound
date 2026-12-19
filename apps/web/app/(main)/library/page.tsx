@@ -6,8 +6,8 @@ import ShelvesOverview from "@/components/library/views/ShelvesOverview";
 import { buildLibraryChrome } from "@/components/library/views/shared";
 import { apiRequest } from "@/lib/api/server";
 import { requireApprovedUser } from "@/lib/auth/session";
-import { StorageUsageSchema } from "@rainbound/contracts/books";
-import { LibraryContextSchema } from "@rainbound/contracts/views";
+import { StorageUsageSchema } from "@rainbound/core/books/contracts";
+import { LibraryContextSchema } from "@rainbound/core/pages/contracts";
 import { resolveLibraryPage, type LibrarySearchParams } from "@rainbound/core/library/libraryPage";
 
 /*

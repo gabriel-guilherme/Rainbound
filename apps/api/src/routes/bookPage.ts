@@ -1,19 +1,8 @@
 import { z } from "zod";
 
-import {
-  BookQuickViewSchema,
-  ChapterInputSchema,
-  ChapterReleaseSchema,
-  FeaturedInputSchema,
-  ManualProgressSchema,
-  MoveInputSchema,
-  NoteInputSchema,
-  NoteResultSchema,
-  PrivacyInputSchema,
-  SpineColorInputSchema,
-  UpdateBookFormSchema,
-} from "@rainbound/contracts/bookPage";
-import { IdParamSchema } from "@rainbound/contracts/common";
+import { BookQuickViewSchema, FeaturedInputSchema, MoveInputSchema, NoteInputSchema, NoteResultSchema, PrivacyInputSchema, SpineColorInputSchema, UpdateBookFormSchema } from "@rainbound/core/books/contracts";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { ChapterInputSchema, ChapterReleaseSchema, ManualProgressSchema } from "@rainbound/core/reading/contracts";
 import {
   abandonBook,
   removeBookCover,

@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
 
-import type { WidgetData } from "@rainbound/contracts/widgets";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
 import Avatar from "@/components/common/Avatar";
 import { useWidgetData } from "@/lib/widgets/data";

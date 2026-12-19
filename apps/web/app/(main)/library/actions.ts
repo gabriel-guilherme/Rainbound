@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { BookQuickViewSchema } from "@rainbound/contracts/bookPage";
-import { CreatedBookSchema, StorageUsageSchema, UploadTicketSchema } from "@rainbound/contracts/books";
+import { BookQuickViewSchema, CreatedBookSchema, StorageUsageSchema, UploadTicketSchema } from "@rainbound/core/books/contracts";
 
 import { apiRequest, apiRequestOrNull, isUserFacingError } from "@/lib/api/server";
 

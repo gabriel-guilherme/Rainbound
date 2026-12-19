@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useQuery, type QueryClient } from "@tanstack/react-query";
 
-import { LibrarySpineListSchema, ListBooksResponseSchema, StorageUsageSchema } from "@rainbound/contracts/books";
+import { StorageUsageSchema } from "@rainbound/core/books/contracts";
+import { LibrarySpineListSchema, ListBooksResponseSchema } from "@rainbound/core/library/contracts";
+import { LibraryContextSchema } from "@rainbound/core/pages/contracts";
 import { toSpineBook } from "@rainbound/core/books/spine";
 import type { LibraryPageState } from "@rainbound/core/library/libraryPage";
-import { LibraryContextSchema } from "@rainbound/contracts/views";
 
 import { apiFetch } from "../api";
 import type { LibraryShelf, SeriesShelfItem } from "./types";

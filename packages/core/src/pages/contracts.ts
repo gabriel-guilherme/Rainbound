@@ -1,28 +1,32 @@
 import { z } from "zod";
 
-import { ReadingStatus } from "@rainbound/core/common/enums";
-
-import { BookSchema, ReadingProgressSchema } from "./books";
-import { dateSchema } from "./common";
-import { NextVolumeSchema, ShelfSummarySchema, SpineBookSchema, StreakSummarySchema } from "./resources";
+import { BookSchema, ReadingProgressSchema, SpineBookSchema } from "../books/contracts";
+import { dateSchema } from "../common/contracts";
+import { LibraryPreferencesSchema, PreferencesSchema } from "../preferences/contracts";
+import { AvatarSchema } from "../profile/contracts";
+import { NextVolumeSchema } from "../series/contracts";
+import { ShelfSummarySchema } from "../shelves/contracts";
+import { StreakSummarySchema } from "../streak/contracts";
 
 /*
  * Dados de páginas que o app também usa: o Início, a estante e a página do
- * livro (rotas em apps/api/src/routes/views.ts). Mesma forma do core
- * (core/views), conferida na compilação pelo endpoint().
+ * livro (rotas em apps/api/src/routes/views.ts), na forma de
+ * core/pages/server.
  */
 
-/* As escolhas da estante salvas na conta (core/preferences/library.ts). */
-export const LibraryPreferencesSchema = z
+/* Resumo da conta para o menu e a navegação (nome, avatar, preferências, avisos). */
+export const AccountSummarySchema = z
   .object({
-    view: z.enum(["spines", "covers"]),
-    sort: z.enum(["added_desc", "added_asc", "title_asc", "title_desc", "progress_desc", "progress_asc"]),
-    shelves: z.boolean(),
-    shelfLayout: z.object({ order: z.array(z.string()), collapsed: z.array(z.string()) }),
-    hideSeries: z.boolean(),
-    status: z.enum(ReadingStatus).nullable(),
+    name: z.string(),
+    profileUsername: z.string().nullable(),
+    avatar: AvatarSchema,
+    preferences: PreferencesSchema,
+    termsVersion: z.string().nullable(),
+    isAdmin: z.boolean(),
+    adminPending: z.number().int(),
+    unreadNotifications: z.number().int(),
   })
-  .meta({ id: "LibraryPreferences" });
+  .meta({ id: "AccountSummary" });
 
 const ShelfWithCountSchema = ShelfSummarySchema.extend({ count: z.number().int() });
 
@@ -100,5 +104,7 @@ export const BookPageSchema = z
   .meta({ id: "BookPage" });
 
 export type HomeData = z.output<typeof HomeDataSchema>;
+
 export type LibraryContext = z.output<typeof LibraryContextSchema>;
+
 export type BookPageData = z.output<typeof BookPageSchema>;

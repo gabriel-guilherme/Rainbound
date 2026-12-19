@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
 import {
   adjustReadingDay,
   approveRequest,
