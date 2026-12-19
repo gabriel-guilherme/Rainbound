@@ -22,8 +22,8 @@
     "motion": "^13.5.1",
     "next": "16.5.0",
     "node-unrar-js": "^2.0.2",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-pdf": "^10.1.0"
   },
   "devDependencies": {

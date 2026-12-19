@@ -56,8 +56,16 @@ function isAdminEmail(email: string) {
   return Boolean(adminEmail) && email.trim().toLowerCase() === adminEmail;
 }
 
-export function createAuth<Plugins extends BetterAuthPlugin[]>(extraPlugins: Plugins) {
+/*
+ * `trustedOrigins`: origens aceitas além do site, como o rainbound:// do app
+ * (cabeçalho expo-origin).
+ */
+export function createAuth<Plugins extends BetterAuthPlugin[]>(
+  extraPlugins: Plugins,
+  { trustedOrigins = [] }: { trustedOrigins?: string[] } = {},
+) {
   return betterAuth({
+    trustedOrigins,
     database: prismaAdapter(prisma, { provider: "postgresql" }),
 
     emailAndPassword: {

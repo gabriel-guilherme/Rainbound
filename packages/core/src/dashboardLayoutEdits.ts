@@ -8,14 +8,31 @@ import {
   type DashboardTab,
   type WidgetId,
   type WidgetLook,
-} from "@rainbound/core/dashboardLayout";
+  WIDGET_IDS,
+} from "./dashboardLayout";
 
 /*
- * Mudanças na arrumação do Início feitas pelo editor (DashboardEditor).
- * Funções puras: recebem a arrumação ou a aba e devolvem uma cópia.
+ * Mudanças na arrumação do Início feitas pelos editores do site e do app:
+ * funções puras que devolvem uma cópia.
  */
 
 export const AREAS: DashboardArea[] = ["top", "bottom"];
+
+/* Grupos do catálogo de widgets, na ordem em que aparecem. */
+const CATALOG_GROUPS: { title: string; widgets: WidgetId[] }[] = [
+  {
+    title: "Livros",
+    widgets: ["reading", "queue", "recent", "nearly", "stalled", "chapters", "agenda", "series", "favorites", "notes", "onthisday"],
+  },
+  { title: "Tempo e ritmo de leitura", widgets: ["session", "streak", "activity", "week", "feed", "year", "records"] },
+  { title: "Estante", widgets: ["status", "types", "shelves", "authors", "missing"] },
+  { title: "Pessoas e comunidade", widgets: ["friends", "reactions", "suggestions"] },
+];
+
+/* Widget novo que não entrou em nenhum grupo vai para o fim. */
+const UNGROUPED = WIDGET_IDS.filter((widget) => !CATALOG_GROUPS.some((group) => group.widgets.includes(widget)));
+
+export const WIDGET_CATALOG = UNGROUPED.length > 0 ? [...CATALOG_GROUPS, { title: "Outros", widgets: UNGROUPED }] : CATALOG_GROUPS;
 
 export const AREA_SHORT_LABEL: Record<DashboardArea, string> = {
   top: "Em cima",
@@ -56,7 +73,10 @@ export function swap<T>(items: T[], index: number, delta: number) {
 
 /* Aba nova, vazia (o id vai em atributos do HTML: só letras, números e hífen). */
 export function createTab(): DashboardTab {
-  return { id: `aba-${crypto.randomUUID().slice(0, 8)}`, label: "Nova aba", widgets: [] };
+  /* O React Native não tem crypto.randomUUID. */
+  const suffix = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+
+  return { id: `aba-${suffix}`, label: "Nova aba", widgets: [] };
 }
 
 /* Muda uma aba de um carrossel. */

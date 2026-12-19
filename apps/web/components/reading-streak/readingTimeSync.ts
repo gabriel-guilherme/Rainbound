@@ -12,6 +12,8 @@ import {
   type StreakSummary,
 } from "@rainbound/core/streak/rules";
 
+import { splitPendingForSending } from "@rainbound/core/streak/readingTime";
+
 import { readReadingTime, writeReadingTime } from "./readingTime";
 import { getSummary, setSummary } from "./streakStore";
 
@@ -116,15 +118,7 @@ export async function flushReadingTime(transport: "fetch" | "beacon") {
   if (!timeZone || isFlushing) return;
 
   const data = readReadingTime();
-  const entries: Entry[] = [];
-  const remainder: Record<string, number> = {};
-
-  for (const [date, ms] of Object.entries(data.pending)) {
-    const seconds = Math.floor(ms / 1000);
-
-    if (seconds > 0) entries.push({ date, seconds });
-    if (ms - seconds * 1000 > 0) remainder[date] = ms - seconds * 1000;
-  }
+  const { entries, remainder } = splitPendingForSending(data.pending);
 
   /* Sem tempo novo, só pede o resumo se há envio por beacon sem confirmação. */
   if (entries.length === 0 && (transport === "beacon" || unconfirmed.length === 0)) return;

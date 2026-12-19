@@ -18,7 +18,7 @@ import {
 } from "@rainbound/core/dashboardLayout";
 
 import { iconButtonClass } from "./editorStyles";
-import type { WidgetSlot } from "./layoutEdits";
+import type { WidgetSlot } from "@rainbound/core/dashboardLayoutEdits";
 import WidgetThumb from "./WidgetThumb";
 
 const AREA_HINT: Record<DashboardArea, string> = {

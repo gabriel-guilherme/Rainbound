@@ -19,7 +19,7 @@ import {
   type ActivityCell,
   type ActivityDay,
   type ActivityWeek,
-} from "./activityGrid";
+} from "@rainbound/core/streak/activityGrid";
 import { useStreak } from "./useStreak";
 
 type ActivityCardProps = {

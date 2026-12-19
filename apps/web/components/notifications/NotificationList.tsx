@@ -5,7 +5,7 @@ import Link from "next/link";
 import NotificationBadge from "@/components/common/NotificationBadge";
 import Avatar from "@/components/profile/Avatar";
 import FollowButton from "@/components/profile/FollowButton";
-import { formatActorNames, formatNotificationWhen } from "@rainbound/core/notifications/format";
+import { describeNotification, formatNotificationWhen } from "@rainbound/core/notifications/format";
 import type { NotificationGroup } from "@rainbound/core/notifications/server";
 import { activityHref } from "@rainbound/core/reading/activityFormat";
 
@@ -14,26 +14,6 @@ type NotificationListProps = {
   now: number;
   onNavigate?: () => void;
 };
-
-function describe(group: NotificationGroup) {
-  const names = formatActorNames(
-    group.actors.map((actor) => actor.name),
-    group.total,
-  );
-
-  switch (group.type) {
-    case "FOLLOW":
-      return `${names} ${group.total === 1 ? "começou" : "começaram"} a seguir você`;
-    case "LIKE":
-      return `${names} ${group.total === 1 ? "curtiu" : "curtiram"} sua atividade`;
-    case "COMMENT":
-      return `${names} ${group.total === 1 ? "comentou" : "comentaram"} na sua atividade`;
-    case "REPLY":
-      return `${names} ${group.total === 1 ? "respondeu" : "responderam"} seu comentário`;
-    case "COMMENT_LIKE":
-      return `${names} ${group.total === 1 ? "curtiu" : "curtiram"} seu comentário`;
-  }
-}
 
 /*
  * Para onde a linha leva: a página da atividade (rolando até o
@@ -88,10 +68,10 @@ export default function NotificationList({ groups, now, onNavigate }: Notificati
               <p className="text-sm leading-snug">
                 {href ? (
                   <Link href={href} onClick={onNavigate} className="hover:text-danger">
-                    {describe(group)}
+                    {describeNotification(group)}
                   </Link>
                 ) : (
-                  describe(group)
+                  describeNotification(group)
                 )}
               </p>
               <p className="text-xs text-contrast/65">{formatNotificationWhen(group.latestAt, now)}</p>
