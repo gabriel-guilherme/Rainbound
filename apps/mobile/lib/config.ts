@@ -24,3 +24,9 @@ function resolveApiUrl() {
 }
 
 export const API_URL = resolveApiUrl();
+
+/*
+ * Endereço do site, para o que o app ainda manda para lá (cadastrar
+ * livros). EXPO_PUBLIC_SITE_URL troca; sem ele, o site atual.
+ */
+export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL ?? "https://rainbound.vercel.app").replace(/\/$/, "");

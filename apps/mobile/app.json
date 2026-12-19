@@ -27,7 +27,8 @@
         {
           "backgroundColor": "#2d3839"
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true

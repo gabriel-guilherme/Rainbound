@@ -21,4 +21,11 @@ module.exports = {
   "status-read": "#a8c4a0",
   "status-abandoned": "#d4a09a",
   "on-status": "#080c0d",
+  "spine-wine": "#3e3034",
+  "spine-umber": "#5b4a3e",
+  "spine-sand": "#b9b3a0",
+  "spine-forest": "#2f4a3a",
+  "spine-navy": "#283a52",
+  "spine-plum": "#4a3350",
+  "spine-ochre": "#b08a4e",
 };

@@ -2,9 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Redirect } from "expo-router";
 import { Text, View } from "react-native";
 
-import Button from "@/components/Button";
-import Screen from "@/components/Screen";
-import Title from "@/components/Title";
+import Button from "@/components/common/Button";
+import Screen from "@/components/common/Screen";
+import Title from "@/components/common/Title";
 import { useMe } from "@/lib/session";
 import { signOutOfDevice } from "@/lib/signOut";
 

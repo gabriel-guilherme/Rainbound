@@ -16,6 +16,13 @@ declare const palette: {
   "status-read": string;
   "status-abandoned": string;
   "on-status": string;
+  "spine-wine": string;
+  "spine-umber": string;
+  "spine-sand": string;
+  "spine-forest": string;
+  "spine-navy": string;
+  "spine-plum": string;
+  "spine-ochre": string;
 };
 
 export = palette;

@@ -3,10 +3,10 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 
-import Button from "@/components/Button";
-import Screen from "@/components/Screen";
-import TextField from "@/components/TextField";
-import Title from "@/components/Title";
+import Button from "@/components/common/Button";
+import Screen from "@/components/common/Screen";
+import TextField from "@/components/common/TextField";
+import Title from "@/components/common/Title";
 import { signIn } from "@/lib/auth";
 import { ME_QUERY_KEY } from "@/lib/session";
 import { describeAuthError } from "@rainbound/core/auth/errors";

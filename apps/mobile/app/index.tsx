@@ -1,6 +1,6 @@
 import { Redirect } from "expo-router";
 
-import LoadingScreen from "@/components/LoadingScreen";
+import LoadingScreen from "@/components/common/LoadingScreen";
 import { useMe } from "@/lib/session";
 
 /* Entrada: leva para as abas, para a espera (conta não aprovada) ou para o login. */
