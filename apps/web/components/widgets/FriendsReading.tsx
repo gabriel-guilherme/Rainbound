@@ -7,7 +7,6 @@ import CoverThumb from "./parts/CoverThumb";
 import SpineGroups from "./parts/SpineGroups";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadFriendsReadingData } from "@rainbound/core/widgets/friends";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -22,7 +21,7 @@ import type { WidgetProps } from "./types";
 export default async function FriendsReading({ variant, look, owner, isOwner }: WidgetProps) {
   if (!isOwner) return null;
 
-  const { people } = await loadWidgetData<typeof loadFriendsReadingData>("friends", { variant, look, owner, isOwner });
+  const { people } = await loadWidgetData("friends", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title="Quem você segue lendo" action={{ href: "/pessoas", label: "Pessoas" }}>

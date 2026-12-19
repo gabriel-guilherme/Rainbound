@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadNearlyData } from "@rainbound/core/widgets/nearly";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -28,7 +27,7 @@ const EYEBROW = "Mais perto do fim";
  * - spine: prateleira de lombadas (larga) ou pilha deitada (lado a lado).
  */
 export default async function Nearly({ variant, look, owner, isOwner }: WidgetProps) {
-  const { nearly } = await loadWidgetData<typeof loadNearlyData>("nearly", { variant, look, owner, isOwner });
+  const { nearly } = await loadWidgetData("nearly", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard

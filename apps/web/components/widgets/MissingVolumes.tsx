@@ -7,7 +7,6 @@ import { formatVolumeRanges } from "@rainbound/core/series/rules";
 import CoverThumb from "./parts/CoverThumb";
 import { VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadMissingVolumesData } from "@rainbound/core/widgets/missing";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -34,7 +33,7 @@ type MissingItem = {
 export default async function MissingVolumes({ variant, look, owner, isOwner }: WidgetProps) {
   if (!isOwner) return null;
 
-  const { series } = await loadWidgetData<typeof loadMissingVolumesData>("missing", { variant, look, owner, isOwner });
+  const { series } = await loadWidgetData("missing", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title="Volumes que faltam">

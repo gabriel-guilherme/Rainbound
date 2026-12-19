@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadQueueData } from "@rainbound/core/widgets/queue";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -39,7 +38,7 @@ function pickOfTheDay<T>(items: T[]) {
  *   sugestão em cima de uma pilha deitada dos próximos (lado a lado).
  */
 export default async function Queue({ variant, look, owner, isOwner }: WidgetProps) {
-  const { queue, total } = await loadWidgetData<typeof loadQueueData>("queue", { variant, look, owner, isOwner });
+  const { queue, total } = await loadWidgetData("queue", { variant, look, owner, isOwner });
 
   const suggestion = queue.length > 0 ? pickOfTheDay(queue) : null;
 

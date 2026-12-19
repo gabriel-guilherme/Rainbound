@@ -5,7 +5,6 @@ import { buildLibraryHref } from "@rainbound/core/books/library";
 import { typeParam, typePluralLabel } from "@rainbound/core/books/labels";
 
 import WidgetCard from "./WidgetCard";
-import type { loadTypesData } from "@rainbound/core/widgets/contentTypes";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -17,7 +16,7 @@ import type { WidgetProps } from "./types";
  * abre a prateleira dele na estante.
  */
 export default async function TypesWidget({ variant, look, owner, isOwner }: WidgetProps) {
-  const { stats } = await loadWidgetData<typeof loadTypesData>("types", { variant, look, owner, isOwner });
+  const { stats } = await loadWidgetData("types", { variant, look, owner, isOwner });
 
   const title = (type: ContentType) =>
     isOwner ? (

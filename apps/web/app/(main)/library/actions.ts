@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { BookQuickViewSchema } from "@rainbound/contracts/bookPage";
 import { CreatedBookSchema, StorageUsageSchema, UploadTicketSchema } from "@rainbound/contracts/books";
-import type { getBookQuickViewData } from "@rainbound/core/books/quickView";
 
 import { apiRequest, apiRequestOrNull, isUserFacingError } from "@/lib/api/server";
 
@@ -44,7 +44,7 @@ export async function requestBookUpload(fileName: string, size: number, bookId?:
 export async function getBookQuickView(bookId: number) {
   if (!Number.isInteger(bookId) || bookId <= 0) return null;
 
-  return apiRequestOrNull<NonNullable<Awaited<ReturnType<typeof getBookQuickViewData>>>>(`/v1/books/${bookId}/quick-view`);
+  return apiRequestOrNull(`/v1/books/${bookId}/quick-view`, { schema: BookQuickViewSchema });
 }
 
 export async function getMyStorageUsage() {

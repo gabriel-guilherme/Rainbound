@@ -6,7 +6,7 @@ import NotificationBadge from "@/components/common/NotificationBadge";
 import Avatar from "@/components/profile/Avatar";
 import FollowButton from "@/components/profile/FollowButton";
 import { describeNotification, formatNotificationWhen } from "@rainbound/core/notifications/format";
-import type { NotificationGroup } from "@rainbound/core/notifications/server";
+import type { NotificationGroup } from "@rainbound/contracts/resources";
 import { activityHref } from "@rainbound/core/reading/activityFormat";
 
 type NotificationListProps = {

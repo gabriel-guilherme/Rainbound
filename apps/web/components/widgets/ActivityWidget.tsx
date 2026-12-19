@@ -1,6 +1,5 @@
 import ActivityCard from "@/components/reading-streak/ActivityCard";
 
-import type { loadActivityData } from "@rainbound/core/widgets/activity";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -11,7 +10,7 @@ import type { WidgetProps } from "./types";
  * de hoje ainda não enviado (components/reading-streak).
  */
 export default async function ActivityWidget({ variant, look, owner, isOwner }: WidgetProps) {
-  const { summary, days } = await loadWidgetData<typeof loadActivityData>("activity", { variant, look, owner, isOwner });
+  const { summary, days } = await loadWidgetData("activity", { variant, look, owner, isOwner });
 
   return <ActivityCard variant={variant} initial={summary} days={days} isOwner={isOwner} />;
 }

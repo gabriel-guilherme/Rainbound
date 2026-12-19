@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import BooksView from "@/components/library/views/BooksView";
 import SeriesShelfView from "@/components/library/views/SeriesShelfView";
 import ShelvesOverview from "@/components/library/views/ShelvesOverview";
-import { buildLibraryChrome, type LibraryContext } from "@/components/library/views/shared";
+import { buildLibraryChrome } from "@/components/library/views/shared";
 import { apiRequest } from "@/lib/api/server";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { StorageUsageSchema } from "@rainbound/contracts/books";
+import { LibraryContextSchema } from "@rainbound/contracts/views";
 import { resolveLibraryPage, type LibrarySearchParams } from "@rainbound/core/books/libraryPage";
 
 /*
@@ -19,7 +20,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
   const [params, context, storage] = await Promise.all([
     searchParams,
-    apiRequest<LibraryContext>("/v1/library/context"),
+    apiRequest("/v1/library/context", { schema: LibraryContextSchema }),
     apiRequest("/v1/storage", { schema: StorageUsageSchema }),
   ]);
 

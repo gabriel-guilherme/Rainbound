@@ -8,9 +8,9 @@ import { LibrarySpineListSchema, ListBooksResponseSchema, type ListBooksQuery } 
 import { ALL_STATUS_PARAM, buildLibraryHref } from "@rainbound/core/books/library";
 import type { LibraryPageState } from "@rainbound/core/books/libraryPage";
 import { buildShelfTabs } from "@rainbound/core/shelves/groups";
-import type { getLibraryContext } from "@rainbound/core/views/library";
+import type { LibraryContext } from "@rainbound/contracts/views";
 
-export type LibraryContext = Awaited<ReturnType<typeof getLibraryContext>>;
+export type { LibraryContext };
 export type LibraryShelf = LibraryContext["shelves"][number];
 export type LibraryState = LibraryPageState<LibraryShelf>;
 

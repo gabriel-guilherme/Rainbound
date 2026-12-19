@@ -24,7 +24,7 @@ import { chapterFromLocator, estimateLatestChapter, tracksChapters } from "@rain
 import BookShelves from "@/components/shelves/BookShelves";
 import BookPrivacyToggle from "@/components/books/BookPrivacyToggle";
 import OfflineDownloadButton from "@/components/offline/OfflineDownloadButton";
-import type { getBookPage } from "@rainbound/core/views/bookPage";
+import { BookPageSchema } from "@rainbound/contracts/views";
 
 import { apiPageData } from "@/lib/api/server";
 
@@ -53,10 +53,9 @@ export default async function BookDetailPage({
   }
 
   /* Livro de outra pessoa responde 404, como se não existisse. */
-  const { book, shelves, bookShelfIds, batchNav, nextVolume } = await apiPageData<
-    Awaited<ReturnType<typeof getBookPage>>
-  >(`/v1/books/${id}/page`, {
+  const { book, shelves, bookShelfIds, batchNav, nextVolume } = await apiPageData(`/v1/books/${id}/page`, {
     query: { lote: query.lote, volumes: query.volumes, de: query.de, ate: query.ate },
+    schema: BookPageSchema,
   });
 
   /*

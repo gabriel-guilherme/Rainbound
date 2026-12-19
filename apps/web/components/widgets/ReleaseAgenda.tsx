@@ -7,7 +7,6 @@ import CoverThumb from "./parts/CoverThumb";
 import SpineGroups from "./parts/SpineGroups";
 import { VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadReleaseAgendaData } from "@rainbound/core/widgets/agenda";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -20,7 +19,7 @@ import type { WidgetProps } from "./types";
  * lombadas de cada dia. No perfil, só os livros não privados.
  */
 export default async function ReleaseAgenda({ variant, look, owner, isOwner }: WidgetProps) {
-  const { hasBooks, days, withBooks } = await loadWidgetData<typeof loadReleaseAgendaData>("agenda", { variant, look, owner, isOwner });
+  const { hasBooks, days, withBooks } = await loadWidgetData("agenda", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title="Agenda da semana">

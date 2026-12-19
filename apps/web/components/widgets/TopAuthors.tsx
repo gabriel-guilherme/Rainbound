@@ -4,7 +4,6 @@ import { buildLibraryHref } from "@rainbound/core/books/library";
 
 import { VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadTopAuthorsData } from "@rainbound/core/widgets/authors";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -16,7 +15,7 @@ import type { WidgetProps } from "./types";
  * Para o dono, cada autor abre a estante buscando por ele.
  */
 export default async function TopAuthors({ variant, look, owner, isOwner }: WidgetProps) {
-  const { top } = await loadWidgetData<typeof loadTopAuthorsData>("authors", { variant, look, owner, isOwner });
+  const { top } = await loadWidgetData("authors", { variant, look, owner, isOwner });
 
   const max = top[0]?.count ?? 1;
 

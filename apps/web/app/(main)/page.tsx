@@ -17,7 +17,7 @@ import { buildWidgetSections } from "@/components/widgets/buildWidgetSections";
 import { getCurrentUser, isApproved } from "@/lib/auth/session";
 import { DASHBOARD_LAYOUT_COOKIE, readDashboardLayout } from "@rainbound/core/dashboardLayout";
 import { HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@rainbound/core/homeSections";
-import type { getHomeData } from "@rainbound/core/views/home";
+import { HomeDataSchema } from "@rainbound/contracts/views";
 
 import { apiRequest } from "@/lib/api/server";
 import { getTimeZone } from "@/lib/streak/timeZone";
@@ -45,9 +45,10 @@ export default async function Home() {
   const sections = readHomeSections(cookieStore.get(HOME_SECTIONS_COOKIE)?.value);
 
   /* Só busca o que as seções escolhidas mostram. */
-  const { thoughts, recent, continueReading, streak, preferences } = await apiRequest<
-    Awaited<ReturnType<typeof getHomeData>>
-  >("/v1/me/home", { query: { sections: sections.join(",") } });
+  const { thoughts, recent, continueReading, streak, preferences } = await apiRequest("/v1/me/home", {
+    query: { sections: sections.join(",") },
+    schema: HomeDataSchema,
+  });
 
   /* Os widgets mostram os dados de quem está logado, no fuso do aparelho. */
   const owner = { id: userId, timeZone };

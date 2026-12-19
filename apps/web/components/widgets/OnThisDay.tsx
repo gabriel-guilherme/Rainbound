@@ -10,7 +10,6 @@ import CoverThumb from "./parts/CoverThumb";
 import SpineShelf from "./parts/SpineShelf";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadOnThisDayData } from "@rainbound/core/widgets/onthisday";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -24,7 +23,7 @@ type Memory = { book: SpineBook; verb: "started" | "finished"; yearsAgo: number;
  * (`look`): capas ou lombadas. No perfil, só os livros não privados.
  */
 export default async function OnThisDay({ variant, look, owner, isOwner }: WidgetProps) {
-  const { shown, isExactDay } = await loadWidgetData<typeof loadOnThisDayData>("onthisday", { variant, look, owner, isOwner });
+  const { shown, isExactDay } = await loadWidgetData("onthisday", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title={isExactDay || shown.length === 0 ? "Neste dia" : "Nesta semana"}>

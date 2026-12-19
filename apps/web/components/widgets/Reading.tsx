@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import ProgressLabel from "@/components/books/ProgressLabel";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadReadingData } from "@rainbound/core/widgets/reading";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -30,7 +29,7 @@ const EYEBROW = "Continue de onde parou";
  *   pilha de livros deitados (lado a lado).
  */
 export default async function Reading({ variant, look, owner, isOwner }: WidgetProps) {
-  const { currentlyReading } = await loadWidgetData<typeof loadReadingData>("reading", { variant, look, owner, isOwner });
+  const { currentlyReading } = await loadWidgetData("reading", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard

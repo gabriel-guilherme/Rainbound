@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { DROPDOWN_MOTION } from "@/components/common/dropdownMotion";
 import NotificationBadge from "@/components/common/NotificationBadge";
 import { loadNotifications, markNotificationsRead } from "@/app/notifications/actions";
-import type { NotificationPage } from "@rainbound/core/notifications/server";
+import type { NotificationPage } from "@rainbound/contracts/resources";
 
 import NotificationFeed from "./NotificationFeed";
 import { useNotificationStream } from "./useNotificationStream";

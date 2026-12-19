@@ -13,7 +13,6 @@ import CoverThumb from "./parts/CoverThumb";
 import SpineShelf from "./parts/SpineShelf";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadFavoritesData } from "@rainbound/core/widgets/favorites";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -27,7 +26,7 @@ type RatedBook = SpineBook & { rating: number };
  * deitada lado a lado) com a nota.
  */
 export default async function Favorites({ variant, look, owner, isOwner }: WidgetProps) {
-  const { favorites, counts } = await loadWidgetData<typeof loadFavoritesData>("favorites", { variant, look, owner, isOwner });
+  const { favorites, counts } = await loadWidgetData("favorites", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title="Favoritos">

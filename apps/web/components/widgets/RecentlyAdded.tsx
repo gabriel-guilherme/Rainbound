@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 
 import { DEFAULT_COVER, typeLabel } from "@rainbound/core/books/labels";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadRecentlyAddedData } from "@rainbound/core/widgets/recent";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -37,7 +36,7 @@ type RecentBook = SpineBook & { createdAt: Date };
  *   deitada dos recém-chegados com a data ao lado (lado a lado).
  */
 export default async function RecentlyAdded({ variant, look, owner, isOwner }: WidgetProps) {
-  const { recentlyAdded } = await loadWidgetData<typeof loadRecentlyAddedData>("recent", { variant, look, owner, isOwner });
+  const { recentlyAdded } = await loadWidgetData("recent", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard
