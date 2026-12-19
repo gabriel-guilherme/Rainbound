@@ -3,17 +3,21 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import {
-  clampDuration,
-  DEFAULT_SESSION_STATE,
+  dismissFinishedSession,
+  extendSession,
+  finishTimer,
+  isSessionActive,
   parseSessionState,
-  readSessionRaw,
-  readSessionState,
-  subscribeSession,
-  writeSessionState,
+  pauseSession,
+  resetSession,
+  setSessionDuration,
+  setSessionMode,
+  startSession,
   type SessionMode,
   type SessionState,
-} from "./sessionState";
-import { getElapsedMs, getRemainingMs, isSessionActive } from "./sessionTime";
+} from "@rainbound/core/streak/session";
+
+import { readSessionRaw, readSessionState, subscribeSession, writeSessionState } from "./sessionState";
 import { useNow } from "@/lib/useNow";
 
 /*
@@ -43,16 +47,9 @@ export function useReadingSession() {
 
     const finish = () => {
       const current = readSessionState();
+      const next = finishTimer(current, endsAt);
 
-      if (current.running && current.mode === "timer" && current.endsAt === endsAt) {
-        writeSessionState({
-          ...current,
-          running: false,
-          remainingMs: 0,
-          endsAt: null,
-          finishedAt: endsAt,
-        });
-      }
+      if (next !== current) writeSessionState(next);
     };
 
     const timeout = setTimeout(finish, Math.max(0, endsAt - Date.now()));
@@ -65,133 +62,30 @@ export function useReadingSession() {
     writeSessionState(change(readSessionState()));
   }, []);
 
-  const setMode = useCallback(
-    (mode: SessionMode) =>
-      update((current) => (current.running ? current : { ...current, mode })),
-    [update],
-  );
+  /* As ações ficam no core (core/streak/session.ts), com a hora do clique. */
+  const setMode = useCallback((mode: SessionMode) => update((current) => setSessionMode(current, mode)), [update]);
 
   /* Escolhe a duração do timer (só parado); zera o que faltava. */
   const setDuration = useCallback(
-    (minutes: number) =>
-      update((current) => {
-        if (current.running || !Number.isFinite(minutes)) return current;
-
-        const durationMs = clampDuration(Math.round(minutes) * 60_000);
-
-        return {
-          ...current,
-          durationMs,
-          runMs: durationMs,
-          remainingMs: durationMs,
-          finishedAt: null,
-        };
-      }),
+    (minutes: number) => update((current) => setSessionDuration(current, minutes)),
     [update],
   );
 
-  const start = useCallback(
-    () =>
-      update((current) => {
-        if (current.running) return current;
+  const start = useCallback(() => update((current) => startSession(current, Date.now())), [update]);
 
-        const startedNow = Date.now();
-        const firstStartedAt = current.firstStartedAt ?? startedNow;
-
-        if (current.mode === "stopwatch") {
-          return { ...current, running: true, startedAt: startedNow, firstStartedAt };
-        }
-
-        /* Timer que já tinha acabado recomeça do início. */
-        const restart = current.remainingMs <= 0;
-        const remaining = restart ? current.durationMs : current.remainingMs;
-
-        return {
-          ...current,
-          running: true,
-          runMs: restart ? current.durationMs : current.runMs,
-          remainingMs: remaining,
-          endsAt: startedNow + remaining,
-          firstStartedAt,
-          finishedAt: null,
-        };
-      }),
-    [update],
-  );
-
-  const pause = useCallback(
-    () =>
-      update((current) => {
-        if (!current.running) return current;
-
-        const pausedNow = Date.now();
-
-        if (current.mode === "stopwatch") {
-          return {
-            ...current,
-            running: false,
-            elapsedMs: getElapsedMs(current, pausedNow),
-            startedAt: null,
-          };
-        }
-
-        return {
-          ...current,
-          running: false,
-          remainingMs: getRemainingMs(current, pausedNow),
-          endsAt: null,
-        };
-      }),
-    [update],
-  );
+  const pause = useCallback(() => update((current) => pauseSession(current, Date.now())), [update]);
 
   /* Zera a sessão e mantém o modo e a duração escolhidos. */
-  const reset = useCallback(
-    () =>
-      update((current) => ({
-        ...DEFAULT_SESSION_STATE,
-        mode: current.mode,
-        durationMs: current.durationMs,
-        runMs: current.durationMs,
-        remainingMs: current.durationMs,
-      })),
-    [update],
-  );
+  const reset = useCallback(() => update(resetSession), [update]);
 
   /* "Mais 5 min" no aviso de fim. */
   const extend = useCallback(
-    (minutes: number) =>
-      update((current) => {
-        const extendedNow = Date.now();
-        const extra = minutes * 60_000;
-
-        return {
-          ...current,
-          mode: "timer",
-          running: true,
-          runMs: extra,
-          remainingMs: extra,
-          endsAt: extendedNow + extra,
-          finishedAt: null,
-        };
-      }),
+    (minutes: number) => update((current) => extendSession(current, minutes, Date.now())),
     [update],
   );
 
   /* Fecha o aviso de fim e deixa o timer pronto para outra rodada. */
-  const dismissFinished = useCallback(
-    () =>
-      update((current) => ({
-        ...current,
-        running: false,
-        runMs: current.durationMs,
-        remainingMs: current.durationMs,
-        endsAt: null,
-        firstStartedAt: null,
-        finishedAt: null,
-      })),
-    [update],
-  );
+  const dismissFinished = useCallback(() => update(dismissFinishedSession), [update]);
 
   return {
     state,
