@@ -1,12 +1,12 @@
 import { cookies } from "next/headers";
 
-import { ACCESS_COOKIE, accessMark, getRequestIp } from "@rainbound/core/legal/request";
+import { ACCESS_COOKIE, accessMark, getRequestIp } from "@/lib/legal/request";
 
 import { refreshSessionCookies } from "@/lib/api/proxy";
 import { ApiRequestError, apiRequest } from "@/lib/api/server";
 
 /*
- * Registro de acesso de quem já está logado (core/legal/accessLog.ts):
+ * Registro de acesso de quem já está logado (core/legal/server/accessLog.ts):
  * chamado pelo AccessPing. Com o cookie do dia e do IP iguais, responde na
  * hora, sem sessão nem banco.
  */

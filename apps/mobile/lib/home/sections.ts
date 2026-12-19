@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-import { DEFAULT_HOME_SECTIONS, HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@rainbound/core/homeSections";
+import { DEFAULT_HOME_SECTIONS, HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@rainbound/core/home/homeSections";
 
 import { persistedValue } from "../storage";
 

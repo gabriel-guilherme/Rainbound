@@ -8,18 +8,18 @@ import {
   NotificationPageSchema,
   PeoplePageSchema,
 } from "@rainbound/contracts/resources";
-import { countUnread, listNotificationGroups, markAllRead } from "@rainbound/core/notifications/server";
-import { getFollowingFeed } from "@rainbound/core/profile/feed";
+import { countUnread, listNotificationGroups, markAllRead } from "@rainbound/core/notifications/server/notifications";
+import { getFollowingFeed } from "@rainbound/core/social/server/feed";
 import { normalizePeopleQuery } from "@rainbound/core/profile/rules";
-import { searchPeople } from "@rainbound/core/profile/search";
+import { searchPeople } from "@rainbound/core/social/server/peopleSearch";
 import {
   addActivityComment,
   deleteActivityComment,
   listActivityComments,
   toggleCommentLike,
-} from "@rainbound/core/reading/activityComments";
-import { toggleActivityLike } from "@rainbound/core/reading/activitySocial";
-import { todayIn } from "@rainbound/core/streak/server";
+} from "@rainbound/core/social/server/activityComments";
+import { toggleActivityLike } from "@rainbound/core/social/server/activitySocial";
+import { todayIn } from "@rainbound/core/streak/server/streak";
 
 import { endpoint } from "../http/endpoint";
 import { found } from "../http/errors";

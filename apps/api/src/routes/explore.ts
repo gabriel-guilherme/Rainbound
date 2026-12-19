@@ -10,8 +10,8 @@ import {
   getExploreSeriesView,
   getExploreShowcaseView,
   getExploreWorkView,
-} from "@rainbound/core/views/explore";
-import { listExploreItemKeys } from "@rainbound/core/works/lists";
+} from "@rainbound/core/pages/server/explore";
+import { listExploreItemKeys } from "@rainbound/core/works/server/lists";
 import { parseExploreParams } from "@rainbound/core/works/params";
 
 import { endpoint } from "../http/endpoint";

@@ -10,7 +10,7 @@ import { formatCreators } from "@rainbound/core/books/creators";
 import { readUrlLabel } from "@rainbound/core/books/readUrl";
 import { getSpineLookForBook, toSpineBook } from "@rainbound/core/books/spine";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ReadingStatus } from "@rainbound/core/common/enums";
 
 import BookDetails from "@/components/books/BookDetails";
 import BookNotes from "@/components/books/BookNotes";

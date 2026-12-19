@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import type { WidgetId } from "@rainbound/core/dashboardLayout";
+import type { WidgetId } from "@rainbound/core/widgets/dashboardLayout";
 
 import ActivityWidget from "./ActivityWidget";
 import BookStatus from "./BookStatus";

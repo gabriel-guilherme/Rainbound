@@ -10,11 +10,11 @@ import {
   type DashboardArea,
   type DashboardLayout,
   type WidgetId,
-} from "@rainbound/core/dashboardLayout";
-import { isNewWidget } from "@rainbound/core/widgetNews";
+} from "@rainbound/core/widgets/dashboardLayout";
+import { isNewWidget } from "@rainbound/core/widgets/widgetNews";
 
 import { iconButtonClass, sectionLabelClass } from "./editorStyles";
-import { AREA_SHORT_LABEL, findTab, placesOf, WIDGET_CATALOG } from "@rainbound/core/dashboardLayoutEdits";
+import { AREA_SHORT_LABEL, findTab, placesOf, WIDGET_CATALOG } from "@rainbound/core/widgets/dashboardLayoutEdits";
 import WidgetThumb from "./WidgetThumb";
 
 type WidgetCatalogProps = {

@@ -1,4 +1,4 @@
-import { getReadPages } from "@rainbound/core/reading/pages";
+import { getReadPages } from "@rainbound/core/books/pages";
 
 import type { ContinueBook } from "./queries";
 

@@ -6,7 +6,7 @@ import ViewToggle from "@/components/library/ViewToggle";
 import { apiRequest } from "@/lib/api/server";
 import { LibrarySpineListSchema, ListBooksResponseSchema, type ListBooksQuery } from "@rainbound/contracts/books";
 import { ALL_STATUS_PARAM, buildLibraryHref } from "@rainbound/core/books/library";
-import type { LibraryPageState } from "@rainbound/core/books/libraryPage";
+import type { LibraryPageState } from "@rainbound/core/library/libraryPage";
 import { buildShelfTabs } from "@rainbound/core/shelves/groups";
 import type { LibraryContext } from "@rainbound/contracts/views";
 

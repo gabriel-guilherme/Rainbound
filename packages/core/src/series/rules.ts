@@ -1,4 +1,4 @@
-import { ReadingStatus } from "@rainbound/db/enums";
+import { ReadingStatus } from "../common/enums";
 
 /*
  * Séries: regras compartilhadas entre o formulário (navegador) e as

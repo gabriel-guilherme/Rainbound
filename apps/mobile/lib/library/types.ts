@@ -1,6 +1,6 @@
+import type { SeriesSummary as SeriesShelfItem } from "@rainbound/contracts/resources";
 import type { LibraryContext } from "@rainbound/contracts/views";
 import type { SpineBook } from "@rainbound/core/books/spine";
-import type { SeriesShelfItem } from "@rainbound/core/shelves/groups";
 
 /* O que a estante recebe da API além dos livros (GET /v1/library/context). */
 export type { LibraryContext };

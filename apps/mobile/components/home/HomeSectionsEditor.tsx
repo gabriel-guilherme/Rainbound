@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { HOME_SECTION_IDS, HOME_SECTION_INFO, type HomeSectionId } from "@rainbound/core/homeSections";
+import { HOME_SECTION_IDS, HOME_SECTION_INFO, type HomeSectionId } from "@rainbound/core/home/homeSections";
 
 import { confirmFeedback, tapFeedback } from "@/lib/haptics";
 import { sectionsActions } from "@/lib/home/sections";

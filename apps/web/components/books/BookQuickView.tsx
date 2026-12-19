@@ -9,7 +9,7 @@ import { DEFAULT_COVER, statusLabel, typeLabel } from "@rainbound/core/books/lab
 import { statusColor } from "@/components/books/statusColor";
 import type { BookQuickView as BookQuickViewData } from "@rainbound/contracts/bookPage";
 import { readUrlLabel } from "@rainbound/core/books/readUrl";
-import { formatReadPages } from "@rainbound/core/reading/pages";
+import { formatReadPages } from "@rainbound/core/books/pages";
 
 import CoverZoom from "./CoverZoom";
 import QuickViewDialog from "./QuickViewDialog";

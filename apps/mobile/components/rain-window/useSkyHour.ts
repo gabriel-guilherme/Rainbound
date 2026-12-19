@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getSkyColor } from "@rainbound/core/sky";
+import { getSkyColor } from "@rainbound/core/home/sky";
 
 function currentHour() {
   const now = new Date();

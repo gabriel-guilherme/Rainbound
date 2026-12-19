@@ -1,4 +1,4 @@
-import { normalizeText } from "../works/keys";
+import { normalizeText } from "../common/keys";
 
 /*
  * Prateleiras criadas pela pessoa (modelo Shelf): limites do nome e da

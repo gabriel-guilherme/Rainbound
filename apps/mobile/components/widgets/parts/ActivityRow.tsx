@@ -2,7 +2,7 @@ import { BookCheck, BookOpen, Droplet, Heart, MessageCircle } from "lucide-react
 import { Text, View } from "react-native";
 
 import type { WidgetData } from "@rainbound/contracts/widgets";
-import { formatActivityWhen, NO_SOCIAL, type ActivitySocial } from "@rainbound/core/reading/activityFormat";
+import { formatActivityWhen, NO_SOCIAL, type ActivitySocial } from "@rainbound/core/social/activityFormat";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 
 import palette from "@/theme/palette";

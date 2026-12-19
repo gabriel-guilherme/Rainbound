@@ -7,7 +7,7 @@ import ActivityFeed from "@/components/profile/ActivityFeed";
 import PeopleResults from "@/components/profile/PeopleResults";
 import PeopleSearchInput from "@/components/profile/PeopleSearchInput";
 import { requireApprovedUser } from "@/lib/auth/session";
-import { ACTIVITY_WINDOW_DAYS } from "@rainbound/core/reading/activityFormat";
+import { ACTIVITY_WINDOW_DAYS } from "@rainbound/core/social/activityFormat";
 import { normalizePeopleQuery } from "@rainbound/core/profile/rules";
 import { loadFeed, loadPeople } from "@/app/people/actions";
 
@@ -22,7 +22,7 @@ function pageNow() {
 /*
  * Pessoas (/pessoas), em duas abas:
  * - Atividade (padrão): a sua e a de quem você segue, do mais novo ao
- *   mais antigo (core/profile/feed.ts);
+ *   mais antigo (core/social/server/feed.ts);
  * - Buscar (?aba=buscar&q=): por nome ou @usuário; sem texto, quem entrou
  *   no Rainbound por último.
  */

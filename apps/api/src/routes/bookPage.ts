@@ -21,16 +21,16 @@ import {
   setBookPrivacy,
   setBookSpineColor,
   updateBook,
-} from "@rainbound/core/books/bookCommands";
+} from "@rainbound/core/library/server/bookEdits";
 import {
   addBookNote,
   deleteBookNote,
   moveFeaturedNote,
   setNoteFeatured,
   updateBookNote,
-} from "@rainbound/core/books/noteCommands";
-import { logChapterProgress, logReadingProgress, updateChapterRelease } from "@rainbound/core/books/progressCommands";
-import { getBookQuickViewData } from "@rainbound/core/books/quickView";
+} from "@rainbound/core/books/server/noteCommands";
+import { logChapterProgress, logReadingProgress, updateChapterRelease } from "@rainbound/core/reading/server/progressCommands";
+import { getBookQuickViewData } from "@rainbound/core/books/server/quickView";
 
 import { endpoint } from "../http/endpoint";
 import { found, rule } from "../http/errors";

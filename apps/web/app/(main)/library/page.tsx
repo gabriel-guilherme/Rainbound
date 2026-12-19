@@ -8,11 +8,11 @@ import { apiRequest } from "@/lib/api/server";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { StorageUsageSchema } from "@rainbound/contracts/books";
 import { LibraryContextSchema } from "@rainbound/contracts/views";
-import { resolveLibraryPage, type LibrarySearchParams } from "@rainbound/core/books/libraryPage";
+import { resolveLibraryPage, type LibrarySearchParams } from "@rainbound/core/library/libraryPage";
 
 /*
  * A estante (/library): o cabeçalho, as abas e a barra de filtros ficam, e
- * embaixo entra uma das visões (core/books/libraryPage.ts decide qual pela
+ * embaixo entra uma das visões (core/library/libraryPage.ts decide qual pela
  * URL e pelas escolhas salvas na conta).
  */
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<LibrarySearchParams> }) {

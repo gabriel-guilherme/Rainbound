@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import NextVolumeCard from "@/components/series/NextVolumeCard";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { NextVolume } from "@rainbound/core/series/server";
+import type { NextVolume } from "@rainbound/core/series/server/series";
 
 type NextVolumePromptProps = {
   next: NextVolume;

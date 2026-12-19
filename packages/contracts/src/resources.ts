@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ContentType, FileFormat, NotificationType, ReadingStatus } from "@rainbound/db/enums";
+import { ContentType, FileFormat, NotificationType, ReadingStatus } from "@rainbound/core/common/enums";
 
 import { dateSchema } from "./common";
 
@@ -344,6 +344,9 @@ export const SeriesSummarySchema = z
     reading: z.number().int(),
   })
   .meta({ id: "SeriesSummary" });
+
+/* Uma série da pessoa na aba Séries da estante (GET /v1/series). */
+export type SeriesSummary = z.output<typeof SeriesSummarySchema>;
 
 export const CatalogResultSchema = z
   .object({

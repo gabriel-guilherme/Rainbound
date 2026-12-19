@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import type { WidgetId } from "@rainbound/core/dashboardLayout";
+import type { WidgetId } from "@rainbound/core/widgets/dashboardLayout";
 
 import ActivityWidget from "./ActivityWidget";
 import BookStatus from "./BookStatus";
@@ -44,7 +44,7 @@ type WidgetComponent = ComponentType<WidgetProps>;
  * links para os livros. Props em types.ts; montagem em buildWidgetSections.
  *
  * Widget novo: criar o componente, registrar aqui e em WIDGET_IDS /
- * WIDGET_INFO (core/dashboardLayout.ts).
+ * WIDGET_INFO (core/widgets/dashboardLayout.ts).
  */
 export const WIDGETS = {
   status: BookStatus,

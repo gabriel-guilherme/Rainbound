@@ -3,8 +3,8 @@ import { LayoutGrid } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 
 import type { SpineBook } from "@rainbound/core/books/spine";
-import { AREA_VARIANT, getWidgetLook, type DashboardArea, type DashboardTab, type WidgetId } from "@rainbound/core/dashboardLayout";
-import { WIDGET_NEWS } from "@rainbound/core/widgetNews";
+import { AREA_VARIANT, getWidgetLook, type DashboardArea, type DashboardTab, type WidgetId } from "@rainbound/core/widgets/dashboardLayout";
+import { WIDGET_NEWS } from "@rainbound/core/widgets/widgetNews";
 
 import { layoutActions, useDashboardLayout, type WidgetPlace } from "@/lib/widgets/layout";
 import palette from "@/theme/palette";

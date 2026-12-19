@@ -4,7 +4,7 @@ import Link from "next/link";
 import { DEFAULT_COVER } from "@rainbound/core/books/labels";
 import { EXPLORE_LISTS, listStat, itemHref, type ExploreList } from "@rainbound/core/works/rules";
 import { itemKey } from "@rainbound/core/works/rules";
-import type { ExploreItem } from "@rainbound/core/works/server";
+import type { ExploreItem } from "@rainbound/core/works/server/works";
 
 /* Ranking da lateral (Mais lidas, Em alta): posição, capa pequena, nome e o número que ordena. */
 export default function RankingList({

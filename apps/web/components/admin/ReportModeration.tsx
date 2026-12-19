@@ -8,7 +8,7 @@ import {
 import ConfirmSubmitButton from "@/components/common/ConfirmSubmitButton";
 import { AccountStatus, Role } from "@rainbound/db/enums";
 import { commentIdFromUrl } from "@rainbound/core/reports/rules";
-import type { getReportModeration } from "@rainbound/core/views/admin";
+import type { getReportModeration } from "@rainbound/core/pages/server/admin";
 
 import { apiRequest } from "@/lib/api/server";
 

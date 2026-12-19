@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import type { listMyShelves as listShelves, listShelfPickerBooks as listPickerBooks } from "@rainbound/core/shelves/commands";
+import type { listMyShelves as listShelves, listShelfPickerBooks as listPickerBooks } from "@rainbound/core/shelves/server/commands";
 
 import { apiAction, apiActionResult, apiRequest } from "@/lib/api/server";
 

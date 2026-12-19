@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import BackButton from "@/components/common/BackButton";
 import ActivityDetail from "@/components/profile/ActivityDetail";
 import { requireApprovedUser } from "@/lib/auth/session";
-import type { getActivityView } from "@rainbound/core/views/activity";
+import type { getActivityView } from "@rainbound/core/pages/server/activity";
 
 import { apiPageData } from "@/lib/api/server";
 

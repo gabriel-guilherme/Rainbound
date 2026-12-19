@@ -1,5 +1,5 @@
-import { type YearInReading } from "@rainbound/core/reading/stats";
-import type { WidgetVariant } from "@rainbound/core/dashboardLayout";
+import { type YearInReading } from "@rainbound/core/reading/server/stats";
+import type { WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
 

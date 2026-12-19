@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { DEFAULT_COVER } from "@rainbound/core/books/labels";
-import { getReadPages } from "@rainbound/core/reading/pages";
+import { getReadPages } from "@rainbound/core/books/pages";
 
 import HomeRainWindow from "./HomeRainWindow";
 

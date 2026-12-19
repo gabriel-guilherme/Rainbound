@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { toggleCommentLikeAction } from "@/app/people/actions";
-import { activityHref, formatActivityWhen, type ActivityCommentView } from "@rainbound/core/reading/activityFormat";
+import { activityHref, formatActivityWhen, type ActivityCommentView } from "@rainbound/core/social/activityFormat";
 import { reportHref } from "@rainbound/core/reports/rules";
 
 import Avatar from "./Avatar";

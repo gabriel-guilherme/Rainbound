@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import { DEFAULT_COVER } from "@rainbound/core/books/labels";
 import { EXPLORE_LISTS, listStat, itemHref } from "@rainbound/core/works/rules";
 import { itemKey } from "@rainbound/core/works/rules";
-import type { ExploreItem } from "@rainbound/core/works/server";
+import type { ExploreItem } from "@rainbound/core/works/server/works";
 import { formatCreators } from "@rainbound/core/books/creators";
 
 /*

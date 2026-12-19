@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Política de Privacidade — Rainbou
 /*
  * Política de Privacidade (LGPD). Dado novo guardado sobre a pessoa,
  * fornecedor novo ou cookie novo: atualizar aqui (e a exportação em
- * core/account/server.ts). Mudança relevante: trocar LEGAL_VERSION.
+ * core/account/server/account.ts). Mudança relevante: trocar LEGAL_VERSION.
  */
 export default function PrivacyPage() {
   const accessLogMonths = Math.round(ACCESS_LOG_RETENTION_DAYS / 30.5);

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, SectionList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { activityHref } from "@rainbound/core/reading/activityFormat";
+import { activityHref } from "@rainbound/core/social/activityFormat";
 
 import NotificationRow from "@/components/notifications/NotificationRow";
 import { SITE_URL } from "@/lib/config";

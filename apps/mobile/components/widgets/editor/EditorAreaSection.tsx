@@ -12,7 +12,7 @@ import {
   WIDGET_INFO,
   WIDGET_LOOK_LABEL,
   type DashboardArea,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 
 import { tapFeedback } from "@/lib/haptics";
 import type { useLayoutDraft } from "@/lib/widgets/useLayoutDraft";

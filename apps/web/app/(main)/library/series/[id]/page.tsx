@@ -17,7 +17,7 @@ import { buildLibraryHref, SERIES_SHELF_PARAM } from "@rainbound/core/books/libr
 import { getSpineLook } from "@rainbound/core/books/spine";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { getSeriesForOwner } from "@rainbound/core/series/server";
+import type { getSeriesForOwner } from "@rainbound/core/series/server/series";
 
 import { apiPageData } from "@/lib/api/server";
 

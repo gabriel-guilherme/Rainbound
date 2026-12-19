@@ -1,6 +1,6 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 import { WIDGET_DATA_SCHEMAS, type WidgetData, type WidgetDataId } from "@rainbound/contracts/widgets";
 import type { z } from "zod";
 

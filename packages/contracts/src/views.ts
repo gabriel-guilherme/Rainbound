@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ReadingStatus } from "@rainbound/db/enums";
+import { ReadingStatus } from "@rainbound/core/common/enums";
 
 import { BookSchema, ReadingProgressSchema } from "./books";
 import { dateSchema } from "./common";

@@ -1,4 +1,4 @@
-import { ContentType } from "@rainbound/db/enums";
+import { ContentType } from "../common/enums";
 import { typeParam, typePluralLabel } from "../books/labels";
 import {
   buildLibraryHref,
@@ -7,7 +7,6 @@ import {
   type LibraryParams,
 } from "../books/library";
 import type { SpineBook } from "../books/spine";
-import type { listUserSeries } from "../series/server";
 
 import {
   arrangeShelves,
@@ -16,8 +15,6 @@ import {
   typeShelfKey,
   type ShelfSummary,
 } from "./rules";
-
-export type SeriesShelfItem = Awaited<ReturnType<typeof listUserSeries>>[number];
 
 export type ShelfGroup = {
   key: string;

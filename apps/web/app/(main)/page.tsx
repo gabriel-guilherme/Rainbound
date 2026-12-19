@@ -15,13 +15,13 @@ import WidgetNewsNotice from "@/components/widgets/WidgetNewsNotice";
 import WidgetSection from "@/components/widgets/WidgetSection";
 import { buildWidgetSections } from "@/components/widgets/buildWidgetSections";
 import { getCurrentUser, isApproved } from "@/lib/auth/session";
-import { DASHBOARD_LAYOUT_COOKIE, readDashboardLayout } from "@rainbound/core/dashboardLayout";
-import { HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@rainbound/core/homeSections";
+import { DASHBOARD_LAYOUT_COOKIE, readDashboardLayout } from "@rainbound/core/widgets/dashboardLayout";
+import { HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@rainbound/core/home/homeSections";
 import { HomeDataSchema } from "@rainbound/contracts/views";
 
 import { apiRequest } from "@/lib/api/server";
 import { getTimeZone } from "@/lib/streak/timeZone";
-import { WIDGET_NEWS } from "@rainbound/core/widgetNews";
+import { WIDGET_NEWS } from "@rainbound/core/widgets/widgetNews";
 
 /* Campos do cartão "Continuar" no Hero. */
 export default async function Home() {

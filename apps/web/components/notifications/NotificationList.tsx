@@ -7,7 +7,7 @@ import Avatar from "@/components/profile/Avatar";
 import FollowButton from "@/components/profile/FollowButton";
 import { describeNotification, formatNotificationWhen } from "@rainbound/core/notifications/format";
 import type { NotificationGroup } from "@rainbound/contracts/resources";
-import { activityHref } from "@rainbound/core/reading/activityFormat";
+import { activityHref } from "@rainbound/core/social/activityFormat";
 
 type NotificationListProps = {
   groups: NotificationGroup[];

@@ -19,9 +19,9 @@ import {
 } from "@rainbound/contracts/resources";
 
 import { BookPageSchema, HomeDataSchema, LibraryContextSchema } from "@rainbound/contracts/views";
-import { HOME_SECTION_IDS, type HomeSectionId } from "@rainbound/core/homeSections";
-import { getAccountSummary } from "@rainbound/core/views/account";
-import { getActivityView } from "@rainbound/core/views/activity";
+import { HOME_SECTION_IDS, type HomeSectionId } from "@rainbound/core/home/homeSections";
+import { getAccountSummary } from "@rainbound/core/pages/server/account";
+import { getActivityView } from "@rainbound/core/pages/server/activity";
 import {
   getAdminBadges,
   getAdminReports,
@@ -30,19 +30,19 @@ import {
   getAdminUsers,
   getExploreLinkStats,
   getReportModeration,
-} from "@rainbound/core/views/admin";
-import { getBookPage } from "@rainbound/core/views/bookPage";
-import { getHomeData } from "@rainbound/core/views/home";
-import { listLibrarySpines } from "@rainbound/core/books/libraryServer";
-import { getLibraryContext } from "@rainbound/core/views/library";
-import { getProfileFollows, getProfilePage } from "@rainbound/core/views/profile";
-import { getReaderView } from "@rainbound/core/views/reader";
-import { getSettings } from "@rainbound/core/views/settings";
-import { getRecentSpines } from "@rainbound/core/views/newBook";
-import { getShelfBookIds } from "@rainbound/core/shelves/server";
+} from "@rainbound/core/pages/server/admin";
+import { getBookPage } from "@rainbound/core/pages/server/bookPage";
+import { getHomeData } from "@rainbound/core/pages/server/home";
+import { listLibrarySpines } from "@rainbound/core/library/server/library";
+import { getLibraryContext } from "@rainbound/core/pages/server/library";
+import { getProfileFollows, getProfilePage } from "@rainbound/core/pages/server/profile";
+import { getReaderView } from "@rainbound/core/pages/server/reader";
+import { getSettings } from "@rainbound/core/pages/server/settings";
+import { getRecentSpines } from "@rainbound/core/pages/server/newBook";
+import { getShelfBookIds } from "@rainbound/core/shelves/server/shelves";
 import { prisma } from "@rainbound/db";
-import { getSeriesForBatch, getSeriesForOwner, listUserSeries } from "@rainbound/core/series/server";
-import { getSeriesPrefill, getWorkPrefill } from "@rainbound/core/works/prefill";
+import { getSeriesForBatch, getSeriesForOwner, listUserSeries } from "@rainbound/core/series/server/series";
+import { getSeriesPrefill, getWorkPrefill } from "@rainbound/core/works/server/prefill";
 
 import { endpoint } from "../http/endpoint";
 import { found } from "../http/errors";

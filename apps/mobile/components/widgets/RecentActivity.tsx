@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 
-import { activityKey } from "@rainbound/core/reading/activityFormat";
+import { activityKey } from "@rainbound/core/social/activityFormat";
 
 import { useWidgetData } from "@/lib/widgets/data";
 

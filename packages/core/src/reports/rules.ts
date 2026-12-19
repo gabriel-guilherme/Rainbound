@@ -1,4 +1,4 @@
-import { ReportKind, ReportStatus } from "@rainbound/db/enums";
+import { ReportKind, ReportStatus } from "../common/enums";
 
 /*
  * Denúncias e relatos de bug: tipos, limites e textos. Arquivo puro

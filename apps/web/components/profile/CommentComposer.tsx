@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import type { FormEvent, RefObject } from "react";
 
 import { fieldClass } from "@/components/common/fieldStyles";
-import { MAX_COMMENT_LENGTH, type ActivityCommentView } from "@rainbound/core/reading/activityFormat";
+import { MAX_COMMENT_LENGTH, type ActivityCommentView } from "@rainbound/core/social/activityFormat";
 
 type CommentComposerProps = {
   id: string;

@@ -1,0 +1,16 @@
+{
+  /*
+   * Só a parte cliente do core: tudo fora das pastas server/, sem o banco.
+   * Prova a cada checagem de tipos que o site e o app conseguem usar as
+   * regras puras sem levar servidor junto (o app vai para outro repositório).
+   */
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@rainbound/db": ["./types/no-database.d.ts"],
+      "@rainbound/db/*": ["./types/no-database.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/server/**"]
+}

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { MAX_RATING } from "@rainbound/core/books/labels";
 import { formatCreators } from "@rainbound/core/books/creators";
 import { type SpineBook } from "@rainbound/core/books/spine";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
 import StarRating from "@/components/books/StarRating";

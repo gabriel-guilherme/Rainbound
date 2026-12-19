@@ -17,7 +17,6 @@
     "@expo-google-fonts/instrument-sans": "^0.4.2",
     "@rainbound/contracts": "*",
     "@rainbound/core": "*",
-    "@rainbound/db": "*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@tanstack/react-query": "^5.108.8",
     "better-auth": "^1.7.30",

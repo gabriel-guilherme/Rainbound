@@ -1,4 +1,4 @@
-import type { WidgetId, WidgetLook } from "@rainbound/core/dashboardLayout";
+import type { WidgetId, WidgetLook } from "@rainbound/core/widgets/dashboardLayout";
 
 type WidgetThumbProps = {
   widget: WidgetId;

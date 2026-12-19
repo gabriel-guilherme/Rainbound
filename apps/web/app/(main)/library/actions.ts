@@ -12,7 +12,7 @@ import { apiRequest, apiRequestOrNull, isUserFacingError } from "@/lib/api/serve
  * Actions da estante. As da migração para a API (piloto: cadastro, envio do
  * arquivo e espaço) só repassam à API (apps/api, /v1) com o cookie da
  * pessoa e cuidam do que é do Next: revalidar as páginas e redirecionar.
- * A regra fica no core (packages/core/src/books/commands.ts).
+ * A regra fica no core (packages/core/src/library/server/bookCommands.ts).
  *
  * Erro que a pessoa pode corrigir volta como `{ error }`, e não como
  * exceção: em produção o Next esconde a mensagem de erros lançados em

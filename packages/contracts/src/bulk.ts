@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import { ReadingStatus } from "@rainbound/db/enums";
+import { ReadingStatus } from "@rainbound/core/common/enums";
 
 /* Ações em massa da estante (/v1/library/bulk/...): a seleção de livros e prateleiras. */
 
-/* No máximo MAX_BULK_ITEMS (core/books/bulkCommands.ts) por pedido. */
+/* No máximo MAX_BULK_ITEMS (core/library/server/bulkCommands.ts) por pedido. */
 const bulkIds = z.array(z.number().int().positive()).min(1).max(500);
 
 export const BulkBooksSchema = z.object({ bookIds: bulkIds }).meta({ id: "BulkBooks" });

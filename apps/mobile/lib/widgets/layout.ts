@@ -11,7 +11,7 @@ import {
   type DashboardTab,
   type WidgetId,
   type WidgetLook,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 
 import { persistedValue } from "../storage";
 

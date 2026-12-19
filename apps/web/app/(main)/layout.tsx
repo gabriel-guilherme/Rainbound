@@ -11,7 +11,7 @@ import { getCurrentUser, isApproved } from "@/lib/auth/session";
 import { LEGAL_VERSION } from "@rainbound/core/legal/info";
 import type { Appearance } from "@rainbound/core/preferences/rules";
 import type { TutorialId } from "@rainbound/core/tutorials/rules";
-import type { getAccountSummary } from "@rainbound/core/views/account";
+import type { getAccountSummary } from "@rainbound/core/pages/server/account";
 
 import { apiRequest } from "@/lib/api/server";
 

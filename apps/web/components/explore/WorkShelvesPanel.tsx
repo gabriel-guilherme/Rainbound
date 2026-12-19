@@ -1,4 +1,4 @@
-import type { ExploreWorkPage } from "@rainbound/core/works/workPage";
+import type { ExploreWorkPage } from "@rainbound/core/works/server/workPage";
 
 import ShelfTags from "./ShelfTags";
 import WorkPanel from "./WorkPanel";

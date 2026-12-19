@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import ProgressLabel from "@/components/books/ProgressLabel";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";

@@ -1,6 +1,6 @@
 import { formatCreators } from "@rainbound/core/books/creators";
 import { estimatePages, type SpineBook } from "@rainbound/core/books/spine";
-import { formatReadPages } from "@rainbound/core/reading/pages";
+import { formatReadPages } from "@rainbound/core/books/pages";
 
 /* Ajudantes dos widgets de livros (os mesmos do site, em components/widgets/parts/bookItem.ts). */
 

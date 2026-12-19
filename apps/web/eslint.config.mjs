@@ -22,8 +22,9 @@ const eslintConfig = defineConfig([
       /*
        * Fronteira com a API: o site não fala com o banco nem com os serviços
        * (R2, Cloudinary, e-mail). Dados vêm da API (lib/api/server.ts); do
-       * core, só as regras puras (rules, labels, params...). Tipos podem
-       * vir de qualquer lugar (`import type`), para tipar as respostas.
+       * core, só o que fica fora das pastas server/ (as regras puras de cada
+       * assunto). Tipos podem vir de qualquer lugar (`import type`), para
+       * tipar as respostas que ainda não têm contrato.
        */
       "@typescript-eslint/no-restricted-imports": [
         "error",
@@ -34,22 +35,7 @@ const eslintConfig = defineConfig([
           ],
           patterns: [
             {
-              group: [
-                "@rainbound/core/*/server",
-                "@rainbound/core/*/*Commands",
-                "@rainbound/core/*/commands",
-                "@rainbound/core/services/*",
-                "@rainbound/core/views/*",
-                "@rainbound/core/widgets/*",
-                "@rainbound/core/auth/server",
-                "@rainbound/core/books/libraryServer",
-                "@rainbound/core/books/upload",
-                "@rainbound/core/books/utils",
-                "@rainbound/core/works/lists",
-                "@rainbound/core/works/link",
-                "@rainbound/core/works/stats",
-                "@rainbound/core/runtime",
-              ],
+              group: ["@rainbound/core/**/server/**"],
               message: "Código de servidor do core: use a API (lib/api/server.ts) e importe só o tipo.",
               allowTypeImports: true,
             },

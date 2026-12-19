@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import { typeLabel } from "@rainbound/core/books/labels";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 import type { WidgetData } from "@rainbound/contracts/widgets";
 
 import { creatorsLabel } from "@/lib/books/bookItem";

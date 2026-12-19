@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { WIDGET_LOOKS } from "@rainbound/core/dashboardLayout";
-import { NotFoundError } from "@rainbound/core/errors";
-import { isLoadableWidget, loadWidgetFor, type LoadableWidgetId, type WIDGET_LOADERS } from "@rainbound/core/widgets/index";
+import { WIDGET_LOOKS } from "@rainbound/core/widgets/dashboardLayout";
+import { NotFoundError } from "@rainbound/core/common/errors";
+import { isLoadableWidget, loadWidgetFor, type LoadableWidgetId, type WIDGET_LOADERS } from "@rainbound/core/pages/server/widgets/index";
 import { WIDGET_DATA_SCHEMAS, WidgetDataSchema } from "@rainbound/contracts/widgets";
 
 import { endpoint } from "../http/endpoint";

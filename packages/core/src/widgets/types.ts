@@ -1,4 +1,4 @@
-import type { WidgetLook, WidgetVariant } from "../dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "./dashboardLayout";
 
 /*
  * O que todo carregador de widget recebe (a API monta: o dono, o fuso dele

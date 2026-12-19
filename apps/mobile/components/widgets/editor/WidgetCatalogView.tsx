@@ -2,9 +2,9 @@ import { ArrowLeft } from "lucide-react-native";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { WIDGET_INFO, type DashboardArea, type DashboardLayout, type WidgetId } from "@rainbound/core/dashboardLayout";
-import { AREA_SHORT_LABEL, findTab, placesOf, WIDGET_CATALOG } from "@rainbound/core/dashboardLayoutEdits";
-import { isNewWidget } from "@rainbound/core/widgetNews";
+import { WIDGET_INFO, type DashboardArea, type DashboardLayout, type WidgetId } from "@rainbound/core/widgets/dashboardLayout";
+import { AREA_SHORT_LABEL, findTab, placesOf, WIDGET_CATALOG } from "@rainbound/core/widgets/dashboardLayoutEdits";
+import { isNewWidget } from "@rainbound/core/widgets/widgetNews";
 
 import palette from "@/theme/palette";
 

@@ -3,7 +3,7 @@ import Image from "next/image";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
 import { DEFAULT_COVER } from "@rainbound/core/books/labels";
-import type { ActivityEvent } from "@rainbound/core/reading/activityFormat";
+import type { ActivityEvent } from "@rainbound/core/social/activityFormat";
 
 /*
  * Capa da página da atividade (ActivityDetail): a do livro (abre a janela

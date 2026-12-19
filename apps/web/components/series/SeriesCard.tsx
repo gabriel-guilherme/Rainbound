@@ -5,7 +5,7 @@ import BookSpine from "@/components/books/BookSpine";
 import { formatCreators } from "@rainbound/core/books/creators";
 import { typeLabel } from "@rainbound/core/books/labels";
 import { getSpineLookForBook } from "@rainbound/core/books/spine";
-import type { SeriesShelfItem } from "@rainbound/core/shelves/groups";
+import type { SeriesSummary as SeriesShelfItem } from "@rainbound/contracts/resources";
 
 const CARD_STEP_MS = 70;
 

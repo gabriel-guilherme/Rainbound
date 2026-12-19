@@ -3,7 +3,7 @@
 import { inferAdditionalFields, usernameClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
-import type { createAuth } from "@rainbound/core/auth/server";
+import type { createAuth } from "@rainbound/core/auth/server/auth";
 
 /* Os tipos da configuração do servidor (a mesma da API, sem os plugins de quem roda). */
 type Auth = ReturnType<typeof createAuth<[]>>;

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { type SpineBook } from "@rainbound/core/books/spine";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
 

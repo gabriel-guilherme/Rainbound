@@ -1,4 +1,4 @@
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ReadingStatus } from "../common/enums";
 
 import { isReadingStatus } from "../books/labels";
 import {

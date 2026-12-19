@@ -1,7 +1,7 @@
 import { Heart, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
-import { activityHref } from "@rainbound/core/reading/activityFormat";
+import { activityHref } from "@rainbound/core/social/activityFormat";
 import { getAvatar } from "@rainbound/core/profile/avatar";
 
 import Avatar from "@/components/profile/Avatar";

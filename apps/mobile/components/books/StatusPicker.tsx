@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 
 import { statusLabel, statusOptions } from "@rainbound/core/books/labels";
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ReadingStatus } from "@rainbound/core/common/enums";
 
 import { statusColors } from "@/lib/status";
 

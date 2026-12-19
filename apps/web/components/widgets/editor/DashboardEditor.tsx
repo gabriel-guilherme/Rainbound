@@ -4,11 +4,11 @@ import { LayoutGrid } from "lucide-react";
 import { useCallback, useRef, useState, useTransition } from "react";
 
 import { ModalCloseButton, modalClass, useModalExit } from "@/components/common/Modal";
-import type { DashboardLayout, WidgetId } from "@rainbound/core/dashboardLayout";
+import type { DashboardLayout, WidgetId } from "@rainbound/core/widgets/dashboardLayout";
 
 import EditorArea from "./EditorArea";
 import EditorFooter from "./EditorFooter";
-import { AREAS } from "@rainbound/core/dashboardLayoutEdits";
+import { AREAS } from "@rainbound/core/widgets/dashboardLayoutEdits";
 import { useLayoutDraft } from "./useLayoutDraft";
 import WidgetCatalog from "./WidgetCatalog";
 import WidgetPanel from "./WidgetPanel";
@@ -17,7 +17,7 @@ import WidgetPanel from "./WidgetPanel";
  * Editor da arrumação do Início: o mapa da home (EditorArea), as opções do
  * widget escolhido (WidgetPanel; no celular, uma folha que sobe) e o catálogo
  * (WidgetCatalog). Estado em useLayoutDraft; mudanças em
- * core/dashboardLayoutEdits.ts. Serve à home (cookie do aparelho) e ao perfil
+ * core/widgets/dashboardLayoutEdits.ts. Serve à home (cookie do aparelho) e ao perfil
  * (banco): quem usa passa as actions.
  */
 type DashboardEditorProps = {

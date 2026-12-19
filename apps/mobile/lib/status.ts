@@ -1,4 +1,4 @@
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ReadingStatus } from "@rainbound/core/common/enums";
 
 import palette from "@/theme/palette";
 

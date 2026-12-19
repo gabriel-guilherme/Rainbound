@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Droplet } from "lucide-react";
 
-import type { WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 import { goalSeconds, toMinutes, type StreakSummary } from "@rainbound/core/streak/rules";
 
 import AnimatedNumber from "@/components/common/AnimatedNumber";

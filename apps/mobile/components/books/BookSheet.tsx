@@ -7,7 +7,7 @@ import { formatCreators } from "@rainbound/core/books/creators";
 import { typeLabel } from "@rainbound/core/books/labels";
 import type { SpineBook } from "@rainbound/core/books/spine";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ReadingStatus } from "@rainbound/core/common/enums";
 
 import BottomSheet from "@/components/common/BottomSheet";
 import Button from "@/components/common/Button";

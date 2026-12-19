@@ -3,8 +3,8 @@ import { z } from "zod";
 import { CatalogResultSchema } from "@rainbound/contracts/resources";
 import { allowedCoverUrl } from "@rainbound/core/books/covers";
 import { MAX_QUERY_LENGTH, MIN_QUERY_LENGTH, parseCatalogType } from "@rainbound/core/search/rules";
-import { searchCatalog } from "@rainbound/core/search/server";
-import { COVERS_PER_REQUEST, findVolumeCovers } from "@rainbound/core/search/volumeCovers";
+import { searchCatalog } from "@rainbound/core/search/server/search";
+import { COVERS_PER_REQUEST, findVolumeCovers } from "@rainbound/core/search/server/volumeCovers";
 import { parseSeriesName, parseVolumeNumber } from "@rainbound/core/series/rules";
 import { parseVolumeNames } from "@rainbound/core/series/titles";
 

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { attachSwipe } from "@/lib/swipe";
 import { EXPLORE_LISTS, itemKey } from "@rainbound/core/works/rules";
-import type { ShowcaseSlide } from "@rainbound/core/works/lists";
+import type { ShowcaseSlide } from "@rainbound/core/works/server/lists";
 
 import ExploreHeroSlide from "./ExploreHeroSlide";
 

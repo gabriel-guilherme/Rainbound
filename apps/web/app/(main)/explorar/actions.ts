@@ -1,6 +1,6 @@
 "use server";
 
-import type { ShelfActionState } from "@rainbound/core/works/commands";
+import type { ShelfActionState } from "@rainbound/core/library/server/exploreCommands";
 
 import { apiActionResult } from "@/lib/api/server";
 

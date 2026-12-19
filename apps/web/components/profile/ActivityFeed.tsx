@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import { loadFeed } from "@/app/people/actions";
 import { useLoadMore } from "@/components/common/useLoadMore";
-import type { FollowingFeedPage } from "@rainbound/core/profile/feed";
+import type { FollowingFeedPage } from "@rainbound/core/social/server/feed";
 
 import ActivityItem from "./ActivityItem";
 

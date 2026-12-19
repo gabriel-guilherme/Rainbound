@@ -12,10 +12,10 @@ import {
   type DashboardArea,
   type DashboardLayout,
   type WidgetLook,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 
 import { iconButtonClass, optionButtonClass, sectionLabelClass } from "./editorStyles";
-import { AREAS, AREA_SHORT_LABEL, canReceive, findTab, type WidgetSlot } from "@rainbound/core/dashboardLayoutEdits";
+import { AREAS, AREA_SHORT_LABEL, canReceive, findTab, type WidgetSlot } from "@rainbound/core/widgets/dashboardLayoutEdits";
 import WidgetThumb from "./WidgetThumb";
 
 type WidgetPanelProps = {

@@ -1,6 +1,6 @@
 "use server";
 
-import type { listMySeriesCandidates as listCandidates, listMySeriesSlots as listSlots } from "@rainbound/core/series/bookCommands";
+import type { listMySeriesCandidates as listCandidates, listMySeriesSlots as listSlots } from "@rainbound/core/library/server/seriesBookCommands";
 
 import { apiActionResult, apiRequest } from "@/lib/api/server";
 

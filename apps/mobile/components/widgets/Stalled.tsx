@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 import type { WidgetData } from "@rainbound/contracts/widgets";
 
 import { clampProgress, formatDaysAgo } from "@/lib/books/bookItem";

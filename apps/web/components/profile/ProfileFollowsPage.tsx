@@ -4,7 +4,7 @@ import Link from "next/link";
 import PageTabs from "@/components/common/PageTabs";
 import { requireApprovedUser } from "@/lib/auth/session";
 import { FOLLOW_LIST_LIMIT } from "@rainbound/core/profile/rules";
-import type { getProfileFollows } from "@rainbound/core/views/profile";
+import type { getProfileFollows } from "@rainbound/core/pages/server/profile";
 
 import { apiPageData } from "@/lib/api/server";
 

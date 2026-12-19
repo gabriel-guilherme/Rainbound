@@ -20,7 +20,7 @@ import { requireApprovedUser } from "@/lib/auth/session";
 import { Role } from "@rainbound/db/enums";
 import { DEFAULT_READER_PREFERENCES, parseUserPreferences } from "@rainbound/core/preferences/rules";
 import { getAvatar } from "@rainbound/core/profile/avatar";
-import type { getSettings } from "@rainbound/core/views/settings";
+import type { getSettings } from "@rainbound/core/pages/server/settings";
 
 import { apiRequest } from "@/lib/api/server";
 

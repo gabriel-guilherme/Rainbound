@@ -9,7 +9,7 @@ import ExploreListGrid from "@/components/explore/ExploreListGrid";
 import ExploreRankings from "@/components/explore/ExploreRankings";
 import ExploreShowcase from "@/components/explore/ExploreShowcase";
 import { getViewerId } from "@/lib/auth/session";
-import type { getExploreCommunity } from "@rainbound/core/views/explore";
+import type { getExploreCommunity } from "@rainbound/core/pages/server/explore";
 
 import { apiRequest } from "@/lib/api/server";
 import {

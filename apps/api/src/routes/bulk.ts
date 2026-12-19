@@ -12,7 +12,7 @@ import {
   setBooksPrivacy,
   setBooksShelf,
   setBooksStatus,
-} from "@rainbound/core/books/bulkCommands";
+} from "@rainbound/core/library/server/bulkCommands";
 
 import { endpoint } from "../http/endpoint";
 import { rule } from "../http/errors";

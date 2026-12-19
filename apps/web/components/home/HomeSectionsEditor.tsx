@@ -11,7 +11,7 @@ import {
   HOME_SECTION_IDS,
   HOME_SECTION_INFO,
   type HomeSectionId,
-} from "@rainbound/core/homeSections";
+} from "@rainbound/core/home/homeSections";
 
 /* Botão "Editar seções" e a janela de arrumar as seções da home. */
 export default function HomeSectionsEditor({ sections }: { sections: HomeSectionId[] }) {

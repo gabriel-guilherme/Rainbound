@@ -16,7 +16,7 @@ import {
   type ActivityCommentView,
   type ActivityEvent,
   type ActivitySocial,
-} from "@rainbound/core/reading/activityFormat";
+} from "@rainbound/core/social/activityFormat";
 
 import ActivityComments from "./ActivityComments";
 import ActivityDetailCover from "./ActivityDetailCover";

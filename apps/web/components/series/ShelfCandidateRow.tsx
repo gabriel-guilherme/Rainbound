@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { fieldClass } from "@/components/common/fieldStyles";
 import { DEFAULT_COVER } from "@rainbound/core/books/labels";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { SeriesCandidate } from "@rainbound/core/series/server";
+import type { SeriesCandidate } from "@rainbound/core/series/server/series";
 import { formatCreators } from "@rainbound/core/books/creators";
 
 type ShelfCandidateRowProps = {

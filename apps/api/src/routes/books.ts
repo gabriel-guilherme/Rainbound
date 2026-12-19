@@ -11,10 +11,10 @@ import {
   UploadTicketSchema,
 } from "@rainbound/contracts/books";
 import { IdParamSchema } from "@rainbound/contracts/common";
-import { createBookFromForm, deleteOwnBook } from "@rainbound/core/books/commands";
-import { getLibraryBook, listLibraryBooks } from "@rainbound/core/books/libraryServer";
-import { getStorageUsage } from "@rainbound/core/books/quota";
-import { createBookUploadUrl } from "@rainbound/core/books/upload";
+import { createBookFromForm, deleteOwnBook } from "@rainbound/core/library/server/bookCommands";
+import { getLibraryBook, listLibraryBooks } from "@rainbound/core/library/server/library";
+import { getStorageUsage } from "@rainbound/core/books/server/quota";
+import { createBookUploadUrl } from "@rainbound/core/books/server/upload";
 
 import { ApiError } from "../http/errors";
 import { authErrors, createRouter, errorResponses, json, notFound, security } from "../http/openapi";

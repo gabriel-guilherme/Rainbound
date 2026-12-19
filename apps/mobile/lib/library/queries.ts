@@ -2,7 +2,7 @@ import { useInfiniteQuery, useQuery, type QueryClient } from "@tanstack/react-qu
 
 import { LibrarySpineListSchema, ListBooksResponseSchema, StorageUsageSchema } from "@rainbound/contracts/books";
 import { toSpineBook } from "@rainbound/core/books/spine";
-import type { LibraryPageState } from "@rainbound/core/books/libraryPage";
+import type { LibraryPageState } from "@rainbound/core/library/libraryPage";
 import { LibraryContextSchema } from "@rainbound/contracts/views";
 
 import { apiFetch } from "../api";

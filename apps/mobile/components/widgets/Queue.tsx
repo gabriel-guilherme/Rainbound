@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { getLastName } from "@rainbound/core/books/spine";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 import type { WidgetData } from "@rainbound/contracts/widgets";
 
 import { creatorsLabel } from "@/lib/books/bookItem";

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ContentType, FileFormat, ReadingStatus, ReleaseStatus } from "@rainbound/db/enums";
+import { ContentType, FileFormat, ReadingStatus, ReleaseStatus } from "@rainbound/core/common/enums";
 
 import { dateSchema } from "./common";
 import { SpineBookSchema } from "./resources";

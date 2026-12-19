@@ -3,8 +3,8 @@ import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { DashboardLayout } from "@rainbound/core/dashboardLayout";
-import { AREAS } from "@rainbound/core/dashboardLayoutEdits";
+import type { DashboardLayout } from "@rainbound/core/widgets/dashboardLayout";
+import { AREAS } from "@rainbound/core/widgets/dashboardLayoutEdits";
 
 import { confirmFeedback } from "@/lib/haptics";
 import { layoutActions } from "@/lib/widgets/layout";

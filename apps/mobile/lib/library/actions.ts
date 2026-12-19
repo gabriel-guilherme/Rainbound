@@ -1,4 +1,4 @@
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ReadingStatus } from "@rainbound/core/common/enums";
 import type { LibraryPreferences } from "@rainbound/core/preferences/library";
 
 import { apiFetch } from "../api";

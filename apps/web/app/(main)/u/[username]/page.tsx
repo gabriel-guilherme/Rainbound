@@ -11,7 +11,7 @@ import { requireApprovedUser } from "@/lib/auth/session";
 import { PROFILE_HIDDEN_WIDGETS } from "@rainbound/core/profile/layout";
 import { cache } from "react";
 
-import type { getProfilePage } from "@rainbound/core/views/profile";
+import type { getProfilePage } from "@rainbound/core/pages/server/profile";
 
 import { apiPageData } from "@/lib/api/server";
 

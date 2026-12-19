@@ -2,7 +2,7 @@ import { ListOrdered } from "lucide-react-native";
 import { Fragment, useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import type { HomeSectionId } from "@rainbound/core/homeSections";
+import type { HomeSectionId } from "@rainbound/core/home/homeSections";
 
 import type { HomeData } from "@/lib/home/queries";
 import { useHomeSections } from "@/lib/home/sections";

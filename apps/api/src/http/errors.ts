@@ -4,8 +4,8 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { ZodError } from "zod";
 
 import type { ApiErrorBody, ApiErrorCode } from "@rainbound/contracts/common";
-import { StorageLimitError } from "@rainbound/core/books/quota";
-import { NotFoundError, RuleError } from "@rainbound/core/errors";
+import { StorageLimitError } from "@rainbound/core/books/server/quota";
+import { NotFoundError, RuleError } from "@rainbound/core/common/errors";
 
 /*
  * Erros da API, sempre no formato ApiError ({ error: { code, message } }).

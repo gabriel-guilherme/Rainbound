@@ -1,4 +1,4 @@
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 /*
  * Props de todo widget: a versão do carrossel ("wide" em cima, "tall" embaixo)
