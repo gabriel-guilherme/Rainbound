@@ -1,9 +1,9 @@
-import { addDays, weekdayOf } from "@rainbound/core/streak/rules";
+import { addDays, weekdayOf } from "./rules";
 
 /*
  * Mapa da "Atividade do ano": colunas de semanas (domingo a sábado), um
  * quadradinho por dia, mais forte quanto mais a pessoa leu em relação à
- * meta diária. Funções puras (ActivityCard).
+ * meta diária. Funções puras (ActivityCard no site, ActivityWidget no app).
  */
 
 export type ActivityDay = { seconds: number; met: boolean };
