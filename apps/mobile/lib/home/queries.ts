@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import type { SpineBook } from "@rainbound/core/books/spine";
+import { HomeDataSchema, type HomeData } from "@rainbound/contracts/views";
 import type { Avatar } from "@rainbound/core/profile/avatar";
 import type { StreakSummary } from "@rainbound/core/streak/rules";
 
@@ -9,27 +9,10 @@ import { apiFetch } from "../api";
 import { setSummary } from "../streak/store";
 import { useHomeSections } from "./sections";
 
-export type ContinueBook = {
-  id: string;
-  title: string;
-  coverUrl: string | null;
-  filePath: string | null;
-  progress: { percentage: number; currentPosition: number; totalPositions: number | null; locator: string | null } | null;
-};
-
+export type { HomeData };
+export type ContinueBook = NonNullable<HomeData["continueReading"]>;
 /* Um trecho de anotação para "Pequenos pensamentos". */
-export type Thought = { title: string; note: string };
-
-/* O que o app usa de GET /v1/me/home (core/views/home.ts). */
-export type HomeData = {
-  continueReading: ContinueBook | null;
-  streak: StreakSummary;
-  /* Conteúdo das seções escolhidas (vazio para as que não estão no Início). */
-  thoughts: Thought[];
-  recent: SpineBook[];
-  /* Só o que o Início usa das preferências da conta. */
-  preferences: { seenWidgetNews?: string | null };
-};
+export type Thought = HomeData["thoughts"][number];
 
 export const HOME_KEY = ["home"] as const;
 
@@ -42,7 +25,7 @@ export function useHome() {
   const sections = [...useHomeSections()].sort().join(",");
   const query = useQuery({
     queryKey: [...HOME_KEY, sections],
-    queryFn: () => apiFetch<HomeData>("/v1/me/home", { query: { sections } }),
+    queryFn: () => apiFetch("/v1/me/home", { query: { sections }, schema: HomeDataSchema }),
     placeholderData: (previous) => previous,
   });
 

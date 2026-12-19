@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadFavoritesData } from "@rainbound/core/widgets/favorites";
+import type { WidgetData } from "@rainbound/contracts/widgets";
 
 import { creatorsLabel } from "@/lib/books/bookItem";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";
 import BookStack from "./parts/BookStack";
@@ -16,11 +16,11 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type RatedBook = WidgetData<typeof loadFavoritesData>["favorites"][number];
+type RatedBook = WidgetData<"favorites">["favorites"][number];
 
 /* "Favoritos": os livros com as notas mais altas e, embaixo, como as estrelas se dividem. */
 export default function Favorites({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadFavoritesData>("favorites", variant, look);
+  const query = useWidgetData("favorites", variant, look);
 
   return (
     <WidgetCard title="Favoritos">

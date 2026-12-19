@@ -4,7 +4,6 @@ import { Text, View } from "react-native";
 
 import type { SpineBook } from "@rainbound/core/books/spine";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadNearlyData } from "@rainbound/core/widgets/nearly";
 
 import { clampProgress, remainingLabel } from "@/lib/books/bookItem";
 import { useWidgetData } from "@/lib/widgets/data";
@@ -23,7 +22,7 @@ const EYEBROW = "Mais perto do fim";
 
 /* "Quase lá": livros em leitura acima de 70%, do mais perto do fim para o mais longe. */
 export default function Nearly({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadNearlyData>("nearly", variant, look);
+  const query = useWidgetData("nearly", variant, look);
 
   return (
     <WidgetCard title="Quase lá" action={{ label: "Ver todos", onPress: () => router.push("/estante") }}>

@@ -32,7 +32,10 @@ export async function loadNewChaptersData({ variant, owner, isOwner }: WidgetDat
   const upcoming = books
     .filter((book) => book.releaseStatus === ReleaseStatus.ONGOING && book.releaseWeekday !== null)
     .filter((book) => toSpineBook(book).newChapters === 0)
-    .map((book) => ({ book, inDays: ((book.releaseWeekday as number) - today + 7) % 7 || 7 }))
+    .map((book) => ({
+      book: { id: book.id, title: book.title, releaseWeekday: book.releaseWeekday as number },
+      inDays: ((book.releaseWeekday as number) - today + 7) % 7 || 7,
+    }))
     .sort((a, b) => a.inDays - b.inDays)
     .slice(0, 3);
 

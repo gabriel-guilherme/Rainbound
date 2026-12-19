@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  BookQuickViewSchema,
   ChapterInputSchema,
   ChapterReleaseSchema,
   FeaturedInputSchema,
@@ -56,7 +57,7 @@ endpoint(bookPageRoutes, {
   tags,
   summary: "Dados da janela rápida do livro",
   params: IdParamSchema,
-  response: z.unknown(),
+  response: BookQuickViewSchema,
   handler: async ({ user, params }) => found(await getBookQuickViewData(user.id, params.id), "Livro não encontrado."),
 });
 

@@ -5,12 +5,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, SectionList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import type { NotificationGroup } from "@rainbound/core/notifications/server";
 import { activityHref } from "@rainbound/core/reading/activityFormat";
 
 import NotificationRow from "@/components/notifications/NotificationRow";
 import { SITE_URL } from "@/lib/config";
-import { markAllRead, useNotificationPages } from "@/lib/notifications/queries";
+import { markAllRead, useNotificationPages, type NotificationGroup } from "@/lib/notifications/queries";
 import palette from "@/theme/palette";
 
 const dayFormat = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });

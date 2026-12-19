@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadStalledData } from "@rainbound/core/widgets/stalled";
+import type { WidgetData } from "@rainbound/contracts/widgets";
 
 import { clampProgress, formatDaysAgo } from "@/lib/books/bookItem";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookCardRow from "./parts/BookCardRow";
 import BookLinkList from "./parts/BookLinkList";
@@ -18,7 +18,7 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type StalledBook = WidgetData<typeof loadStalledData>["shown"][number];
+type StalledBook = WidgetData<"stalled">["shown"][number];
 
 const detailOf = (book: StalledBook) => `${clampProgress(book)}% · ${formatDaysAgo(book.days)}`;
 
@@ -27,7 +27,7 @@ const detailOf = (book: StalledBook) => `${clampProgress(book)}% · ${formatDays
  * diferenciar do "Quase lá".
  */
 export default function Stalled({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadStalledData>("stalled", variant, look);
+  const query = useWidgetData("stalled", variant, look);
 
   return (
     <WidgetCard title="Parados" action={{ label: "Ver todos", onPress: () => router.push("/estante") }}>

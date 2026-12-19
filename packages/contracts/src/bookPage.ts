@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { ContentType, FileFormat, ReadingStatus } from "@rainbound/db/enums";
+
 import { dateSchema } from "./common";
 
 /* Página do livro (/v1/books/{id}/...): privacidade, cor da lombada, notas, progresso manual, capítulos e o formulário. */
@@ -57,3 +59,31 @@ export const ChapterReleaseSchema = z
 export const UpdateBookFormSchema = z
   .record(z.string(), z.any())
   .meta({ id: "UpdateBookForm", description: "Os campos do formulário da página do livro (title, creator, status, cover...)" });
+
+/* Janela rápida do livro (GET /v1/books/{id}/quick-view): notas e prateleiras só para o dono. */
+export const BookQuickViewSchema = z
+  .object({
+    id: z.number().int(),
+    isOwner: z.boolean(),
+    title: z.string(),
+    creator: z.string().nullable(),
+    description: z.string().nullable(),
+    type: z.enum(ContentType),
+    format: z.enum(FileFormat).nullable(),
+    status: z.enum(ReadingStatus),
+    coverUrl: z.string().nullable(),
+    hasFile: z.boolean(),
+    readUrl: z.string().nullable(),
+    pageCount: z.number().int().nullable(),
+    rating: z.number().int().nullable(),
+    notes: z.array(z.object({ id: z.number().int(), text: z.string(), location: z.string().nullable() })),
+    percentage: z.number(),
+    readPages: z.object({ current: z.number(), total: z.number() }).nullable(),
+    startedAt: dateSchema.nullable(),
+    finishedAt: dateSchema.nullable(),
+    createdAt: dateSchema,
+    shelves: z.array(z.object({ id: z.number().int(), name: z.string(), color: z.string() })),
+  })
+  .meta({ id: "BookQuickView" });
+
+export type BookQuickView = z.output<typeof BookQuickViewSchema>;

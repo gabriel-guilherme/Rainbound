@@ -3,8 +3,8 @@ const expoConfig = require("eslint-config-expo/flat");
 
 /*
  * Fronteira com a API, como no site: o app não fala com o banco nem com os
- * serviços; do core, só as regras puras. Tipos podem vir do core (`import
- * type`) até as respostas ganharem contratos em packages/contracts.
+ * serviços; do core, só as regras puras. As respostas da API têm tipo em
+ * packages/contracts, então nem o tipo do código de servidor entra aqui.
  */
 const SERVER_CODE = [
   "@rainbound/core/*/server",
@@ -41,8 +41,7 @@ module.exports = defineConfig([
           patterns: [
             {
               group: SERVER_CODE,
-              message: "Código de servidor do core: use a API (lib/api.ts) e importe só o tipo.",
-              allowTypeImports: true,
+              message: "Código de servidor do core: use a API (lib/api.ts); os tipos das respostas ficam em @rainbound/contracts.",
             },
           ],
         },

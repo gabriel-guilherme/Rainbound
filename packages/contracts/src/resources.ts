@@ -148,11 +148,16 @@ const commentFields = {
   replyCount: z.number().int(),
 };
 
-/* Respostas têm um nível só: as de uma resposta ficam no mesmo fio. */
-const ReplySchema = z.object({ ...commentFields, replies: z.array(z.unknown()).meta({ description: "Sempre vazio" }) });
+type ActivityCommentShape = typeof commentFields & { readonly replies: z.ZodArray<z.ZodObject<ActivityCommentShape>> };
 
-export const ActivityCommentSchema = z
-  .object({ ...commentFields, replies: z.array(ReplySchema) })
+/* Respostas têm um nível só (as de uma resposta ficam no mesmo fio): `replies` de uma resposta vem vazio. */
+export const ActivityCommentSchema: z.ZodObject<ActivityCommentShape> = z
+  .object({
+    ...commentFields,
+    get replies() {
+      return z.array(ActivityCommentSchema);
+    },
+  })
   .meta({ id: "ActivityComment" });
 
 export const ActivitySocialSchema = z
@@ -223,6 +228,10 @@ export const NotificationGroupSchema = z
 export const NotificationPageSchema = z
   .object({ groups: z.array(NotificationGroupSchema), nextCursor: z.string().nullable() })
   .meta({ id: "NotificationPage" });
+
+/* Uma linha de notificações (um grupo do mesmo tipo, dia e atividade) e uma página delas. */
+export type NotificationGroup = z.output<typeof NotificationGroupSchema>;
+export type NotificationPage = z.output<typeof NotificationPageSchema>;
 
 /* ---- Explorar ---- */
 
@@ -356,6 +365,15 @@ export const NextVolumeSchema = z
   .object({
     series: z.object({ id: z.number().int(), name: z.string() }),
     volumeNumber: z.number(),
-    choice: z.record(z.string(), z.unknown()).meta({ description: 'kind: "book" (com o livro) ou o volume que falta' }),
+    choice: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("missing"), volumeNumber: z.number() }),
+      z.object({ kind: z.literal("complete") }),
+      z.object({ kind: z.literal("caughtUp") }),
+      z.object({
+        kind: z.literal("book"),
+        volumeNumber: z.number(),
+        book: z.object({ id: z.number().int(), title: z.string(), coverUrl: z.string().nullable(), hasFile: z.boolean() }),
+      }),
+    ]),
   })
   .meta({ id: "NextVolume" });

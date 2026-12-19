@@ -2,10 +2,10 @@ import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
 import { shelfTitleColor } from "@rainbound/core/shelves/rules";
-import type { loadShelvesData } from "@rainbound/core/widgets/shelves";
+import type { WidgetData } from "@rainbound/contracts/widgets";
 
 import { resolveColor } from "@/lib/colors";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";
 import Cover from "@/components/books/Cover";
@@ -16,13 +16,13 @@ import WidgetState from "./WidgetState";
 
 const COVERS_PER_SHELF = 4;
 
-type ShelfItem = WidgetData<typeof loadShelvesData>["shelves"][number];
+type ShelfItem = WidgetData<"shelves">["shelves"][number];
 
 const countLabel = (count: number) => `${count} ${count === 1 ? "livro" : "livros"}`;
 
 /* "Prateleiras": as da pessoa, na ordem dela, com quantos livros e os últimos colocados. */
 export default function ShelvesWidget({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadShelvesData>("shelves", variant, look);
+  const query = useWidgetData("shelves", variant, look);
 
   return (
     <WidgetCard title="Prateleiras" action={{ label: "Ver estante", onPress: () => router.push("/estante") }}>

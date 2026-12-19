@@ -2,9 +2,9 @@ import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { loadSeriesData } from "@rainbound/core/widgets/series";
+import type { WidgetData } from "@rainbound/contracts/widgets";
 
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";
 import Cover from "@/components/books/Cover";
@@ -16,7 +16,7 @@ import WidgetState from "./WidgetState";
 /* Lombadas por série na versão lombada (as primeiras em ordem). */
 const SPINES_PER_SERIES = 16;
 
-type SeriesItem = WidgetData<typeof loadSeriesData>["series"][number];
+type SeriesItem = WidgetData<"series">["series"][number];
 
 const progressLabel = (item: SeriesItem) => `${item.read} de ${item.total}${item.totalKnown ? "" : "+"} lidos`;
 
@@ -25,7 +25,7 @@ const progressLabel = (item: SeriesItem) => `${item.read} de ${item.total}${item
  * recente para a mais antiga. Tocar na capa abre o próximo volume.
  */
 export default function SeriesWidget({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadSeriesData>("series", variant, look);
+  const query = useWidgetData("series", variant, look);
 
   return (
     <WidgetCard title="Séries em andamento" action={{ label: "Ver todas", onPress: () => router.push("/estante") }}>

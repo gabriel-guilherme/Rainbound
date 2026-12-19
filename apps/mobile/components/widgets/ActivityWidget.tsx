@@ -3,7 +3,6 @@ import { ScrollView, Text, View } from "react-native";
 
 import { buildActivityWeeks, yearTotals, type ActivityWeek } from "@rainbound/core/streak/activityGrid";
 import { addDays, formatDuration, weekdayOf } from "@rainbound/core/streak/rules";
-import type { loadActivityData } from "@rainbound/core/widgets/activity";
 
 import { useWidgetData } from "@/lib/widgets/data";
 import { useReadingDays } from "@/lib/widgets/readingDays";
@@ -32,7 +31,7 @@ function formatTotal(seconds: number) {
  * os anteriores; lado a lado: os últimos 4 meses.
  */
 export default function ActivityWidget({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadActivityData>("activity", variant, look);
+  const query = useWidgetData("activity", variant, look);
   const reading = useReadingDays(query.data?.summary, query.data?.days);
   const [year, setYear] = useState<number | null>(null);
 

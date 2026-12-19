@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 
 import { typePluralLabel } from "@rainbound/core/books/labels";
-import type { loadTypesData } from "@rainbound/core/widgets/contentTypes";
 
 import { useWidgetData } from "@/lib/widgets/data";
 
@@ -11,7 +10,7 @@ import WidgetState from "./WidgetState";
 
 /* "Estante por tipo": quantos de cada tipo e quantos já lidos. */
 export default function TypesWidget({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadTypesData>("types", variant, look);
+  const query = useWidgetData("types", variant, look);
   const wide = variant === "wide";
 
   return (

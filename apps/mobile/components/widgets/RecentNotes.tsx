@@ -1,10 +1,10 @@
 import { ScrollView, Text, View } from "react-native";
 
 import { getSpineLookForBook } from "@rainbound/core/books/spine";
-import type { loadRecentNotesData } from "@rainbound/core/widgets/notes";
+import type { WidgetData } from "@rainbound/contracts/widgets";
 
 import { resolveColor } from "@/lib/colors";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";
 import Cover from "@/components/books/Cover";
@@ -12,13 +12,13 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type Note = WidgetData<typeof loadRecentNotesData>["notes"][number];
+type Note = WidgetData<"notes">["notes"][number];
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
 
 /* "Notas recentes": as últimas anotações com o livro, a página e a data. */
 export default function RecentNotes({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadRecentNotesData>("notes", variant, look);
+  const query = useWidgetData("notes", variant, look);
 
   const cards = query.data?.notes.map((note) => <NoteCard key={note.id} note={note} spine={look === "spine"} wide={variant === "wide"} />);
 

@@ -1,8 +1,8 @@
 import { Pressable, Text, View } from "react-native";
 
 import { describeNotification, formatNotificationWhen } from "@rainbound/core/notifications/format";
-import type { NotificationGroup } from "@rainbound/core/notifications/server";
 
+import type { NotificationGroup } from "@/lib/notifications/queries";
 import Avatar from "@/components/common/Avatar";
 
 const SHOWN_AVATARS = 2;

@@ -18,6 +18,7 @@ import {
   StreakSummarySchema,
 } from "@rainbound/contracts/resources";
 
+import { BookPageSchema, HomeDataSchema, LibraryContextSchema } from "@rainbound/contracts/views";
 import { HOME_SECTION_IDS, type HomeSectionId } from "@rainbound/core/homeSections";
 import { getAccountSummary } from "@rainbound/core/views/account";
 import { getActivityView } from "@rainbound/core/views/activity";
@@ -72,7 +73,7 @@ endpoint(viewRoutes, {
   tags: account,
   summary: "Início: continuar, sequência, preferências e as seções escolhidas",
   query: z.object({ sections: z.string().optional().meta({ description: "Seções separadas por vírgula" }) }),
-  response: z.unknown(),
+  response: HomeDataSchema,
   handler: ({ user, query, c }) => {
     const sections = (query.sections ?? "")
       .split(",")
@@ -94,7 +95,7 @@ endpoint(viewRoutes, {
     de: z.string().optional(),
     ate: z.string().optional(),
   }),
-  response: z.unknown(),
+  response: BookPageSchema,
   handler: ({ user, params, query }) => getBookPage(user.id, params.id, query.lote ? query : null),
 });
 
@@ -153,7 +154,7 @@ endpoint(viewRoutes, {
   path: "/library/context",
   tags: ["Estante"],
   summary: "Escolhas salvas da estante, prateleiras e quantas séries",
-  response: z.unknown(),
+  response: LibraryContextSchema,
   handler: ({ user }) => getLibraryContext(user.id),
 });
 

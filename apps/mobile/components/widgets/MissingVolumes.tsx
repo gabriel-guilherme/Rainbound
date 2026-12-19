@@ -2,11 +2,11 @@ import { ScrollView, Text, View } from "react-native";
 
 import { getSpineLook } from "@rainbound/core/books/spine";
 import { formatVolumeRanges } from "@rainbound/core/series/rules";
-import type { loadMissingVolumesData } from "@rainbound/core/widgets/missing";
+import type { WidgetData } from "@rainbound/contracts/widgets";
 
 import BookSpine from "@/components/books/BookSpine";
 import Plank from "@/components/books/Plank";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import Cover from "@/components/books/Cover";
 import { useWidget } from "./widgetContext";
@@ -18,7 +18,7 @@ import WidgetState from "./WidgetState";
 const SLOTS_PER_SERIES = 40;
 const SCALE = 0.5;
 
-type MissingItem = WidgetData<typeof loadMissingVolumesData>["series"][number];
+type MissingItem = WidgetData<"missing">["series"][number];
 
 const missingLabel = (item: MissingItem) => `${item.missing.length === 1 ? "falta" : "faltam"} ${formatVolumeRanges(item.missing)}`;
 
@@ -27,7 +27,7 @@ const missingLabel = (item: MissingItem) => `${item.missing.length === 1 ? "falt
  * volume que a pessoa tem), como uma lista de compras.
  */
 export default function MissingVolumes({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadMissingVolumesData>("missing", variant, look);
+  const query = useWidgetData("missing", variant, look);
 
   return (
     <WidgetCard title="Volumes que faltam">
