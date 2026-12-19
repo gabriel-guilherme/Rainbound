@@ -36,14 +36,27 @@ export function useJustMet() {
  */
 export function useStreakSummary() {
   const summary = useSyncExternalStore(subscribeSummary, getSummary);
+  const today = useToday();
 
   useSyncExternalStore(readingTimeStore.subscribe, readingTimeStore.get);
 
   if (!summary) return null;
 
-  const today = localDateKey(Date.now());
   const todaySeconds = summary.today === today ? summary.todaySeconds + getUnsyncedMs(today) / 1000 : summary.todaySeconds;
   const goal = goalSeconds(summary.goalMinutes);
 
   return { ...summary, todaySeconds, goal, metToday: summary.metToday || todaySeconds >= goal };
+}
+
+/* A data de hoje no aparelho, conferida a cada minuto (vira à meia-noite sem esperar outra renderização). */
+function useToday() {
+  const [today, setToday] = useState(() => localDateKey(Date.now()));
+
+  useEffect(() => {
+    const interval = setInterval(() => setToday(localDateKey(Date.now())), 60_000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return today;
 }

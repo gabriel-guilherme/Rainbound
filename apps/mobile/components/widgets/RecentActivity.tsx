@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Text, View } from "react-native";
 
 import { activityKey, type ActivityEvent } from "@rainbound/core/reading/activityFormat";
@@ -16,7 +17,8 @@ import WidgetState from "./WidgetState";
  */
 export default function RecentActivity({ variant, look }: WidgetProps) {
   const query = useWidgetData<typeof loadRecentActivityData>("feed", variant, look);
-  const now = Date.now();
+  /* A hora ao montar basta para "há 3 dias". */
+  const [now] = useState(() => Date.now());
 
   return (
     <WidgetCard title="Atividade recente">

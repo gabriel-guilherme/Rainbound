@@ -33,7 +33,7 @@ export default function HomeWidgets({ seenWidgetNews }: { seenWidgetNews: string
   const closeBook = useCallback(() => setOpened(null), []);
   const openBook = useCallback((book: SpineBook, mine = true) => setOpened({ book, mine }), []);
 
-  const render = (area: DashboardArea) => (tab: DashboardTab, widget: WidgetId) => {
+  function renderSlot(area: DashboardArea, tab: DashboardTab, widget: WidgetId) {
     const place = { area, tabId: tab.id, widget };
     const variant = AREA_VARIANT[area];
 
@@ -47,7 +47,7 @@ export default function HomeWidgets({ seenWidgetNews }: { seenWidgetNews: string
         onOpenBook={openBook}
       />
     );
-  };
+  }
 
   const top = layout.top.filter((tab) => tab.widgets.length > 0);
   const bottom = layout.bottom.filter((tab) => tab.widgets.length > 0);
@@ -75,8 +75,8 @@ export default function HomeWidgets({ seenWidgetNews }: { seenWidgetNews: string
         </View>
       ) : (
         <>
-          <TopCarousel tabs={top} renderWidget={render("top")} />
-          <BottomCarousel tabs={bottom} renderWidget={render("bottom")} />
+          <TopCarousel tabs={top} renderWidget={(tab, widget) => renderSlot("top", tab, widget)} />
+          <BottomCarousel tabs={bottom} renderWidget={(tab, widget) => renderSlot("bottom", tab, widget)} />
         </>
       )}
 
