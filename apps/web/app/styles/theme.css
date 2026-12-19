@@ -57,6 +57,9 @@
    * da entrada), com a tábua (plank) embaixo fazendo o quadro.
    */
   --color-panel: #222b2c;
+
+  /* Poça do carregando (PuddleLoading). */
+  --color-puddle: rgb(8 12 13 / 0.4);
 }
 
 /*
@@ -131,6 +134,7 @@
     --color-scrim: rgb(39 25 28 / 0.45);
     --color-page: #e4e6da;
     --color-panel: #f4f5ec;
+    --color-puddle: rgb(39 25 28 / 0.18);
   }
 
   @media (prefers-color-scheme: light) {
@@ -150,6 +154,7 @@
       --color-scrim: rgb(39 25 28 / 0.45);
       --color-page: #e4e6da;
       --color-panel: #f4f5ec;
+      --color-puddle: rgb(39 25 28 / 0.18);
     }
   }
 }
