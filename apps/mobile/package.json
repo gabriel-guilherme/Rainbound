@@ -7,7 +7,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@better-auth/expo": "^1.7.30",
@@ -44,6 +45,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.4",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.9.3"
   },
