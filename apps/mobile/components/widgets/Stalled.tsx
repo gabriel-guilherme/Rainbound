@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
 import type { loadStalledData } from "@rainbound/core/widgets/stalled";
 
-import { clampProgress, formatDaysAgo } from "@/lib/widgets/bookItem";
+import { clampProgress, formatDaysAgo } from "@/lib/books/bookItem";
 import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
 
 import BookCardRow from "./parts/BookCardRow";

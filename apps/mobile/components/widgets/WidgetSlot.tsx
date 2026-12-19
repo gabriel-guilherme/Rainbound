@@ -25,7 +25,7 @@ export default function WidgetSlot({
   look: WidgetLook;
   active: boolean;
   onActions: (place: WidgetPlace) => void;
-  onOpenBook: (book: SpineBook) => void;
+  onOpenBook: (book: SpineBook, mine?: boolean) => void;
 }) {
   const Widget = WIDGETS[place.widget];
   const context = useMemo(

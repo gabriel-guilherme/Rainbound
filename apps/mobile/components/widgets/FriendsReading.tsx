@@ -32,6 +32,7 @@ export default function FriendsReading({ variant, look }: WidgetProps) {
         <Text className="font-sans text-sm text-contrast/70">Ninguém que você segue está lendo algo agora (ou os perfis são privados).</Text>
       ) : look === "spine" ? (
         <SpineGroups
+          foreign
           layout={variant === "wide" ? "row" : "stack"}
           groups={query.data.people.map((person) => ({ key: person.id, label: person.name, detail: `@${person.username}`, books: person.books }))}
         />
@@ -69,7 +70,7 @@ function PersonCard({ person, wide = false }: { person: Person; wide?: boolean }
 
       <View className="gap-1.5">
         {person.books.map((book) => (
-          <BookPress key={book.id} book={book} label={`${book.title}, ${Math.round(book.percentage)}%`} className="flex-row items-center gap-2.5">
+          <BookPress key={book.id} book={book} foreign label={`${book.title}, ${Math.round(book.percentage)}%`} className="flex-row items-center gap-2.5">
             <Cover uri={book.coverUrl} width={28} />
             <View className="min-w-0 flex-1">
               <Text numberOfLines={1} className="font-sans text-sm text-contrast">

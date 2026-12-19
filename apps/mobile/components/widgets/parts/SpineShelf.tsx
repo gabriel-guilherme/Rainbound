@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import type { SpineBook } from "@rainbound/core/books/spine";
 
 import BookSpine from "@/components/books/BookSpine";
+import Plank from "@/components/books/Plank";
 
 import { useWidget } from "../widgetContext";
 
@@ -25,19 +26,20 @@ export default function SpineShelf({ items, label, muted = false }: { items: Spi
 
   return (
     <View accessibilityLabel={label}>
-      <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerClassName="items-end gap-[3px] pt-3">
-        {items.map(({ book, caption }, index) => (
-          <View key={book.id} className="items-center justify-end gap-1.5" style={{ opacity: muted ? 0.6 : 1 }}>
-            {caption && (
-              <Text importantForAccessibility="no" className="font-sans text-[11px] text-contrast/70">
-                {caption}
-              </Text>
-            )}
-            <BookSpine book={book} index={index} scale={WIDGET_SPINE_SCALE} onPress={() => openBook(book)} onLongPress={openActions} />
-          </View>
-        ))}
-      </ScrollView>
-      <View className="h-2.5 bg-card-plank" />
+      <Plank variant="card">
+        <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerClassName="items-end gap-[3px] pt-3">
+          {items.map(({ book, caption }, index) => (
+            <View key={book.id} className="items-center justify-end gap-1.5" style={{ opacity: muted ? 0.6 : 1 }}>
+              {caption && (
+                <Text importantForAccessibility="no" className="font-sans text-[11px] text-contrast/70">
+                  {caption}
+                </Text>
+              )}
+              <BookSpine book={book} index={index} scale={WIDGET_SPINE_SCALE} onPress={() => openBook(book)} onLongPress={openActions} />
+            </View>
+          ))}
+        </ScrollView>
+      </Plank>
     </View>
   );
 }

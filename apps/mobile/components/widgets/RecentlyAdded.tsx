@@ -5,7 +5,7 @@ import { typeLabel } from "@rainbound/core/books/labels";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
 import type { loadRecentlyAddedData } from "@rainbound/core/widgets/recent";
 
-import { creatorsLabel } from "@/lib/widgets/bookItem";
+import { creatorsLabel } from "@/lib/books/bookItem";
 import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";

@@ -6,7 +6,7 @@ import { getLastName } from "@rainbound/core/books/spine";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
 import type { loadQueueData } from "@rainbound/core/widgets/queue";
 
-import { creatorsLabel } from "@/lib/widgets/bookItem";
+import { creatorsLabel } from "@/lib/books/bookItem";
 import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
 
 import BookCardRow from "./parts/BookCardRow";

@@ -6,7 +6,7 @@ import type { SpineBook } from "@rainbound/core/books/spine";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
 import type { loadNearlyData } from "@rainbound/core/widgets/nearly";
 
-import { clampProgress, remainingLabel } from "@/lib/widgets/bookItem";
+import { clampProgress, remainingLabel } from "@/lib/books/bookItem";
 import { useWidgetData } from "@/lib/widgets/data";
 
 import BookCardRow from "./parts/BookCardRow";

@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 
 import type { SpineBook } from "@rainbound/core/books/spine";
 
-import { creatorsLabel } from "@/lib/widgets/bookItem";
+import { creatorsLabel } from "@/lib/books/bookItem";
 
 import BookPress from "./BookPress";
 import Cover from "@/components/books/Cover";

@@ -14,9 +14,12 @@ export default function BookPress({
   label,
   className,
   style,
+  foreign = false,
   children,
 }: {
   book: SpineBook;
+  /* Livro de outra pessoa: o resumo não leva à página dele. */
+  foreign?: boolean;
   /* Nome para leitores de tela (padrão: o título). */
   label?: string;
   className?: string;
@@ -29,7 +32,7 @@ export default function BookPress({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label ?? book.title}
-      onPress={() => openBook(book)}
+      onPress={() => openBook(book, !foreign)}
       onLongPress={openActions}
       delayLongPress={350}
       className={className}

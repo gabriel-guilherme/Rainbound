@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import type { SpineBook } from "@rainbound/core/books/spine";
 
 import BookSpine from "@/components/books/BookSpine";
+import Plank from "@/components/books/Plank";
 
 import { useWidget } from "../widgetContext";
 
@@ -26,17 +27,18 @@ export type SpineGroup = {
  * - row: grupos lado a lado, rolando de lado (versão larga);
  * - stack: um embaixo do outro (lado a lado).
  */
-export default function SpineGroups({ groups, layout }: { groups: SpineGroup[]; layout: "row" | "stack" }) {
+export default function SpineGroups({ groups, layout, foreign = false }: { groups: SpineGroup[]; layout: "row" | "stack"; /* Livros de outras pessoas. */ foreign?: boolean }) {
   const { openBook, openActions } = useWidget();
 
   const items = groups.map((group) => (
     <View key={group.key} className={layout === "row" ? "max-w-64" : ""}>
-      <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} accessibilityLabel={group.label} contentContainerClassName="items-end gap-[3px] pt-3">
-        {group.books.map((book, index) => (
-          <BookSpine key={book.id} book={book} index={index} scale={GROUP_SPINE_SCALE} onPress={() => openBook(book)} onLongPress={openActions} />
-        ))}
-      </ScrollView>
-      <View className="h-2 bg-card-plank" />
+      <Plank variant="card">
+        <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} accessibilityLabel={group.label} contentContainerClassName="items-end gap-[3px] pt-3">
+          {group.books.map((book, index) => (
+            <BookSpine key={book.id} book={book} index={index} scale={GROUP_SPINE_SCALE} onPress={() => openBook(book, !foreign)} onLongPress={openActions} />
+          ))}
+        </ScrollView>
+      </Plank>
 
       <View className="mt-2 min-w-0">
         <Text numberOfLines={1} className="font-sans-medium text-sm text-contrast" style={group.color ? { color: group.color } : undefined}>

@@ -5,6 +5,7 @@ import { formatVolumeRanges } from "@rainbound/core/series/rules";
 import type { loadMissingVolumesData } from "@rainbound/core/widgets/missing";
 
 import BookSpine from "@/components/books/BookSpine";
+import Plank from "@/components/books/Plank";
 import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
 
 import Cover from "@/components/books/Cover";
@@ -69,23 +70,24 @@ function SpineRow({ item }: { item: MissingItem }) {
 
   return (
     <View className="min-w-0">
-      <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerClassName="items-end gap-[3px] pt-3">
-        {slots.map((slot, index) =>
-          slot.kind === "book" ? (
-            <BookSpine key={`book-${slot.book.id}`} book={slot.book} index={index} scale={SCALE} onPress={() => openBook(slot.book)} onLongPress={openActions} />
-          ) : (
-            <View
-              key={`gap-${slot.volume}`}
-              accessibilityLabel={`Falta o volume ${slot.volume}`}
-              className="items-center justify-end border-2 border-dashed border-contrast/30 pb-1"
-              style={{ width: Math.round(gapLook.width * SCALE), height: Math.round(gapLook.height * SCALE) }}
-            >
-              <Text className="font-sans text-[11px] text-contrast/55">{slot.volume}</Text>
-            </View>
-          ),
-        )}
-      </ScrollView>
-      <View className="h-2 bg-card-plank" />
+      <Plank variant="card">
+        <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false} contentContainerClassName="items-end gap-[3px] pt-3">
+          {slots.map((slot, index) =>
+            slot.kind === "book" ? (
+              <BookSpine key={`book-${slot.book.id}`} book={slot.book} index={index} scale={SCALE} onPress={() => openBook(slot.book)} onLongPress={openActions} />
+            ) : (
+              <View
+                key={`gap-${slot.volume}`}
+                accessibilityLabel={`Falta o volume ${slot.volume}`}
+                className="items-center justify-end border-2 border-dashed border-contrast/30 pb-1"
+                style={{ width: Math.round(gapLook.width * SCALE), height: Math.round(gapLook.height * SCALE) }}
+              >
+                <Text className="font-sans text-[11px] text-contrast/55">{slot.volume}</Text>
+              </View>
+            ),
+          )}
+        </ScrollView>
+      </Plank>
 
       <View className="mt-2">
         <Text numberOfLines={1} className="font-sans-medium text-sm text-contrast">

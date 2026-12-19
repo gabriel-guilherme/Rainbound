@@ -4,7 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
 import type { loadFavoritesData } from "@rainbound/core/widgets/favorites";
 
-import { creatorsLabel } from "@/lib/widgets/bookItem";
+import { creatorsLabel } from "@/lib/books/bookItem";
 import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";

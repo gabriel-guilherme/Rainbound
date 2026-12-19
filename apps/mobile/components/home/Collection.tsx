@@ -6,8 +6,9 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import type { SpineBook } from "@rainbound/core/books/spine";
 
 import BookSpine from "@/components/books/BookSpine";
-import BookQuickSheet from "@/components/books/BookQuickSheet";
+import BookSheet from "@/components/books/BookSheet";
 import Cover from "@/components/books/Cover";
+import Plank from "@/components/books/Plank";
 import palette from "@/theme/palette";
 
 /* Posições na prateleira que mostram a capa de frente, como numa livraria (as do site). */
@@ -41,29 +42,30 @@ export default function Collection({ books }: { books: SpineBook[] }) {
         <Text className="px-4 py-6 font-reading-italic text-xl text-contrast/70">Sua estante ainda está vazia.</Text>
       ) : (
         <View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="items-end gap-[3px] px-4 pt-6">
-            {books.map((book, index) =>
-              FACED_OUT.has(index) ? (
-                <Pressable
-                  key={book.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={book.title}
-                  onPress={() => setOpen(book)}
-                  className="mx-2.5"
-                  style={{ boxShadow: "4px 0 0 rgba(0, 0, 0, 0.35), 0 10px 16px -8px rgba(0, 0, 0, 0.8)" }}
-                >
-                  <Cover uri={book.coverUrl} width={96} />
-                </Pressable>
-              ) : (
-                <BookSpine key={book.id} book={book} index={index} onPress={() => setOpen(book)} />
-              ),
-            )}
-          </ScrollView>
-          <View className="h-2.5 bg-plank" style={{ boxShadow: "0 5px 0 rgba(0, 0, 0, 0.55)" }} />
+          <Plank variant="shelf">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="items-end gap-[3px] px-4 pt-6">
+              {books.map((book, index) =>
+                FACED_OUT.has(index) ? (
+                  <Pressable
+                    key={book.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={book.title}
+                    onPress={() => setOpen(book)}
+                    className="mx-2.5"
+                    style={{ boxShadow: "4px 0 0 rgba(0, 0, 0, 0.35), 0 10px 16px -8px rgba(0, 0, 0, 0.8)" }}
+                  >
+                    <Cover uri={book.coverUrl} width={96} />
+                  </Pressable>
+                ) : (
+                  <BookSpine key={book.id} book={book} index={index} onPress={() => setOpen(book)} />
+                ),
+              )}
+            </ScrollView>
+          </Plank>
         </View>
       )}
 
-      <BookQuickSheet book={open} onClose={() => setOpen(null)} />
+      <BookSheet book={open} onClose={() => setOpen(null)} />
     </View>
   );
 }

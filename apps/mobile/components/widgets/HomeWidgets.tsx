@@ -9,7 +9,7 @@ import { WIDGET_NEWS } from "@rainbound/core/widgetNews";
 import { layoutActions, useDashboardLayout, type WidgetPlace } from "@/lib/widgets/layout";
 import palette from "@/theme/palette";
 
-import BookQuickSheet from "@/components/books/BookQuickSheet";
+import BookSheet from "@/components/books/BookSheet";
 import BottomCarousel from "./BottomCarousel";
 import TopCarousel from "./TopCarousel";
 import WidgetsEditor from "./editor/WidgetsEditor";
@@ -29,10 +29,11 @@ export default function HomeWidgets({ seenWidgetNews }: { seenWidgetNews: string
   const layout = useDashboardLayout();
   const [editing, setEditing] = useState(false);
   const [actionsFor, setActionsFor] = useState<WidgetPlace | null>(null);
-  const [book, setBook] = useState<SpineBook | null>(null);
+  const [opened, setOpened] = useState<{ book: SpineBook; mine: boolean } | null>(null);
 
   const closeActions = useCallback(() => setActionsFor(null), []);
-  const closeBook = useCallback(() => setBook(null), []);
+  const closeBook = useCallback(() => setOpened(null), []);
+  const openBook = useCallback((book: SpineBook, mine = true) => setOpened({ book, mine }), []);
 
   const render = (area: DashboardArea) => (tab: DashboardTab, widget: WidgetId) => {
     const place = { area, tabId: tab.id, widget };
@@ -45,7 +46,7 @@ export default function HomeWidgets({ seenWidgetNews }: { seenWidgetNews: string
         look={getWidgetLook(tab, widget, variant)}
         active={samePlace(actionsFor, place)}
         onActions={setActionsFor}
-        onOpenBook={setBook}
+        onOpenBook={openBook}
       />
     );
   };
@@ -83,7 +84,7 @@ export default function HomeWidgets({ seenWidgetNews }: { seenWidgetNews: string
 
       <WidgetActionsSheet place={actionsFor} layout={layout} onClose={closeActions} onEditAll={() => setEditing(true)} />
       <WidgetsEditor visible={editing} layout={layout} onClose={() => setEditing(false)} />
-      <BookQuickSheet book={book} onClose={closeBook} />
+      <BookSheet book={opened?.book ?? null} mine={opened?.mine ?? true} onClose={closeBook} />
     </View>
   );
 }

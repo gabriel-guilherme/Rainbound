@@ -9,8 +9,8 @@ import type { SpineBook } from "@rainbound/core/books/spine";
 export type WidgetContextValue = {
   /* Segurar o widget (ou um livro dentro dele): gaveta com visual, mover e tirar. */
   openActions: () => void;
-  /* Tocar num livro: a gaveta com o resumo dele. */
-  openBook: (book: SpineBook) => void;
+  /* Tocar num livro: a gaveta com o resumo dele (`mine` falso: livro de outra pessoa, sem o atalho para a página). */
+  openBook: (book: SpineBook, mine?: boolean) => void;
   /* As ações deste widget estão abertas (o cartão fica marcado). */
   active: boolean;
 };
