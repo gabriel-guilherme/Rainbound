@@ -22,7 +22,7 @@ import {
   widgetAt,
   withLook,
   type WidgetSlot,
-} from "./layoutEdits";
+} from "@rainbound/core/dashboardLayoutEdits";
 
 type TabRef = { area: DashboardArea; tabId: string };
 
@@ -33,7 +33,7 @@ const NO_ACTIVE_TABS: Record<DashboardArea, string | null> = { top: null, bottom
  * mapa de cada carrossel, o widget escolhido (painel) e a aba que está
  * recebendo um widget (catálogo). As ações de aba agem sobre a aba aberta
  * no carrossel; as de widget, sobre o widget escolhido. As mudanças em
- * si ficam em layoutEdits.ts.
+ * si ficam em core/dashboardLayoutEdits.ts.
  */
 export function useLayoutDraft(initial: DashboardLayout) {
   const [draft, setDraft] = useState(initial);

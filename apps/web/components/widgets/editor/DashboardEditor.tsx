@@ -8,7 +8,7 @@ import type { DashboardLayout, WidgetId } from "@rainbound/core/dashboardLayout"
 
 import EditorArea from "./EditorArea";
 import EditorFooter from "./EditorFooter";
-import { AREAS } from "./layoutEdits";
+import { AREAS } from "@rainbound/core/dashboardLayoutEdits";
 import { useLayoutDraft } from "./useLayoutDraft";
 import WidgetCatalog from "./WidgetCatalog";
 import WidgetPanel from "./WidgetPanel";
@@ -19,7 +19,7 @@ import WidgetPanel from "./WidgetPanel";
  * direita, as opções do widget escolhido (WidgetPanel; no celular, uma
  * folha que sobe de baixo). "Adicionar widget" abre o catálogo
  * (WidgetCatalog). O rascunho e as ações ficam em useLayoutDraft; as
- * mudanças na arrumação, em layoutEdits.ts.
+ * mudanças na arrumação, em core/dashboardLayoutEdits.ts.
  *
  * Serve à home (salva num cookie do aparelho: saveDashboardLayout) e ao
  * perfil (salva no banco: saveProfileLayout); quem usa passa as actions.

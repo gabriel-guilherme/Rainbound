@@ -4,7 +4,6 @@ import { ArrowLeft } from "lucide-react";
 
 import {
   AREA_VARIANT,
-  WIDGET_IDS,
   WIDGET_INFO,
   defaultLookFor,
   hasLooks,
@@ -15,26 +14,8 @@ import {
 import { isNewWidget } from "@rainbound/core/widgetNews";
 
 import { iconButtonClass, sectionLabelClass } from "./editorStyles";
-import { AREA_SHORT_LABEL, findTab, placesOf } from "./layoutEdits";
+import { AREA_SHORT_LABEL, findTab, placesOf, WIDGET_CATALOG } from "@rainbound/core/dashboardLayoutEdits";
 import WidgetThumb from "./WidgetThumb";
-
-/* Grupos do catálogo, na ordem em que aparecem. */
-const GROUPS: { title: string; widgets: WidgetId[] }[] = [
-  {
-    title: "Livros",
-    widgets: ["reading", "queue", "recent", "nearly", "stalled", "chapters", "agenda", "series", "favorites", "notes", "onthisday"],
-  },
-  { title: "Tempo e ritmo de leitura", widgets: ["session", "streak", "activity", "week", "feed", "year", "records"] },
-  { title: "Estante", widgets: ["status", "types", "shelves", "authors", "missing"] },
-  { title: "Pessoas e comunidade", widgets: ["friends", "reactions", "suggestions"] },
-];
-
-/* Widget novo que não entrou em nenhum grupo vai para o fim. */
-const UNGROUPED = WIDGET_IDS.filter(
-  (widget) => !GROUPS.some((group) => group.widgets.includes(widget)),
-);
-
-const CATALOG = UNGROUPED.length > 0 ? [...GROUPS, { title: "Outros", widgets: UNGROUPED }] : GROUPS;
 
 type WidgetCatalogProps = {
   layout: DashboardLayout;
@@ -82,7 +63,7 @@ export default function WidgetCatalog({
         </div>
 
         <div className="flex flex-col gap-5 p-4 md:p-5">
-          {CATALOG.map((group) => ({
+          {WIDGET_CATALOG.map((group) => ({
             ...group,
             widgets: group.widgets.filter((widget) => !hiddenWidgets.includes(widget)),
           }))

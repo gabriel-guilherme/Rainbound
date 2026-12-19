@@ -15,7 +15,7 @@ import {
 } from "@rainbound/core/dashboardLayout";
 
 import { iconButtonClass, optionButtonClass, sectionLabelClass } from "./editorStyles";
-import { AREAS, AREA_SHORT_LABEL, canReceive, findTab, type WidgetSlot } from "./layoutEdits";
+import { AREAS, AREA_SHORT_LABEL, canReceive, findTab, type WidgetSlot } from "@rainbound/core/dashboardLayoutEdits";
 import WidgetThumb from "./WidgetThumb";
 
 type WidgetPanelProps = {
