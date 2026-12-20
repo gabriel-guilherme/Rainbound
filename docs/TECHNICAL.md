@@ -409,7 +409,8 @@ Run from the repository root (Turborepo runs each task in the packages that have
 npm run dev          # Site and API in watch mode
 npm run dev:web      # Only the site
 npm run dev:api      # Only the API
-npm run dev:mobile   # The app (Expo): scan the QR code with Expo Go; the phone reaches the API on this computer at port 4000 (or EXPO_PUBLIC_API_URL in apps/mobile/.env)
+npm run dev:mobile   # The app: opens in the Rainbound development build (see below); the phone reaches the API on this computer at port 4000 (or EXPO_PUBLIC_API_URL in apps/mobile/.env)
+npm run dev:mobile:go # The same in Expo Go (scan the QR code), for a phone without the development build
 npm run lint         # ESLint
 npm run typecheck    # TypeScript in every package (web runs next typegen first)
 npm run build        # Production build of the site
@@ -417,6 +418,17 @@ npm run db:generate  # Generate the Prisma Client
 npm run db:migrate   # prisma migrate dev (only with permission)
 npm run db:deploy    # prisma migrate deploy
 ```
+
+### App on an iPhone without a paid account
+
+Expo Go can't change native settings (Info.plist, native libraries), so the app also has a development build: the Rainbound app itself with `expo-dev-client`, which loads the code live from `npm run dev:mobile`. Without the paid Apple Developer Program and without a Mac:
+
+1. **Build in the cloud, unsigned.** `.github/workflows/ios-unsigned.yml` runs on a GitHub macOS runner (free and unlimited, the repository is public): `expo prebuild`, CocoaPods and `xcodebuild` with code signing off, then uploads `Rainbound-dev.ipa` (or `-release`) as an artifact for 14 days. Run it from the Actions tab ("App iOS sem assinatura", variant `dev` or `release`); while it isn't on the default branch, a push that changes the workflow on `feature/app-dev-build` builds `dev`. Build again only when a native library is added or `app.json` changes.
+2. **Sign and install on the PC or the phone, with a free Apple ID** (preferably a secondary one, only for this): Sideloadly (Windows, by cable or Wi-Fi) or SideStore (on the iPhone, renews by itself after a one-time pairing). The first connection needs the cable once (Apple Devices from the Microsoft Store provides the driver), to trust the computer and turn on Wi-Fi sync.
+3. On the iPhone, once: Settings → Privacy & Security → Developer Mode on, and Settings → General → VPN & Device Management → trust the Apple ID.
+
+Limits of a free Apple ID: the app stops opening after 7 days (reinstall or renew; data stays), at most 3 such apps, and no push notifications, TestFlight or App Store (those need the paid program).
+
 
 On Vercel, the project's Root Directory is `apps/web`; `apps/web/vercel.json` builds with `turbo run build --filter=@rainbound/web` from the repository root.
 

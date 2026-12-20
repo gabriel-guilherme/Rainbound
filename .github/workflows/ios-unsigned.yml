@@ -1,0 +1,105 @@
+# App do iPhone sem conta paga da Apple: compila o app num Mac do GitHub
+# SEM assinatura (não precisa de conta nem de certificado) e entrega o .ipa
+# como artefato. A assinatura acontece no PC de quem instala, com um Apple ID
+# grátis (Sideloadly ou plumesign), e vale 7 dias; ver "App on an iPhone
+# without a paid account" em docs/TECHNICAL.md.
+#
+# - dev: development build (expo-dev-client). Instala uma vez e carrega o
+#   código ao vivo do `npm run dev:mobile`; só precisa compilar de novo quando
+#   entra uma biblioteca nativa.
+# - release: o app com o JavaScript dentro, falando com a API de produção.
+#
+# Nada aqui usa segredos nem publica nada.
+
+name: App iOS sem assinatura
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "dev (carrega o código do PC) ou release (app completo)"
+        type: choice
+        options: [dev, release]
+        default: dev
+  # Enquanto o workflow não está na branch principal (o workflow_dispatch só
+  # aparece a partir dela), um push nesta branch que mexe no workflow compila
+  # o dev.
+  push:
+    branches: [feature/app-dev-build]
+    paths:
+      - .github/workflows/ios-unsigned.yml
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+  VARIANT: ${{ inputs.variant || 'dev' }}
+  # O packages/db é instalado junto (o core depende dele) e exige estas
+  # variáveis; nenhum passo conecta no banco.
+  DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+  DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+
+jobs:
+  build:
+    name: Compilar o .ipa
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # Só o app e os pacotes que ele usa (como o installCommand da Vercel faz com o site).
+      - name: Instalar dependências
+        working-directory: .
+        run: npm ci --include-workspace-root --workspace @rainbound/mobile --workspace @rainbound/core --workspace @rainbound/db
+
+      # Páginas da WebView do leitor (quando o leitor existir na branch).
+      - name: Montar as páginas do leitor
+        run: npm run reader-web --if-present
+
+      # Gera o projeto nativo (ios/, não versionado) e instala os pods.
+      - name: Gerar o projeto iOS
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Compilar sem assinatura
+        run: |
+          CONFIGURATION=$([ "$VARIANT" = "release" ] && echo Release || echo Debug)
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n 1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "CONFIGURATION=$CONFIGURATION" >> "$GITHUB_ENV"
+          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration "$CONFIGURATION" \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -quiet
+
+      # Um .ipa é um zip com o .app dentro de Payload/.
+      - name: Empacotar o .ipa
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/${CONFIGURATION}-iphoneos/${SCHEME}.app" Payload/
+          zip -qry "Rainbound-${VARIANT}.ipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rainbound-${{ env.VARIANT }}-ipa
+          path: apps/mobile/Rainbound-${{ env.VARIANT }}.ipa
+          retention-days: 14
