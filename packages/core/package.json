@@ -9,8 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json",
-    "lint": "node scripts/check-modules.mjs",
-    "build:package": "node scripts/build-package.mjs"
+    "lint": "node scripts/check-modules.mjs"
   },
   "dependencies": {
     "@rainbound/db": "*",
