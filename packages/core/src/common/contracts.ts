@@ -3,7 +3,7 @@ import { z } from "zod";
 /*
  * Peças dos contratos da API usadas por todos: o corpo dos erros, ids na
  * URL, datas e campos de formulário. Os schemas de cada assunto validam a
- * entrada na API e a resposta no site e no app, e geram a documentação
+ * entrada na API e a resposta no site, e geram a documentação
  * OpenAPI (`.meta({ id })` vira um componente nomeado).
  */
 

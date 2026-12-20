@@ -1,7 +1,7 @@
 import type { NotificationType } from "../common/enums";
 
 /*
- * Textos das notificações (servidor, site e app).
+ * Textos das notificações (servidor e site).
  */
 
 const MINUTE_MS = 60 * 1000;

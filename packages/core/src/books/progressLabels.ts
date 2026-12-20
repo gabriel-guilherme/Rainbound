@@ -3,7 +3,7 @@ import { estimatePages, type SpineBook } from "./spine";
 
 /*
  * Textos de progresso dos widgets de livros (Lendo agora, Quase lá,
- * Parados), iguais no site e no app.
+ * Parados), usados pelos widgets do site.
  */
 
 export function clampProgress(book: SpineBook) {

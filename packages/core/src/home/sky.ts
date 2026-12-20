@@ -1,4 +1,4 @@
-/* Cor do céu por hora do dia (0 a 24, com fração), a mesma no site e no app. */
+/* Cor do céu por hora do dia (0 a 24, com fração). */
 
 export type RGB = [number, number, number];
 

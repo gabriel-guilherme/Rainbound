@@ -12,7 +12,7 @@ import {
 } from "./dashboardLayout";
 
 /*
- * Mudanças na arrumação do Início feitas pelos editores do site e do app:
+ * Mudanças na arrumação do Início feitas pelo editor do site:
  * funções puras que devolvem uma cópia.
  */
 

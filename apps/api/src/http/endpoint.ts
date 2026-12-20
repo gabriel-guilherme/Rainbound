@@ -131,7 +131,7 @@ export function endpoint<
     tags: def.tags,
     summary: def.summary,
     description: def.description,
-    ...(isOpen(access) ? {} : { security: [{ cookieAuth: [] }, { bearerAuth: [] }] }),
+    ...(isOpen(access) ? {} : { security: [{ cookieAuth: [] }] }),
     ...(middleware ? { middleware: [middleware] } : {}),
     request: {
       ...(def.params ? { params: def.params as never } : {}),

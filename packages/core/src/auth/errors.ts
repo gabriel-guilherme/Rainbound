@@ -1,5 +1,5 @@
 /*
- * Mensagens do Better Auth traduzidas (site e app). Puro: as páginas do
+ * Mensagens do Better Auth traduzidas (site e API). Puro: as páginas do
  * servidor também leem o ?error= dos links.
  */
 

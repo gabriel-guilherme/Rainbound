@@ -5,8 +5,8 @@ import { createAuthClient } from "better-auth/react";
 
 import type { createAuth } from "@rainbound/core/auth/server/auth";
 
-/* Os tipos da configuração do servidor (a mesma da API, sem os plugins de quem roda). */
-type Auth = ReturnType<typeof createAuth<[]>>;
+/* Os tipos da configuração do servidor (a mesma da API). */
+type Auth = ReturnType<typeof createAuth>;
 
 /*
  * Cliente do Better Auth no navegador (login, cadastro, sair). Fala com a
@@ -14,7 +14,7 @@ type Auth = ReturnType<typeof createAuth<[]>>;
  * tentativas).
  */
 export const authClient = createAuthClient({
-  /* Campos do app no cadastro (termsVersion), com os tipos do servidor. */
+  /* Campos próprios no cadastro (termsVersion), com os tipos do servidor. */
   plugins: [usernameClient(), inferAdditionalFields<Auth>()],
 });
 

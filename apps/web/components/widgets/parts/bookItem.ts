@@ -2,7 +2,7 @@ import type { SpineBook } from "@rainbound/core/books/spine";
 
 /*
  * Link de um livro dos widgets (Parados). Os textos de progresso ficam no
- * core (books/progressLabels.ts), iguais no site e no app.
+ * core (books/progressLabels.ts).
  */
 
 /* Com arquivo, abre o leitor; sem arquivo, a página do livro. */

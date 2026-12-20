@@ -35,4 +35,4 @@ export const errorResponses = {
   storageLimit: { 413: errorResponse("Sem espaço na conta") },
 } as const;
 
-export const security: Record<string, string[]>[] = [{ cookieAuth: [] }, { bearerAuth: [] }];
+export const security: Record<string, string[]>[] = [{ cookieAuth: [] }];
