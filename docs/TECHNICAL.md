@@ -140,8 +140,7 @@ Rainbound is a monorepo (npm workspaces + Turborepo) split into a web front end 
 ```text
 apps/
 ├── web/        Next.js: pages, components, reader, PWA (the site)
-├── api/        Hono: REST API under /v1 (site and mobile app)
-└── mobile/     Expo (React Native): the mobile app, another client of the API
+└── api/        Hono: REST API under /v1
 packages/
 ├── core/       The domain, one folder per subject (books, series, streak, social, works...): pure rules at the root of each, server code in its server/ folder; no Next.js inside
 └── db/         Prisma: schema, migrations and the generated client
@@ -153,11 +152,11 @@ The site never touches the database or the storage services: every read and writ
 - **Reads**: pages call the API from the server (`apiRequest`; `apiPageData` turns a 404 into the Next.js not-found page). Page data comes from `packages/core/src/pages/server/*`; each widget has a loader in `packages/core/src/pages/server/widgets/` served by `GET /v1/users/{id}/widgets/{widget}`. Responses are typed with the return type of the core function (`apiRequest<Awaited<ReturnType<typeof f>>>`, a type-only import), and ISO dates come back as `Date`.
 - **Browser routes** that must stay same-origin (sendBeacon progress and reading time, offline sync, catalog search, account export, notifications count) are Next.js route handlers that forward to the API (`apps/web/lib/api/route.ts`).
 - **Login**: `/api/auth/*` on the site is a pass-through to the API's Better Auth (`apps/web/lib/api/proxy.ts`), so the session cookie stays on the site's domain. `getCurrentUser` reads `/v1/me`. The daily access ping (`/api/acesso`) also renews the session cookie (the API's refreshed cookie would otherwise never reach the browser).
-- **Old app versions**: an installed app can stay months on an old version while the API moves on. Two safeguards: (1) clients parse responses with `parseResponse` (`packages/core/src/common/parseResponse.ts`, used by `apiFetch` in the app and `apiRequest` in the site): a new field is ignored by zod anyway, and an unknown value inside a list (a new notification type, activity kind or status) drops only that item instead of failing the whole response; any other mismatch is still an error. (2) The app sends its version in `X-App-Version` (`core/common/appVersion.ts`) and the API answers 426 `APP_OUTDATED` below `APP_MIN_VERSION` (`apps/api/src/http/appVersion.ts`); the app then covers everything with the update screen (`lib/appUpdate.ts`, `components/common/UpdateRequired.tsx`). Rule: response changes are additive; removing or renaming a field the app reads, or changing its meaning, waits until `APP_MIN_VERSION` is past every version that reads it.
+- **Response parsing**: the site parses responses with `parseResponse` (`packages/core/src/common/parseResponse.ts`, used by `apiRequest`): a new field is ignored by zod anyway, and an unknown value inside a list (a new notification type, activity kind or status) drops only that item instead of failing the whole response; any other mismatch is still an error.
 - **Client IP** (rate limits, reports, access log; `apps/api/src/http/clientIp.ts`): a client-sent header is never trusted on its own. The site forwards the visitor's IP in `x-client-ip` together with `INTERNAL_API_SECRET`; behind Caddy (`API_TRUST_PROXY=true`) the API takes the last `x-forwarded-for` hop; otherwise the socket address. Better Auth reads only `x-client-ip`, which the API rewrites on every request.
-- **Boundary**: an ESLint rule in `apps/web` and in `apps/mobile` (`@typescript-eslint/no-restricted-imports`) rejects runtime imports of `@rainbound/db` and of the server modules of the core; `import type` is allowed (the app also rejects types from `@rainbound/db`, keeping only `@rainbound/db/enums`). The app's lint uses `eslint-config-expo` and runs in `npm run lint` with the site's.
+- **Boundary**: an ESLint rule in `apps/web` (`@typescript-eslint/no-restricted-imports`) rejects runtime imports of `@rainbound/db` and of the server modules of the core; `import type` is allowed.
 
-- **Sessions**: Better Auth is configured once (`createAuth` in `packages/core/src/auth/server/auth.ts`). The web adds `nextCookies`; the API adds `bearer` (token in the `Authorization` header) and `expo` (`@better-auth/expo`: the app's session, kept in the device's secure storage and sent as a cookie header), and trusts the app's origin (`rainbound://`; outside production also Expo Go, `exp://`). Same database, secret and cookie, so a session created on the site is valid in the API.
+- **Sessions**: Better Auth is configured once (`createAuth` in `packages/core/src/auth/server/auth.ts`). The web adds `nextCookies`; the API adds `bearer` (token in the `Authorization` header). Same database, secret and cookie, so a session created on the site is valid in the API.
 - **Runtime** (`packages/core/src/common/server/runtime.ts`): background tasks run detached and catalog lookups are cached in memory in the API process. The adapters can be swapped (`configureRuntime`) if the core ever runs inside a serverless function again.
 - **API conventions**: every error is `{ error: { code, message } }`; core errors map to status codes (`NotFoundError` → 404, `RuleError` → 400, `StorageLimitError` → 413). A use case that refuses with `{ error }` goes through `rule()` (400) and one that returns `null` for something missing or not visible goes through `found()` (404); the site turns them back into `{ error }` and `null` (`apiActionResult`, `apiRequestOrNull`). Responses are described by zod schemas in the `contracts.ts` of each core subject (`books/contracts.ts`, `series/contracts.ts`, `social/contracts.ts`...; page data in `pages/contracts.ts`, widget data in `pages/widgetContracts.ts`): `endpoint()` makes the handler return type match the schema at compile time and, outside production, logs any response that does not match it. Responses that are still site-specific (page views, widgets, admin) are marked as such in the OpenAPI document. Cookie requests that change data from a browser must come from an allowed origin (CSRF guard); CORS allows only `API_CORS_ORIGINS`. The OpenAPI document is served at `/v1/openapi.json`.
 
@@ -326,7 +325,6 @@ API_CORS_ORIGINS=     # sites allowed to call the API from a browser, comma-sepa
 PORT=                 # API port (default 4000)
 INTERNAL_API_SECRET=  # shared by the site and the API: lets the API trust the client IP the site forwards (x-client-ip)
 API_TRUST_PROXY=      # "true" when the API sits behind a reverse proxy that appends the client IP to x-forwarded-for (Caddy)
-APP_MIN_VERSION=      # Lowest mobile app version the API accepts (e.g. "1.2.0"); older apps get 426 APP_OUTDATED. Empty: nobody is blocked
 ```
 
 The `.env` lives at the repository root; the web app (`next.config.ts`), the API (`src/env.ts`) and Prisma (`packages/db/prisma.config.ts`) all read it from there.
@@ -409,7 +407,6 @@ Run from the repository root (Turborepo runs each task in the packages that have
 npm run dev          # Site and API in watch mode
 npm run dev:web      # Only the site
 npm run dev:api      # Only the API
-npm run dev:mobile   # The app (Expo): scan the QR code with Expo Go; the phone reaches the API on this computer at port 4000 (or EXPO_PUBLIC_API_URL in apps/mobile/.env)
 npm run lint         # ESLint
 npm run typecheck    # TypeScript in every package (web runs next typegen first)
 npm run build        # Production build of the site
@@ -434,9 +431,8 @@ The workflow uses no secrets and never touches production. Deployment stays with
 
 ```text
 apps/web/                Next.js site: app/, components/, lib/ (only what is tied to the browser or to Next.js), proxy.ts, public/
-apps/mobile/             Expo app (SDK 58, React Native, Expo Router): app/ (screens: _layout, index (where to go), login, aguardando, livro/[id] (book page, full screen), notificacoes (full screen), (app)/ with the tabs: index (Início), estante, explorar, pessoas, conta), components/ (folders mirror the site's: common/: Screen, Title, Button, TextField, LoadingScreen, Avatar, BottomSheet, CarouselTabs, PageDots, StepButtons; books/: BookSpine, Cover (with the spine-colored placeholder), Plank (shelf and card versions), BookSheet (the tapped book, used by the bookcase, the widgets and the sections: status, shelves and "Abrir livro" only for the viewer's own books) and the book page parts (StatusPicker, LogProgress, BookDetails, BookNotes); library/: the bookcase (ShelfRow: one plank per shelf scrolling sideways; SpineCase: full bookcase in packed rows, virtualized; CoverCard and CoverGrid: covers, 48 at a time; LibraryHeader, LibraryTabs, LibraryToolbar, FilterSheet, SelectionBar, SelectionActions, SeriesCard); home/: HomeWindow, CompactHeader, ContinueCard, the sections at the end (Thoughts as a stack of cards, Collection shelf, HomeSectionsEditor full screen; kept on the device in lib/home/sections.ts); rain-window/: sky, skyline, rain, glass drops and impacts, parallax; reading-streak/: streak drop, banner, sheet, goal and the reading session; notifications/; widgets/: the Início widgets, TopCarousel (wide, one tab per page) and BottomCarousel (side by side, every widget in one row), WidgetSlot, WidgetActionsSheet (hold a widget: look, move, remove, open the editor), editor/ (WidgetsEditor full screen with the tabs, WidgetOptionsSheet and WidgetCatalogView; pure edits in packages/core dashboardLayoutEdits.ts), WidgetNewsNotice, parts/ like the site's, and one component per widget for all 27, registered in registry.tsx), lib/ (config: API address; auth: Better Auth with the Expo plugin; api: fetch with the session and time zone; session: useMe; useScreenActive: tab in focus and app in the foreground; library/: queries, actions, useLibraryState (the same core as the site: resolveLibraryPage, buildShelfTabs, buildShelfGroups), selection; books/: queries (book page, quick view, refreshBook also refreshes the Início; the progress texts come from packages/core books/progressLabels.ts, like the site); widgets/: layout kept on the device in AsyncStorage with the core format, and useWidgetData on the same API route as the site, useLayoutDraft copied from the site editor), theme/ (palette.ts: the Dark theme colors, read from packages/core/src/theme/palette.json, the same file tailwind.config.js uses; fonts.ts: the site fonts). NativeWind 4 (Tailwind 3, only here). Imports only the client part of packages/core (outside the server/ folders: pure rules, each subject's contracts, enums from common/enums.ts); its ESLint blocks server/ and the database, even type imports
 apps/api/                Hono API: src/app.ts (middlewares, Better Auth, /v1 routes, OpenAPI), src/routes/ (one file per area; index.ts lists them), src/http/ (endpoint() helper: access, validation, OpenAPI; errors, session, CSRF, time zone), Dockerfile
-packages/core/src/       The domain, one folder per subject (tree below). Two rules, checked by `npm run lint` (scripts/check-modules.mjs): files outside `server/` are pure (no database, Node or server code: they serve the site, the app and the API; tsconfig.client.json also compiles them alone, without the database; `npm run build:package -w @rainbound/core` builds that same pure part into `dist/` as the package the app will install once it leaves the monorepo, and checks it carries no `server/`, database, Node or unexpected dependency; nothing is published, and CI runs it), and each subject imports only the subjects listed for it in DEPENDS_ON, which has no cycles (common ← books ← series, shelves... ← social, works ← library ← pages). `pages/` is the top layer: data of each page and one loader per widget
+packages/core/src/       The domain, one folder per subject (tree below). Two rules, checked by `npm run lint` (scripts/check-modules.mjs): files outside `server/` are pure (no database, Node or server code: they serve the site and the API; tsconfig.client.json also compiles them alone, without the database), and each subject imports only the subjects listed for it in DEPENDS_ON, which has no cycles (common ← books ← series, shelves... ← social, works ← library ← pages). `pages/` is the top layer: data of each page and one loader per widget
 packages/db/             prisma/ (schema and migrations), generated/ (Prisma Client, not versioned), src/client.ts (the PrismaClient)
 ```
 
@@ -532,7 +528,7 @@ apps/web/lib/
 packages/core/src/
 ├── common/
 │   ├── contracts.ts                         API contract pieces used by all: error body, id params, dates, form fields
-│   ├── enums.ts                             The database enums as plain code (for the pure rules, the contracts and the app), checked against Prisma
+│   ├── enums.ts                             The database enums as plain code (for the pure rules and the contracts), checked against Prisma
 │   ├── errors.ts                            Rule errors with an HTTP status (NotFoundError, RuleError, StorageLimitError...); the API maps them to responses
 │   ├── keys.ts                              Keys that say two people's books are the same work (text normalization, match keys, catalog ids); shared by server and browser
 │   ├── siteUrl.ts                           Site address (BETTER_AUTH_URL, no trailing slash): email links, robots.txt, sitemap and metadataBase
@@ -543,7 +539,7 @@ packages/core/src/
 │       ├── r2.ts                            Cloudflare R2 client (presigned URLs, book file storage)
 │       └── runtime.ts                       Background tasks and cache of external calls (catalogs), independent of who runs the core (configureRuntime)
 ├── theme/
-│   └── palette.json                         Dark theme colors, the single source: the app reads it (Tailwind and runtime); the site's theme.css @theme block is checked against it by `npm run lint` (apps/web/scripts/check-palette.mjs)
+│   └── palette.json                         Dark theme colors, the single source: the site's theme.css @theme block is checked against it by `npm run lint` (apps/web/scripts/check-palette.mjs)
 ├── chapters/
 │   └── rules.ts                             Chapter mode shared by server and browser (which books, latest chapter estimate, "+N novos", progress by chapter)
 ├── tutorials/
@@ -564,7 +560,7 @@ packages/core/src/
 ├── streak/
 │   ├── activityGrid.ts                      "Atividade do ano" grid: week columns, one square per day, stronger the more was read against the goal (site and app)
 │   ├── contracts.ts                         API schemas of the streak: summary, days, goal, reading time
-│   ├── readingTime.ts                       Reading time counting for the streak, as pure functions (the site keeps it in localStorage, the app on the device)
+│   ├── readingTime.ts                       Reading time counting for the streak, as pure functions (the site keeps it in localStorage)
 │   ├── rules.ts                             Reading streak rules and dates (shared by server and browser)
 │   ├── session.ts                           Reading session (stopwatch or timer) as pure functions over a state and the time (site and app)
 │   └── server/
@@ -724,7 +720,7 @@ packages/core/src/
 │       ├── seriesBookCommands.ts            Books and series: list series and candidate books, put books in a series and take them out
 │       └── seriesCommands.ts                Series: batch create, edit and delete (with the volumes and Explorar linking)
 └── pages/
-    ├── contracts.ts                         Page data the app also uses: Início, library context, book page, account summary
+    ├── contracts.ts                         Page data: Início, library context, book page, account summary
     ├── widgetContracts.ts                   Data of each widget (one schema per widget); the widgets route checks each loader against its schema at compile time
     └── server/
         ├── account.ts                       Account page data

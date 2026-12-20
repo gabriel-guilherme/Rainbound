@@ -36,7 +36,7 @@ import {
  * (`backgroundTasks`), para não atrasar nem revelar se a conta existe.
  *
  * Montada pela API (apps/api/src/auth.ts), que acrescenta o `bearer`
- * (token para o app mobile). O site usa só o tipo, no cliente do login.
+ * (token no Authorization). O site usa só o tipo, no cliente do login.
  */
 
 /* Links dos e-mails (redefinir senha, confirmar e-mail) valem 1 hora. */
@@ -57,8 +57,7 @@ function isAdminEmail(email: string) {
 }
 
 /*
- * `trustedOrigins`: origens aceitas além do site, como o rainbound:// do app
- * (cabeçalho expo-origin).
+ * `trustedOrigins`: origens aceitas além do site.
  */
 export function createAuth<Plugins extends BetterAuthPlugin[]>(
   extraPlugins: Plugins,

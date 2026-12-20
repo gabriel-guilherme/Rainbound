@@ -5,7 +5,6 @@ import { secureHeaders } from "hono/secure-headers";
 
 import { auth } from "./auth";
 import { env } from "./env";
-import { appVersionGuard } from "./http/appVersion";
 import { clientIp, withClientIp } from "./http/clientIp";
 import { csrfGuard } from "./http/csrf";
 import { errorBody, handleError } from "./http/errors";
@@ -13,9 +12,8 @@ import type { AppEnv } from "./http/types";
 import { v1Routes } from "./routes";
 
 /*
- * API do Rainbound (Hono). Versionada em /v1: o app mobile instalado pode
- * ficar meses numa versão antiga, então mudança que quebra contrato vai
- * para /v2. Documentação OpenAPI em /v1/openapi.json.
+ * API do Rainbound (Hono). Versionada em /v1: mudança que quebra contrato
+ * vai para /v2. Documentação OpenAPI em /v1/openapi.json.
  *
  * Login, cadastro e sessão são os endpoints do Better Auth em /api/auth/*.
  */
@@ -45,7 +43,6 @@ export function createApp() {
 
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(withClientIp(c.req.raw, c.get("clientIp"))));
 
-  app.use("/v1/*", appVersionGuard(env.appMinVersion));
   app.use("/v1/*", csrfGuard(env.webOrigins));
 
   for (const routes of v1Routes) app.route("/v1", routes);
@@ -59,7 +56,7 @@ export function createApp() {
   app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
     type: "http",
     scheme: "bearer",
-    description: "Token da sessão (cabeçalho set-auth-token do login), para o app mobile.",
+    description: "Token da sessão (cabeçalho set-auth-token do login), para clientes fora do navegador.",
   });
 
   app.doc31("/v1/openapi.json", {
