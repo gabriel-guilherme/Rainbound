@@ -1,4 +1,4 @@
-import { betterAuth, type BetterAuthPlugin } from "better-auth";
+import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { username } from "better-auth/plugins";
@@ -35,8 +35,8 @@ import {
  * pedido novo (depois da confirmação). Saem depois da resposta
  * (`backgroundTasks`), para não atrasar nem revelar se a conta existe.
  *
- * Montada pela API (apps/api/src/auth.ts), que acrescenta o `bearer`
- * (token no Authorization). O site usa só o tipo, no cliente do login.
+ * Montada pela API (apps/api/src/auth.ts). O site usa só o tipo, no
+ * cliente do login.
  */
 
 /* Links dos e-mails (redefinir senha, confirmar e-mail) valem 1 hora. */
@@ -56,15 +56,8 @@ function isAdminEmail(email: string) {
   return Boolean(adminEmail) && email.trim().toLowerCase() === adminEmail;
 }
 
-/*
- * `trustedOrigins`: origens aceitas além do site.
- */
-export function createAuth<Plugins extends BetterAuthPlugin[]>(
-  extraPlugins: Plugins,
-  { trustedOrigins = [] }: { trustedOrigins?: string[] } = {},
-) {
+export function createAuth() {
   return betterAuth({
-    trustedOrigins,
     database: prismaAdapter(prisma, { provider: "postgresql" }),
 
     emailAndPassword: {
@@ -254,8 +247,6 @@ export function createAuth<Plugins extends BetterAuthPlugin[]>(
         /* Letras sem acento, números e _ (guardado em minúsculas). */
         usernameValidator: (value) => /^[a-zA-Z0-9_]+$/.test(value),
       }),
-      /* Os de quem monta (a API: bearer). */
-      ...extraPlugins,
     ],
   });
 }

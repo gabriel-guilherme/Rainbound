@@ -6,7 +6,7 @@ import { AccountStatus, Role } from "../common/enums";
  * Contratos da API da sessão (quem está logado).
  */
 
-/* Quem está logado (sessão do cookie ou token Bearer). */
+/* Quem está logado (sessão do cookie). */
 export const MeSchema = z
   .object({
     id: z.string(),

@@ -3,7 +3,7 @@ import { addDays, weekdayOf } from "./rules";
 /*
  * Mapa da "Atividade do ano": colunas de semanas (domingo a sábado), um
  * quadradinho por dia, mais forte quanto mais leu em relação à meta. Funções
- * puras (site e app).
+ * puras.
  */
 
 export type ActivityDay = { seconds: number; met: boolean };

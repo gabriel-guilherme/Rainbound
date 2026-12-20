@@ -41,9 +41,8 @@ import { createRouter } from "../http/openapi";
 import { requestTimeZone } from "../http/timeZone";
 
 /*
- * Leituras das telas: o que cada página do site (e, depois, do app)
- * mostra, montado pelo core (packages/core/src/views e as consultas de cada
- * área). O tipo de cada resposta é o retorno da função do core.
+ * Leituras das telas: o que cada página do site mostra, montado pelo core
+ * (packages/core/src/views e as consultas de cada área). O tipo de cada resposta é o retorno da função do core.
  */
 
 export const viewRoutes = createRouter();

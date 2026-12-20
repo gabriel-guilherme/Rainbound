@@ -156,7 +156,7 @@ The site never touches the database or the storage services: every read and writ
 - **Client IP** (rate limits, reports, access log; `apps/api/src/http/clientIp.ts`): a client-sent header is never trusted on its own. The site forwards the visitor's IP in `x-client-ip` together with `INTERNAL_API_SECRET`; behind Caddy (`API_TRUST_PROXY=true`) the API takes the last `x-forwarded-for` hop; otherwise the socket address. Better Auth reads only `x-client-ip`, which the API rewrites on every request.
 - **Boundary**: an ESLint rule in `apps/web` (`@typescript-eslint/no-restricted-imports`) rejects runtime imports of `@rainbound/db` and of the server modules of the core; `import type` is allowed.
 
-- **Sessions**: Better Auth is configured once (`createAuth` in `packages/core/src/auth/server/auth.ts`). The web adds `nextCookies`; the API adds `bearer` (token in the `Authorization` header). Same database, secret and cookie, so a session created on the site is valid in the API.
+- **Sessions**: Better Auth is configured once (`createAuth` in `packages/core/src/auth/server/auth.ts`). The web adds `nextCookies`. Same database, secret and cookie, so a session created on the site is valid in the API.
 - **Runtime** (`packages/core/src/common/server/runtime.ts`): background tasks run detached and catalog lookups are cached in memory in the API process. The adapters can be swapped (`configureRuntime`) if the core ever runs inside a serverless function again.
 - **API conventions**: every error is `{ error: { code, message } }`; core errors map to status codes (`NotFoundError` → 404, `RuleError` → 400, `StorageLimitError` → 413). A use case that refuses with `{ error }` goes through `rule()` (400) and one that returns `null` for something missing or not visible goes through `found()` (404); the site turns them back into `{ error }` and `null` (`apiActionResult`, `apiRequestOrNull`). Responses are described by zod schemas in the `contracts.ts` of each core subject (`books/contracts.ts`, `series/contracts.ts`, `social/contracts.ts`...; page data in `pages/contracts.ts`, widget data in `pages/widgetContracts.ts`): `endpoint()` makes the handler return type match the schema at compile time and, outside production, logs any response that does not match it. Responses that are still site-specific (page views, widgets, admin) are marked as such in the OpenAPI document. Cookie requests that change data from a browser must come from an allowed origin (CSRF guard); CORS allows only `API_CORS_ORIGINS`. The OpenAPI document is served at `/v1/openapi.json`.
 
@@ -538,8 +538,6 @@ packages/core/src/
 │       ├── enumsMatch.ts                    Compile-time check that common/enums.ts matches the Prisma enums
 │       ├── r2.ts                            Cloudflare R2 client (presigned URLs, book file storage)
 │       └── runtime.ts                       Background tasks and cache of external calls (catalogs), independent of who runs the core (configureRuntime)
-├── theme/
-│   └── palette.json                         Dark theme colors, the single source: the site's theme.css @theme block is checked against it by `npm run lint` (apps/web/scripts/check-palette.mjs)
 ├── chapters/
 │   └── rules.ts                             Chapter mode shared by server and browser (which books, latest chapter estimate, "+N novos", progress by chapter)
 ├── tutorials/
