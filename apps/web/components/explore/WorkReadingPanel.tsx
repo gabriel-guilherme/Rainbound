@@ -1,6 +1,6 @@
 import { formatDays } from "@rainbound/core/streak/rules";
 import { plural } from "@rainbound/core/works/rules";
-import type { ExploreWorkPage } from "@rainbound/core/works/workPage";
+import type { ExploreWorkPage } from "@rainbound/core/works/server/workPage";
 
 import WorkPanel from "./WorkPanel";
 

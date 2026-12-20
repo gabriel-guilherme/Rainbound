@@ -1,6 +1,6 @@
 
 import { ReportKind, ReportStatus } from "@rainbound/db/enums";
-import type { getAdminReports } from "@rainbound/core/views/admin";
+import type { getAdminReports } from "@rainbound/core/pages/server/admin";
 
 import { apiRequest } from "@/lib/api/server";
 import { bugStatusLabel, REPORT_KIND_LABEL, REPORT_STATUS_LABEL } from "@rainbound/core/reports/rules";

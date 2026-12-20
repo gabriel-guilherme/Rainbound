@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
-import { siteUrl } from "@rainbound/core/siteUrl";
-import type { listExploreItemKeys } from "@rainbound/core/works/lists";
+import { siteUrl } from "@rainbound/core/common/siteUrl";
+import type { listExploreItemKeys } from "@rainbound/core/works/server/lists";
 
 import { apiRequest } from "@/lib/api/server";
 import { seriesHref, workHref } from "@rainbound/core/works/rules";

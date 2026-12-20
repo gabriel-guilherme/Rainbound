@@ -31,7 +31,7 @@ const SLIP_LAYOUT = [
   { place: "lg:col-start-4 lg:col-end-10 lg:mt-5", tilt: "rotate-[0.8deg]" },
 ];
 
-/* Seção "Pequenos pensamentos" da home (core/homeSections.ts). */
+/* Seção "Pequenos pensamentos" da home (core/home/homeSections.ts). */
 export default function Thoughts({ books }: ThoughtsProps) {
   const notes = SLIP_LAYOUT.map(
     (_, index) => books[index] ?? FALLBACK_NOTES[index],

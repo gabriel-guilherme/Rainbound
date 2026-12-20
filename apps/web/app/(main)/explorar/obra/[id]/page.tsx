@@ -15,7 +15,7 @@ import { getViewerId } from "@/lib/auth/session";
 import { DEFAULT_COVER, statusLabel, typeLabel } from "@rainbound/core/books/labels";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 import { formatAverage, seriesHref, workHref } from "@rainbound/core/works/rules";
-import type { getExploreWorkView } from "@rainbound/core/views/explore";
+import type { getExploreWorkView } from "@rainbound/core/pages/server/explore";
 
 import { apiPageData } from "@/lib/api/server";
 import { formatCreators } from "@rainbound/core/books/creators";

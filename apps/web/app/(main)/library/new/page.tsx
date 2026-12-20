@@ -4,9 +4,9 @@ import AddChooser from "@/components/books/forms/AddChooser";
 import NewBookForm from "@/components/books/forms/NewBookForm";
 import NewSeriesForm from "@/components/books/forms/NewSeriesForm";
 import { requireApprovedUser } from "@/lib/auth/session";
-import type { getSeriesForBatch } from "@rainbound/core/series/server";
-import type { getRecentSpines } from "@rainbound/core/views/newBook";
-import type { getSeriesPrefill, getWorkPrefill } from "@rainbound/core/works/prefill";
+import type { getSeriesForBatch } from "@rainbound/core/series/server/series";
+import type { getRecentSpines } from "@rainbound/core/pages/server/newBook";
+import type { getSeriesPrefill, getWorkPrefill } from "@rainbound/core/works/server/prefill";
 
 import { apiPageData, apiRequest } from "@/lib/api/server";
 

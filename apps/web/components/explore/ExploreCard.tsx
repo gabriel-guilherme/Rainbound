@@ -4,7 +4,7 @@ import Link from "next/link";
 import StatusBadge from "@/components/books/StatusBadge";
 import { DEFAULT_COVER, typeLabel } from "@rainbound/core/books/labels";
 import { itemHref, seriesLabel } from "@rainbound/core/works/rules";
-import type { ExploreItem } from "@rainbound/core/works/server";
+import type { ExploreItem } from "@rainbound/core/works/server/works";
 
 import ExploreStats from "./ExploreStats";
 import { formatCreators } from "@rainbound/core/books/creators";

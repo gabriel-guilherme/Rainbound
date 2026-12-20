@@ -9,7 +9,7 @@ import type { ContentType } from "@rainbound/db/enums";
 import { DEFAULT_COVER, typeLabel } from "@rainbound/core/books/labels";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 import { formatAverage, plural, workHref } from "@rainbound/core/works/rules";
-import type { ExploreSeriesVolume } from "@rainbound/core/works/seriesPage";
+import type { ExploreSeriesVolume } from "@rainbound/core/works/server/seriesPage";
 
 import AddToMySeriesForm from "./AddToMySeriesForm";
 import WantToReadButton from "./WantToReadButton";

@@ -1,0 +1,9 @@
+# Expo
+.expo/
+expo-env.d.ts
+dist/
+web-build/
+
+# Projetos nativos gerados (expo prebuild / EAS)
+/ios
+/android

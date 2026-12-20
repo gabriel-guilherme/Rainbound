@@ -4,14 +4,14 @@ import { Sparkles, X } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { dismissWidgetNews } from "@/app/preferences/actions";
-import { WIDGET_INFO } from "@rainbound/core/dashboardLayout";
-import { WIDGET_NEWS } from "@rainbound/core/widgetNews";
+import { WIDGET_INFO } from "@rainbound/core/widgets/dashboardLayout";
+import { WIDGET_NEWS } from "@rainbound/core/widgets/widgetNews";
 
 /* Nomes citados no aviso; o resto vira "e mais N". */
 const NAMED = 3;
 
 /*
- * Aviso de widgets novos na home (core/widgetNews.ts), acima dos widgets.
+ * Aviso de widgets novos na home (core/widgets/widgetNews.ts), acima dos widgets.
  * "Entendi" esconde na hora e grava na conta: não volta em nenhum
  * aparelho até a próxima atualização.
  */

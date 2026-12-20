@@ -1,4 +1,4 @@
-import { ContentType, ReleaseStatus } from "@rainbound/db/enums";
+import { ContentType, ReleaseStatus } from "../common/enums";
 
 /*
  * Obras acompanhadas por capítulos (mangá e webtoon lidos fora do site,

@@ -1,6 +1,6 @@
 import { formatDuration } from "@rainbound/core/streak/rules";
 import { COMMUNITY_MONTH_DAYS, COMMUNITY_WEEK_DAYS } from "@rainbound/core/works/rules";
-import type { CommunityNumbers as Numbers } from "@rainbound/core/works/community";
+import type { CommunityNumbers as Numbers } from "@rainbound/core/works/server/community";
 
 /*
  * Números da comunidade no topo do Explorar, sem nomes: tempo lido na

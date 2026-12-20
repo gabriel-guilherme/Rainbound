@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { CreatedBookSchema, StorageUsageSchema, UploadTicketSchema } from "@rainbound/contracts/books";
-import type { getBookQuickViewData } from "@rainbound/core/books/quickView";
+import { BookQuickViewSchema, CreatedBookSchema, StorageUsageSchema, UploadTicketSchema } from "@rainbound/core/books/contracts";
 
 import { apiRequest, apiRequestOrNull, isUserFacingError } from "@/lib/api/server";
 
@@ -12,7 +11,7 @@ import { apiRequest, apiRequestOrNull, isUserFacingError } from "@/lib/api/serve
  * Actions da estante. As da migração para a API (piloto: cadastro, envio do
  * arquivo e espaço) só repassam à API (apps/api, /v1) com o cookie da
  * pessoa e cuidam do que é do Next: revalidar as páginas e redirecionar.
- * A regra fica no core (packages/core/src/books/commands.ts).
+ * A regra fica no core (packages/core/src/library/server/bookCommands.ts).
  *
  * Erro que a pessoa pode corrigir volta como `{ error }`, e não como
  * exceção: em produção o Next esconde a mensagem de erros lançados em
@@ -44,7 +43,7 @@ export async function requestBookUpload(fileName: string, size: number, bookId?:
 export async function getBookQuickView(bookId: number) {
   if (!Number.isInteger(bookId) || bookId <= 0) return null;
 
-  return apiRequestOrNull<NonNullable<Awaited<ReturnType<typeof getBookQuickViewData>>>>(`/v1/books/${bookId}/quick-view`);
+  return apiRequestOrNull(`/v1/books/${bookId}/quick-view`, { schema: BookQuickViewSchema });
 }
 
 export async function getMyStorageUsage() {

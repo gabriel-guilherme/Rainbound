@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/common/SubmitButton";
 import SeriesSlotPicker from "@/components/series/SeriesSlotPicker";
 import type { ContentType } from "@rainbound/db/enums";
 import { parseVolumeNumber } from "@rainbound/core/series/rules";
-import type { SeriesSlots } from "@rainbound/core/series/server";
+import type { SeriesSlots } from "@rainbound/core/series/server/series";
 
 /*
  * "Adicionar a uma série sua" na janela de um volume do Explorar, com a

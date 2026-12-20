@@ -2,7 +2,7 @@ import { Lock } from "lucide-react";
 import Link from "next/link";
 
 import SlidingNumber from "@/components/common/SlidingNumber";
-import type { Profile } from "@rainbound/core/profile/server";
+import type { Profile } from "@rainbound/core/profile/server/profile";
 import { reportHref } from "@rainbound/core/reports/rules";
 
 import FollowButton from "./FollowButton";

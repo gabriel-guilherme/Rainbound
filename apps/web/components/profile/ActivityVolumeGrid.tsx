@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import StarRating from "@/components/books/StarRating";
 import VolumeCover from "@/components/series/VolumeCover";
-import type { ActivityBookDetail } from "@rainbound/core/reading/activityFormat";
+import type { ActivityBookDetail } from "@rainbound/core/social/activityFormat";
 import { workHref } from "@rainbound/core/works/rules";
 
 /* Para onde leva o volume: a página dele (dono) ou a obra no Explorar (os outros). */

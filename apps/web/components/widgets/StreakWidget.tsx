@@ -1,6 +1,5 @@
 import StreakCard from "@/components/reading-streak/StreakCard";
 
-import type { loadStreakData } from "@rainbound/core/widgets/streak";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -11,7 +10,7 @@ import type { WidgetProps } from "./types";
  * contado e ainda não enviado (components/reading-streak).
  */
 export default async function StreakWidget({ variant, look, owner, isOwner }: WidgetProps) {
-  const { summary } = await loadWidgetData<typeof loadStreakData>("streak", { variant, look, owner, isOwner });
+  const { summary } = await loadWidgetData("streak", { variant, look, owner, isOwner });
 
   return <StreakCard variant={variant} initial={summary} isOwner={isOwner} />;
 }

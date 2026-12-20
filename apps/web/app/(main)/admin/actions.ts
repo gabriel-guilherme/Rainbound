@@ -1,6 +1,6 @@
 "use server";
 
-import type { ReportReviewState } from "@rainbound/core/admin/commands";
+import type { ReportReviewState } from "@rainbound/core/admin/server/commands";
 
 import { apiAction, apiActionResult } from "@/lib/api/server";
 

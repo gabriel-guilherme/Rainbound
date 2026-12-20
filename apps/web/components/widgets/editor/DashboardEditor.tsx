@@ -4,25 +4,21 @@ import { LayoutGrid } from "lucide-react";
 import { useCallback, useRef, useState, useTransition } from "react";
 
 import { ModalCloseButton, modalClass, useModalExit } from "@/components/common/Modal";
-import type { DashboardLayout, WidgetId } from "@rainbound/core/dashboardLayout";
+import type { DashboardLayout, WidgetId } from "@rainbound/core/widgets/dashboardLayout";
 
 import EditorArea from "./EditorArea";
 import EditorFooter from "./EditorFooter";
-import { AREAS } from "./layoutEdits";
+import { AREAS } from "@rainbound/core/widgets/dashboardLayoutEdits";
 import { useLayoutDraft } from "./useLayoutDraft";
 import WidgetCatalog from "./WidgetCatalog";
 import WidgetPanel from "./WidgetPanel";
 
 /*
- * Editor da arrumação do Início. À esquerda, um mapa da home (EditorArea:
- * os dois carrosséis, com as abas e os widgets no formato que terão); à
- * direita, as opções do widget escolhido (WidgetPanel; no celular, uma
- * folha que sobe de baixo). "Adicionar widget" abre o catálogo
- * (WidgetCatalog). O rascunho e as ações ficam em useLayoutDraft; as
- * mudanças na arrumação, em layoutEdits.ts.
- *
- * Serve à home (salva num cookie do aparelho: saveDashboardLayout) e ao
- * perfil (salva no banco: saveProfileLayout); quem usa passa as actions.
+ * Editor da arrumação do Início: o mapa da home (EditorArea), as opções do
+ * widget escolhido (WidgetPanel; no celular, uma folha que sobe) e o catálogo
+ * (WidgetCatalog). Estado em useLayoutDraft; mudanças em
+ * core/widgets/dashboardLayoutEdits.ts. Serve à home (cookie do aparelho) e ao perfil
+ * (banco): quem usa passa as actions.
  */
 type DashboardEditorProps = {
   layout: DashboardLayout;

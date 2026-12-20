@@ -15,13 +15,13 @@ import WidgetNewsNotice from "@/components/widgets/WidgetNewsNotice";
 import WidgetSection from "@/components/widgets/WidgetSection";
 import { buildWidgetSections } from "@/components/widgets/buildWidgetSections";
 import { getCurrentUser, isApproved } from "@/lib/auth/session";
-import { DASHBOARD_LAYOUT_COOKIE, readDashboardLayout } from "@rainbound/core/dashboardLayout";
-import { HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@rainbound/core/homeSections";
-import type { getHomeData } from "@rainbound/core/views/home";
+import { DASHBOARD_LAYOUT_COOKIE, readDashboardLayout } from "@rainbound/core/widgets/dashboardLayout";
+import { HOME_SECTIONS_COOKIE, readHomeSections, type HomeSectionId } from "@rainbound/core/home/homeSections";
+import { HomeDataSchema } from "@rainbound/core/pages/contracts";
 
 import { apiRequest } from "@/lib/api/server";
 import { getTimeZone } from "@/lib/streak/timeZone";
-import { WIDGET_NEWS } from "@rainbound/core/widgetNews";
+import { WIDGET_NEWS } from "@rainbound/core/widgets/widgetNews";
 
 /* Campos do cartão "Continuar" no Hero. */
 export default async function Home() {
@@ -45,9 +45,10 @@ export default async function Home() {
   const sections = readHomeSections(cookieStore.get(HOME_SECTIONS_COOKIE)?.value);
 
   /* Só busca o que as seções escolhidas mostram. */
-  const { thoughts, recent, continueReading, streak, preferences } = await apiRequest<
-    Awaited<ReturnType<typeof getHomeData>>
-  >("/v1/me/home", { query: { sections: sections.join(",") } });
+  const { thoughts, recent, continueReading, streak, preferences } = await apiRequest("/v1/me/home", {
+    query: { sections: sections.join(",") },
+    schema: HomeDataSchema,
+  });
 
   /* Os widgets mostram os dados de quem está logado, no fuso do aparelho. */
   const owner = { id: userId, timeZone };

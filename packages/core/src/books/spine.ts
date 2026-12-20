@@ -3,9 +3,9 @@ import type {
   FileFormat,
   ReadingStatus,
   ReleaseStatus,
-} from "@rainbound/db/enums";
+} from "../common/enums";
 import { chapterFromLocator, newChaptersCount, tracksChapters } from "../chapters/rules";
-import { getReadPages, type ReadPages } from "../reading/pages";
+import { getReadPages, type ReadPages } from "./pages";
 import { firstCreator } from "./creators";
 import { AUTO_SPINE_COLORS, findSpineColor } from "./spineColors";
 

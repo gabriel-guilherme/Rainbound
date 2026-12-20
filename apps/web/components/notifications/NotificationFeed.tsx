@@ -4,7 +4,7 @@ import { useState, useTransition, type RefObject } from "react";
 
 import { loadNotifications } from "@/app/notifications/actions";
 import { useLoadMore } from "@/components/common/useLoadMore";
-import type { NotificationPage } from "@rainbound/core/notifications/server";
+import type { NotificationPage } from "@rainbound/core/notifications/contracts";
 
 import NotificationList from "./NotificationList";
 

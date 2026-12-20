@@ -1,4 +1,4 @@
-import { getRequestIp } from "@rainbound/core/legal/request";
+import { getRequestIp } from "@/lib/legal/request";
 
 /*
  * O IP da pessoa vai para a API num cabeçalho próprio, junto com o segredo

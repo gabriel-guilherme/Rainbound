@@ -1,4 +1,4 @@
-import { ContentType, ReadingStatus } from "@rainbound/db/enums";
+import { ContentType, ReadingStatus } from "../common/enums";
 
 /*
  * Rótulos e campos do livro: capa padrão, status, tipo, número de páginas

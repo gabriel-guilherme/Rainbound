@@ -10,7 +10,7 @@ import { DEFAULT_COVER, typeOptions } from "@rainbound/core/books/labels";
 import { SOURCE_LABEL, type CatalogResult } from "@rainbound/core/search/rules";
 
 import { useCatalogSearch } from "./useCatalogSearch";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 type BookSearchStartProps = {
   onSelect: (result: CatalogResult, type: ContentType) => void;
@@ -91,7 +91,7 @@ export default function BookSearchStart({ onSelect, onManual }: BookSearchStartP
                     <span className="block truncate font-medium text-contrast">{result.title}</span>
                     <span className="block truncate text-sm text-contrast/60">
                       {[
-                        formatCreators(result.creator) || "Autor desconhecido",
+                        creatorsLabel(result.creator),
                         result.year,
                         result.pageCount && `${result.pageCount} páginas`,
                         result.totalVolumes && `${result.totalVolumes} volumes`,

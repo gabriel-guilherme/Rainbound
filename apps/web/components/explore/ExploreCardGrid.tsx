@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { itemKey } from "@rainbound/core/works/rules";
-import type { ExploreItem } from "@rainbound/core/works/server";
+import type { ExploreItem } from "@rainbound/core/works/server/works";
 
 import ExploreCard from "./ExploreCard";
 

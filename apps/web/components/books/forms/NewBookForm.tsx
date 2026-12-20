@@ -17,7 +17,7 @@ import {
 import { statusChoices } from "@/components/books/statusColor";
 import { MAX_NOTE_LENGTH } from "@rainbound/core/books/notes";
 import type { SpineBook } from "@rainbound/core/books/spine";
-import type { WorkPrefill } from "@rainbound/core/works/prefill";
+import type { WorkPrefill } from "@rainbound/core/works/server/prefill";
 import { prepareBookFormData, UploadError } from "@/lib/books/clientUpload";
 
 import AddModeTabs from "./AddModeTabs";

@@ -1,6 +1,6 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 
-import { ApiErrorSchema } from "@rainbound/contracts/common";
+import { ApiErrorSchema } from "@rainbound/core/common/contracts";
 
 import { validationBody } from "./errors";
 import type { AppEnv } from "./types";

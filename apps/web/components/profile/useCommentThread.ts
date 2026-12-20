@@ -4,8 +4,8 @@ import { useEffect, useState, useTransition } from "react";
 
 import { loadComments, postComment, removeComment } from "@/app/people/actions";
 import { confirmDialog } from "@/components/common/confirmDialog";
-import type { ActivityCommentView } from "@rainbound/core/reading/activityFormat";
-import { addToThread, countThread, removeFromThread } from "@rainbound/core/reading/commentThread";
+import type { ActivityCommentView } from "@rainbound/core/social/activityFormat";
+import { addToThread, countThread, removeFromThread } from "@rainbound/core/social/commentThread";
 
 type ThreadOptions = {
   activityKey: string;

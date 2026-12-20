@@ -9,7 +9,7 @@
  * Arquivo puro (sem dependências de servidor): pode ser importado
  * tanto no cliente quanto no servidor. É a fonte única desses valores.
  */
-import type { FileFormat } from "@rainbound/db/enums";
+import type { FileFormat } from "../common/enums";
 
 export const BOOK_FILE_TYPES = {
   epub: { format: "EPUB", contentType: "application/epub+zip" },

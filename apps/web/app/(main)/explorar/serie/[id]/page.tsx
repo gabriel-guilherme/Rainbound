@@ -12,7 +12,7 @@ import WorkRatingsPanel from "@/components/explore/WorkRatingsPanel";
 import { getViewerId } from "@/lib/auth/session";
 import { DEFAULT_COVER, typeLabel } from "@rainbound/core/books/labels";
 import { formatAverage, seriesHref } from "@rainbound/core/works/rules";
-import type { getExploreSeriesView } from "@rainbound/core/views/explore";
+import type { getExploreSeriesView } from "@rainbound/core/pages/server/explore";
 
 import { apiPageData } from "@/lib/api/server";
 import { formatCreators } from "@rainbound/core/books/creators";

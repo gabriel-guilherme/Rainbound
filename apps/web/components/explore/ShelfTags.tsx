@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { buildExploreHref } from "@rainbound/core/works/params";
-import type { ShelfTag } from "@rainbound/core/works/shelves";
+import type { ShelfTag } from "@rainbound/core/works/server/shelves";
 
 /*
  * Nomes de prateleira das pessoas (agrupados, sem dizer de quem), como

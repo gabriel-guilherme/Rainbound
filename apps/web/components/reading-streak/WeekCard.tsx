@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 import AnimatedNumber from "@/components/common/AnimatedNumber";
-import type { WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 import {
   addDays,
   dateKeyToUtc,
@@ -21,7 +21,7 @@ import { useStreak } from "./useStreak";
 type WeekCardProps = {
   variant: WidgetVariant;
   initial: StreakSummary;
-  /* Dias com leitura das últimas semanas (core/streak/server.ts → getReadingDays). */
+  /* Dias com leitura das últimas semanas (core/streak/server/streak.ts → getReadingDays). */
   days: { date: string; seconds: number; met: boolean }[];
   isOwner?: boolean;
 };

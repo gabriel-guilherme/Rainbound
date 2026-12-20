@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import type { WidgetVariant } from "@rainbound/core/dashboardLayout";
+import type { WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 import {
   addDays,
   dateKeyToUtc,
@@ -19,13 +19,13 @@ import {
   type ActivityCell,
   type ActivityDay,
   type ActivityWeek,
-} from "./activityGrid";
+} from "@rainbound/core/streak/activityGrid";
 import { useStreak } from "./useStreak";
 
 type ActivityCardProps = {
   variant: WidgetVariant;
   initial: StreakSummary;
-  /* Dias com leitura (core/streak/server.ts → getReadingDays). */
+  /* Dias com leitura (core/streak/server/streak.ts → getReadingDays). */
   days: { date: string; seconds: number; met: boolean }[];
   isOwner?: boolean;
 };

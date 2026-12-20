@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { siteUrl } from "@rainbound/core/siteUrl";
+import { siteUrl } from "@rainbound/core/common/siteUrl";
 
 /*
  * robots.txt: só um pedido aos robôs educados (busca e IA, todos liberados),

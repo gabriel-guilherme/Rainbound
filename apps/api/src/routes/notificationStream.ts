@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { streamSSE, type SSEStreamingApi } from "hono/streaming";
 
-import { dateSchema } from "@rainbound/contracts/common";
-import { onNotificationsChanged } from "@rainbound/core/notifications/events";
+import { dateSchema } from "@rainbound/core/common/contracts";
+import { onNotificationsChanged } from "@rainbound/core/notifications/server/events";
 
 import { endpoint } from "../http/endpoint";
 import { ApiError } from "../http/errors";
@@ -12,7 +12,7 @@ import { createStreamTicket, readStreamTicket } from "../http/streamTicket";
 /*
  * Notificações em tempo real (SSE): o navegador abre GET /v1/notifications/
  * stream?ticket=... e a API manda o evento "notifications" quando as
- * notificações da pessoa mudam (core/notifications/events.ts). O evento
+ * notificações da pessoa mudam (core/notifications/server/events.ts). O evento
  * não leva dado: o sino consulta a contagem de novo pelo caminho de sempre.
  * As conexões ficam na memória deste processo (a API roda numa instância
  * só; com mais de uma, os avisos precisariam passar entre elas, ex.:

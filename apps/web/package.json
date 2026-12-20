@@ -6,12 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint && node scripts/check-palette.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@likecoin/epub-ts": "^0.7.2",
-    "@rainbound/contracts": "*",
     "@rainbound/core": "*",
     "@rainbound/db": "*",
     "better-auth": "^1.7.30",
@@ -22,8 +21,8 @@
     "motion": "^13.5.1",
     "next": "16.5.0",
     "node-unrar-js": "^2.0.2",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-pdf": "^10.1.0"
   },
   "devDependencies": {

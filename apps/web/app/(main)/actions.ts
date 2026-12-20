@@ -8,9 +8,9 @@ import {
   DASHBOARD_LAYOUT_MAX_AGE,
   parseDashboardLayout,
   type DashboardLayout,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 import { getApprovedUserId } from "@/lib/auth/session";
-import { HOME_SECTIONS_COOKIE, parseHomeSections } from "@rainbound/core/homeSections";
+import { HOME_SECTIONS_COOKIE, parseHomeSections } from "@rainbound/core/home/homeSections";
 
 /* Grava a arrumação dos widgets no cookie deste aparelho. */
 export async function saveDashboardLayout(layout: DashboardLayout) {

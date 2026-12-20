@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 
-import type { BatchStep } from "@rainbound/core/series/batchCommands";
+import type { BatchStep } from "@rainbound/core/library/server/batchCommands";
 import { batchEditHref } from "@rainbound/core/series/batch";
 
 import { apiAction, apiActionResult } from "@/lib/api/server";

@@ -3,15 +3,16 @@ import { redirect } from "next/navigation";
 import BooksView from "@/components/library/views/BooksView";
 import SeriesShelfView from "@/components/library/views/SeriesShelfView";
 import ShelvesOverview from "@/components/library/views/ShelvesOverview";
-import { buildLibraryChrome, type LibraryContext } from "@/components/library/views/shared";
+import { buildLibraryChrome } from "@/components/library/views/shared";
 import { apiRequest } from "@/lib/api/server";
 import { requireApprovedUser } from "@/lib/auth/session";
-import { StorageUsageSchema } from "@rainbound/contracts/books";
-import { resolveLibraryPage, type LibrarySearchParams } from "@rainbound/core/books/libraryPage";
+import { StorageUsageSchema } from "@rainbound/core/books/contracts";
+import { LibraryContextSchema } from "@rainbound/core/pages/contracts";
+import { resolveLibraryPage, type LibrarySearchParams } from "@rainbound/core/library/libraryPage";
 
 /*
  * A estante (/library): o cabeçalho, as abas e a barra de filtros ficam, e
- * embaixo entra uma das visões (core/books/libraryPage.ts decide qual pela
+ * embaixo entra uma das visões (core/library/libraryPage.ts decide qual pela
  * URL e pelas escolhas salvas na conta).
  */
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<LibrarySearchParams> }) {
@@ -19,7 +20,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
   const [params, context, storage] = await Promise.all([
     searchParams,
-    apiRequest<LibraryContext>("/v1/library/context"),
+    apiRequest("/v1/library/context", { schema: LibraryContextSchema }),
     apiRequest("/v1/storage", { schema: StorageUsageSchema }),
   ]);
 

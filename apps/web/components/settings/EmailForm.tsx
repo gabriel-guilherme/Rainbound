@@ -15,7 +15,7 @@ type EmailFormProps = {
 
 /*
  * Trocar o e-mail: o endereço só muda depois do clique no link enviado
- * (core/auth/server.ts → changeEmail).
+ * (core/auth/server/auth.ts → changeEmail).
  */
 export default function EmailForm({ email, isVerified }: EmailFormProps) {
   const [isOpen, setIsOpen] = useState(false);

@@ -15,10 +15,10 @@ import {
   hasLooks,
   type DashboardArea,
   type DashboardTab,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 
 import { iconButtonClass } from "./editorStyles";
-import type { WidgetSlot } from "./layoutEdits";
+import type { WidgetSlot } from "@rainbound/core/widgets/dashboardLayoutEdits";
 import WidgetThumb from "./WidgetThumb";
 
 const AREA_HINT: Record<DashboardArea, string> = {

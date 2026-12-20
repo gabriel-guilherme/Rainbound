@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import StarRating from "@/components/books/StarRating";
 import { typeLabel } from "@rainbound/core/books/labels";
-import { activitySeriesHref, type ActivityBookDetail, type ActivityEvent } from "@rainbound/core/reading/activityFormat";
+import { activitySeriesHref, type ActivityBookDetail, type ActivityEvent } from "@rainbound/core/social/activityFormat";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 
 function Chip({ children }: { children: ReactNode }) {

@@ -3,7 +3,7 @@ import {
   getWidgetLook,
   type DashboardArea,
   type DashboardLayout,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 
 import { WIDGETS } from "./registry";
 import type { WidgetOwner } from "./types";

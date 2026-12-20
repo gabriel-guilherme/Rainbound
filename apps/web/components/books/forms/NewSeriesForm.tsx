@@ -19,9 +19,9 @@ import { ContentType } from "@rainbound/db/enums";
 import { getSpineLook } from "@rainbound/core/books/spine";
 import { seriesNameFromTitle, type CatalogResult } from "@rainbound/core/search/rules";
 import { MAX_VOLUMES_PER_BATCH } from "@rainbound/core/series/rules";
-import type { SeriesForBatch } from "@rainbound/core/series/server";
+import type { SeriesForBatch } from "@rainbound/core/series/server/series";
 import { DEFAULT_TITLE_PATTERN, namesForVolumes, patternUsesWorkName, volumeTitle } from "@rainbound/core/series/titles";
-import type { SeriesPrefill } from "@rainbound/core/works/prefill";
+import type { SeriesPrefill } from "@rainbound/core/works/server/prefill";
 
 import AddModeTabs from "./AddModeTabs";
 import CatalogSearch from "./CatalogSearch";

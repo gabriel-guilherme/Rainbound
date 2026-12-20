@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { FollowPerson } from "@rainbound/core/profile/follow";
+import type { FollowPerson } from "@rainbound/core/social/server/follow";
 
 import Avatar from "./Avatar";
 import FollowButton from "./FollowButton";

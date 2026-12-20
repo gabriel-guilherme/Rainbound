@@ -13,10 +13,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
 COPY apps/api/package.json apps/api/
+COPY apps/mobile/package.json apps/mobile/
 COPY packages/db/package.json packages/db/
 COPY packages/core/package.json packages/core/
-COPY packages/contracts/package.json packages/contracts/
-RUN npm ci --workspace @rainbound/api --workspace @rainbound/db --workspace @rainbound/core --workspace @rainbound/contracts
+RUN npm ci --workspace @rainbound/api --workspace @rainbound/db --workspace @rainbound/core
 
 COPY tsconfig.base.json ./
 COPY packages packages

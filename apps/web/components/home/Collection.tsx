@@ -17,7 +17,7 @@ type CollectionProps = {
 /* Posições na prateleira que mostram a capa de frente, como numa livraria. */
 const FACED_OUT = new Set([0, 4]);
 
-/* Seção "Adicionados recentemente" da home (core/homeSections.ts); os livros abrem a janela rápida. */
+/* Seção "Adicionados recentemente" da home (core/home/homeSections.ts); os livros abrem a janela rápida. */
 export default function Collection({ books }: CollectionProps) {
   return (
     <section className="flex w-full flex-col overflow-hidden">

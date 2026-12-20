@@ -1,6 +1,6 @@
 import { createMiddleware } from "hono/factory";
 
-import type { Me } from "@rainbound/contracts/me";
+import type { Me } from "@rainbound/core/auth/contracts";
 import { AccountStatus, Role } from "@rainbound/db/enums";
 
 import { auth } from "../auth";

@@ -1,0 +1,65 @@
+import { useQuery, type QueryClient } from "@tanstack/react-query";
+
+import type { ReadingStatus } from "@rainbound/core/common/enums";
+import { BookQuickViewSchema } from "@rainbound/core/books/contracts";
+import { type BookPageData, BookPageSchema } from "@rainbound/core/pages/contracts";
+
+import { apiFetch } from "../api";
+import { setBooksStatus } from "../library/actions";
+import { HOME_KEY } from "../home/queries";
+import { invalidateLibrary } from "../library/queries";
+import { refreshWidgets } from "../widgets/data";
+
+/* A página do livro, a mesma do site (GET /v1/books/{id}/page). */
+export type { BookPageData };
+
+export const bookKey = (id: number) => ["book", id] as const;
+
+export function useBookPage(id: number) {
+  return useQuery({
+    queryKey: bookKey(id),
+    queryFn: () => apiFetch(`/v1/books/${id}/page`, { schema: BookPageSchema }),
+    enabled: Number.isSafeInteger(id) && id > 0,
+  });
+}
+
+/* As prateleiras do livro para a gaveta (a janela rápida do site), quando quem abre não as tem. */
+export function useBookQuickView(id: number | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["book", id, "quick-view"],
+    queryFn: () => apiFetch(`/v1/books/${id}/quick-view`, { schema: BookQuickViewSchema }),
+    enabled: enabled && id !== null,
+    staleTime: 60_000,
+  });
+}
+
+/* Depois de mudar o livro: recarrega a página dele, a estante e o Início (widgets e "Continuar"). */
+export async function refreshBook(queryClient: QueryClient, id: number) {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: bookKey(id) }),
+    invalidateLibrary(queryClient),
+    refreshWidgets(queryClient),
+    queryClient.invalidateQueries({ queryKey: HOME_KEY }),
+  ]);
+}
+
+export function setStatus(id: number, status: ReadingStatus) {
+  return setBooksStatus([id], status);
+}
+
+/* Registro manual de leitura: a página em que parou (com o total) ou a porcentagem. */
+export function logProgress(id: number, entry: { mode: "page"; page: number; pageCount: number } | { mode: "percent"; percentage: number }) {
+  return apiFetch(`/v1/books/${id}/progress`, { method: "POST", json: entry });
+}
+
+export function setPrivacy(id: number, isPrivate: boolean) {
+  return apiFetch(`/v1/books/${id}/privacy`, { method: "PUT", json: { isPrivate } });
+}
+
+export function addNote(id: number, text: string, location: string | null) {
+  return apiFetch(`/v1/books/${id}/notes`, { method: "POST", json: { text, location } });
+}
+
+export function deleteNote(noteId: number) {
+  return apiFetch(`/v1/notes/${noteId}`, { method: "DELETE" });
+}

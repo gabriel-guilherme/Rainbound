@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import BookSpine from "@/components/books/BookSpine";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 import { typeLabel } from "@rainbound/core/books/labels";
 import { getSpineLookForBook } from "@rainbound/core/books/spine";
-import type { SeriesShelfItem } from "@rainbound/core/shelves/groups";
+import type { SeriesSummary as SeriesShelfItem } from "@rainbound/core/series/contracts";
 
 const CARD_STEP_MS = 70;
 
@@ -38,7 +38,7 @@ export default function SeriesCard({
       <div className="flex w-full flex-col gap-2 sm:w-72">
         <p className="text-[11px] uppercase tracking-widest text-contrast/60">{typeLabel[item.type]}</p>
         <h3 className="title-shelf break-words text-3xl text-contrast group-hover:text-interaction">{item.name}</h3>
-        <p className="text-sm text-contrast/70">{formatCreators(item.creator) || "Autor desconhecido"}</p>
+        <p className="text-sm text-contrast/70">{creatorsLabel(item.creator)}</p>
         <p className="mt-1 text-sm">
           <strong className="tabular-nums">{item.read}</strong> de {base} lidos
           {!item.totalVolumes && <span className="text-contrast/60"> · em andamento</span>}

@@ -1,5 +1,3 @@
-import type { Prisma } from "@rainbound/db/client";
-
 /*
  * Listagem da estante (/library): ordenação, visualização, paginação e o
  * link com os filtros. Rótulos do livro ficam em labels.ts.
@@ -15,24 +13,6 @@ export const sortOptions = [
 ] as const;
 
 export type SortOption = (typeof sortOptions)[number]["value"];
-
-/*
- * Ordenações feitas no banco. Título fica de fora: é ordenado em JS com
- * `localeCompare("pt-BR")`, porque a collation do Postgres (ex.: "C" na
- * imagem alpine) não ordena acentos e maiúsculas como esperado.
- */
-export const orderByOptions = {
-  added_desc: { createdAt: "desc" },
-  added_asc: { createdAt: "asc" },
-  progress_desc: [{ progress: { percentage: "desc" } }, { createdAt: "desc" }],
-  progress_asc: [{ progress: { percentage: "asc" } }, { createdAt: "desc" }],
-} satisfies Partial<
-  Record<
-    SortOption,
-    | Prisma.BookOrderByWithRelationInput
-    | Prisma.BookOrderByWithRelationInput[]
-  >
->;
 
 /*
  * Visualizações da biblioteca (`?view=`). Lombadas é o padrão (sem escolha

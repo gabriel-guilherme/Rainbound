@@ -248,7 +248,7 @@ segue certo com a aba fechada. Nada vai para o banco.
 ## Sequência de leitura
 
 `components/reading-streak/` (regras e datas em `packages/core/src/streak/rules.ts`, banco em
-`packages/core/src/streak/server.ts`). O `Reader` monta um `ReadingTracker` que conta o
+`packages/core/src/streak/server/streak.ts`). O `Reader` monta um `ReadingTracker` que conta o
 tempo com a página visível e em uso (algum toque, tecla, rolagem ou página
 virada nos últimos 5 min) e o tempo com o cronômetro/timer da Sessão
 rodando, sem contar em dobro. O layout das outras páginas também tem um
@@ -284,7 +284,7 @@ mudou (arquivo trocado), grava normalmente.
 - ao sair do leitor pela navegação do app, pela Server Action.
 
 As duas entradas validam os dados com `parseReadingProgress`
-(`packages/core/src/reading/progress.ts`).
+(`packages/core/src/reading/server/progress.ts`).
 
 Sem internet (o envio falha por rede, ou `navigator.onLine` é falso), o
 progresso vai para a fila offline (`lib/offline/queue.ts`) em vez de se

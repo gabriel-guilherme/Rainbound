@@ -5,7 +5,7 @@ import Reader from "@/components/reader/Reader";
 import TutorialHost from "@/components/tutorial/TutorialHost";
 import { notFound } from "next/navigation";
 
-import type { getReaderView } from "@rainbound/core/views/reader";
+import type { getReaderView } from "@rainbound/core/pages/server/reader";
 
 import { apiPageData } from "@/lib/api/server";
 import { requireApprovedUser } from "@/lib/auth/session";

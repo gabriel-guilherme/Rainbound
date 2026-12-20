@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
-import { ExploreListSchema, ExplorePageSchema, RankingsSchema, ShowcaseSchema } from "@rainbound/contracts/resources";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { ExploreListSchema, ExplorePageSchema, RankingsSchema, ShowcaseSchema } from "@rainbound/core/works/contracts";
 import {
   getExploreCatalogView,
   getExploreCommunity,
@@ -10,8 +10,8 @@ import {
   getExploreSeriesView,
   getExploreShowcaseView,
   getExploreWorkView,
-} from "@rainbound/core/views/explore";
-import { listExploreItemKeys } from "@rainbound/core/works/lists";
+} from "@rainbound/core/pages/server/explore";
+import { listExploreItemKeys } from "@rainbound/core/works/server/lists";
 import { parseExploreParams } from "@rainbound/core/works/params";
 
 import { endpoint } from "../http/endpoint";

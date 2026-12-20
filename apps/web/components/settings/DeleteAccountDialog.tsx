@@ -16,7 +16,7 @@ type DeleteAccountDialogProps = {
 
 /*
  * Excluir a conta pedindo a senha. O Better Auth apaga o usuário (o banco
- * leva o resto em cascata) e o hook em core/auth/server.ts limpa os
+ * leva o resto em cascata) e o hook em core/auth/server/auth.ts limpa os
  * arquivos no R2 e as capas no Cloudinary.
  */
 export default function DeleteAccountDialog(props: DeleteAccountDialogProps) {

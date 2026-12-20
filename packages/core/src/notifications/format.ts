@@ -1,5 +1,7 @@
+import type { NotificationType } from "../common/enums";
+
 /*
- * Textos das notificações (servidor e navegador).
+ * Textos das notificações (servidor, site e app).
  */
 
 const MINUTE_MS = 60 * 1000;
@@ -36,4 +38,29 @@ export function formatActorNames(names: string[], total = names.length) {
   if (others <= 0) return `${names[0]} e ${names[1]}`;
 
   return `${names[0]}, ${names[1]} e mais ${others}`;
+}
+
+/* A frase de um grupo de notificações (mesmo tipo, dia e atividade). */
+export function describeNotification(group: {
+  type: NotificationType;
+  total: number;
+  actors: { name: string }[];
+}) {
+  const names = formatActorNames(
+    group.actors.map((actor) => actor.name),
+    group.total,
+  );
+
+  switch (group.type) {
+    case "FOLLOW":
+      return `${names} ${group.total === 1 ? "começou" : "começaram"} a seguir você`;
+    case "LIKE":
+      return `${names} ${group.total === 1 ? "curtiu" : "curtiram"} sua atividade`;
+    case "COMMENT":
+      return `${names} ${group.total === 1 ? "comentou" : "comentaram"} na sua atividade`;
+    case "REPLY":
+      return `${names} ${group.total === 1 ? "respondeu" : "responderam"} seu comentário`;
+    case "COMMENT_LIKE":
+      return `${names} ${group.total === 1 ? "curtiu" : "curtiram"} seu comentário`;
+  }
 }
