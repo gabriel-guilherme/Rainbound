@@ -10,16 +10,18 @@ import { isPageTap } from "../../hooks/useImmersiveControls";
 
 import { getEpubPosition, isValidEpubLocator } from "../../readerUtils";
 import type { ReaderProgress, TurnDirection } from "../../readerTypes";
-import { locationContains, readLocation } from "./epubLocations";
+import { locationContains, readLocation } from "@rainbound/core/reading/epub/locations";
 import {
   BASE_FONT_SIZE,
   MIN_SPREAD_WIDTH,
   buildBookTheme,
   computeEpubFrame,
   markAlignedParagraphs,
-} from "./epubTheme";
+} from "@rainbound/core/reading/epub/theme";
+
 import {
   forwardKeyToReader,
+  readBookColors,
   spreadMode,
   typographyKey,
   type EpubLocation,
@@ -83,7 +85,7 @@ export function useEpubRendition(
       allowScriptedContent: true,
     });
 
-    rendition.themes.default(buildBookTheme(viewer, theme, epub));
+    rendition.themes.default(buildBookTheme(readBookColors(viewer), theme, epub));
     rendition.themes.fontSize(`${BASE_FONT_SIZE * zoom}px`);
     renditionRef.current = rendition;
     appliedRef.current = { zoom, frame, typography: typographyKey(epub) };

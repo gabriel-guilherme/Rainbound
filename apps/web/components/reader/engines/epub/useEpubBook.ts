@@ -7,8 +7,9 @@ import { fetchBookFile } from "@/lib/books/cache";
 
 import { buildTocEntries } from "../../readerUtils";
 import type { Chapter } from "../../readerTypes";
-import { loadLocations } from "./epubLocations";
-import { sanitizeEpubDocument } from "./epubSanitize";
+import { loadLocations, locationsCacheKey } from "@rainbound/core/reading/epub/locations";
+import { sanitizeEpubDocument } from "@rainbound/core/reading/epub/sanitize";
+
 import type { EpubCallbacks, LoadedBook } from "./epubUtils";
 
 /*
@@ -54,7 +55,7 @@ export function useEpubBook(
           sanitizeEpubDocument(document);
         });
 
-        await loadLocations(book, bookId, bookUrl);
+        await loadLocations(book, locationsCacheKey(bookId, bookUrl));
 
         if (cancelled) return;
 

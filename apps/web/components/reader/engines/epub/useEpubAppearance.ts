@@ -2,8 +2,9 @@
 
 import { useEffect } from "react";
 
-import { BASE_FONT_SIZE, MIN_SPREAD_WIDTH, buildBookTheme, computeEpubFrame } from "./epubTheme";
-import { spreadMode, typographyKey, type EpubDisplayValues, type EpubRefs } from "./epubUtils";
+import { BASE_FONT_SIZE, MIN_SPREAD_WIDTH, buildBookTheme, computeEpubFrame } from "@rainbound/core/reading/epub/theme";
+
+import { readBookColors, spreadMode, typographyKey, type EpubDisplayValues, type EpubRefs } from "./epubUtils";
 
 const SETTLE_MS = 100;
 /* A página some na hora (antes de o texto refluído ser desenhado) e só a volta anima. */
@@ -73,7 +74,7 @@ export function useEpubAppearance(
         frame.width !== applied.frame.width || frame.gap !== applied.frame.gap;
       const relayout = frameChanged || zoom !== applied.zoom || typography !== applied.typography;
 
-      rendition.themes.default(buildBookTheme(viewer, theme, epub));
+      rendition.themes.default(buildBookTheme(readBookColors(viewer), theme, epub));
 
       if (zoom !== applied.zoom) {
         rendition.themes.fontSize(`${BASE_FONT_SIZE * zoom}px`);

@@ -13,10 +13,12 @@
     "build:package": "node scripts/build-package.mjs"
   },
   "dependencies": {
+    "@likecoin/epub-ts": "^0.7.2",
     "@rainbound/db": "*",
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.30",
     "cloudinary": "^2.11.0",
+    "dompurify": "^3.5.0",
     "fflate": "^0.8.3",
     "zod": "^4.6.7"
   },

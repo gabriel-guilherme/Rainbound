@@ -1,28 +1,24 @@
 import type { Contents, EpubCFI } from "@likecoin/epub-ts";
 
-import {
-  calculateProgress,
-  findCurrentChapter,
-  getEpubPosition,
-  type TocEntry,
-} from "../../readerUtils";
-import type { PageInfo, ReaderProgress } from "../../readerTypes";
+import type { ReaderProgress } from "../readerData";
+import { calculateProgress, EPUB_LOCATION_CHARS, findCurrentChapter, getEpubPosition, type PageInfo, type TocEntry } from "../readerRules";
 
-import type { EpubBook, EpubLocation, Rendition } from "./epubUtils";
+import type { EpubBook, EpubLocation, Rendition } from "./types";
 
 /*
- * Locations (as posições que dão o progresso em %), com cache no
- * navegador, e a leitura da posição atual (página, progresso, capítulo).
+ * Locations (as posições que dão o progresso em %), com cache, e a leitura
+ * da posição atual (página, progresso, capítulo). As mesmas no site e no
+ * app: as posições de um batem com as do outro.
  */
 
-/* Tamanho (em caracteres) de cada "posição" usada no progresso. */
-const LOCATION_CHARS = 1024;
+const LOCATION_CHARS = EPUB_LOCATION_CHARS;
 
 /*
  * Gerar as locations percorre o livro inteiro e pode levar alguns
- * segundos; o resultado fica em cache no navegador por arquivo.
+ * segundos; o resultado fica em cache por arquivo (no site, o localStorage;
+ * no app, o da WebView).
  */
-function locationsCacheKey(bookId: number, bookUrl: string) {
+export function locationsCacheKey(bookId: number, bookUrl: string) {
   let path = bookUrl;
 
   try {
@@ -33,20 +29,25 @@ function locationsCacheKey(bookId: number, bookUrl: string) {
   return `rainbound:epub-locations:v2:${bookId}:${path}:${LOCATION_CHARS}`;
 }
 
-function readCachedLocations(key: string) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
+export type LocationsCache = { read: (key: string) => string | null; write: (key: string, value: string) => void };
 
-function writeCachedLocations(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-  }
-}
+/* Cache no localStorage (falhas, como armazenamento cheio, só deixam sem cache). */
+export const localStorageLocations: LocationsCache = {
+  read: (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  write: (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* Sem cache: gera de novo na próxima vez. */
+    }
+  },
+};
 
 /*
  * Carrega as locations do cache ou gera (e guarda) na primeira vez.
@@ -57,16 +58,15 @@ function writeCachedLocations(key: string, value: string) {
  * página mostrada trava e pula. Com o `request` trocado, o capítulo é lido
  * igual nos dois casos.
  */
-export async function loadLocations(book: EpubBook, bookId: number, bookUrl: string) {
-  const cacheKey = locationsCacheKey(bookId, bookUrl);
-  const cached = readCachedLocations(cacheKey);
+export async function loadLocations(book: EpubBook, cacheKey: string, cache: LocationsCache = localStorageLocations) {
+  const cached = cache.read(cacheKey);
 
   if (cached) {
     book.locations.load(cached);
   } else {
     (book.locations as unknown as { request: EpubBook["load"] }).request = book.load.bind(book);
     await book.locations.generate(LOCATION_CHARS);
-    writeCachedLocations(cacheKey, book.locations.save());
+    cache.write(cacheKey, book.locations.save());
   }
 }
 

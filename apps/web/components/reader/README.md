@@ -15,7 +15,7 @@
 ```
 Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo imersivo
 ├── ReaderFooter         rodapé: hora | página atual | Sequência e Sessão
-├── ReaderNavigation     setas laterais + arraste para o lado (lib/swipe.ts)
+├── ReaderNavigation     setas laterais + arraste para o lado (core/common/swipe.ts, via lib/swipe.ts)
 ├── FullScreenButton     tela cheia do navegador (a partir de sm)
 ├── FileError            tela de erro dos motores (com "Tentar de novo")
 ├── ReaderLoading        aviso "Abrindo..." enquanto o motor abre o arquivo
@@ -24,9 +24,9 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 ├── AutoScrollButton     play da rolagem automática, no pé das rolagens (useAutoScroll)
 ├── NextVolumePrompt     livro de série: na última página, sugere o próximo volume (components/series/NextVolumeCard)
 ├── readerTypes          tipos compartilhados (ReaderEngineProps, PageInfo...)
-├── readerUtils          progresso, locators e sumário do EPUB
-├── epubOptions          rótulos das opções de texto e página do EPUB (painel e Configurações → Leitor)
-├── pageOptions          rótulos do layout das páginas do PDF e do CBZ (ajuste, páginas, leitura, sentido)
+├── readerUtils          reexporta as regras do core (core/reading/readerRules.ts), iguais às do app
+├── epubOptions          rótulos das opções do EPUB (do core: core/preferences/readerOptions.ts)
+├── pageOptions          rótulos do layout das páginas do PDF e do CBZ (do core: core/preferences/readerOptions.ts)
 ├── stripOptions         rótulos das rolagens (largura da tira, espaço, rolagem automática) e o espaço em px
 ├── engines/             motores: implementam ReaderEngineProps
 │   ├── PdfReader        react-pdf: uma página ou duas lado a lado, ajuste página inteira/largura/altura
@@ -36,10 +36,7 @@ Reader.tsx               junta as peças: cabeçalho, conteúdo, rodapé e modo 
 │   │   ├── useEpubBook       baixa e abre o livro uma vez (locations, sumário)
 │   │   ├── useEpubRendition  desenha o livro; refeito ao trocar Páginas/Rolagem, volta ao trecho
 │   │   ├── useEpubAppearance tema, texto, margens e tamanho da área na rendition montada; repagina na âncora
-│   │   ├── epubTheme         tema e moldura (fonte, entrelinha, alinhamento, margens, largura da linha)
-│   │   ├── epubLocations     cache das locations e posição atual (readLocation)
 │   │   ├── epubUtils         tipos do epub-ts e dos hooks, teclado no iframe
-│   │   └── epubSanitize      limpeza de cada seção antes de virar HTML do iframe
 │   ├── ComicReader      CBZ (fflate): uma página ou duas lado a lado (capa sozinha), ajuste página inteira/largura/altura
 │   └── WebtoonReader    CBZ em rolagem (webtoon e "Rolagem"): tira estreita ou tela toda, espaço entre páginas, rolagem automática (play/pausa), páginas empilhadas, rolagem vertical (barra do app: ScrollRail), página atual pela linha de leitura
 ├── panels/              janelas do cabeçalho
@@ -160,8 +157,8 @@ animação de página, e a
   capítulos).
 
 No EPUB, o título do cabeçalho é o do capítulo atual
-(`buildTocEntries` + `findCurrentChapter` em `readerUtils.ts`; o
-capítulo é calculado em `readLocation`, no `epub/epubLocations.ts`): a última
+(`buildTocEntries` + `findCurrentChapter` em `core/reading/readerRules.ts`; o
+capítulo é calculado em `readLocation`, no `core/reading/epub/locations.ts`): a última
 entrada do sumário que começa até a última posição visível. Seções sem
 entrada própria herdam o capítulo anterior; entradas com âncora (`#id`,
 vários capítulos num arquivo) só contam depois que a âncora aparece. Antes
@@ -187,7 +184,7 @@ Teclado: ← → viram a página; + e − mudam o zoom; 0 volta a 100%. No EPUB,
 o motor repassa ao `Reader` as teclas pressionadas dentro do iframe do livro.
 
 Toque: arrastar para a esquerda avança e para a direita volta
-(`attachSwipe` em `lib/swipe.ts`, também usado no carrossel do Início). PDF/CBZ registram o gesto no
+(`attachSwipe` em `core/common/swipe.ts`, também usado no carrossel do Início). PDF/CBZ registram o gesto no
 `ReaderNavigation`; o EPUB registra dentro do iframe de cada seção, que não
 repassa os toques. Com zoom, se a página ainda pode rolar na direção do
 arraste, ela rola em vez de virar; pinça (dois dedos) e seleção de texto
@@ -197,7 +194,7 @@ são ignoradas.
 `sandbox`. Sem `allow-scripts`, o WebKit (Safari e todo navegador do iOS)
 não dispara os listeners que o leitor registra dentro do livro, e o
 arraste/teclado não funcionam. Por isso a rendition usa
-`allowScriptedContent: true`, e `epubSanitize.ts` limpa cada seção com o
+`allowScriptedContent: true`, e `core/reading/epub/sanitize.ts` limpa cada seção com o
 **DOMPurify** (`IN_PLACE`; sem o modo XHTML, que removia `viewBox` do SVG), via `book.spine.hooks.content`,
 antes de serializar. Ficam só tags e atributos seguros, mais o que o
 epub-ts insere no `<head>` (`<base>` com a URL do capítulo, `<link
@@ -218,7 +215,7 @@ a área volta ao lugar. Saltos pelo seletor de página/sumário não animam,
 nem as rolagens, e `prefers-reduced-motion` desliga a animação.
 
 **Mangá (direita para a esquerda):** livro do tipo `MANGA` em PDF/CBZ lê
-com o início à direita (`getReadingDirection` em `readerUtils.ts`). A seta
+com o início à direita (`getReadingDirection` em `core/reading/readerRules.ts`). A seta
 da esquerda, a tecla ← e arrastar para a direita avançam; a página nova
 entra pela esquerda e a barra do rodapé enche da direita para a esquerda.
 Os motores não mudam: só o lado de cada comando (`ReaderNavigation`,

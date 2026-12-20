@@ -72,7 +72,5 @@ export function useImmersiveControls() {
   };
 }
 
-/* Um clique conta como toque na página se não foi num controle. */
-export function isPageTap(target: EventTarget | null) {
-  return !(target as Element | null)?.closest?.("button, a, input, textarea, select, label, [role='button']");
-}
+/* Um clique conta como toque na página se não foi num controle (regra no core, igual à do app). */
+export { isPageTap } from "@rainbound/core/common/swipe";

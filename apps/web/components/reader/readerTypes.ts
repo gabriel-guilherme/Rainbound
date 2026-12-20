@@ -1,27 +1,13 @@
-import type { PageLayout, ReaderPreferences } from "@rainbound/core/preferences/rules";
+import type { EpubDisplay, StripDisplay } from "@rainbound/core/preferences/readerOptions";
+import type { PageLayout } from "@rainbound/core/preferences/rules";
 import type { Bookmark, ReaderProgress } from "@rainbound/core/reading/readerData";
+import type { Chapter, PageInfo, ReadingDirection } from "@rainbound/core/reading/readerRules";
 
-export type PageInfo = {
-  currentPage: number;
-  totalPages: number;
-  progress: number;
-  /* Primeira / última página: o Reader desabilita as setas. */
-  atStart: boolean;
-  atEnd: boolean;
-  chapterTitle: string;
-  /* EPUB: href da entrada do sumário atual (marca o item no Sumário). */
-  chapterHref?: string;
-};
+/* Posição, sumário e sentido seguem as regras do core, iguais às do app. */
+export type { Chapter, EpubDisplay, PageInfo, ReadingDirection, StripDisplay };
 
 /* Progresso e marcadores também passam pelo servidor: definidos no core. */
 export type { Bookmark, ReaderProgress };
-
-export type Chapter = {
-  title: string;
-  href: string;
-  /* Profundidade no sumário (0 = primeiro nível). */
-  level: number;
-};
 
 /*
  * Controle que cada motor (PDF, EPUB, CBZ) entrega ao Reader.
@@ -40,12 +26,6 @@ export type ReaderController = {
 };
 
 export type TurnDirection = "previous" | "next";
-
-/*
- * Sentido da leitura. "rtl" (mangá): o início fica à direita, então a
- * seta, a tecla e o arraste para a esquerda avançam.
- */
-export type ReadingDirection = "ltr" | "rtl";
 
 export type ReaderEngineProps = {
   bookId: number;
@@ -68,13 +48,6 @@ export type ReaderEngineProps = {
 
 /* Tema da área de leitura (Configurações do leitor). */
 export type ReaderTheme = "night" | "sepia" | "light";
-
-export type EpubDisplay = Pick<
-  ReaderPreferences,
-  "epubFont" | "epubLineHeight" | "epubMargins" | "epubAlign" | "epubSpread" | "epubFlow"
->;
-
-export type StripDisplay = Pick<ReaderPreferences, "stripWidth" | "stripGap" | "autoScrollSpeed">;
 
 /* Configurações visuais que o Reader repassa a todo motor. */
 export type ReaderDisplayProps = {

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { isProgressAhead } from "@rainbound/core/reading/readerRules";
+
 import { saveBookProgress, setBookProgress } from "@/app/read/actions";
 import { setLocalProgress } from "@/lib/offline/localState";
 import { enqueueOfflineOp, isNetworkError } from "@/lib/offline/queue";
@@ -33,18 +35,6 @@ function sendProgressBeacon(bookId: number, progress: ReaderProgress) {
   });
 
   return navigator.sendBeacon(BEACON_URL, body);
-}
-
-/*
- * Mesma regra do servidor (saveReadingProgress): o automático só avança,
- * a não ser que o total de posições tenha mudado (arquivo trocado).
- */
-function isAhead(next: ReaderProgress, saved: ReaderProgress | null) {
-  return (
-    !saved ||
-    saved.totalPositions !== next.totalPositions ||
-    next.currentPosition > saved.currentPosition
-  );
 }
 
 /* Sem internet: guarda na fila (lib/offline/queue.ts), que sobe quando a conexão voltar. */
@@ -101,7 +91,7 @@ export function useReaderProgress({
 
       pendingRef.current = null;
 
-      if (!isAhead(pending, savedRef.current)) {
+      if (!isProgressAhead(pending, savedRef.current)) {
         return;
       }
 

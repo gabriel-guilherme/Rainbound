@@ -1,14 +1,11 @@
 import { z } from "zod";
 
-import { BookSchema, ReadingProgressSchema, SpineBookSchema } from "@rainbound/core/books/contracts";
+import { SpineBookSchema } from "@rainbound/core/books/contracts";
 import { IdParamSchema } from "@rainbound/core/common/contracts";
 import { LibrarySpineListSchema, ListSpinesQuerySchema } from "@rainbound/core/library/contracts";
-import { AccountSummarySchema, BookPageSchema, HomeDataSchema, LibraryContextSchema } from "@rainbound/core/pages/contracts";
-import { PreferencesSchema } from "@rainbound/core/preferences/contracts";
-import { BookmarkSchema } from "@rainbound/core/reading/contracts";
-import { NextVolumeSchema, SeriesSummarySchema } from "@rainbound/core/series/contracts";
+import { AccountSummarySchema, BookPageSchema, HomeDataSchema, LibraryContextSchema, ReaderViewSchema } from "@rainbound/core/pages/contracts";
+import { SeriesSummarySchema } from "@rainbound/core/series/contracts";
 import { FollowPersonSchema } from "@rainbound/core/social/contracts";
-import { StreakSummarySchema } from "@rainbound/core/streak/contracts";
 
 import { HOME_SECTION_IDS, type HomeSectionId } from "@rainbound/core/home/homeSections";
 import { getAccountSummary } from "@rainbound/core/pages/server/account";
@@ -309,14 +306,6 @@ endpoint(viewRoutes, {
   tags: ["Leitor"],
   summary: "Abrir o leitor: o livro, a URL do arquivo, a sequência, as preferências e o próximo volume",
   params: IdParamSchema,
-  response: z
-    .object({
-      book: BookSchema.extend({ progress: ReadingProgressSchema.nullable(), bookmarks: z.array(BookmarkSchema) }),
-      url: z.string().meta({ description: "URL assinada do arquivo (vale 1 hora)" }),
-      streak: StreakSummarySchema,
-      preferences: PreferencesSchema,
-      nextVolume: NextVolumeSchema.nullable(),
-    })
-    .meta({ id: "ReaderView" }),
+  response: ReaderViewSchema,
   handler: ({ user, params, c }) => getReaderView(user.id, params.id, requestTimeZone(c)),
 });

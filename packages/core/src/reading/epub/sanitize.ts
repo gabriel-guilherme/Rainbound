@@ -1,7 +1,8 @@
 import DOMPurify, { type Config } from "dompurify";
 
 /*
- * Limpeza do conteúdo do EPUB antes de ir para o iframe.
+ * Limpeza do conteúdo do EPUB antes de ir para o iframe (no site e na
+ * WebView do app, onde um script do livro ainda poderia falar com o app).
  *
  * O iframe do epub-ts roda com `allowScriptedContent` (sandbox com
  * allow-scripts + allow-same-origin): sem isso, o WebKit (Safari e todo

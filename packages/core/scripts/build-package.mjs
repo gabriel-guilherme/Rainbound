@@ -21,7 +21,7 @@ const dist = join(root, "dist");
 const source = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
 /* Únicas dependências que a parte pura pode ter (as versões vêm do package.json do core). */
-const PACKAGE_DEPENDENCIES = ["zod", "fflate"];
+const PACKAGE_DEPENDENCIES = ["zod", "fflate", "dompurify", "@likecoin/epub-ts"];
 const JSON_FILES = ["theme/palette.json"];
 
 rmSync(dist, { recursive: true, force: true });

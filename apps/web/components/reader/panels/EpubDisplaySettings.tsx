@@ -4,7 +4,7 @@ import { AlignJustify, AlignLeft, Columns2, RectangleVertical, ScrollText } from
 
 import type { EpubFont, EpubLineHeight, EpubMargins } from "@rainbound/core/preferences/rules";
 
-import { FONT_STACKS } from "../engines/epub/epubTheme";
+import { FONT_STACKS } from "@rainbound/core/reading/epub/theme";
 import { EPUB_PAGE_GROUPS, EPUB_TEXT_GROUPS } from "../epubOptions";
 import type { EpubDisplay } from "../readerTypes";
 import ChoiceGroup, { type Choice } from "./ChoiceGroup";

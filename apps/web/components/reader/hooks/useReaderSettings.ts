@@ -6,7 +6,6 @@ import { saveReaderPreferences } from "@/app/preferences/actions";
 import type { FileFormat } from "@rainbound/db/enums";
 import {
   DEFAULT_READER_PREFERENCES,
-  EPUB_TEXT_SIZE,
   clampEpubTextSize,
   pageLayoutPatch,
   readPageLayout,
@@ -15,31 +14,12 @@ import {
   type ReaderPreferences,
 } from "@rainbound/core/preferences/rules";
 
+import { getZoomLimits, READER_THEMES, type ZoomLimits } from "@rainbound/core/preferences/readerOptions";
+
 import type { EpubDisplay, ReaderTheme, StripDisplay } from "../readerTypes";
 
-export const READER_THEMES: { value: ReaderTheme; label: string }[] = [
-  { value: "night", label: "Noite" },
-  { value: "sepia", label: "Sépia" },
-  { value: "light", label: "Claro" },
-];
-
-export type ZoomLimits = { min: number; max: number; step: number; label: string };
-
-/*
- * PDF/CBZ: 100% é a página ajustada à tela.
- * EPUB: 100% é o tamanho padrão do texto (18 px).
- */
-const ZOOM_LIMITS: Partial<Record<FileFormat, ZoomLimits>> = {
-  PDF: { min: 0.5, max: 3, step: 0.25, label: "Zoom" },
-  CBZ: { min: 1, max: 3, step: 0.25, label: "Zoom" },
-  EPUB: { ...EPUB_TEXT_SIZE, label: "Tamanho do texto" },
-};
-
-const DEFAULT_LIMITS: ZoomLimits = { min: 1, max: 1, step: 0, label: "Zoom" };
-
-export function getZoomLimits(format: FileFormat) {
-  return ZOOM_LIMITS[format] ?? DEFAULT_LIMITS;
-}
+/* Temas e limites do zoom: no core, iguais aos do app. */
+export { getZoomLimits, READER_THEMES, type ZoomLimits } from "@rainbound/core/preferences/readerOptions";
 
 /* Espera antes de gravar na conta */
 const SAVE_DELAY_MS = 600;

@@ -1,30 +1,15 @@
-import type ePub from "@likecoin/epub-ts";
 import type { RefObject } from "react";
 
+import type { BookColors } from "@rainbound/core/reading/epub/theme";
+import type { EpubBook, EpubFrame, Rendition } from "@rainbound/core/reading/epub/types";
+
 import type { TocEntry } from "../../readerUtils";
-import type { EpubDisplay, ReaderDisplayProps, ReaderEngineProps } from "../../readerTypes";
+import type { ReaderDisplayProps, ReaderEngineProps } from "../../readerTypes";
 
-/* Tipos do epub-ts e dos hooks do EPUB, e o teclado dentro do iframe. */
+/* Tipos dos hooks do EPUB, as cores do tema e o teclado dentro do iframe. */
 
-export type EpubBook = ReturnType<typeof ePub>;
-export type Rendition = ReturnType<EpubBook["renderTo"]>;
-
-/*
- * O tipo `Location` do @likecoin/epub-ts aponta para um `types.d.ts`
- * que não é publicado no pacote; por isso definimos só o que usamos.
- */
-type EpubLocationPoint = {
-  cfi: string;
-  index: number;
-  displayed: { page: number; total: number };
-};
-
-export type EpubLocation = {
-  start: EpubLocationPoint;
-  end: EpubLocationPoint;
-  atStart?: boolean;
-  atEnd?: boolean;
-};
+/* Tipos do epub-ts e o que muda a paginação: no core, iguais aos do app. */
+export { spreadMode, typographyKey, type EpubBook, type EpubFrame, type EpubLocation, type Rendition } from "@rainbound/core/reading/epub/types";
 
 /*
  * O teclado dentro do iframe do livro não chega ao window do Reader;
@@ -60,8 +45,6 @@ export type LoadedBook = { book: EpubBook; tocEntries: TocEntry[] };
 
 export type EpubErrorKind = "download" | "file";
 
-export type EpubFrame = { width: number; gap: number };
-
 /* O que já está aplicado na rendition, para só refazer o que mudou. */
 export type AppliedDisplay = { zoom: number; frame: EpubFrame; typography: string };
 
@@ -96,13 +79,13 @@ export type EpubRefs = {
   callbacksRef: RefObject<EpubCallbacks>;
 };
 
-/* O que muda o tamanho do texto na página (e por isso a paginação). */
-export function typographyKey(epub: EpubDisplay) {
-  return [epub.epubFont, epub.epubLineHeight, epub.epubAlign, epub.epubMargins, epub.epubSpread].join(
-    "|",
-  );
-}
+/* Cores do tema do leitor, das variáveis de data-reader-theme no Reader. */
+export function readBookColors(element: HTMLElement): BookColors {
+  const styles = getComputedStyle(element);
 
-export function spreadMode(epub: EpubDisplay) {
-  return epub.epubSpread === "single" ? "none" : "auto";
+  return {
+    background: styles.getPropertyValue("--color-darkest").trim() || "#080c0d",
+    text: styles.getPropertyValue("--color-contrast").trim() || "#e0e4ce",
+    link: styles.getPropertyValue("--color-danger").trim() || "#d4a09a",
+  };
 }

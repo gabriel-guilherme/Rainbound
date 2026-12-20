@@ -1,11 +1,10 @@
-import type { EpubFont, EpubLineHeight, EpubMargins } from "@rainbound/core/preferences/rules";
-
-import type { EpubDisplay, ReaderTheme } from "../../readerTypes";
+import type { EpubDisplay } from "../../preferences/readerOptions";
+import type { EpubFont, EpubLineHeight, EpubMargins, ReaderThemeValue } from "../../preferences/rules";
 
 /*
  * Tema e moldura do livro: cores do leitor, fonte, entrelinha,
- * alinhamento, margens e a largura da linha (EpubReader e
- * useEpubAppearance).
+ * alinhamento, margens e a largura da linha. Os mesmos no site e na
+ * WebView do app, para a paginação e as posições baterem.
  */
 
 /* Tamanho do texto em 100% de zoom. */
@@ -52,22 +51,19 @@ const TEXT_SELECTOR = "body, body *:not(pre, pre *, code, code *, kbd, samp)";
 const PARAGRAPH_SELECTOR = "body p, body li, body blockquote, body dd, body dt, body td";
 
 /*
- * Estilos do livro. As cores vêm das variáveis do tema do leitor
- * (data-reader-theme no Reader), lidas do elemento que contém o iframe.
+ * Estilos do livro, com as cores do tema do leitor (no site, lidas das
+ * variáveis de data-reader-theme; no app, de lib/reader/themes.ts).
  *
- * O site usa `color-scheme: dark`; se o documento do livro ficar com o
+ * O leitor usa `color-scheme: dark`; se o documento do livro ficar com o
  * esquema claro padrão, o navegador pinta o iframe de branco opaco. Por
  * isso o livro recebe o esquema do tema e o fundo do leitor explícito.
  *
  * Fonte, entrelinha e alinhamento passam por cima do CSS do livro
  * (!important), senão a escolha não valeria nos livros que fixam os seus.
  */
-export function buildBookTheme(element: HTMLElement, theme: ReaderTheme, epub: EpubDisplay) {
-  const styles = getComputedStyle(element);
-  const background =
-    styles.getPropertyValue("--color-darkest").trim() || "#080c0d";
-  const text = styles.getPropertyValue("--color-contrast").trim() || "#e0e4ce";
-  const link = styles.getPropertyValue("--color-danger").trim() || "#d4a09a";
+export type BookColors = { background: string; text: string; link: string };
+
+export function buildBookTheme({ background, text, link }: BookColors, theme: ReaderThemeValue, epub: EpubDisplay) {
   const margins = MARGINS[epub.epubMargins];
   const justify = epub.epubAlign === "justify";
 

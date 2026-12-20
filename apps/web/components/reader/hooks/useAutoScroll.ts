@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { AUTO_SCROLL_PX_PER_SECOND as SPEEDS } from "@rainbound/core/preferences/readerOptions";
 import type { AutoScrollSpeed } from "@rainbound/core/preferences/rules";
 
-const SPEEDS: Record<AutoScrollSpeed, number> = { slow: 40, medium: 80, fast: 160 };
 const USER_SCROLL_PX = 2;
 
 /*

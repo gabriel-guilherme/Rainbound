@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 
-import { calculateProgress } from "../readerUtils";
+import { SCROLL_READING_LINE, SCROLL_STEP, scrolledPosition } from "@rainbound/core/reading/readerRules";
+
 import type { ReaderEngineProps } from "../readerTypes";
 
-/* A página atual é a que passa por esta altura da tela (fração de cima para baixo). */
-const READING_LINE = 0.3;
-/* "Próxima"/"anterior" (setas, teclado): quanto da tela rola de uma vez. */
-const SCROLL_STEP = 0.85;
+/* Linha da página atual e tamanho do passo: os mesmos do app (core/reading/readerRules.ts). */
+const READING_LINE = SCROLL_READING_LINE;
 
 type ScrollCallbacks = Pick<ReaderEngineProps, "onReady" | "onPageChange" | "onProgressChange">;
 
@@ -153,23 +152,10 @@ export function useScrollPages({
     if (!restored || !totalPages) return;
 
     const { page, atTop, atBottom } = position;
-    const percentage = calculateProgress(page, totalPages);
+    const { pageInfo, progress } = scrolledPosition(page, totalPages, atTop, atBottom, locatorPrefix);
 
-    callbacksRef.current.onPageChange({
-      currentPage: page,
-      totalPages,
-      progress: percentage,
-      atStart: atTop,
-      atEnd: atBottom,
-      chapterTitle: "",
-    });
-
-    callbacksRef.current.onProgressChange({
-      currentPosition: page - 1,
-      totalPositions: totalPages,
-      percentage,
-      locator: `${locatorPrefix}:${page}`,
-    });
+    callbacksRef.current.onPageChange(pageInfo);
+    callbacksRef.current.onProgressChange(progress);
   }, [position, restored, totalPages, locatorPrefix, callbacksRef]);
 
   return { attachScroller, scroller, pageRefs, tryRestore, currentPage: position.page };

@@ -4,6 +4,7 @@ import { BookSchema, ReadingProgressSchema, SpineBookSchema } from "../books/con
 import { dateSchema } from "../common/contracts";
 import { LibraryPreferencesSchema, PreferencesSchema } from "../preferences/contracts";
 import { AvatarSchema } from "../profile/contracts";
+import { BookmarkSchema } from "../reading/contracts";
 import { NextVolumeSchema } from "../series/contracts";
 import { ShelfSummarySchema } from "../shelves/contracts";
 import { StreakSummarySchema } from "../streak/contracts";
@@ -108,3 +109,16 @@ export type HomeData = z.output<typeof HomeDataSchema>;
 export type LibraryContext = z.output<typeof LibraryContextSchema>;
 
 export type BookPageData = z.output<typeof BookPageSchema>;
+
+/* O leitor: o livro (com o progresso e os marcadores), a URL do arquivo, a sequência, as preferências e o próximo volume da série. */
+export const ReaderViewSchema = z
+  .object({
+    book: BookSchema.extend({ progress: ReadingProgressSchema.nullable(), bookmarks: z.array(BookmarkSchema) }),
+    url: z.string().meta({ description: "URL assinada do arquivo (vale 1 hora)" }),
+    streak: StreakSummarySchema,
+    preferences: PreferencesSchema,
+    nextVolume: NextVolumeSchema.nullable(),
+  })
+  .meta({ id: "ReaderView" });
+
+export type ReaderView = z.infer<typeof ReaderViewSchema>;
