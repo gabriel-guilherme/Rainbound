@@ -5,7 +5,7 @@ import { DEFAULT_TIME_ZONE, isValidTimeZone, TIME_ZONE_COOKIE } from "@rainbound
 
 /*
  * Fuso de quem pede (dias da sequência, "hoje"): o cabeçalho X-Time-Zone
- * (app mobile) ou o cookie que o site grava (o Next repassa os cookies).
+ * ou o cookie que o site grava (o Next repassa os cookies).
  * Padrão: Brasília.
  */
 export function requestTimeZone(c: Context) {

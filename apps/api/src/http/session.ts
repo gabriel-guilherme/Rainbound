@@ -9,7 +9,7 @@ import type { AppEnv } from "./types";
 
 /*
  * Sessão de quem chama: cookie do site (o Next repassa o da pessoa) ou
- * token Bearer (app mobile). As rotas da estante exigem conta aprovada;
+ * token Bearer. As rotas da estante exigem conta aprovada;
  * /v1/me aceita qualquer status, para o cliente saber para onde levar.
  */
 

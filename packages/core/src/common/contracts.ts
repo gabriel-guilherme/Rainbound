@@ -30,8 +30,6 @@ export const API_ERROR_CODES = [
   "CONFLICT",
   "STORAGE_LIMIT",
   "RATE_LIMITED",
-  /* App abaixo da versão mínima (APP_MIN_VERSION): pedir para atualizar. */
-  "APP_OUTDATED",
   "INTERNAL",
 ] as const;
 

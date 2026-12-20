@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@better-auth/expo": "^1.7.30",
     "@hono/node-server": "^2.1.13",
     "@hono/zod-openapi": "^1.6.4",
     "@rainbound/core": "*",

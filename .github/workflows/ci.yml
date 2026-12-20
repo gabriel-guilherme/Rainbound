@@ -46,9 +46,6 @@ jobs:
       # Turborepo: gera o client do Prisma antes e roda lint e tipos de cada
       # pacote (no web, o typecheck roda o next typegen antes do tsc).
       - run: npx turbo run lint typecheck
-      # Pacote que o app vai instalar quando sair do monorepo (só a parte pura
-      # do core): monta e confere, sem publicar.
-      - run: npm run build:package -w @rainbound/core
 
   build:
     name: Build
