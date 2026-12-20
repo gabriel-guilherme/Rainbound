@@ -1,6 +1,6 @@
 /*
  * Sessão de leitura (cronômetro ou timer) em funções puras: recebem o estado e
- * a hora e devolvem o novo (o site guarda no localStorage; o app, no aparelho).
+ * a hora e devolvem o novo (o site guarda no localStorage).
  * Guarda horários, não contagens, para seguir certa com a aba ou o app fechado.
  */
 

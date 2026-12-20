@@ -2,8 +2,8 @@ import type { z } from "zod";
 
 /*
  * Confere a resposta da API com o contrato, tolerando valores que o cliente
- * ainda não conhece. O app instalado pode ficar meses numa versão antiga
- * (e o site, por instantes, num deploy diferente do da API): um tipo novo
+ * ainda não conhece. O site pode ficar, por instantes, num deploy diferente
+ * do da API (e a página offline, num build antigo): um tipo novo
  * de notificação, de atividade ou um status novo chegariam como valor fora
  * do enum, e o zod recusaria a resposta inteira (a tela toda some).
  *
@@ -38,7 +38,7 @@ function listItemPath(issue: Issue): PropertyKey[] | null {
   return null;
 }
 
-/* Cópia de listas e objetos simples (o resto, como Date, segue igual); sem structuredClone, que o Hermes do app pode não ter. */
+/* Cópia de listas e objetos simples (o resto, como Date, segue igual). */
 function copyContainers(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(copyContainers);
   if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {

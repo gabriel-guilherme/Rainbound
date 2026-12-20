@@ -103,8 +103,4 @@ export const BookPageSchema = z
   })
   .meta({ id: "BookPage" });
 
-export type HomeData = z.output<typeof HomeDataSchema>;
-
 export type LibraryContext = z.output<typeof LibraryContextSchema>;
-
-export type BookPageData = z.output<typeof BookPageSchema>;

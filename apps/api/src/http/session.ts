@@ -8,8 +8,7 @@ import { ApiError } from "./errors";
 import type { AppEnv } from "./types";
 
 /*
- * Sessão de quem chama: cookie do site (o Next repassa o da pessoa) ou
- * token Bearer. As rotas da estante exigem conta aprovada;
+ * Sessão de quem chama: cookie do site (o Next repassa o da pessoa). As rotas da estante exigem conta aprovada;
  * /v1/me aceita qualquer status, para o cliente saber para onde levar.
  */
 

@@ -30,9 +30,8 @@ export function createApp() {
     cors({
       origin: env.webOrigins,
       credentials: true,
-      allowHeaders: ["Content-Type", "Authorization", "X-Time-Zone"],
+      allowHeaders: ["Content-Type"],
       allowMethods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-      exposeHeaders: ["set-auth-token"],
       maxAge: 600,
     }),
   );
@@ -52,11 +51,6 @@ export function createApp() {
     in: "cookie",
     name: "better-auth.session_token",
     description: "Cookie de sessão do site (em produção, com o prefixo __Secure-).",
-  });
-  app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
-    type: "http",
-    scheme: "bearer",
-    description: "Token da sessão (cabeçalho set-auth-token do login), para clientes fora do navegador.",
   });
 
   app.doc31("/v1/openapi.json", {

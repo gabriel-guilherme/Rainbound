@@ -3,8 +3,8 @@ import type { SessionState } from "./session";
 
 /*
  * Contagem do tempo de leitura para a sequência, em funções puras (o site
- * guarda no localStorage; o app, no aparelho). `countedUntil` marca até onde já
- * contou, para duas abas (ou o app e o leitor) não contarem em dobro; `pending`
+ * guarda no localStorage). `countedUntil` marca até onde já
+ * contou, para duas abas não contarem em dobro; `pending`
  * guarda os milissegundos não enviados, por dia. Conta o leitor em uso e a
  * Sessão rodando, sem somar o mesmo trecho duas vezes.
  */
