@@ -1,7 +1,7 @@
 "use server";
 
 import type { OfflineBookPackage } from "@/lib/offline/books";
-import type { createBookmark as create } from "@rainbound/core/reading/readerCommands";
+import type { createBookmark as create } from "@rainbound/core/reading/server/readerCommands";
 
 import { apiAction, apiRequest } from "@/lib/api/server";
 

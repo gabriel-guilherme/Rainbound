@@ -4,7 +4,7 @@ import VolumeCover from "@/components/series/VolumeCover";
 import type { ContentType } from "@rainbound/db/enums";
 import { statusLabel } from "@rainbound/core/books/labels";
 import { formatAverage, plural, seriesHref } from "@rainbound/core/works/rules";
-import type { ExploreSeriesVolume } from "@rainbound/core/works/seriesPage";
+import type { ExploreSeriesVolume } from "@rainbound/core/works/server/seriesPage";
 
 import VolumeQuickLink from "./VolumeQuickLink";
 

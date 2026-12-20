@@ -7,7 +7,7 @@ import RevealOnView from "@/components/common/RevealOnView";
 import { EXPLORE_LISTS, listStat, type ExploreList } from "@rainbound/core/works/rules";
 import { showcaseSectionId } from "@rainbound/core/works/params";
 import { itemKey } from "@rainbound/core/works/rules";
-import type { ExploreItem } from "@rainbound/core/works/server";
+import type { ExploreItem } from "@rainbound/core/works/server/works";
 
 import ExploreCard from "./ExploreCard";
 

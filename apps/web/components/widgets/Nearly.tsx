@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadNearlyData } from "@rainbound/core/widgets/nearly";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -14,7 +13,7 @@ import ContinueActions from "./parts/ContinueActions";
 import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
-import { clampProgress, remainingLabel } from "./parts/bookItem";
+import { clampProgress, remainingLabel } from "@rainbound/core/books/progressLabels";
 import WidgetCard from "./WidgetCard";
 
 const NEARLY_FROM_PERCENT = 70;
@@ -28,7 +27,7 @@ const EYEBROW = "Mais perto do fim";
  * - spine: prateleira de lombadas (larga) ou pilha deitada (lado a lado).
  */
 export default async function Nearly({ variant, look, owner, isOwner }: WidgetProps) {
-  const { nearly } = await loadWidgetData<typeof loadNearlyData>("nearly", { variant, look, owner, isOwner });
+  const { nearly } = await loadWidgetData("nearly", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard

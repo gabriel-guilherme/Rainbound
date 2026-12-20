@@ -5,7 +5,7 @@ import { Check, Layers } from "lucide-react";
 import { fieldClass, labelClass } from "@/components/common/fieldStyles";
 import { typeLabel } from "@rainbound/core/books/labels";
 import { formatVolumeNumber, parseVolumeNumber } from "@rainbound/core/series/rules";
-import type { SeriesSlots } from "@rainbound/core/series/server";
+import type { SeriesSlots } from "@rainbound/core/series/server/series";
 
 /* Espaços mostrados na grade; números além disso vão pelo campo "Outro número". */
 const MAX_SLOTS = 120;

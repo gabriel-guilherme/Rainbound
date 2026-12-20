@@ -6,7 +6,7 @@ import {
   type DashboardLayout,
   type WidgetId,
   type WidgetLook,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 
 import {
   addWidget,
@@ -20,7 +20,7 @@ import {
   widgetAt,
   withLook,
   type WidgetSlot,
-} from "@rainbound/core/dashboardLayoutEdits";
+} from "@rainbound/core/widgets/dashboardLayoutEdits";
 
 type TabRef = { area: DashboardArea; tabId: string };
 

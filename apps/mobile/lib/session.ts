@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { MeSchema, type Me } from "@rainbound/contracts/me";
+import { type Me, MeSchema } from "@rainbound/core/auth/contracts";
 
 import { ApiError, apiFetch } from "./api";
 

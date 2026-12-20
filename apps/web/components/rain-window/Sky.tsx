@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Clock, X } from "lucide-react";
 
-import { getSkyColor, type RGB } from "@rainbound/core/sky";
+import { getSkyColor, type RGB } from "@rainbound/core/home/sky";
 
 function rgb(color: RGB) {
   return `rgb(${color[0]}, ${color[1]}, ${color[2]})`;

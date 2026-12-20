@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { Text, View } from "react-native";
 
 import { statusLabel } from "@rainbound/core/books/labels";
-import type { loadBookStatusData } from "@rainbound/core/widgets/status";
 
 import { statusColors } from "@/lib/status";
 import { useWidgetData } from "@/lib/widgets/data";
@@ -16,7 +15,7 @@ import WidgetState from "./WidgetState";
  * lado: uma linha por status.
  */
 export default function BookStatus({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadBookStatusData>("status", variant, look);
+  const query = useWidgetData("status", variant, look);
   const goToShelf = { label: "Ver todos", onPress: () => router.push("/estante") };
 
   if (!query.data) {

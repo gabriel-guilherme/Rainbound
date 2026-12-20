@@ -1,5 +1,5 @@
 import OverlayScroller from "@/components/common/OverlayScroller";
-import type { AlsoReadItem } from "@rainbound/core/works/alsoRead";
+import type { AlsoReadItem } from "@rainbound/core/works/server/alsoRead";
 import { itemKey } from "@rainbound/core/works/rules";
 
 import ExploreCard from "./ExploreCard";

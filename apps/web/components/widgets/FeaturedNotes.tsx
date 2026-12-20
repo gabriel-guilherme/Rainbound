@@ -6,7 +6,6 @@ import FeaturedNotesArrangeButton from "./FeaturedNotesArrangeButton";
 import CoverThumb from "./parts/CoverThumb";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadFeaturedNotesData } from "@rainbound/core/widgets/highlights";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -17,7 +16,7 @@ import type { WidgetProps } from "./types";
  * recentes: capa pequena ao lado ou faixa na cor da lombada.
  */
 export default async function FeaturedNotes({ variant, look, owner, isOwner }: WidgetProps) {
-  const { notes } = await loadWidgetData<typeof loadFeaturedNotesData>("highlights", { variant, look, owner, isOwner });
+  const { notes } = await loadWidgetData("highlights", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard

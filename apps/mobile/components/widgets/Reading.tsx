@@ -3,10 +3,9 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import type { SpineBook } from "@rainbound/core/books/spine";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadReadingData } from "@rainbound/core/widgets/reading";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
-import { clampProgress, progressLabel } from "@/lib/books/bookItem";
+import { clampProgress, progressLabel } from "@rainbound/core/books/progressLabels";
 import { useWidgetData } from "@/lib/widgets/data";
 
 import BookCardRow from "./parts/BookCardRow";
@@ -23,7 +22,7 @@ const EYEBROW = "Continue de onde parou";
 
 /* "Lendo agora": livros em andamento, do mexido por último para o mais antigo. */
 export default function Reading({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadReadingData>("reading", variant, look);
+  const query = useWidgetData("reading", variant, look);
 
   return (
     <WidgetCard title="Lendo agora" action={{ label: "Ver todos", onPress: () => router.push("/estante") }}>

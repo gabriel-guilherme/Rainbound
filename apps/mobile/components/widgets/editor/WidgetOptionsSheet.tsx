@@ -9,8 +9,8 @@ import {
   WIDGET_LOOK_LABEL,
   WIDGET_LOOKS,
   type DashboardLayout,
-} from "@rainbound/core/dashboardLayout";
-import { AREA_SHORT_LABEL, AREAS, canReceive, findTab, type WidgetSlot } from "@rainbound/core/dashboardLayoutEdits";
+} from "@rainbound/core/widgets/dashboardLayout";
+import { AREA_SHORT_LABEL, AREAS, canReceive, findTab, type WidgetSlot } from "@rainbound/core/widgets/dashboardLayoutEdits";
 
 import BottomSheet from "@/components/common/BottomSheet";
 import { tapFeedback } from "@/lib/haptics";

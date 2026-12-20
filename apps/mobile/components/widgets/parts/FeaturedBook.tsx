@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import type { SpineBook } from "@rainbound/core/books/spine";
 
-import { creatorsLabel } from "@/lib/books/bookItem";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 import BookPress from "./BookPress";
 import Cover from "@/components/books/Cover";

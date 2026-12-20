@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "
 import { ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import type { DashboardTab, WidgetId } from "@rainbound/core/dashboardLayout";
+import type { DashboardTab, WidgetId } from "@rainbound/core/widgets/dashboardLayout";
 
 import CarouselTabs from "@/components/common/CarouselTabs";
 import PageDots from "@/components/common/PageDots";

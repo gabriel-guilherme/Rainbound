@@ -1,7 +1,7 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { ScrollView, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 
-import type { DashboardTab, WidgetId } from "@rainbound/core/dashboardLayout";
+import type { DashboardTab, WidgetId } from "@rainbound/core/widgets/dashboardLayout";
 
 import CarouselTabs from "@/components/common/CarouselTabs";
 import PageDots from "@/components/common/PageDots";

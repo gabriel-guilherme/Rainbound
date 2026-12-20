@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import { typeLabel } from "@rainbound/core/books/labels";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadRecentlyAddedData } from "@rainbound/core/widgets/recent";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
-import { creatorsLabel } from "@/lib/books/bookItem";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { creatorsLabel } from "@rainbound/core/books/creators";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";
 import BookStack from "./parts/BookStack";
@@ -16,7 +16,7 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type RecentBook = WidgetData<typeof loadRecentlyAddedData>["recentlyAdded"][number];
+type RecentBook = WidgetData<"recent">["recentlyAdded"][number];
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
 /* Curto, para caber em cima da lombada ("12/11"). */
@@ -26,7 +26,7 @@ const addedOn = (book: RecentBook) => dateFormatter.format(new Date(book.created
 
 /* "Chegaram": os últimos livros adicionados. */
 export default function RecentlyAdded({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadRecentlyAddedData>("recent", variant, look);
+  const query = useWidgetData("recent", variant, look);
 
   return (
     <WidgetCard title="Chegaram">

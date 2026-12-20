@@ -1,8 +1,10 @@
 import { useInfiniteQuery, useQuery, type QueryClient } from "@tanstack/react-query";
 
-import { NotificationPageSchema } from "@rainbound/contracts/resources";
+import { type NotificationGroup, NotificationPageSchema } from "@rainbound/core/notifications/contracts";
 
 import { apiFetch } from "../api";
+
+export type { NotificationGroup };
 
 export const UNREAD_KEY = ["notifications", "unread"] as const;
 export const NOTIFICATIONS_KEY = ["notifications", "list"] as const;

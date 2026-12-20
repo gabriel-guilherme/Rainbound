@@ -1,13 +1,14 @@
 "use server";
 
-import type { DashboardLayout } from "@rainbound/core/dashboardLayout";
-import type * as profile from "@rainbound/core/profile/commands";
+import type { DashboardLayout } from "@rainbound/core/widgets/dashboardLayout";
+import type * as profile from "@rainbound/core/profile/server/commands";
+import type * as social from "@rainbound/core/social/server/commands";
 
 import { apiAction, apiActionResult } from "@/lib/api/server";
 
 /*
  * Perfil de quem está logado e seguir: repassam à API (/v1/me/..., /v1/follows);
- * a regra fica no core (profile/commands.ts). Devolvem `{ error }` em vez
+ * a regra fica no core (profile/server/commands.ts e social/server/commands.ts). Devolvem `{ error }` em vez
  * de lançar: em produção a mensagem de um erro lançado não chega ao navegador.
  */
 
@@ -44,7 +45,7 @@ export async function setFollowing(value: { userId: unknown; follow: unknown }) 
     return { error: "Pedido inválido." };
   }
 
-  return (await apiActionResult("/v1/follows", { method: "PUT", json: value })) as Result<typeof profile.setFollowing>;
+  return (await apiActionResult("/v1/follows", { method: "PUT", json: value })) as Result<typeof social.setFollowing>;
 }
 
 export async function saveProfileLayout(layout: DashboardLayout) {

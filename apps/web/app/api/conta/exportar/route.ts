@@ -1,4 +1,4 @@
-import type { Me } from "@rainbound/contracts/me";
+import type { Me } from "@rainbound/core/auth/contracts";
 
 import { ApiRequestError, apiRequest } from "@/lib/api/server";
 

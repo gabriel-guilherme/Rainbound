@@ -1,4 +1,4 @@
-import { ReadingStatus } from "@rainbound/db/enums";
+import { ReadingStatus } from "../common/enums";
 
 import { MAX_TOTAL_VOLUMES, MAX_VOLUMES_PER_BATCH, parseVolumeNumber } from "./rules";
 

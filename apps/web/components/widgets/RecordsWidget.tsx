@@ -1,7 +1,6 @@
 import { dateKeyToUtc, formatDays, formatDuration } from "@rainbound/core/streak/rules";
 
 import WidgetCard from "./WidgetCard";
-import type { loadRecordsData } from "@rainbound/core/widgets/records";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -18,7 +17,7 @@ const dayFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "
  * wide: quadros lado a lado; tall: uma linha por número.
  */
 export default async function RecordsWidget({ variant, look, owner, isOwner }: WidgetProps) {
-  const { records } = await loadWidgetData<typeof loadRecordsData>("records", { variant, look, owner, isOwner });
+  const { records } = await loadWidgetData("records", { variant, look, owner, isOwner });
 
   if (records.daysRead === 0) {
     return (

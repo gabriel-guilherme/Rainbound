@@ -4,17 +4,21 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./theme/palette.json": "./src/theme/palette.json",
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json",
+    "lint": "node scripts/check-modules.mjs",
+    "build:package": "node scripts/build-package.mjs"
   },
   "dependencies": {
     "@rainbound/db": "*",
     "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.30",
     "cloudinary": "^2.11.0",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

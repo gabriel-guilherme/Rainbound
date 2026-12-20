@@ -1,4 +1,4 @@
-import type { NotificationType } from "@rainbound/db/enums";
+import type { NotificationType } from "../common/enums";
 
 /*
  * Textos das notificações (servidor, site e app).

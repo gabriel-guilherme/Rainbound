@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 
-import type { loadFriendsReadingData } from "@rainbound/core/widgets/friends";
+
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
 import Avatar from "@/components/common/Avatar";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";
 import Cover from "@/components/books/Cover";
@@ -13,14 +14,14 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type Person = WidgetData<typeof loadFriendsReadingData>["people"][number];
+type Person = WidgetData<"friends">["people"][number];
 
 /*
  * "Quem você segue lendo": só perfis públicos e livros não privados. Os livros
  * são de outras pessoas: o resumo mostra só as informações.
  */
 export default function FriendsReading({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadFriendsReadingData>("friends", variant, look);
+  const query = useWidgetData("friends", variant, look);
 
   return (
     <WidgetCard title="Quem você segue lendo" action={{ label: "Pessoas", onPress: () => router.push("/pessoas") }}>

@@ -2,7 +2,7 @@ import {
   parseDashboardLayout,
   type DashboardLayout,
   type WidgetId,
-} from "../dashboardLayout";
+} from "../widgets/dashboardLayout";
 
 /*
  * Widgets do perfil (User.profileLayout): o mesmo formato da arrumação da

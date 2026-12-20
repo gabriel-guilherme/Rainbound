@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { buildAccountExport } from "@rainbound/core/account/server";
-import { recordDailyAccess } from "@rainbound/core/legal/accessLog";
-import { acceptTerms } from "@rainbound/core/legal/commands";
+import { buildAccountExport } from "@rainbound/core/account/server/account";
+import { recordDailyAccess } from "@rainbound/core/legal/server/accessLog";
+import { acceptTerms } from "@rainbound/core/legal/server/commands";
 import {
   answerTutorialIntro,
   dismissWidgetNews,
@@ -11,20 +11,20 @@ import {
   saveEnabledTutorials,
   saveLibraryPreferences,
   saveReaderPreferences,
-} from "@rainbound/core/preferences/commands";
-import { getUserPreferences } from "@rainbound/core/preferences/server";
+} from "@rainbound/core/preferences/server/commands";
+import { getUserPreferences } from "@rainbound/core/preferences/server/preferences";
 import {
   resetProfileLayout,
   saveProfileLayout,
-  setFollowing,
   updateAvatar,
   updateBio,
   updateDisplayName,
   updateProfileVisibility,
   updateUsername,
-} from "@rainbound/core/profile/commands";
-import { submitBugReport, submitComplaint } from "@rainbound/core/reports/commands";
-import type { DashboardLayout } from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/profile/server/commands";
+import { setFollowing } from "@rainbound/core/social/server/commands";
+import { submitBugReport, submitComplaint } from "@rainbound/core/reports/server/commands";
+import type { DashboardLayout } from "@rainbound/core/widgets/dashboardLayout";
 
 import { endpoint } from "../http/endpoint";
 import { rule } from "../http/errors";

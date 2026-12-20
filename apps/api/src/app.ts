@@ -5,6 +5,7 @@ import { secureHeaders } from "hono/secure-headers";
 
 import { auth } from "./auth";
 import { env } from "./env";
+import { appVersionGuard } from "./http/appVersion";
 import { clientIp, withClientIp } from "./http/clientIp";
 import { csrfGuard } from "./http/csrf";
 import { errorBody, handleError } from "./http/errors";
@@ -44,6 +45,7 @@ export function createApp() {
 
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(withClientIp(c.req.raw, c.get("clientIp"))));
 
+  app.use("/v1/*", appVersionGuard(env.appMinVersion));
   app.use("/v1/*", csrfGuard(env.webOrigins));
 
   for (const routes of v1Routes) app.route("/v1", routes);

@@ -52,7 +52,7 @@ export default function StreakBanner() {
     if (!justMet) return;
 
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    offset.value = withTiming(0, { duration: reduceMotion ? 0 : 280, easing: EASE });
+    offset.set(withTiming(0, { duration: reduceMotion ? 0 : 280, easing: EASE }));
 
     const timeout = setTimeout(dismissJustMet, AUTO_CLOSE_MS);
 
@@ -67,7 +67,7 @@ export default function StreakBanner() {
   const milestone = STREAK_MILESTONES.includes(days);
 
   const close = () => {
-    offset.value = withTiming(-160, { duration: reduceMotion ? 0 : 200, easing: EASE });
+    offset.set(withTiming(-160, { duration: reduceMotion ? 0 : 200, easing: EASE }));
     setTimeout(dismissJustMet, reduceMotion ? 0 : 200);
   };
 

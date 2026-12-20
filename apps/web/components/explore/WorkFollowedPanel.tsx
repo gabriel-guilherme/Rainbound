@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import Avatar from "@/components/profile/Avatar";
 import { formatAverage } from "@rainbound/core/works/rules";
-import type { ExploreWorkPage } from "@rainbound/core/works/workPage";
+import type { ExploreWorkPage } from "@rainbound/core/works/server/workPage";
 
 import WorkPanel from "./WorkPanel";
 

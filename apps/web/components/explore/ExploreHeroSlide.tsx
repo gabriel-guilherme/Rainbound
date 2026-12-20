@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { DEFAULT_COVER, typeLabel } from "@rainbound/core/books/labels";
 import { EXPLORE_LISTS, formatAverage, itemHref, listStat, seriesLabel } from "@rainbound/core/works/rules";
-import type { ShowcaseSlide } from "@rainbound/core/works/lists";
+import type { ShowcaseSlide } from "@rainbound/core/works/server/lists";
 
 import AddSeriesButton from "./AddSeriesButton";
 import WantToReadButton from "./WantToReadButton";

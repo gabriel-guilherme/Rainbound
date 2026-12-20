@@ -8,7 +8,6 @@ import BookQuickLink from "@/components/books/BookQuickLink";
 
 import BookCardRow from "./parts/BookCardRow";
 import BookLinkList from "./parts/BookLinkList";
-import type { loadNewChaptersData } from "@rainbound/core/widgets/chapters";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -21,7 +20,7 @@ import WidgetCard from "./WidgetCard";
  * mesma do selo da estante (`newChaptersCount`, via toSpineBook).
  */
 export default async function NewChapters({ variant, look, owner, isOwner }: WidgetProps) {
-  const { hasBooks, behind, upcoming, total } = await loadWidgetData<typeof loadNewChaptersData>("chapters", { variant, look, owner, isOwner });
+  const { hasBooks, behind, upcoming, total } = await loadWidgetData("chapters", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title="Novos capítulos">

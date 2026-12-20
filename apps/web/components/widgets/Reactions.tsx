@@ -1,14 +1,13 @@
 import { Heart, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
-import { activityHref } from "@rainbound/core/reading/activityFormat";
+import { activityHref } from "@rainbound/core/social/activityFormat";
 import { getAvatar } from "@rainbound/core/profile/avatar";
 
 import Avatar from "@/components/profile/Avatar";
 
 import { VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadReactionsData } from "@rainbound/core/widgets/reactions";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -23,7 +22,7 @@ const DAYS = 30;
 export default async function Reactions({ variant, look, owner, isOwner }: WidgetProps) {
   if (!isOwner) return null;
 
-  const { top, labels, latest, numbers } = await loadWidgetData<typeof loadReactionsData>("reactions", { variant, look, owner, isOwner });
+  const { top, labels, latest, numbers } = await loadWidgetData("reactions", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title="Repercussão" action={{ href: "/notificacoes", label: "Notificações" }}>

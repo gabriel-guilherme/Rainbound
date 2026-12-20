@@ -5,7 +5,6 @@ import { getSpineLookForBook } from "@rainbound/core/books/spine";
 import CoverThumb from "./parts/CoverThumb";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadRecentNotesData } from "@rainbound/core/widgets/notes";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -22,7 +21,7 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: 
 export default async function RecentNotes({ variant, look, owner, isOwner }: WidgetProps) {
   if (!isOwner) return null;
 
-  const { notes } = await loadWidgetData<typeof loadRecentNotesData>("notes", { variant, look, owner, isOwner });
+  const { notes } = await loadWidgetData("notes", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title="Notas recentes">

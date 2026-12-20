@@ -1,7 +1,7 @@
+import { useState } from "react";
 import { Text, View } from "react-native";
 
-import { activityKey, type ActivityEvent } from "@rainbound/core/reading/activityFormat";
-import type { loadRecentActivityData } from "@rainbound/core/widgets/feed";
+import { activityKey } from "@rainbound/core/social/activityFormat";
 
 import { useWidgetData } from "@/lib/widgets/data";
 
@@ -15,8 +15,9 @@ import WidgetState from "./WidgetState";
  * comentários. A larga traz mais itens; no celular, os dois numa coluna só.
  */
 export default function RecentActivity({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadRecentActivityData>("feed", variant, look);
-  const now = Date.now();
+  const query = useWidgetData("feed", variant, look);
+  /* A hora ao montar basta para "há 3 dias". */
+  const [now] = useState(() => Date.now());
 
   return (
     <WidgetCard title="Atividade recente">
@@ -29,7 +30,7 @@ export default function RecentActivity({ variant, look }: WidgetProps) {
           {query.data.events.map((event, index) => (
             <View key={`${event.kind}-${index}`} className={index > 0 ? "border-t border-contrast/10" : ""}>
               {/* A chave sai do evento como no site (as datas não entram nela). */}
-              <ActivityRow event={event} social={query.data.social[activityKey(event as unknown as ActivityEvent)]} now={now} />
+              <ActivityRow event={event} social={query.data.social[activityKey(event)]} now={now} />
             </View>
           ))}
         </View>

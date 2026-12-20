@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PanResponder, Text, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, interpolate, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -55,30 +55,36 @@ export default function ThoughtCard({
 
   /* Mudou de lugar: desliza até o novo e, se tinha saído para o lado, volta para o centro (agora atrás). */
   useEffect(() => {
-    place.value = withTiming(depth, BACK);
-    if (depth !== 0) drag.value = withTiming(0, BACK);
+    place.set(withTiming(depth, BACK));
+    if (depth !== 0) drag.set(withTiming(0, BACK));
   }, [depth, place, drag]);
 
   const sendBack = (direction: number) => {
-    drag.value = withTiming(direction * width * 0.75, OUT, (finished) => {
-      if (finished) scheduleOnRN(onSendBack);
-    });
+    drag.set(
+      withTiming(direction * width * 0.75, OUT, (finished) => {
+        if (finished) scheduleOnRN(onSendBack);
+      }),
+    );
   };
 
+  /* O gesto é criado uma vez: chama sempre a versão mais nova de sendBack. */
   const sendRef = useRef(sendBack);
 
-  sendRef.current = sendBack;
+  useEffect(() => {
+    sendRef.current = sendBack;
+  });
 
   /* Arrastando de lado, a rolagem da página não toma o gesto; antes disso, toma (rolar para cima ou para baixo). */
   const dragging = useRef(false);
-  const pan = useRef(
+  // eslint-disable-next-line react-hooks/refs -- os handlers do PanResponder só leem as refs no gesto, nunca ao renderizar
+  const [pan] = useState(() =>
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dx) > 8 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
       onPanResponderTerminationRequest: () => !dragging.current,
       onPanResponderMove: (_event, gesture) => {
         if (!dragging.current && Math.abs(gesture.dx) > 8 && Math.abs(gesture.dx) > Math.abs(gesture.dy)) dragging.current = true;
-        if (dragging.current) drag.value = gesture.dx;
+        if (dragging.current) drag.set(gesture.dx);
       },
       onPanResponderRelease: (_event, gesture) => {
         const wasDragging = dragging.current;
@@ -90,15 +96,15 @@ export default function ThoughtCard({
         } else if (Math.abs(gesture.dx) > THROW_DISTANCE || Math.abs(gesture.vx) > THROW_VELOCITY) {
           sendRef.current(Math.sign(gesture.dx || gesture.vx));
         } else {
-          drag.value = withTiming(0, BACK);
+          drag.set(withTiming(0, BACK));
         }
       },
       onPanResponderTerminate: () => {
         dragging.current = false;
-        drag.value = withTiming(0, BACK);
+        drag.set(withTiming(0, BACK));
       },
     }),
-  ).current;
+  );
 
   const tilt = TILTS[slot % TILTS.length];
 

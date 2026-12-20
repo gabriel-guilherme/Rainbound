@@ -1,7 +1,11 @@
 /* Cores, fontes e sombras (@theme) e os temas do site: Escuro (padrão), Meia-noite, Claro e "system". */
 
 @theme {
-  /* Cores */
+  /*
+   * Cores. As do tema Escuro abaixo têm a fonte única em
+   * packages/core/src/theme/palette.json (o app lê de lá); o lint confere
+   * que este bloco bate com ela (scripts/check-palette.mjs).
+   */
   --color-darkest: #080c0d;
   --color-primary: #27191c;
   --color-secondary: #2d3839;

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import EmptyNote from "@/components/common/EmptyNote";
 import FormError from "@/components/common/FormError";
-import { COMMENT_PREVIEW, type ActivityCommentView } from "@rainbound/core/reading/activityFormat";
+import { COMMENT_PREVIEW, type ActivityCommentView } from "@rainbound/core/social/activityFormat";
 
 import ActivityCommentRow from "./ActivityCommentRow";
 import CommentComposer from "./CommentComposer";

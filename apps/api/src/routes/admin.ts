@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
 import {
   adjustReadingDay,
   approveRequest,
@@ -13,9 +13,9 @@ import {
   reviewReport,
   seedTestStreak,
   updateStorageLimit,
-} from "@rainbound/core/admin/commands";
-import { MODERATION_ACTIONS, moderateReport } from "@rainbound/core/admin/moderationCommands";
-import { addSeriesToShelf, addWorkToMySeries, addWorkToShelf } from "@rainbound/core/works/commands";
+} from "@rainbound/core/admin/server/commands";
+import { MODERATION_ACTIONS, moderateReport } from "@rainbound/core/admin/server/moderationCommands";
+import { addSeriesToShelf, addWorkToMySeries, addWorkToShelf } from "@rainbound/core/library/server/exploreCommands";
 
 import { endpoint } from "../http/endpoint";
 import { rule } from "../http/errors";

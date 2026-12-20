@@ -1,39 +1,25 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { LoadableWidgetId } from "@rainbound/core/widgets/index";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
+import { WIDGET_DATA_SCHEMAS, type WidgetData, type WidgetDataId } from "@rainbound/core/pages/widgetContracts";
+import type { z } from "zod";
 
 import { apiFetch } from "../api";
 import { useMe } from "../session";
 
-/* O que chega em JSON: as datas do core viram texto (ISO). */
-export type Jsonified<T> = T extends Date
-  ? string
-  : T extends readonly unknown[]
-    ? { [Index in keyof T]: Jsonified<T[Index]> }
-    : T extends object
-      ? { [Key in keyof T]: Jsonified<T[Key]> }
-      : T;
-
-/* Os dados de um carregador do core (packages/core/src/widgets), como chegam ao app. */
-export type WidgetData<Loader extends (...args: never[]) => Promise<unknown>> = Jsonified<Awaited<ReturnType<Loader>>>;
-
 const WIDGETS_KEY = ["widgets"] as const;
 
 /* Dados de um widget de quem está logado, pela mesma rota do site, na versão e no visual da aba. */
-export function useWidgetData<Loader extends (...args: never[]) => Promise<unknown>>(
-  widget: LoadableWidgetId,
-  variant: WidgetVariant,
-  look: WidgetLook,
-) {
+export function useWidgetData<W extends WidgetDataId>(widget: W, variant: WidgetVariant, look: WidgetLook) {
   const { data: me } = useMe();
   const userId = me?.id;
 
   return useQuery({
     queryKey: [...WIDGETS_KEY, userId, widget, variant, look],
     queryFn: () =>
-      apiFetch<WidgetData<Loader>>(`/v1/users/${encodeURIComponent(userId ?? "")}/widgets/${widget}`, {
+      apiFetch(`/v1/users/${encodeURIComponent(userId ?? "")}/widgets/${widget}`, {
         query: { variant, look },
+        schema: WIDGET_DATA_SCHEMAS[widget] as unknown as z.ZodType<WidgetData<W>>,
       }),
     enabled: Boolean(userId),
     staleTime: 60_000,

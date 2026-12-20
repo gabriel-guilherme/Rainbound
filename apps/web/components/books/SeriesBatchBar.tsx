@@ -5,7 +5,7 @@ import { skipBatchVolume } from "@/app/(main)/library/series/batchActions";
 import BatchPullButton from "@/components/books/BatchPullButton";
 import SkipVolumeButton from "@/components/books/SkipVolumeButton";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { BatchNavigation } from "@rainbound/core/series/server";
+import type { BatchNavigation } from "@rainbound/core/series/server/series";
 
 /*
  * Barra da edição em sequência depois do cadastro em lote: passa pelos

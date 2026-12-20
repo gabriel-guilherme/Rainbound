@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 
 import { formatAverage } from "@rainbound/core/works/rules";
-import type { ExploreItem } from "@rainbound/core/works/server";
+import type { ExploreItem } from "@rainbound/core/works/server/works";
 
 /* Leitores e nota média (com quantas pessoas deram nota) de uma obra. */
 export default function ExploreStats({ item }: { item: Pick<ExploreItem, "readers" | "average" | "raters"> }) {

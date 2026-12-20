@@ -16,7 +16,7 @@ import {
   type ActivityEvent,
   type ActivitySeries,
   type ActivitySocial,
-} from "@rainbound/core/reading/activityFormat";
+} from "@rainbound/core/social/activityFormat";
 import type { Avatar as AvatarData } from "@rainbound/core/profile/avatar";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 

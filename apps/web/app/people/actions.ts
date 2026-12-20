@@ -1,14 +1,14 @@
 "use server";
 
-import type { getFollowingFeed } from "@rainbound/core/profile/feed";
-import type { searchPeople } from "@rainbound/core/profile/search";
+import type { getFollowingFeed } from "@rainbound/core/social/server/feed";
+import type { searchPeople } from "@rainbound/core/social/server/peopleSearch";
 import type {
   addActivityComment,
   deleteActivityComment,
   listActivityComments,
   toggleCommentLike,
-} from "@rainbound/core/reading/activityComments";
-import type { toggleActivityLike } from "@rainbound/core/reading/activitySocial";
+} from "@rainbound/core/social/server/activityComments";
+import type { toggleActivityLike } from "@rainbound/core/social/server/activitySocial";
 
 import { apiRequest, apiRequestOrNull } from "@/lib/api/server";
 

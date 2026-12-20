@@ -2,10 +2,10 @@ import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import { getSpineLookForBook } from "@rainbound/core/books/spine";
-import type { loadFeaturedNotesData } from "@rainbound/core/widgets/highlights";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
 import { resolveColor } from "@/lib/colors";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import FeaturedNotesArrangeSheet from "./FeaturedNotesArrangeSheet";
 import BookPress from "./parts/BookPress";
@@ -14,14 +14,14 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type Note = WidgetData<typeof loadFeaturedNotesData>["notes"][number];
+type Note = WidgetData<"highlights">["notes"][number];
 
 /*
  * "Anotações em destaque" (regras em core/books/featuredNotes.ts), na ordem da
  * pessoa; "Arrumar" muda a ordem.
  */
 export default function FeaturedNotes({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadFeaturedNotesData>("highlights", variant, look);
+  const query = useWidgetData("highlights", variant, look);
   const [arranging, setArranging] = useState(false);
   const notes = query.data?.notes ?? [];
   const cards = notes.map((note) => <NoteCard key={note.id} note={note} spine={look === "spine"} wide={variant === "wide"} />);

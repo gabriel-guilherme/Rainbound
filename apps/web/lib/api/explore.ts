@@ -1,5 +1,5 @@
 import { buildExploreHref, type ExploreParams } from "@rainbound/core/works/params";
-import type * as explore from "@rainbound/core/views/explore";
+import type * as explore from "@rainbound/core/pages/server/explore";
 
 import { apiRequest } from "./server";
 

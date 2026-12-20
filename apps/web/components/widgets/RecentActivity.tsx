@@ -1,7 +1,6 @@
 import ActivityItem from "@/components/profile/ActivityItem";
-import { activityKey } from "@rainbound/core/reading/activityFormat";
+import { activityKey } from "@rainbound/core/social/activityFormat";
 
-import type { loadRecentActivityData } from "@rainbound/core/widgets/feed";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -14,12 +13,12 @@ function activityNow() {
 /*
  * "Atividade recente": começou, terminou (volumes da mesma série juntos,
  * e quando completa a série) e marcos da sequência dos últimos meses
- * (core/reading/activity.ts), do mais novo ao mais antigo.
+ * (core/social/server/activity.ts), do mais novo ao mais antigo.
  * - wide: duas colunas;
  * - tall: uma coluna, menos itens.
  */
 export default async function RecentActivity({ variant, look, owner, isOwner }: WidgetProps) {
-  const { events, social, canInteract } = await loadWidgetData<typeof loadRecentActivityData>("feed", { variant, look, owner, isOwner });
+  const { events, social, canInteract } = await loadWidgetData("feed", { variant, look, owner, isOwner });
 
   const now = activityNow();
 

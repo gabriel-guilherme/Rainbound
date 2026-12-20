@@ -12,7 +12,7 @@ import {
   formatStorageSize,
   R2_FREE_STORAGE_MB,
 } from "@rainbound/core/books/files";
-import type * as adminViews from "@rainbound/core/views/admin";
+import type * as adminViews from "@rainbound/core/pages/server/admin";
 
 import { apiRequest } from "@/lib/api/server";
 import { getTimeZone } from "@/lib/streak/timeZone";

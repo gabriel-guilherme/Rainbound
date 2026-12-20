@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import { loadPeople } from "@/app/people/actions";
 import { useLoadMore } from "@/components/common/useLoadMore";
-import type { FollowPerson } from "@rainbound/core/profile/follow";
+import type { FollowPerson } from "@rainbound/core/social/server/follow";
 
 import FollowList from "./FollowList";
 

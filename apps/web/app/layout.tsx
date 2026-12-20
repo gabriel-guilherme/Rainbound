@@ -8,7 +8,7 @@ import MotionProvider from "@/components/common/MotionProvider";
 import ServiceWorkerProvider from "@/components/offline/ServiceWorkerProvider";
 
 import { THEME_COOKIE, parseAppearance, type Appearance } from "@rainbound/core/preferences/rules";
-import { SITE_URL } from "@rainbound/core/siteUrl";
+import { SITE_URL } from "@rainbound/core/common/siteUrl";
 
 /* Condensada das lombadas e títulos (eixo óptico acompanha o tamanho). */
 const bigShoulders = Big_Shoulders({

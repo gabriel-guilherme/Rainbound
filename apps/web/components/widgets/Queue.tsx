@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadQueueData } from "@rainbound/core/widgets/queue";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -15,7 +14,7 @@ import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 type QueueBook = SpineBook & { description: string | null };
 
@@ -39,7 +38,7 @@ function pickOfTheDay<T>(items: T[]) {
  *   sugestão em cima de uma pilha deitada dos próximos (lado a lado).
  */
 export default async function Queue({ variant, look, owner, isOwner }: WidgetProps) {
-  const { queue, total } = await loadWidgetData<typeof loadQueueData>("queue", { variant, look, owner, isOwner });
+  const { queue, total } = await loadWidgetData("queue", { variant, look, owner, isOwner });
 
   const suggestion = queue.length > 0 ? pickOfTheDay(queue) : null;
 
@@ -97,7 +96,7 @@ function SuggestionAside({ suggestion, isOwner }: { suggestion: QueueBook; isOwn
       <FeaturedBookHeading
         eyebrow="Que tal este?"
         title={suggestion.title}
-        subtitle={formatCreators(suggestion.creator) || "Autor desconhecido"}
+        subtitle={creatorsLabel(suggestion.creator)}
       />
 
       {isOwner && <SuggestionActions book={suggestion} />}
@@ -112,7 +111,7 @@ function QueueCoverRow({ books, suggestion, isOwner }: ContentProps) {
         isOwner={isOwner}
         items={books.map((book) => ({
           book,
-          detail: formatCreators(book.creator) || "Autor desconhecido",
+          detail: creatorsLabel(book.creator),
         }))}
       />
 

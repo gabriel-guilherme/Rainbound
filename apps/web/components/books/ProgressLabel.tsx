@@ -1,4 +1,4 @@
-import { formatReadPages, type ReadPages } from "@rainbound/core/reading/pages";
+import { formatReadPages, type ReadPages } from "@rainbound/core/books/pages";
 
 type ProgressLabelProps = {
   percentage: number;

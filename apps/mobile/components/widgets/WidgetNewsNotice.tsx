@@ -2,8 +2,8 @@ import { Sparkles, X } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { WIDGET_INFO } from "@rainbound/core/dashboardLayout";
-import { WIDGET_NEWS } from "@rainbound/core/widgetNews";
+import { WIDGET_INFO } from "@rainbound/core/widgets/dashboardLayout";
+import { WIDGET_NEWS } from "@rainbound/core/widgets/widgetNews";
 
 import { apiFetch } from "@/lib/api";
 import palette from "@/theme/palette";
@@ -12,7 +12,7 @@ import palette from "@/theme/palette";
 const NAMED = 3;
 
 /*
- * Aviso de widgets novos (core/widgetNews.ts). Dispensar grava na conta: não
+ * Aviso de widgets novos (core/widgets/widgetNews.ts). Dispensar grava na conta: não
  * volta em nenhum aparelho até a próxima atualização.
  */
 export default function WidgetNewsNotice() {

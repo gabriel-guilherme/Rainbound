@@ -8,7 +8,6 @@ import CoverThumb from "./parts/CoverThumb";
 import SpineGroups from "./parts/SpineGroups";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadSeriesData } from "@rainbound/core/widgets/series";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -37,7 +36,7 @@ type SeriesItem = {
  * Para quem visita, só volumes não privados; o link vai à série no Explorar.
  */
 export default async function SeriesWidget({ variant, look, owner, isOwner }: WidgetProps) {
-  const { series } = await loadWidgetData<typeof loadSeriesData>("series", { variant, look, owner, isOwner });
+  const { series } = await loadWidgetData("series", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard

@@ -9,7 +9,6 @@ import CoverThumb from "./parts/CoverThumb";
 import SpineGroups from "./parts/SpineGroups";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadShelvesData } from "@rainbound/core/widgets/shelves";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -25,7 +24,7 @@ const COVERS_PER_SHELF = 4;
  * que ficam com algum); sem link para a estante.
  */
 export default async function ShelvesWidget({ variant, look, owner, isOwner }: WidgetProps) {
-  const { shelves } = await loadWidgetData<typeof loadShelvesData>("shelves", { variant, look, owner, isOwner });
+  const { shelves } = await loadWidgetData("shelves", { variant, look, owner, isOwner });
 
   const shelfHref = (id: number) => (isOwner ? buildLibraryHref({ prateleira: id }) : null);
 

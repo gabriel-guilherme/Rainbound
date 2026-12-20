@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ContentType, ReadingStatus } from "@rainbound/core/common/enums";
 import {
   ALL_STATUS_PARAM,
   HIDE_SERIES_PARAM,
@@ -10,9 +10,8 @@ import {
   type SortOption,
 } from "@rainbound/core/books/library";
 import { typeParam } from "@rainbound/core/books/labels";
-import { resolveLibraryPage } from "@rainbound/core/books/libraryPage";
+import { resolveLibraryPage } from "@rainbound/core/library/libraryPage";
 import { ALL_SHELVES_TAB, buildShelfTabs } from "@rainbound/core/shelves/groups";
-import type { ContentType } from "@rainbound/db/enums";
 
 import { saveLibraryPreferences } from "./actions";
 import type { LibraryContext } from "./types";

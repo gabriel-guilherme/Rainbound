@@ -4,13 +4,13 @@ import ShelfTabs from "@/components/library/ShelfTabs";
 import ShelvesToggle from "@/components/library/ShelvesToggle";
 import ViewToggle from "@/components/library/ViewToggle";
 import { apiRequest } from "@/lib/api/server";
-import { LibrarySpineListSchema, ListBooksResponseSchema, type ListBooksQuery } from "@rainbound/contracts/books";
+import { LibrarySpineListSchema, type ListBooksQuery, ListBooksResponseSchema } from "@rainbound/core/library/contracts";
+import type { LibraryContext } from "@rainbound/core/pages/contracts";
 import { ALL_STATUS_PARAM, buildLibraryHref } from "@rainbound/core/books/library";
-import type { LibraryPageState } from "@rainbound/core/books/libraryPage";
+import type { LibraryPageState } from "@rainbound/core/library/libraryPage";
 import { buildShelfTabs } from "@rainbound/core/shelves/groups";
-import type { getLibraryContext } from "@rainbound/core/views/library";
 
-export type LibraryContext = Awaited<ReturnType<typeof getLibraryContext>>;
+export type { LibraryContext };
 export type LibraryShelf = LibraryContext["shelves"][number];
 export type LibraryState = LibraryPageState<LibraryShelf>;
 

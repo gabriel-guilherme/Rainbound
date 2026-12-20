@@ -12,7 +12,7 @@ import {
   WIDGET_LOOKS,
   type DashboardArea,
   type DashboardLayout,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 
 import BottomSheet from "@/components/common/BottomSheet";
 import { confirmFeedback, tapFeedback } from "@/lib/haptics";

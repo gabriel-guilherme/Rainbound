@@ -11,7 +11,7 @@ import FormError from "@/components/common/FormError";
 import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import { normalizeForMatch } from "@rainbound/core/series/match";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { SeriesCandidate } from "@rainbound/core/series/server";
+import type { SeriesCandidate } from "@rainbound/core/series/server/series";
 
 import ShelfCandidateRow from "./ShelfCandidateRow";
 import useShelfPicks from "./useShelfPicks";

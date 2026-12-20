@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 import { statusLabel } from "@rainbound/core/books/labels";
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ReadingStatus } from "@rainbound/core/common/enums";
 
 import { statusColors } from "@/lib/status";
 import palette from "@/theme/palette";

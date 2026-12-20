@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 
 import { addDays, dateKeyToUtc, formatDuration, MAX_WEEKS_BACK, toMinutes, weekStartOf } from "@rainbound/core/streak/rules";
-import type { loadWeekData } from "@rainbound/core/widgets/week";
 
 import { useWidgetData } from "@/lib/widgets/data";
 import { useReadingDays } from "@/lib/widgets/readingDays";
@@ -27,7 +26,7 @@ function weekTitle(offset: number, start: string) {
  * os números e setas para as semanas passadas; lado a lado: só esta semana.
  */
 export default function WeekWidget({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadWeekData>("week", variant, look);
+  const query = useWidgetData("week", variant, look);
   const reading = useReadingDays(query.data?.summary, query.data?.days);
   const [offset, setOffset] = useState(0);
   const isWide = variant === "wide";

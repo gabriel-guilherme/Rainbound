@@ -1,6 +1,6 @@
 "use server";
 
-import type { ManualProgressEntry } from "@rainbound/core/reading/progress";
+import type { ManualProgressEntry } from "@rainbound/core/reading/server/progress";
 
 import { apiAction } from "@/lib/api/server";
 

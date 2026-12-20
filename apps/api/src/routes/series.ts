@@ -1,30 +1,17 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
-import {
-  AddBooksToSeriesSchema,
-  BatchRefSchema,
-  BatchStepSchema,
-  BookSeriesSchema,
-  BookShelvesSchema,
-  CreatedSeriesSchema,
-  DeleteSeriesQuerySchema,
-  FormFieldsSchema,
-  ReplaceBatchSchema,
-  ShelfInputSchema,
-  UpdateSeriesSchema,
-  VolumeCoversSchema,
-} from "@rainbound/contracts/series";
-import { SpineColorInputSchema } from "@rainbound/contracts/bookPage";
-import { ShelfSummarySchema, SpineBookSchema } from "@rainbound/contracts/resources";
-import { replaceBatchVolume, setVolumeCovers, skipBatchVolume } from "@rainbound/core/series/batchCommands";
+import { SpineBookSchema, SpineColorInputSchema } from "@rainbound/core/books/contracts";
+import { FormFieldsSchema, IdParamSchema } from "@rainbound/core/common/contracts";
+import { AddBooksToSeriesSchema, BatchRefSchema, BatchStepSchema, BookSeriesSchema, CreatedSeriesSchema, DeleteSeriesQuerySchema, ReplaceBatchSchema, UpdateSeriesSchema, VolumeCoversSchema } from "@rainbound/core/series/contracts";
+import { BookShelvesSchema, ShelfInputSchema, ShelfSummarySchema } from "@rainbound/core/shelves/contracts";
+import { replaceBatchVolume, setVolumeCovers, skipBatchVolume } from "@rainbound/core/library/server/batchCommands";
 import {
   addBooksToSeries,
   listMySeriesCandidates,
   listMySeriesSlots,
   setBookSeries,
-} from "@rainbound/core/series/bookCommands";
-import { createSeriesVolumes, deleteSeries, setSeriesSpineColor, updateSeries } from "@rainbound/core/series/commands";
+} from "@rainbound/core/library/server/seriesBookCommands";
+import { createSeriesVolumes, deleteSeries, setSeriesSpineColor, updateSeries } from "@rainbound/core/library/server/seriesCommands";
 import {
   createShelf,
   deleteShelf,
@@ -32,7 +19,7 @@ import {
   listShelfPickerBooks,
   setBookShelves,
   updateShelf,
-} from "@rainbound/core/shelves/commands";
+} from "@rainbound/core/shelves/server/commands";
 
 import { endpoint } from "../http/endpoint";
 import { rule } from "../http/errors";

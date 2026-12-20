@@ -1,10 +1,10 @@
 import { BookCheck, BookOpen, Droplet, Heart, MessageCircle } from "lucide-react-native";
 import { Text, View } from "react-native";
 
-import { formatActivityWhen, NO_SOCIAL, type ActivityEvent, type ActivitySocial } from "@rainbound/core/reading/activityFormat";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
+import { formatActivityWhen, NO_SOCIAL, type ActivitySocial } from "@rainbound/core/social/activityFormat";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
 
-import type { Jsonified } from "@/lib/widgets/data";
 import palette from "@/theme/palette";
 
 import Cover from "@/components/books/Cover";
@@ -22,7 +22,7 @@ function volumeText(range: [number, number] | null) {
 }
 
 /* Uma linha de atividade, só para ver: curtir e comentar chegam com a parte social do app. */
-export default function ActivityRow({ event, social = NO_SOCIAL, now }: { event: Jsonified<ActivityEvent>; social?: Pick<ActivitySocial, "likes" | "comments">; now: number }) {
+export default function ActivityRow({ event, social = NO_SOCIAL, now }: { event: WidgetData<"feed">["events"][number]; social?: Pick<ActivitySocial, "likes" | "comments">; now: number }) {
   const verb = event.kind === "volumes" ? event.verb : event.kind;
   const Icon = ICON[verb];
   const completes = (event.kind === "finished" || event.kind === "volumes") && event.completesSeries;

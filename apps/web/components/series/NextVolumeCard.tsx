@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { DEFAULT_COVER } from "@rainbound/core/books/labels";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { NextVolume } from "@rainbound/core/series/server";
+import type { NextVolume } from "@rainbound/core/series/server/series";
 
 type NextVolumeCardProps = {
   next: NextVolume;

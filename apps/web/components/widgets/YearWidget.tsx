@@ -1,5 +1,5 @@
-import { type YearInReading } from "@rainbound/core/reading/stats";
-import type { WidgetVariant } from "@rainbound/core/dashboardLayout";
+import { type YearInReading } from "@rainbound/core/reading/server/stats";
+import type { WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import BookQuickLink from "@/components/books/BookQuickLink";
 
@@ -7,7 +7,6 @@ import CoverThumb from "./parts/CoverThumb";
 import SpineShelf from "./parts/SpineShelf";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadYearData } from "@rainbound/core/widgets/year";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -26,7 +25,7 @@ const numberFormatter = new Intl.NumberFormat("pt-BR");
  * do ano: capas (`look` cover) ou lombadas (spine).
  */
 export default async function YearWidget({ variant, look, owner, isOwner }: WidgetProps) {
-  const { year } = await loadWidgetData<typeof loadYearData>("year", { variant, look, owner, isOwner });
+  const { year } = await loadWidgetData("year", { variant, look, owner, isOwner });
 
   const total = year.books.length;
   const books = year.books.slice(0, 60);

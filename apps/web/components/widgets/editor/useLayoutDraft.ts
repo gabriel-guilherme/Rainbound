@@ -8,7 +8,7 @@ import {
   type DashboardLayout,
   type WidgetId,
   type WidgetLook,
-} from "@rainbound/core/dashboardLayout";
+} from "@rainbound/core/widgets/dashboardLayout";
 
 import {
   addWidget,
@@ -22,7 +22,7 @@ import {
   widgetAt,
   withLook,
   type WidgetSlot,
-} from "@rainbound/core/dashboardLayoutEdits";
+} from "@rainbound/core/widgets/dashboardLayoutEdits";
 
 type TabRef = { area: DashboardArea; tabId: string };
 
@@ -31,7 +31,7 @@ const NO_ACTIVE_TABS: Record<DashboardArea, string | null> = { top: null, bottom
 /*
  * Estado do editor de widgets: o rascunho, a aba aberta em cada carrossel, o
  * widget escolhido e a aba que recebe do catálogo. As mudanças em si ficam em
- * core/dashboardLayoutEdits.ts.
+ * core/widgets/dashboardLayoutEdits.ts.
  */
 export function useLayoutDraft(initial: DashboardLayout) {
   const [draft, setDraft] = useState(initial);

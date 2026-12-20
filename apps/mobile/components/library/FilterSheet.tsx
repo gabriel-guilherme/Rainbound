@@ -2,7 +2,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { statusLabel, statusOptions } from "@rainbound/core/books/labels";
 import { sortOptions, type LibraryView, type SortOption } from "@rainbound/core/books/library";
-import type { ReadingStatus } from "@rainbound/db/enums";
+import type { ReadingStatus } from "@rainbound/core/common/enums";
 
 import BottomSheet from "@/components/common/BottomSheet";
 import Button from "@/components/common/Button";

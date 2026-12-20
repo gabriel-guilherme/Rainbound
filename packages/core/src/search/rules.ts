@@ -1,4 +1,4 @@
-import { ContentType } from "@rainbound/db/enums";
+import { ContentType } from "../common/enums";
 
 /*
  * Busca de obras e séries em catálogos públicos (compartilhado entre o

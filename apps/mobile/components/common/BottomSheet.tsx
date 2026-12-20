@@ -30,8 +30,8 @@ export default function BottomSheet({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(visible);
-  const translate = useRef(new Animated.Value(OFFSCREEN)).current;
-  const veil = useRef(new Animated.Value(0)).current;
+  const [translate] = useState(() => new Animated.Value(OFFSCREEN));
+  const [veil] = useState(() => new Animated.Value(0));
   const closeRef = useRef(onClose);
 
   if (visible && !mounted) setMounted(true);
@@ -56,7 +56,8 @@ export default function BottomSheet({
     return () => animation.stop();
   }, [visible, mounted, reduceMotion, translate, veil]);
 
-  const drag = useRef(
+  // eslint-disable-next-line react-hooks/refs -- os handlers do PanResponder só leem as refs no gesto, nunca ao renderizar
+  const [drag] = useState(() =>
     PanResponder.create({
       onMoveShouldSetPanResponder: (_event, gesture) => gesture.dy > 4,
       onPanResponderMove: (_event, gesture) => translate.setValue(Math.max(gesture.dy, 0)),
@@ -68,7 +69,7 @@ export default function BottomSheet({
         }
       },
     }),
-  ).current;
+  );
 
   return (
     <Modal transparent visible={mounted} onRequestClose={onClose} statusBarTranslucent animationType="none">

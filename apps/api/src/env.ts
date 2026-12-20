@@ -23,4 +23,6 @@ export const env = {
   internalSecret: process.env.INTERNAL_API_SECRET || null,
   /* Atrás de um proxy reverso que acrescenta o IP de quem conectou ao x-forwarded-for (Caddy). */
   trustProxy: process.env.API_TRUST_PROXY === "true",
+  /* Versão mínima do app (ex.: "1.2.0"): abaixo dela a API responde 426. Vazia, ninguém é barrado. */
+  appMinVersion: process.env.APP_MIN_VERSION?.trim() || null,
 };

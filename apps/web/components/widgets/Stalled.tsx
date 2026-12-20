@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadStalledData } from "@rainbound/core/widgets/stalled";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -15,7 +14,9 @@ import BookStack from "./parts/BookStack";
 import FeaturedBook from "./parts/FeaturedBook";
 import FeaturedBookHeading from "./parts/FeaturedBookHeading";
 import SpineShelf from "./parts/SpineShelf";
-import { clampProgress, continueHref, formatDaysAgo } from "./parts/bookItem";
+import { clampProgress, formatDaysAgo } from "@rainbound/core/books/progressLabels";
+
+import { continueHref } from "./parts/bookItem";
 import WidgetCard from "./WidgetCard";
 
 type StalledBook = SpineBook & { days: number };
@@ -28,7 +29,7 @@ type StalledBook = SpineBook & { days: number };
  * - spine: prateleira de lombadas (larga) ou pilha deitada (lado a lado).
  */
 export default async function Stalled({ variant, look, owner, isOwner }: WidgetProps) {
-  const { shown } = await loadWidgetData<typeof loadStalledData>("stalled", { variant, look, owner, isOwner });
+  const { shown } = await loadWidgetData("stalled", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard

@@ -4,7 +4,6 @@ import { ScrollView, Text, View } from "react-native";
 import { formatCreators } from "@rainbound/core/books/creators";
 import { typeLabel } from "@rainbound/core/books/labels";
 import { itemKey } from "@rainbound/core/works/rules";
-import type { loadSuggestionsData } from "@rainbound/core/widgets/suggestions";
 
 import { useWidgetData } from "@/lib/widgets/data";
 
@@ -21,7 +20,7 @@ const sharedLabel = (shared: number) => `${shared} ${shared === 1 ? "leitor" : "
  * estante, então só mostram; a página da obra chega com o Explorar do app.
  */
 export default function Suggestions({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadSuggestionsData>("suggestions", variant, look);
+  const query = useWidgetData("suggestions", variant, look);
 
   return (
     <WidgetCard title="Para você" action={{ label: "Explorar", onPress: () => router.push("/explorar") }}>

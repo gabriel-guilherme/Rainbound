@@ -1,6 +1,5 @@
 import { Text, View } from "react-native";
 
-import type { loadTopAuthorsData } from "@rainbound/core/widgets/authors";
 
 import { useWidgetData } from "@/lib/widgets/data";
 
@@ -13,7 +12,7 @@ import WidgetState from "./WidgetState";
  * com e sem acento contam juntas).
  */
 export default function TopAuthors({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadTopAuthorsData>("authors", variant, look);
+  const query = useWidgetData("authors", variant, look);
   const top = query.data?.top ?? [];
   const max = top[0]?.count ?? 1;
 

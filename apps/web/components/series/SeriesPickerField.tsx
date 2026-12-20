@@ -7,7 +7,7 @@ import { listMySeriesSlots } from "@/app/(main)/library/series/bookActions";
 import type { ContentType } from "@rainbound/db/enums";
 import { suggestSeriesSlot } from "@rainbound/core/series/match";
 import { formatVolumeNumber, parseVolumeNumber } from "@rainbound/core/series/rules";
-import type { SeriesSlots } from "@rainbound/core/series/server";
+import type { SeriesSlots } from "@rainbound/core/series/server/series";
 
 import SeriesSlotPicker from "./SeriesSlotPicker";
 

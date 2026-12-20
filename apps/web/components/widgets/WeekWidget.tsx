@@ -1,6 +1,5 @@
 import WeekCard from "@/components/reading-streak/WeekCard";
 
-import type { loadWeekData } from "@rainbound/core/widgets/week";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -11,7 +10,7 @@ import type { WidgetProps } from "./types";
  * uma, para comparar a mais antiga com a anterior.
  */
 export default async function WeekWidget({ variant, look, owner, isOwner }: WidgetProps) {
-  const { summary, days } = await loadWidgetData<typeof loadWeekData>("week", { variant, look, owner, isOwner });
+  const { summary, days } = await loadWidgetData("week", { variant, look, owner, isOwner });
 
   return <WeekCard variant={variant} initial={summary} days={days} isOwner={isOwner} />;
 }

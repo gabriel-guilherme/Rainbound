@@ -1,4 +1,4 @@
-import type { Me } from "@rainbound/contracts/me";
+import type { Me } from "@rainbound/core/auth/contracts";
 
 export type AppEnv = {
   Variables: {

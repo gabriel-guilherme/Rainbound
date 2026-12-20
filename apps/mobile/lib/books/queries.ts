@@ -1,8 +1,8 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 
-import type { ReadingStatus } from "@rainbound/db/enums";
-import type { BookQuickViewData } from "@rainbound/core/books/quickView";
-import type { getBookPage } from "@rainbound/core/views/bookPage";
+import type { ReadingStatus } from "@rainbound/core/common/enums";
+import { BookQuickViewSchema } from "@rainbound/core/books/contracts";
+import { type BookPageData, BookPageSchema } from "@rainbound/core/pages/contracts";
 
 import { apiFetch } from "../api";
 import { setBooksStatus } from "../library/actions";
@@ -10,15 +10,15 @@ import { HOME_KEY } from "../home/queries";
 import { invalidateLibrary } from "../library/queries";
 import { refreshWidgets } from "../widgets/data";
 
-/* A página do livro, a mesma do site (GET /v1/books/{id}/page). Datas chegam como texto ISO. */
-export type BookPageData = Awaited<ReturnType<typeof getBookPage>>;
+/* A página do livro, a mesma do site (GET /v1/books/{id}/page). */
+export type { BookPageData };
 
 export const bookKey = (id: number) => ["book", id] as const;
 
 export function useBookPage(id: number) {
   return useQuery({
     queryKey: bookKey(id),
-    queryFn: () => apiFetch<BookPageData>(`/v1/books/${id}/page`),
+    queryFn: () => apiFetch(`/v1/books/${id}/page`, { schema: BookPageSchema }),
     enabled: Number.isSafeInteger(id) && id > 0,
   });
 }
@@ -27,7 +27,7 @@ export function useBookPage(id: number) {
 export function useBookQuickView(id: number | null, enabled: boolean) {
   return useQuery({
     queryKey: ["book", id, "quick-view"],
-    queryFn: () => apiFetch<BookQuickViewData>(`/v1/books/${id}/quick-view`),
+    queryFn: () => apiFetch(`/v1/books/${id}/quick-view`, { schema: BookQuickViewSchema }),
     enabled: enabled && id !== null,
     staleTime: 60_000,
   });

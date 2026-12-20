@@ -1,6 +1,6 @@
 import { ScrollView, Text, View } from "react-native";
 
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 import { typeLabel } from "@rainbound/core/books/labels";
 
 import type { SeriesShelfItem } from "@/lib/library/types";
@@ -22,7 +22,7 @@ export default function SeriesCard({ series }: { series: SeriesShelfItem }) {
       <View className="gap-1.5">
         <Text className="font-sans text-[11px] uppercase tracking-widest text-contrast/70">{typeLabel[series.type]}</Text>
         <Text className="font-display text-[28px] uppercase leading-none text-contrast">{series.name}</Text>
-        <Text className="font-sans text-sm text-contrast/75">{formatCreators(series.creator) || "Autor desconhecido"}</Text>
+        <Text className="font-sans text-sm text-contrast/75">{creatorsLabel(series.creator)}</Text>
         <Text className="font-sans text-sm text-contrast">
           <Text className="font-sans-bold">{series.read}</Text> de {base} lidos
           {!series.totalVolumes ? <Text className="text-contrast/70"> · em andamento</Text> : null}

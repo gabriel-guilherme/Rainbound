@@ -9,7 +9,7 @@ import FormError from "@/components/common/FormError";
 import Modal, { ModalFooter, ModalCancelButton } from "@/components/common/Modal";
 import { suggestSeriesSlot } from "@rainbound/core/series/match";
 import { formatVolumeNumber } from "@rainbound/core/series/rules";
-import type { SeriesSlots } from "@rainbound/core/series/server";
+import type { SeriesSlots } from "@rainbound/core/series/server/series";
 
 import SeriesSlotPicker from "./SeriesSlotPicker";
 

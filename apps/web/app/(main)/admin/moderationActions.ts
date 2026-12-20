@@ -1,6 +1,6 @@
 "use server";
 
-import type { ModerationAction } from "@rainbound/core/admin/moderationCommands";
+import type { ModerationAction } from "@rainbound/core/admin/server/moderationCommands";
 
 import { apiAction } from "@/lib/api/server";
 

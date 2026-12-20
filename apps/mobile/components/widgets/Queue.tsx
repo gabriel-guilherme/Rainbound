@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { getLastName } from "@rainbound/core/books/spine";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadQueueData } from "@rainbound/core/widgets/queue";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
-import { creatorsLabel } from "@/lib/books/bookItem";
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { creatorsLabel } from "@rainbound/core/books/creators";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookCardRow from "./parts/BookCardRow";
 import BookLinkList from "./parts/BookLinkList";
@@ -19,7 +19,7 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type QueueBook = WidgetData<typeof loadQueueData>["queue"][number];
+type QueueBook = WidgetData<"queue">["queue"][number];
 
 const EYEBROW = "Que tal este?";
 
@@ -32,7 +32,7 @@ function pickOfTheDay<T>(items: T[]) {
 
 /* "Fila": livros em "Quero ler", do mais antigo para o mais novo, com uma sugestão do dia. */
 export default function Queue({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadQueueData>("queue", variant, look);
+  const query = useWidgetData("queue", variant, look);
   const total = query.data?.total;
 
   return (

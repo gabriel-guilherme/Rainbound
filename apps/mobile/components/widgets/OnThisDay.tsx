@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadOnThisDayData } from "@rainbound/core/widgets/onthisday";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
 
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";
 import BookStack from "./parts/BookStack";
@@ -14,7 +14,7 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type Memory = WidgetData<typeof loadOnThisDayData>["shown"][number];
+type Memory = WidgetData<"onthisday">["shown"][number];
 
 const yearsLabel = (years: number) => `há ${years} ${years === 1 ? "ano" : "anos"}`;
 const verbLabel = (memory: Memory) => (memory.verb === "started" ? "começou" : "terminou");
@@ -27,7 +27,7 @@ const unique = (memories: Memory[]) => memories.filter((memory, index) => memori
  * anteriores. Sem nada no dia exato, vale a semana em volta.
  */
 export default function OnThisDay({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadOnThisDayData>("onthisday", variant, look);
+  const query = useWidgetData("onthisday", variant, look);
   const data = query.data;
 
   return (

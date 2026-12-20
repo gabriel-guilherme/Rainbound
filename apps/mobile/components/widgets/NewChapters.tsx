@@ -2,7 +2,6 @@ import { Text, View } from "react-native";
 
 import type { SpineBook } from "@rainbound/core/books/spine";
 import { formatChapter, newChaptersLabel, WEEKDAY_LABELS } from "@rainbound/core/chapters/rules";
-import type { loadNewChaptersData } from "@rainbound/core/widgets/chapters";
 
 import { useWidgetData } from "@/lib/widgets/data";
 
@@ -20,7 +19,7 @@ const detailFor = (book: SpineBook) => `${newChaptersLabel(book.newChapters)} ·
  * dos mais atrasados para os menos, e os em dia que saem nos próximos dias.
  */
 export default function NewChapters({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadNewChaptersData>("chapters", variant, look);
+  const query = useWidgetData("chapters", variant, look);
 
   if (!query.data) {
     return (

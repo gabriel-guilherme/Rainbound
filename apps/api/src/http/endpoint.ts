@@ -2,8 +2,8 @@ import { createRoute, type OpenAPIHono } from "@hono/zod-openapi";
 import type { Context, MiddlewareHandler } from "hono";
 import { z } from "zod";
 
-import { ApiErrorSchema } from "@rainbound/contracts/common";
-import type { Me } from "@rainbound/contracts/me";
+import type { Me } from "@rainbound/core/auth/contracts";
+import { ApiErrorSchema } from "@rainbound/core/common/contracts";
 
 import { optionalAnyUser, optionalUser, requireAdmin, requireApprovedUser, requireUser } from "./session";
 import { env } from "../env";

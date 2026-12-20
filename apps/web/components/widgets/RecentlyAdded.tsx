@@ -2,8 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { DEFAULT_COVER, typeLabel } from "@rainbound/core/books/labels";
-import type { WidgetLook, WidgetVariant } from "@rainbound/core/dashboardLayout";
-import type { loadRecentlyAddedData } from "@rainbound/core/widgets/recent";
+import type { WidgetLook, WidgetVariant } from "@rainbound/core/widgets/dashboardLayout";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -13,7 +12,7 @@ import BookStack from "./parts/BookStack";
 import BookQuickLink from "@/components/books/BookQuickLink";
 import SpineShelf from "./parts/SpineShelf";
 import WidgetCard from "./WidgetCard";
-import { formatCreators } from "@rainbound/core/books/creators";
+import { creatorsLabel } from "@rainbound/core/books/creators";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "numeric",
@@ -37,7 +36,7 @@ type RecentBook = SpineBook & { createdAt: Date };
  *   deitada dos recém-chegados com a data ao lado (lado a lado).
  */
 export default async function RecentlyAdded({ variant, look, owner, isOwner }: WidgetProps) {
-  const { recentlyAdded } = await loadWidgetData<typeof loadRecentlyAddedData>("recent", { variant, look, owner, isOwner });
+  const { recentlyAdded } = await loadWidgetData("recent", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard
@@ -124,7 +123,7 @@ function CoverList({ books, isOwner }: ContentProps) {
                 {book.title}
               </span>
               <span className="block truncate text-xs text-contrast/55">
-                {formatCreators(book.creator) || "Autor desconhecido"} · {typeLabel[book.type]}
+                {creatorsLabel(book.creator)} · {typeLabel[book.type]}
               </span>
             </span>
 

@@ -1,7 +1,6 @@
 import { statusLabel } from "@rainbound/core/books/labels";
 import { statusColor } from "@/components/books/statusColor";
 import type { ReadingStatus } from "@rainbound/db/enums";
-import type { loadBookStatusData } from "@rainbound/core/widgets/status";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -25,7 +24,7 @@ const barColor: Record<ReadingStatus, string> = {
  * - tall: uma linha por status, com barra proporcional ao maior.
  */
 export default async function BookStatus({ variant, look, owner, isOwner }: WidgetProps) {
-  const { total, stats } = await loadWidgetData<typeof loadBookStatusData>("status", { variant, look, owner, isOwner });
+  const { total, stats } = await loadWidgetData("status", { variant, look, owner, isOwner });
 
   if (variant === "tall") {
     const max = Math.max(1, ...stats.map((stat) => stat.count));

@@ -7,7 +7,6 @@ import { itemHref, itemKey } from "@rainbound/core/works/rules";
 import CoverThumb from "./parts/CoverThumb";
 import { HORIZONTAL_SCROLL, VERTICAL_SCROLL } from "./parts/scrollClasses";
 import WidgetCard from "./WidgetCard";
-import type { loadSuggestionsData } from "@rainbound/core/widgets/suggestions";
 
 import { loadWidgetData } from "./loadWidgetData";
 import type { WidgetProps } from "./types";
@@ -21,7 +20,7 @@ import type { WidgetProps } from "./types";
 export default async function Suggestions({ variant, look, owner, isOwner }: WidgetProps) {
   if (!isOwner) return null;
 
-  const { items, hasSources } = await loadWidgetData<typeof loadSuggestionsData>("suggestions", { variant, look, owner, isOwner });
+  const { items, hasSources } = await loadWidgetData("suggestions", { variant, look, owner, isOwner });
 
   return (
     <WidgetCard title="Para você" action={{ href: "/explorar", label: "Explorar" }}>

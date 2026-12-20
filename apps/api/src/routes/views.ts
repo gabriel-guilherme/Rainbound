@@ -1,26 +1,18 @@
 import { z } from "zod";
 
-import { IdParamSchema } from "@rainbound/contracts/common";
-import {
-  BookSchema,
-  LibrarySpineListSchema,
-  ListSpinesQuerySchema,
-  ReadingProgressSchema,
-} from "@rainbound/contracts/books";
-import {
-  AccountSummarySchema,
-  BookmarkSchema,
-  FollowPersonSchema,
-  NextVolumeSchema,
-  PreferencesSchema,
-  SeriesSummarySchema,
-  SpineBookSchema,
-  StreakSummarySchema,
-} from "@rainbound/contracts/resources";
+import { BookSchema, ReadingProgressSchema, SpineBookSchema } from "@rainbound/core/books/contracts";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { LibrarySpineListSchema, ListSpinesQuerySchema } from "@rainbound/core/library/contracts";
+import { AccountSummarySchema, BookPageSchema, HomeDataSchema, LibraryContextSchema } from "@rainbound/core/pages/contracts";
+import { PreferencesSchema } from "@rainbound/core/preferences/contracts";
+import { BookmarkSchema } from "@rainbound/core/reading/contracts";
+import { NextVolumeSchema, SeriesSummarySchema } from "@rainbound/core/series/contracts";
+import { FollowPersonSchema } from "@rainbound/core/social/contracts";
+import { StreakSummarySchema } from "@rainbound/core/streak/contracts";
 
-import { HOME_SECTION_IDS, type HomeSectionId } from "@rainbound/core/homeSections";
-import { getAccountSummary } from "@rainbound/core/views/account";
-import { getActivityView } from "@rainbound/core/views/activity";
+import { HOME_SECTION_IDS, type HomeSectionId } from "@rainbound/core/home/homeSections";
+import { getAccountSummary } from "@rainbound/core/pages/server/account";
+import { getActivityView } from "@rainbound/core/pages/server/activity";
 import {
   getAdminBadges,
   getAdminReports,
@@ -29,19 +21,19 @@ import {
   getAdminUsers,
   getExploreLinkStats,
   getReportModeration,
-} from "@rainbound/core/views/admin";
-import { getBookPage } from "@rainbound/core/views/bookPage";
-import { getHomeData } from "@rainbound/core/views/home";
-import { listLibrarySpines } from "@rainbound/core/books/libraryServer";
-import { getLibraryContext } from "@rainbound/core/views/library";
-import { getProfileFollows, getProfilePage } from "@rainbound/core/views/profile";
-import { getReaderView } from "@rainbound/core/views/reader";
-import { getSettings } from "@rainbound/core/views/settings";
-import { getRecentSpines } from "@rainbound/core/views/newBook";
-import { getShelfBookIds } from "@rainbound/core/shelves/server";
+} from "@rainbound/core/pages/server/admin";
+import { getBookPage } from "@rainbound/core/pages/server/bookPage";
+import { getHomeData } from "@rainbound/core/pages/server/home";
+import { listLibrarySpines } from "@rainbound/core/library/server/library";
+import { getLibraryContext } from "@rainbound/core/pages/server/library";
+import { getProfileFollows, getProfilePage } from "@rainbound/core/pages/server/profile";
+import { getReaderView } from "@rainbound/core/pages/server/reader";
+import { getSettings } from "@rainbound/core/pages/server/settings";
+import { getRecentSpines } from "@rainbound/core/pages/server/newBook";
+import { getShelfBookIds } from "@rainbound/core/shelves/server/shelves";
 import { prisma } from "@rainbound/db";
-import { getSeriesForBatch, getSeriesForOwner, listUserSeries } from "@rainbound/core/series/server";
-import { getSeriesPrefill, getWorkPrefill } from "@rainbound/core/works/prefill";
+import { getSeriesForBatch, getSeriesForOwner, listUserSeries } from "@rainbound/core/series/server/series";
+import { getSeriesPrefill, getWorkPrefill } from "@rainbound/core/works/server/prefill";
 
 import { endpoint } from "../http/endpoint";
 import { found } from "../http/errors";
@@ -72,7 +64,7 @@ endpoint(viewRoutes, {
   tags: account,
   summary: "Início: continuar, sequência, preferências e as seções escolhidas",
   query: z.object({ sections: z.string().optional().meta({ description: "Seções separadas por vírgula" }) }),
-  response: z.unknown(),
+  response: HomeDataSchema,
   handler: ({ user, query, c }) => {
     const sections = (query.sections ?? "")
       .split(",")
@@ -94,7 +86,7 @@ endpoint(viewRoutes, {
     de: z.string().optional(),
     ate: z.string().optional(),
   }),
-  response: z.unknown(),
+  response: BookPageSchema,
   handler: ({ user, params, query }) => getBookPage(user.id, params.id, query.lote ? query : null),
 });
 
@@ -153,7 +145,7 @@ endpoint(viewRoutes, {
   path: "/library/context",
   tags: ["Estante"],
   summary: "Escolhas salvas da estante, prateleiras e quantas séries",
-  response: z.unknown(),
+  response: LibraryContextSchema,
   handler: ({ user }) => getLibraryContext(user.id),
 });
 

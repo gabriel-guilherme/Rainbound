@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { parseVolumeNumber } from "@rainbound/core/series/rules";
-import type { SeriesCandidate } from "@rainbound/core/series/server";
+import type { SeriesCandidate } from "@rainbound/core/series/server/series";
 
 /*
  * Escolha de livros da estante para uma série (AddFromShelfDialog): cada

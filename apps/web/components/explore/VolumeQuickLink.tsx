@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 
 import type { ContentType } from "@rainbound/db/enums";
-import type { ExploreSeriesVolume } from "@rainbound/core/works/seriesPage";
+import type { ExploreSeriesVolume } from "@rainbound/core/works/server/seriesPage";
 
 import VolumeQuickView from "./VolumeQuickView";
 

@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 
 import { dateKeyToUtc, formatDays, formatDuration } from "@rainbound/core/streak/rules";
-import type { loadRecordsData } from "@rainbound/core/widgets/records";
 
 import { useWidgetData } from "@/lib/widgets/data";
 
@@ -18,7 +17,7 @@ const dayFormatter = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "
  * quadros em grade; lado a lado: uma linha por número.
  */
 export default function RecordsWidget({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadRecordsData>("records", variant, look);
+  const query = useWidgetData("records", variant, look);
 
   if (!query.data) {
     return (

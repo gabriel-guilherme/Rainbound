@@ -1,8 +1,9 @@
 import { ScrollView, Text, View } from "react-native";
 
-import type { loadYearData } from "@rainbound/core/widgets/year";
 
-import { useWidgetData, type WidgetData } from "@/lib/widgets/data";
+import type { WidgetData } from "@rainbound/core/pages/widgetContracts";
+
+import { useWidgetData } from "@/lib/widgets/data";
 
 import BookPress from "./parts/BookPress";
 import Cover from "@/components/books/Cover";
@@ -11,7 +12,7 @@ import type { WidgetProps } from "./types";
 import WidgetCard from "./WidgetCard";
 import WidgetState from "./WidgetState";
 
-type Year = WidgetData<typeof loadYearData>["year"];
+type Year = WidgetData<"year">["year"];
 
 const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 const MONTH_NAMES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -21,7 +22,7 @@ const MAX_BOOKS = 60;
 
 /* "Ano em leitura": livros terminados no ano, por mês, as páginas e o tempo médio para terminar. */
 export default function YearWidget({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadYearData>("year", variant, look);
+  const query = useWidgetData("year", variant, look);
 
   if (!query.data) {
     return (

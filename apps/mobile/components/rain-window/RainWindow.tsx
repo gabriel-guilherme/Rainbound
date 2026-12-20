@@ -3,7 +3,7 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle, useFrameCallback, useReducedMotion, useSharedValue, type SharedValue } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from "react-native-svg";
 
-import { getSkyColor } from "@rainbound/core/sky";
+import { getSkyColor } from "@rainbound/core/home/sky";
 
 import RainDrop, { type DropSpec } from "./RainDrop";
 import Skyline from "./Skyline";

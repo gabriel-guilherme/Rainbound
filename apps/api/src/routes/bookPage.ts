@@ -1,18 +1,8 @@
 import { z } from "zod";
 
-import {
-  ChapterInputSchema,
-  ChapterReleaseSchema,
-  FeaturedInputSchema,
-  ManualProgressSchema,
-  MoveInputSchema,
-  NoteInputSchema,
-  NoteResultSchema,
-  PrivacyInputSchema,
-  SpineColorInputSchema,
-  UpdateBookFormSchema,
-} from "@rainbound/contracts/bookPage";
-import { IdParamSchema } from "@rainbound/contracts/common";
+import { BookQuickViewSchema, FeaturedInputSchema, MoveInputSchema, NoteInputSchema, NoteResultSchema, PrivacyInputSchema, SpineColorInputSchema, UpdateBookFormSchema } from "@rainbound/core/books/contracts";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { ChapterInputSchema, ChapterReleaseSchema, ManualProgressSchema } from "@rainbound/core/reading/contracts";
 import {
   abandonBook,
   removeBookCover,
@@ -20,16 +10,16 @@ import {
   setBookPrivacy,
   setBookSpineColor,
   updateBook,
-} from "@rainbound/core/books/bookCommands";
+} from "@rainbound/core/library/server/bookEdits";
 import {
   addBookNote,
   deleteBookNote,
   moveFeaturedNote,
   setNoteFeatured,
   updateBookNote,
-} from "@rainbound/core/books/noteCommands";
-import { logChapterProgress, logReadingProgress, updateChapterRelease } from "@rainbound/core/books/progressCommands";
-import { getBookQuickViewData } from "@rainbound/core/books/quickView";
+} from "@rainbound/core/books/server/noteCommands";
+import { logChapterProgress, logReadingProgress, updateChapterRelease } from "@rainbound/core/reading/server/progressCommands";
+import { getBookQuickViewData } from "@rainbound/core/books/server/quickView";
 
 import { endpoint } from "../http/endpoint";
 import { found, rule } from "../http/errors";
@@ -56,7 +46,7 @@ endpoint(bookPageRoutes, {
   tags,
   summary: "Dados da janela rápida do livro",
   params: IdParamSchema,
-  response: z.unknown(),
+  response: BookQuickViewSchema,
   handler: async ({ user, params }) => found(await getBookQuickViewData(user.id, params.id), "Livro não encontrado."),
 });
 

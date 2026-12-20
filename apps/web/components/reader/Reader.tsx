@@ -21,7 +21,7 @@ import SessionFinishedNotice from "@/components/reading-session/SessionFinishedN
 import ReadingTracker from "@/components/reading-streak/ReadingTracker";
 import StreakNotice from "@/components/reading-streak/StreakNotice";
 import type { StreakSummary } from "@rainbound/core/streak/rules";
-import type { NextVolume } from "@rainbound/core/series/server";
+import type { NextVolume } from "@rainbound/core/series/server/series";
 
 import { Bookmark as BookmarkIcon, Expand, Info, ListOrdered, Minimize } from "lucide-react";
 import dynamic from "next/dynamic";

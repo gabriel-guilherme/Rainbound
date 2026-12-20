@@ -1,18 +1,11 @@
 import { z } from "zod";
 
-import {
-  BookmarkInputSchema,
-  BookmarkParamsSchema,
-  BookmarkRenameSchema,
-  DailyGoalSchema,
-  ProgressDataSchema,
-  ReadingTimeSchema,
-} from "@rainbound/contracts/reader";
-import { IdParamSchema } from "@rainbound/contracts/common";
-import { BookmarkSchema, OfflinePackageSchema, StreakSummarySchema } from "@rainbound/contracts/resources";
-import { NotFoundError } from "@rainbound/core/errors";
-import { applyOfflineSync, parseOfflineSync } from "@rainbound/core/offline/sync";
-import { isMissingBookError } from "@rainbound/core/reading/progress";
+import { IdParamSchema } from "@rainbound/core/common/contracts";
+import { BookmarkInputSchema, BookmarkParamsSchema, BookmarkRenameSchema, BookmarkSchema, OfflinePackageSchema, ProgressDataSchema } from "@rainbound/core/reading/contracts";
+import { DailyGoalSchema, ReadingTimeSchema, StreakSummarySchema } from "@rainbound/core/streak/contracts";
+import { NotFoundError } from "@rainbound/core/common/errors";
+import { applyOfflineSync, parseOfflineSync } from "@rainbound/core/offline/server/sync";
+import { isMissingBookError } from "@rainbound/core/reading/server/progress";
 import {
   createBookmark,
   deleteBookmark,
@@ -20,9 +13,9 @@ import {
   renameBookmark,
   saveBookProgress,
   setBookProgress,
-} from "@rainbound/core/reading/readerCommands";
-import { RuleError } from "@rainbound/core/errors";
-import { recordReadingTimeEntries, updateDailyGoal } from "@rainbound/core/streak/commands";
+} from "@rainbound/core/reading/server/readerCommands";
+import { RuleError } from "@rainbound/core/common/errors";
+import { recordReadingTimeEntries, updateDailyGoal } from "@rainbound/core/streak/server/commands";
 
 import { endpoint } from "../http/endpoint";
 import { rule } from "../http/errors";

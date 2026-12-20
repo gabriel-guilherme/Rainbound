@@ -2,7 +2,6 @@ import { ScrollView, Text, View } from "react-native";
 
 import type { SpineBook } from "@rainbound/core/books/spine";
 import { newChaptersLabel } from "@rainbound/core/chapters/rules";
-import type { loadReleaseAgendaData } from "@rainbound/core/widgets/agenda";
 
 import { useWidgetData } from "@/lib/widgets/data";
 import palette from "@/theme/palette";
@@ -20,7 +19,7 @@ import WidgetState from "./WidgetState";
  * lado; lado a lado: só os dias com obras.
  */
 export default function ReleaseAgenda({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadReleaseAgendaData>("agenda", variant, look);
+  const query = useWidgetData("agenda", variant, look);
 
   if (!query.data) {
     return (

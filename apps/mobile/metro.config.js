@@ -3,7 +3,7 @@ const { withNativeWind } = require("nativewind/metro");
 
 /*
  * O Expo detecta o monorepo (workspaces do npm) e resolve os pacotes de
- * packages/ (@rainbound/core, contracts, db) direto do código-fonte.
+ * packages/ (@rainbound/core, só a parte fora de server/) direto do código-fonte.
  */
 const config = getDefaultConfig(__dirname);
 

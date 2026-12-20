@@ -1,18 +1,11 @@
-import {
-  BulkBooksSchema,
-  BulkPrivacySchema,
-  BulkResultSchema,
-  BulkShelfSchema,
-  BulkShelvesSchema,
-  BulkStatusSchema,
-} from "@rainbound/contracts/bulk";
+import { BulkBooksSchema, BulkPrivacySchema, BulkResultSchema, BulkShelfSchema, BulkShelvesSchema, BulkStatusSchema } from "@rainbound/core/library/contracts";
 import {
   deleteOwnBooks,
   deleteOwnShelves,
   setBooksPrivacy,
   setBooksShelf,
   setBooksStatus,
-} from "@rainbound/core/books/bulkCommands";
+} from "@rainbound/core/library/server/bulkCommands";
 
 import { endpoint } from "../http/endpoint";
 import { rule } from "../http/errors";

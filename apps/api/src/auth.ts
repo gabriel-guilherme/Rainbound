@@ -1,7 +1,7 @@
 import { expo } from "@better-auth/expo";
 import { bearer } from "better-auth/plugins";
 
-import { createAuth } from "@rainbound/core/auth/server";
+import { createAuth } from "@rainbound/core/auth/server/auth";
 
 import { env } from "./env";
 

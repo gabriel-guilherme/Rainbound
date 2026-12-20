@@ -3,7 +3,6 @@ import { Heart, MessageCircle } from "lucide-react-native";
 import { Text, View } from "react-native";
 
 import { getAvatar } from "@rainbound/core/profile/avatar";
-import type { loadReactionsData } from "@rainbound/core/widgets/reactions";
 
 import Avatar from "@/components/common/Avatar";
 import { useWidgetData } from "@/lib/widgets/data";
@@ -21,7 +20,7 @@ const DAYS = 30;
  * notificações.
  */
 export default function Reactions({ variant, look }: WidgetProps) {
-  const query = useWidgetData<typeof loadReactionsData>("reactions", variant, look);
+  const query = useWidgetData("reactions", variant, look);
 
   if (!query.data) {
     return (

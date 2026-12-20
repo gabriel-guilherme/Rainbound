@@ -1,11 +1,13 @@
 import { useInfiniteQuery, useQuery, type QueryClient } from "@tanstack/react-query";
 
-import { LibrarySpineListSchema, ListBooksResponseSchema, StorageUsageSchema } from "@rainbound/contracts/books";
+import { StorageUsageSchema } from "@rainbound/core/books/contracts";
+import { LibrarySpineListSchema, ListBooksResponseSchema } from "@rainbound/core/library/contracts";
+import { LibraryContextSchema } from "@rainbound/core/pages/contracts";
 import { toSpineBook } from "@rainbound/core/books/spine";
-import type { LibraryPageState } from "@rainbound/core/books/libraryPage";
+import type { LibraryPageState } from "@rainbound/core/library/libraryPage";
 
 import { apiFetch } from "../api";
-import type { LibraryContext, LibraryShelf, SeriesShelfItem } from "./types";
+import type { LibraryShelf, SeriesShelfItem } from "./types";
 
 /* Os filtros da lista de livros, como o core monta (resolveLibraryPage). */
 export type BookFilters = Partial<LibraryPageState<LibraryShelf>["bookFilters"]>;
@@ -20,7 +22,7 @@ export function invalidateLibrary(queryClient: QueryClient) {
 export function useLibraryContext() {
   return useQuery({
     queryKey: [...LIBRARY_KEY, "context"],
-    queryFn: () => apiFetch<LibraryContext>("/v1/library/context"),
+    queryFn: () => apiFetch("/v1/library/context", { schema: LibraryContextSchema }),
   });
 }
 
