@@ -22,12 +22,15 @@ on:
         options: [dev, release]
         default: dev
   # Enquanto o workflow não está na branch principal (o workflow_dispatch só
-  # aparece a partir dela), um push nesta branch que mexe no workflow compila
-  # o dev.
+  # aparece a partir dela), um push numa branch do app que muda a parte nativa
+  # (bibliotecas ou app.json) compila o dev. Mudança só de JavaScript não
+  # precisa: o dev build carrega o código do PC.
   push:
-    branches: [feature/app-dev-build]
+    branches: ["feature/app-*"]
     paths:
       - .github/workflows/ios-unsigned.yml
+      - apps/mobile/app.json
+      - apps/mobile/package.json
 
 concurrency:
   group: ios-unsigned-${{ github.ref }}

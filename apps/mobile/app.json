@@ -13,7 +13,10 @@
     "backgroundColor": "#2d3839",
     "ios": {
       "bundleIdentifier": "cloud.rainbound.app",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "UIViewControllerBasedStatusBarAppearance": true
+      }
     },
     "android": {
       "package": "cloud.rainbound.app"
