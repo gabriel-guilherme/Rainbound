@@ -2,6 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
+/*
+ * A chuva atrás do vidro: riscos finos caindo inclinados, esparsos (a
+ * densidade acompanha o tamanho da janela). Anda pelo tempo (não por
+ * quadro), então tem a mesma velocidade em qualquer monitor. Pausada,
+ * congela onde está; com "reduzir movimento", fica parada.
+ */
+
 type RainProps = {
   isPaused: boolean;
   isMuted: boolean;
@@ -10,19 +17,37 @@ type RainProps = {
 type Drop = {
   x: number;
   y: number;
+  /* px por ms na vertical. */
   speed: number;
   length: number;
   opacity: number;
-  diagonal: number;
+  /* px por ms na horizontal (para a esquerda). */
+  drift: number;
 };
 
-const DROP_COUNT = 500;
-const SPAWN_PADDING = 250;
+/* As 50 gotas do mobile valiam para a janela do celular (~390 × 300 px); aqui, a mesma densidade. */
+const DROPS_PER_PIXEL = 50 / (390 * 300);
+const MIN_DROPS = 40;
+const MAX_DROPS = 160;
+/* Folga à direita para a chuva inclinada cobrir a janela toda. */
+const SPAWN_PADDING = 160;
+
+function createDrop(width: number, height: number, anywhere: boolean): Drop {
+  const length = 15 + Math.random() * 25;
+
+  return {
+    x: Math.random() * (width + SPAWN_PADDING),
+    y: anywhere ? Math.random() * (height + length) - length : -length,
+    speed: 0.48 + Math.random() * 0.48,
+    length,
+    opacity: 0.12 + Math.random() * 0.3,
+    drift: 0.3 + Math.random() * 0.12,
+  };
+}
 
 export default function Rain({ isPaused, isMuted }: RainProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-
   const pausedRef = useRef(isPaused);
 
   useEffect(() => {
@@ -31,30 +56,27 @@ export default function Rain({ isPaused, isMuted }: RainProps) {
 
   useEffect(() => {
     const audio = audioRef.current;
+
     if (!audio) return;
 
     audio.muted = isMuted;
 
-    if (!isMuted) {
-      audio.play().catch((error) => {
-        console.log("Reprodução bloqueada pelo navegador:", error);
-      });
-    } else {
-      audio.pause();
-    }
+    if (isMuted) audio.pause();
+    else audio.play().catch(() => {});
   }, [isMuted]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const context = canvas?.getContext("2d");
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!canvas || !context) return;
 
-    let animationFrame: number;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
     let width = 0;
     let height = 0;
-    const drops: Drop[] = [];
+    let last = performance.now();
+    let drops: Drop[] = [];
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -62,70 +84,55 @@ export default function Rain({ isPaused, isMuted }: RainProps) {
 
       width = rect.width;
       height = rect.height;
-
       canvas.width = width * dpr;
       canvas.height = height * dpr;
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(Math.max(width * height * DROPS_PER_PIXEL, MIN_DROPS), MAX_DROPS));
+
+      drops = Array.from({ length: count }, () => createDrop(width, height, true));
     };
 
-    const createDrop = (randomY = true): Drop => ({
-      x: Math.random() * (width + SPAWN_PADDING),
-      y: randomY ? Math.random() * height : -50,
-      speed: 8 + Math.random() * 8,
-      length: 15 + Math.random() * 25,
-      opacity: Math.random() * 0.3,
-      diagonal: 5 + Math.random() * 2,
-    });
+    const render = (now: number) => {
+      /* Aba escondida ou travada: não dá um salto enorme ao voltar. */
+      const elapsed = Math.min(now - last, 64);
+      const moving = !pausedRef.current && !reduceMotion.matches;
 
-    const resetDrop = (drop: Drop) => {
-      drop.x = Math.random() * (width + SPAWN_PADDING);
-      drop.y = -drop.length;
-      drop.speed = 8 + Math.random() * 8;
-      drop.length = 15 + Math.random() * 25;
-      drop.opacity = Math.random() * 0.3;
-    };
-
-    const init = () => {
-      drops.length = 0;
-      for (let i = 0; i < DROP_COUNT; i++) {
-        drops.push(createDrop());
-      }
-    };
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-      ctx.lineWidth = 1;
+      last = now;
+      context.clearRect(0, 0, width, height);
+      context.lineWidth = 1.2;
+      context.lineCap = "round";
 
       for (const drop of drops) {
-        ctx.beginPath();
-        ctx.strokeStyle = `rgba(147, 197, 253, ${drop.opacity})`;
-        ctx.moveTo(drop.x, drop.y);
-        ctx.lineTo(drop.x - drop.diagonal, drop.y + drop.length);
-        ctx.stroke();
+        if (moving) {
+          drop.y += drop.speed * elapsed;
+          drop.x -= drop.drift * elapsed;
 
-        if (!pausedRef.current) {
-          drop.y += drop.speed;
-          drop.x -= drop.diagonal;
+          if (drop.y > height + drop.length || drop.x < -SPAWN_PADDING) Object.assign(drop, createDrop(width, height, false));
         }
 
-        if (drop.y > height + drop.length || drop.x < -50) {
-          resetDrop(drop);
-        }
+        /* O risco segue a direção da queda. */
+        const step = drop.length / Math.hypot(drop.speed, drop.drift);
+
+        context.beginPath();
+        context.strokeStyle = `rgba(147, 197, 253, ${drop.opacity})`;
+        context.moveTo(drop.x, drop.y);
+        context.lineTo(drop.x - drop.drift * step, drop.y + drop.speed * step);
+        context.stroke();
       }
 
-      animationFrame = requestAnimationFrame(render);
+      frame = requestAnimationFrame(render);
     };
 
-    resize();
-    init();
-    render();
+    const observer = new ResizeObserver(resize);
 
-    window.addEventListener("resize", resize);
+    observer.observe(canvas);
+    resize();
+    frame = requestAnimationFrame(render);
 
     return () => {
-      cancelAnimationFrame(animationFrame);
-      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
     };
   }, []);
 
@@ -133,7 +140,7 @@ export default function Rain({ isPaused, isMuted }: RainProps) {
     <>
       <canvas
         ref={canvasRef}
-        className="pointer-events-none absolute left-3 top-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)] will-change-transform"
+        className="pointer-events-none absolute left-3 top-3 h-[calc(100%-1.5rem)] w-[calc(100%-1.5rem)]"
         aria-hidden="true"
       />
 

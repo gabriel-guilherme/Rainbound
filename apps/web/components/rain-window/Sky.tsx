@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Clock, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { getSkyColor, type RGB } from "@rainbound/core/home/sky";
+
+import Skyline from "./Skyline";
+
+/*
+ * O céu na cor da hora, com a cidade ao fundo. O "Testar horário" também
+ * acende as janelas dos prédios.
+ */
 
 function rgb(color: RGB) {
   return `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
@@ -13,16 +20,36 @@ function formatHour(hour: number) {
   const hours = Math.floor(hour);
   const minutes = Math.round((hour - hours) * 60);
 
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(
-    2,
-    "0",
-  )}`;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+/* Tamanho do elemento, acompanhando as mudanças (a cidade é desenhada em px). */
+function useSize<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const element = ref.current;
+
+    if (!element) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setSize({ width: Math.round(entry.contentRect.width), height: Math.round(entry.contentRect.height) });
+    });
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, size] as const;
 }
 
 export default function Sky() {
   const [hour, setHour] = useState(12);
   const [isTesting, setIsTesting] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [skyRef, size] = useSize<HTMLDivElement>();
 
   const color = getSkyColor(hour);
 
@@ -32,10 +59,7 @@ export default function Sky() {
     const updateSky = () => {
       const now = new Date();
 
-      const currentHour =
-        now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-
-      setHour(currentHour);
+      setHour(now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600);
     };
 
     updateSky();
@@ -47,19 +71,14 @@ export default function Sky() {
 
   return (
     <>
-      {/* Céu */}
+      {/* Céu e cidade */}
       <div
-        className="absolute inset-3 transition-[background] duration-[1000ms]"
-        style={{
-          background: `
-            linear-gradient(
-              to bottom,
-              ${rgb(color)},
-              rgba(15, 23, 42, 0.95)
-            )
-          `,
-        }}
-      />
+        ref={skyRef}
+        className="absolute inset-3 overflow-hidden transition-[background] duration-[1000ms]"
+        style={{ background: `linear-gradient(to bottom, ${rgb(color)}, rgba(15, 23, 42, 0.95))` }}
+      >
+        <Skyline width={size.width} height={size.height} hour={hour} />
+      </div>
 
       {/* Controle de teste */}
       {isTesting ? (
@@ -76,7 +95,7 @@ export default function Sky() {
             max={23.99}
             step={0.05}
             value={hour}
-            onChange={(e) => setHour(Number(e.target.value))}
+            onChange={(event) => setHour(Number(event.target.value))}
             onPointerDown={() => setIsDragging(true)}
             onPointerUp={() => setIsDragging(false)}
             onPointerCancel={() => setIsDragging(false)}
