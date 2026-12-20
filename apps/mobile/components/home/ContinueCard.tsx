@@ -5,7 +5,10 @@ import { Pressable, Text, View } from "react-native";
 import { describeProgress } from "@/lib/home/describe";
 import type { ContinueBook } from "@/lib/home/queries";
 
-/* "Continuar" apoiado no peitoril da janela. Sem livro em andamento, o convite para a estante. */
+/*
+ * "Continuar" apoiado no peitoril da janela: abre o leitor (ou a página do
+ * livro, sem arquivo). Sem livro em andamento, o convite para a estante.
+ */
 export default function ContinueCard({ book }: { book: ContinueBook | null | undefined }) {
   if (book === undefined) return <View className="mx-4 h-[108px] bg-primary" />;
 
@@ -26,10 +29,11 @@ export default function ContinueCard({ book }: { book: ContinueBook | null | und
   const percentage = Math.min(book.progress?.percentage ?? 0, 100);
 
   return (
-    <View
-      accessible
+    <Pressable
+      accessibilityRole="button"
       accessibilityLabel={`Continuar ${book.title}. ${describeProgress(book)}`}
-      className="mx-4 flex-row gap-3.5 border-l-4 border-danger bg-primary p-3"
+      onPress={() => router.push({ pathname: book.filePath ? "/ler/[id]" : "/livro/[id]", params: { id: String(book.id) } })}
+      className="mx-4 flex-row gap-3.5 border-l-4 border-danger bg-primary p-3 active:opacity-90"
       style={{ boxShadow: "4px 4px 0 rgba(0,0,0,0.5)" }}
     >
       <View className="h-[84px] w-[58px] bg-darkest">
@@ -45,6 +49,6 @@ export default function ContinueCard({ book }: { book: ContinueBook | null | und
         </View>
         <Text className="font-sans text-xs text-contrast/70">{describeProgress(book)}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }

@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useNavigation } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
 import { useCallback, useState } from "react";
 import { RefreshControl, View } from "react-native";
@@ -18,6 +18,7 @@ import HomeSections from "@/components/home/HomeSections";
 import HomeWidgets from "@/components/widgets/HomeWidgets";
 import { useHome } from "@/lib/home/queries";
 import { refreshNotifications } from "@/lib/notifications/queries";
+import { SCREEN_STATUS_BAR } from "@/lib/statusBar";
 import { refreshWidgets } from "@/lib/widgets/data";
 import palette from "@/theme/palette";
 
@@ -57,12 +58,20 @@ export default function HomeScreen() {
    */
   const darkIcons = isSkyBright(useSkyHour()) && !collapsed;
 
+  /* No app próprio do iPhone, pelas opções da tela das abas na pilha (lib/statusBar.ts). */
+  const stack = useNavigation().getParent();
+
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle(darkIcons ? "dark" : "light", true);
+      const setStyle = (style: "dark" | "light") => {
+        if (SCREEN_STATUS_BAR) stack?.setOptions({ statusBarStyle: style });
+        else setStatusBarStyle(style, true);
+      };
 
-      return () => setStatusBarStyle("light", true);
-    }, [darkIcons]),
+      setStyle(darkIcons ? "dark" : "light");
+
+      return () => setStyle("light");
+    }, [darkIcons, stack]),
   );
 
   const refresh = async () => {

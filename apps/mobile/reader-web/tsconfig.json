@@ -1,0 +1,12 @@
+{
+  /*
+   * Páginas da WebView do leitor (EPUB e PDF): rodam num navegador, com DOM,
+   * fora do React Native. Conferidas à parte no typecheck do app.
+   */
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": []
+  },
+  "include": ["./*.ts", "../lib/reader/webBridge.ts"]
+}

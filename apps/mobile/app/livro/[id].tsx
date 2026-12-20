@@ -33,8 +33,8 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 /*
- * Página do livro em tela cheia, com os dados da mesma rota do site. Até o
- * leitor (etapa 3), a leitura se registra à mão.
+ * Página do livro em tela cheia, com os dados da mesma rota do site: "Ler"
+ * abre o leitor (livro com arquivo); sem arquivo, a leitura se registra à mão.
  */
 export default function BookScreen() {
   const { id: rawId } = useLocalSearchParams<{ id: string }>();
@@ -122,6 +122,7 @@ export default function BookScreen() {
           <View className="h-1.5 bg-darkest">
             <View className="h-full" style={{ width: `${Math.min(spine.percentage, 100)}%`, backgroundColor: statusColors[book.status] }} />
           </View>
+          {spine.hasFile ? <Button label={spine.percentage > 0 && spine.percentage < 100 ? "Continuar lendo" : "Ler"} onPress={() => router.push({ pathname: "/ler/[id]", params: { id: String(book.id) } })} /> : null}
           {book.readUrl ? <Button label={readUrlLabel(book.readUrl)} onPress={() => void Linking.openURL(book.readUrl ?? "")} /> : null}
         </View>
 

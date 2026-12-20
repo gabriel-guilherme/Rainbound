@@ -7,3 +7,6 @@ web-build/
 # Projetos nativos gerados (expo prebuild / EAS)
 /ios
 /android
+
+# Páginas da WebView do leitor, montadas por scripts/build-reader-web.mjs
+lib/reader/web/generated.ts

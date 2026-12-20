@@ -111,9 +111,54 @@ function timeZone() {
   }
 }
 
-/* Soma o tempo da sessão desde a última contagem. */
+/// Leitor em uso
+
+/* Sem mexer no leitor por mais que isso, ele para de contar (como no site). */
+const READER_IDLE_MS = 5 * 60 * 1000;
+
+let readerOpen = false;
+/* Desde quando o trecho atual do leitor conta (volta a zerar depois de parado ou em segundo plano). */
+let readerSince = 0;
+let lastReaderActivity = 0;
+/* Atualizado pelo motor: na troca para o segundo plano ainda conta até o instante da troca. */
+let appActive = AppState.currentState === "active";
+
+function readerFrom(now: number) {
+  if (!readerOpen || !appActive || now - lastReaderActivity > READER_IDLE_MS) return null;
+
+  return readerSince;
+}
+
+/* O leitor abriu: o tempo nele conta para a sequência, junto com a sessão. */
+export function openReader() {
+  countNow();
+  readerOpen = true;
+  readerSince = Date.now();
+  lastReaderActivity = readerSince;
+}
+
+/* Toque, página virada ou rolagem no leitor. Depois de parado, volta a contar daqui. */
+export function markReaderActivity() {
+  const now = Date.now();
+
+  if (readerOpen && now - lastReaderActivity > READER_IDLE_MS) {
+    countNow();
+    readerSince = now;
+  }
+
+  lastReaderActivity = now;
+}
+
+export function closeReader() {
+  countNow();
+  readerOpen = false;
+  void flushReadingTime();
+}
+
+/* Soma o tempo da sessão e do leitor desde a última contagem. */
 export function countNow() {
-  const next = countReadingTime(readingTimeStore.get(), sessionStore.get(), Date.now(), null);
+  const now = Date.now();
+  const next = countReadingTime(readingTimeStore.get(), sessionStore.get(), now, readerFrom(now));
 
   if (next) {
     readingTimeStore.set(next);
@@ -216,15 +261,21 @@ export async function startStreakEngine() {
   void flushReadingTime();
 
   setInterval(() => {
-    if (sessionStore.get().running) countNow();
+    if (sessionStore.get().running || readerOpen) countNow();
   }, TICK_MS);
   setInterval(() => void flushReadingTime(), FLUSH_MS);
 
   AppState.addEventListener("change", (state) => {
     if (state === "active") {
+      /* O tempo em segundo plano não conta para o leitor. */
+      appActive = true;
+      readerSince = Date.now();
+      lastReaderActivity = readerSince;
       scheduleTimerEnd();
       countNow();
     } else {
+      countNow();
+      appActive = false;
       void flushReadingTime();
     }
   });

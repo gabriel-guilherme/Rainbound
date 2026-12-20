@@ -9,7 +9,7 @@ const expoConfig = require("eslint-config-expo/flat");
  */
 module.exports = defineConfig([
   expoConfig,
-  globalIgnores(["node_modules/**", ".expo/**", "dist/**", "expo-env.d.ts", "nativewind-env.d.ts"]),
+  globalIgnores(["node_modules/**", ".expo/**", "dist/**", "expo-env.d.ts", "nativewind-env.d.ts", "lib/reader/web/generated.ts"]),
   {
     files: ["**/*.ts", "**/*.tsx"],
     rules: {

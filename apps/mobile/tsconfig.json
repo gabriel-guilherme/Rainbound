@@ -6,5 +6,7 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"],
+  /* Páginas da WebView do leitor: rodam num navegador, conferidas com o reader-web/tsconfig.json. */
+  "exclude": ["reader-web", "node_modules"]
 }

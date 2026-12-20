@@ -10,6 +10,7 @@ import { AppState, StyleSheet, View } from "react-native";
 
 import UpdateRequired from "@/components/common/UpdateRequired";
 import { useAppOutdated } from "@/lib/appUpdate";
+import { SCREEN_STATUS_BAR } from "@/lib/statusBar";
 import { appFonts } from "@/theme/fonts";
 import palette from "@/theme/palette";
 
@@ -40,8 +41,14 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.page } }} />
+      {!SCREEN_STATUS_BAR && <StatusBar style="light" />}
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: palette.page },
+          ...(SCREEN_STATUS_BAR && { statusBarStyle: "light" as const }),
+        }}
+      />
       {outdated && (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: palette.page }]}>
           <UpdateRequired message={outdated} />

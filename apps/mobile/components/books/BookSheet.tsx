@@ -22,7 +22,7 @@ import StatusPicker from "./StatusPicker";
 /*
  * O livro tocado, numa gaveta (a janela rápida do site), usada pela estante,
  * pelos widgets e pelas seções. Com o livro da pessoa, também o status, as
- * prateleiras e "Abrir livro"; com o de outra pessoa (`mine` falso), só as
+ * prateleiras, "Ler" (com arquivo) e "Abrir livro"; com o de outra pessoa (`mine` falso), só as
  * informações. As prateleiras vêm de quem abre (`shelves`) ou, sem elas, da
  * API.
  */
@@ -72,10 +72,10 @@ export default function BookSheet({
     }
   };
 
-  /* Fecha a gaveta e, depois que ela desce, abre a página (trocar de tela com a gaveta aberta falha no iPhone). */
-  const openPage = (id: number) => {
+  /* Fecha a gaveta e, depois que ela desce, abre a tela (trocar de tela com a gaveta aberta falha no iPhone). */
+  const openScreen = (pathname: "/livro/[id]" | "/ler/[id]", id: number) => {
     onClose();
-    setTimeout(() => router.push({ pathname: "/livro/[id]", params: { id: String(id) } }), DURATION + 40);
+    setTimeout(() => router.push({ pathname, params: { id: String(id) } }), DURATION + 40);
   };
 
   return (
@@ -135,7 +135,8 @@ export default function BookSheet({
                 </View>
               )}
 
-              <Button label="Abrir livro" onPress={() => openPage(shown.id)} />
+              {shown.hasFile && <Button label={shown.percentage > 0 && shown.percentage < 100 ? "Continuar lendo" : "Ler"} onPress={() => openScreen("/ler/[id]", shown.id)} />}
+              <Button label="Abrir livro" variant={shown.hasFile ? "ghost" : "primary"} onPress={() => openScreen("/livro/[id]", shown.id)} />
             </>
           )}
         </View>
