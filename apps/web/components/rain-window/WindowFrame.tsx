@@ -1,20 +1,25 @@
-import RainImpacts from "./RainImpacts";
-import WindowDrops from "./WindowDrops";
+"use client";
 
+import GlassDrops from "./GlassDrops";
+
+/*
+ * O vidro (embaçado, com as gotas em cápsula) e a moldura, com as barras
+ * da cruz.
+ */
 export default function WindowFrame({ isPaused }: { isPaused: boolean }) {
   return (
     <>
-      {/* Vidro */}
-      <div className="absolute inset-0 bg-white/[0.03]" />
-
+      {/*
+        * Vidro embaçado: só o desfoque do que está lá fora (a cidade e a
+        * chuva), sem clarear as cores do céu.
+        */}
+      <div className="absolute inset-3" style={{ backdropFilter: "blur(1.5px)" }} />
       <div className="absolute inset-0 bg-gradient-to-br from-white/[0.08] via-transparent to-transparent" />
 
-      <div className="absolute inset-0 backdrop-blur-[1px]" />
-      <WindowDrops isPaused={isPaused} />
-      <RainImpacts isPaused={isPaused} />
+      <GlassDrops isPaused={isPaused} />
 
       {/* Rebaixo interno da janela */}
-      <div className=" absolute inset-[20px] border-[6px] border-primary/70 shadow-[inset_0_0_18px_rgba(0,0,0,0.9)]" />
+      <div className="absolute inset-[20px] border-[6px] border-primary/70 shadow-[inset_0_0_18px_rgba(0,0,0,0.9)]" />
 
       {/* Estrutura interna */}
       <div className="absolute inset-[26px]">
@@ -26,7 +31,7 @@ export default function WindowFrame({ isPaused }: { isPaused: boolean }) {
       </div>
 
       {/* Moldura externa */}
-      <div className="absolute inset-0 border-[20px] border-primary shadow-[   inset_0_0_12px_rgba(0,0,0,1),   0_8px_20px_rgba(0,0,0,0.5) ]" />
+      <div className="absolute inset-0 border-[20px] border-primary shadow-[inset_0_0_12px_rgba(0,0,0,1),0_8px_20px_rgba(0,0,0,0.5)]" />
 
       {/* Pequeno highlight na parte interna da moldura */}
       <div className="pointer-events-none absolute inset-[20px] border border-white/[0.08]" />
